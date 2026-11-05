@@ -48,9 +48,14 @@ class MainActivity : Activity() {
         }
 
         // targetSdk 35+ draws edge to edge; keep content clear of the bars.
-        webView.setOnApplyWindowInsetsListener { view, insets ->
+        // The listener sits on the decor view because the content insets are
+        // resolved there before they reach a plain WebView child.
+        window.decorView.setOnApplyWindowInsetsListener { _, insets ->
             @Suppress("DEPRECATION")
-            view.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
+            val top = insets.systemWindowInsetTop
+            @Suppress("DEPRECATION")
+            val bottom = insets.systemWindowInsetBottom
+            webView.setPadding(0, top, 0, bottom)
             insets
         }
 

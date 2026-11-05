@@ -111,7 +111,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
   });
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-[100dvh] flex flex-col overflow-hidden">
       {/* App bar */}
       <header
         className="sticky top-0 z-40 border-b border-[var(--border-subtle)]"
@@ -195,7 +195,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
         </div>
       </header>
 
-      <main className="flex-1 px-2 pb-24" id="calendar-export-root">
+      <main className="flex-1 flex flex-col px-2 pb-3 min-h-0" id="calendar-export-root">
         {/* Weekday header */}
         <div className="grid grid-cols-7 gap-1 px-1 pb-1">
           {weekdayLabels.map(({ index, label }) => (
@@ -209,13 +209,13 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
           ))}
         </div>
 
-        {/* Month grid */}
-        <div className="grid grid-cols-7 gap-1">
+        {/* Month grid - rows stretch so the month fills a tall phone screen */}
+        <div className="flex-1 grid grid-cols-7 gap-1 auto-rows-fr pb-2">
           {days.map((day) => (
             <button
               key={toISODateString(day.date)}
               onClick={() => setSelectedDay(day)}
-              className={`relative rounded-xl flex flex-col items-center justify-center py-1.5 min-h-[52px] border transition-colors ${
+              className={`relative rounded-xl flex flex-col items-center justify-center py-1.5 border transition-colors ${
                 day.isToday
                   ? 'border-[var(--gold-primary)] bg-[var(--bg-elevated)]'
                   : 'border-transparent bg-[var(--bg-surface)]'
