@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:android": "npm run build && node scripts/sync-android-assets.mjs",
+    "fonts": "node scripts/bundle-fonts.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "export": "node scripts/export-calendar.js",
@@ -18,6 +20,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
     "html2canvas": "^1.4.1",
+    "html2canvas-pro": "^2.6.3",
     "jspdf": "^4.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

@@ -27,5 +27,15 @@ dist-ssr
 .playwright-mcp
 exports
 
+# Android
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.keystore
+.kotlin
+
 # Claude Code
 .claude

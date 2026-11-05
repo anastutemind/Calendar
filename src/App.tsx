@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { EventsProvider } from './context/EventsContext';
 import { CalendarGrid } from './components/Calendar/CalendarGrid';
@@ -6,6 +6,7 @@ import { EventModal } from './components/Events/EventModal';
 import { DayEventsPanel } from './components/Events/DayEventsPanel';
 import { IntegratedSidebar } from './components/Sidebar';
 import { PdfExportButton } from './components/PdfExport';
+import { MobileCalendar } from './mobile/MobileCalendar';
 import { DayData, CalendarEvent, CalendarType } from './types';
 
 function CalendarApp() {
@@ -14,7 +15,10 @@ function CalendarApp() {
   const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [showDayPanel, setShowDayPanel] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024,
+  );
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
 
   const handleDaySelect = (day: DayData) => {
     setSelectedDay(day);
@@ -105,6 +109,17 @@ function CalendarApp() {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {/* Mobile settings drawer - the sidebar column is desktop-only */}
+            <button
+              onClick={() => setMobileSettingsOpen(true)}
+              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)]"
+              title="Settings"
+            >
+              <svg className="w-5 h-5 text-[var(--text-secondary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -138,8 +153,8 @@ function CalendarApp() {
         />
 
         {/* Calendar Grid - Takes remaining space */}
-        <div className="flex-1 p-4 pt-6 animate-fade-in">
-          <div className="max-w-5xl mx-auto">
+        <div className="flex-1 p-4 pt-6 animate-fade-in min-w-0">
+          <div className="max-w-5xl mx-auto" id="calendar-export-root">
             <CalendarGrid
               onDaySelect={handleDaySelect}
               selectedDate={selectedDay?.date || null}
@@ -182,15 +197,61 @@ function CalendarApp() {
         selectedDate={selectedDay?.date || null}
         editEvent={editingEvent}
       />
+
+      {/* Settings drawer for phones - the sidebar column itself is desktop-only */}
+      {mobileSettingsOpen && (
+        <div className="lg:hidden fixed inset-0 z-[60]">
+          <div
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setMobileSettingsOpen(false)}
+          />
+          <div className="absolute right-0 top-0 bottom-0 w-[92%] max-w-sm shadow-2xl">
+            <IntegratedSidebar
+              mobile
+              isOpen
+              onToggle={() => setMobileSettingsOpen(false)}
+              selectedDay={selectedDay}
+              onAddEvent={() => {
+                setMobileSettingsOpen(false);
+                handleAddEvent();
+              }}
+              onEditEvent={(event) => {
+                setMobileSettingsOpen(false);
+                handleEditEvent(event);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
+}
+
+/** Phone-width shell: a thumb-sized month grid instead of the desktop layout. */
+function useIsPhone(): boolean {
+  const query = '(max-width: 899px)';
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(query).matches);
+
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const handler = (event: MediaQueryListEvent) => setIsPhone(event.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  return isPhone;
+}
+
+function Root() {
+  const isPhone = useIsPhone();
+  return isPhone ? <MobileCalendar /> : <CalendarApp />;
 }
 
 function App() {
   return (
     <SettingsProvider>
       <EventsProvider>
-        <CalendarApp />
+        <Root />
       </EventsProvider>
     </SettingsProvider>
   );

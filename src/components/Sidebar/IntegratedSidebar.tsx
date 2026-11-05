@@ -22,6 +22,8 @@ interface IntegratedSidebarProps {
   selectedDay: DayData | null;
   onAddEvent: () => void;
   onEditEvent: (event: CalendarEvent) => void;
+  /** Rendered inside the phone drawer instead of the fixed desktop column. */
+  mobile?: boolean;
 }
 
 type TabType = 'calendar' | 'settings';
@@ -82,6 +84,7 @@ export function IntegratedSidebar({
   selectedDay,
   onAddEvent,
   onEditEvent,
+  mobile = false,
 }: IntegratedSidebarProps) {
   const [activeTab, setActiveTab] = useState<TabType>('settings');
   const {
@@ -256,11 +259,13 @@ export function IntegratedSidebar({
   return (
     <>
       <div
-        className={`
-          hidden lg:flex flex-col border-r border-[var(--border-subtle)]
+        className={
+          mobile
+            ? 'flex flex-col w-full h-full'
+            : `hidden lg:flex flex-col border-r border-[var(--border-subtle)]
           transition-all duration-300 ease-in-out h-screen sticky top-0
-          ${isOpen ? 'w-[300px] min-w-[300px]' : 'w-14 min-w-14'}
-        `}
+          ${isOpen ? 'w-[300px] min-w-[300px]' : 'w-14 min-w-14'}`
+        }
         style={{
           overflow: 'hidden',
           backgroundColor: 'var(--sidebar-bg)',

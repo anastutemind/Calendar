@@ -1,46 +1,88 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { saveDataUrl } from '../native';
 
-const EXPORT_SERVER_URL = 'http://localhost:3001';
-
-type ExportFormat = 'png' | 'pdf' | 'svg';
+type ExportFormat = 'png' | 'pdf';
 type ThemeMode = 'light' | 'dark';
 
 interface ExportResult {
   success: boolean;
-  filename?: string;
-  error?: string;
+  message: string;
+}
+
+/** Element the calendar renders into (see App.tsx). */
+const EXPORT_TARGET_ID = 'calendar-export-root';
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function fileStem(year: number, month: number): string {
+  return `celestial-calendar-${year}-${pad(month + 1)}`;
+}
+
+/**
+ * Renders the on-screen calendar to a canvas.
+ *
+ * The theme is switched on `document.documentElement` first, exactly the way
+ * SettingsContext does it, so the light export is the real light theme rather
+ * than an inverted dark one - then restored.
+ */
+async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
+  const target = document.getElementById(EXPORT_TARGET_ID);
+  if (!target) throw new Error('Calendar not found');
+
+  const root = document.documentElement;
+  const previousTheme = root.getAttribute('data-theme') ?? 'dark';
+  root.setAttribute('data-theme', theme);
+
+  try {
+    // Two frames: one for CSS to settle, one for the paint.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await document.fonts?.ready;
+
+    // Loaded on demand: the renderer is ~200 KB and only export needs it.
+    const { default: html2canvas } = await import('html2canvas-pro');
+
+    return await html2canvas(target, {
+      scale: 2,
+      backgroundColor: theme === 'dark' ? '#080c14' : '#f7f3e8',
+      useCORS: false,
+      logging: false,
+      windowWidth: target.scrollWidth,
+      windowHeight: target.scrollHeight,
+    });
+  } finally {
+    root.setAttribute('data-theme', previousTheme);
+  }
+}
+
+function canvasToPdfDataUrl(canvas: HTMLCanvasElement, jsPDFCtor: typeof import('jspdf').jsPDF): string {
+  const widthPt = (canvas.width / 2) * 0.75;
+  const heightPt = (canvas.height / 2) * 0.75;
+  const pdf = new jsPDFCtor({
+    orientation: widthPt >= heightPt ? 'landscape' : 'portrait',
+    unit: 'pt',
+    format: [widthPt, heightPt],
+    compress: true,
+  });
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, widthPt, heightPt);
+  return pdf.output('datauristring');
 }
 
 export function PdfExportButton() {
   const [showModal, setShowModal] = useState(false);
-  const [serverAvailable, setServerAvailable] = useState<boolean | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [exportStatus, setExportStatus] = useState<string>('');
+  const [selectedTheme, setSelectedTheme] = useState<ThemeMode>('light');
+  const [selectedFormats, setSelectedFormats] = useState<ExportFormat[]>(['png', 'pdf']);
   const [results, setResults] = useState<ExportResult[]>([]);
 
-  // Selected options
-  const [selectedTheme, setSelectedTheme] = useState<ThemeMode>('light');
-  const [selectedFormats, setSelectedFormats] = useState<ExportFormat[]>(['png', 'pdf', 'svg']);
-
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-
-  // Check if export server is running
-  useEffect(() => {
-    if (showModal) {
-      fetch(`${EXPORT_SERVER_URL}/api/health`)
-        .then(res => res.json())
-        .then(() => setServerAvailable(true))
-        .catch(() => setServerAvailable(false));
-    }
-  }, [showModal]);
+  const now = new Date();
+  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   const toggleFormat = (format: ExportFormat) => {
-    setSelectedFormats(prev =>
-      prev.includes(format)
-        ? prev.filter(f => f !== format)
-        : [...prev, format]
+    setSelectedFormats((prev) =>
+      prev.includes(format) ? prev.filter((f) => f !== format) : [...prev, format],
     );
   };
 
@@ -49,39 +91,37 @@ export function PdfExportButton() {
 
     setExporting(true);
     setResults([]);
-    setExportStatus('Starting export...');
 
     try {
+      const canvas = await renderCalendar(selectedTheme);
+      const stem = fileStem(now.getFullYear(), now.getMonth());
       const newResults: ExportResult[] = [];
 
       for (const format of selectedFormats) {
-        setExportStatus(`Exporting ${format.toUpperCase()}...`);
-
-        const res = await fetch(`${EXPORT_SERVER_URL}/api/export`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            theme: selectedTheme,
-            format,
-            month: currentMonth,
-            year: currentYear,
-          }),
-        });
-
-        const data = await res.json();
-
-        if (data.success) {
-          newResults.push({ success: true, filename: data.filename });
-        } else {
-          newResults.push({ success: false, error: data.error });
+        try {
+          if (format === 'png') {
+            const where = saveDataUrl(`${stem}.png`, 'image/png', canvas.toDataURL('image/png'));
+            newResults.push({ success: true, message: `${stem}.png saved to ${where}` });
+          } else {
+            const { jsPDF } = await import('jspdf');
+            const where = saveDataUrl(
+              `${stem}.pdf`,
+              'application/pdf',
+              canvasToPdfDataUrl(canvas, jsPDF),
+            );
+            newResults.push({ success: true, message: `${stem}.pdf saved to ${where}` });
+          }
+        } catch (err) {
+          newResults.push({
+            success: false,
+            message: `${format.toUpperCase()} export failed: ${(err as Error).message}`,
+          });
         }
       }
 
       setResults(newResults);
-      setExportStatus('Export complete!');
     } catch (error) {
-      setExportStatus('Export failed - is the server running?');
-      setResults([{ success: false, error: 'Server connection failed' }]);
+      setResults([{ success: false, message: `Export failed: ${(error as Error).message}` }]);
     } finally {
       setExporting(false);
     }
@@ -109,150 +149,88 @@ export function PdfExportButton() {
               Export Calendar
             </h2>
 
-            {serverAvailable === null ? (
-              <div className="text-sm text-[var(--text-muted)] py-4 text-center">
-                Checking export server...
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-[var(--text-secondary)] block mb-2">Theme</label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setSelectedTheme('light')}
+                    className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
+                      selectedTheme === 'light'
+                        ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
+                    }`}
+                  >
+                    Light
+                  </button>
+                  <button
+                    onClick={() => setSelectedTheme('dark')}
+                    className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
+                      selectedTheme === 'dark'
+                        ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
+                    }`}
+                  >
+                    Dark
+                  </button>
+                </div>
               </div>
-            ) : serverAvailable ? (
-              <div className="space-y-4">
-                {/* Theme Selection */}
-                <div>
-                  <label className="text-sm font-medium text-[var(--text-secondary)] block mb-2">Theme</label>
-                  <div className="flex gap-2">
+
+              <div>
+                <label className="text-sm font-medium text-[var(--text-secondary)] block mb-2">Formats</label>
+                <div className="flex gap-2">
+                  {(['png', 'pdf'] as ExportFormat[]).map((format) => (
                     <button
-                      onClick={() => setSelectedTheme('light')}
-                      className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
-                        selectedTheme === 'light'
+                      key={format}
+                      onClick={() => toggleFormat(format)}
+                      className={`flex-1 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
+                        selectedFormats.includes(format)
                           ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
                       }`}
                     >
-                      Light
+                      {format.toUpperCase()}
                     </button>
-                    <button
-                      onClick={() => setSelectedTheme('dark')}
-                      className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
-                        selectedTheme === 'dark'
-                          ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
-                      }`}
-                    >
-                      Dark
-                    </button>
-                  </div>
+                  ))}
                 </div>
-
-                {/* Format Selection */}
-                <div>
-                  <label className="text-sm font-medium text-[var(--text-secondary)] block mb-2">Formats</label>
-                  <div className="flex gap-2">
-                    {(['png', 'pdf', 'svg'] as ExportFormat[]).map((format) => (
-                      <button
-                        key={format}
-                        onClick={() => toggleFormat(format)}
-                        className={`flex-1 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
-                          selectedFormats.includes(format)
-                            ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
-                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
-                        }`}
-                      >
-                        {format.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Export Info */}
-                <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-sm">
-                  <p className="text-[var(--text-muted)]">
-                    Exporting <span className="text-[var(--gold-primary)]">{new Date(currentYear, currentMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
-                  </p>
-                  <p className="text-[var(--text-muted)] mt-1">
-                    Output: <code className="text-[var(--gold-primary)]">./exports/</code>
-                  </p>
-                </div>
-
-                {/* Export Status */}
-                {exportStatus && (
-                  <div className={`p-3 rounded-xl text-sm ${
-                    results.some(r => !r.success)
-                      ? 'bg-red-500/10 text-red-400'
-                      : 'bg-[var(--gold-primary)]/10 text-[var(--gold-primary)]'
-                  }`}>
-                    {exportStatus}
-                    {results.length > 0 && (
-                      <ul className="mt-2 space-y-1">
-                        {results.map((r, i) => (
-                          <li key={i} className="flex items-center gap-2">
-                            {r.success ? (
-                              <>
-                                <span className="text-green-400">✓</span>
-                                <span className="font-mono text-xs">{r.filename}</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="text-red-400">✗</span>
-                                <span>{r.error}</span>
-                              </>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-
-                {/* Export Button */}
-                <button
-                  onClick={handleExport}
-                  disabled={exporting || selectedFormats.length === 0}
-                  className={`w-full px-4 py-3 rounded-xl font-medium transition-all ${
-                    exporting || selectedFormats.length === 0
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed'
-                      : 'bg-[var(--gold-primary)] text-[var(--bg-primary)] hover:brightness-110'
-                  }`}
-                >
-                  {exporting ? 'Exporting...' : `Export ${selectedFormats.length} format${selectedFormats.length !== 1 ? 's' : ''}`}
-                </button>
               </div>
-            ) : (
-              <div className="text-sm text-[var(--text-secondary)] space-y-4">
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
-                  Export server not running
-                </div>
 
-                <p>Start the export server in a separate terminal:</p>
-
-                <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] font-mono text-xs">
-                  <p className="text-[var(--gold-primary)]">npm run export:server</p>
-                </div>
-
+              <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-sm">
                 <p className="text-[var(--text-muted)]">
-                  Or use command-line export:
+                  Exporting <span className="text-[var(--gold-primary)]">{monthLabel}</span>
                 </p>
-
-                <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] font-mono text-xs space-y-2">
-                  <p className="text-[var(--text-muted)]"># Light theme (PNG, PDF, SVG)</p>
-                  <p className="text-[var(--gold-primary)]">npm run export:light</p>
-
-                  <p className="text-[var(--text-muted)] mt-2"># Dark theme</p>
-                  <p className="text-[var(--gold-primary)]">npm run export:dark</p>
-                </div>
-
-                <button
-                  onClick={() => {
-                    setServerAvailable(null);
-                    fetch(`${EXPORT_SERVER_URL}/api/health`)
-                      .then(res => res.json())
-                      .then(() => setServerAvailable(true))
-                      .catch(() => setServerAvailable(false));
-                  }}
-                  className="w-full px-4 py-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)] transition-colors text-sm"
-                >
-                  Check Again
-                </button>
+                <p className="text-[var(--text-muted)] mt-1">Saved to your Downloads folder.</p>
               </div>
-            )}
+
+              {results.length > 0 && (
+                <div className={`p-3 rounded-xl text-sm space-y-1 ${
+                  results.some((r) => !r.success)
+                    ? 'bg-red-500/10 text-red-400'
+                    : 'bg-[var(--gold-primary)]/10 text-[var(--gold-primary)]'
+                }`}>
+                  {results.map((r, i) => (
+                    <p key={i} className="flex items-start gap-2">
+                      <span>{r.success ? '✓' : '✗'}</span>
+                      <span className="break-all">{r.message}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              <button
+                onClick={handleExport}
+                disabled={exporting || selectedFormats.length === 0}
+                className={`w-full px-4 py-3 rounded-xl font-medium transition-all ${
+                  exporting || selectedFormats.length === 0
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed'
+                    : 'bg-[var(--gold-primary)] text-[var(--bg-primary)] hover:brightness-110'
+                }`}
+              >
+                {exporting
+                  ? 'Exporting...'
+                  : `Export ${selectedFormats.length} format${selectedFormats.length !== 1 ? 's' : ''}`}
+              </button>
+            </div>
 
             <div className="mt-4">
               <button
@@ -265,7 +243,7 @@ export function PdfExportButton() {
             </div>
           </div>
         </div>,
-        document.body
+        document.body,
       )}
     </>
   );
