@@ -10,8 +10,6 @@ export type FirstDayOfWeek = 0 | 1 | 6; // Sunday, Monday, Saturday
 
 export type DisplayMode = 'multi' | 'single';
 
-export type FontSize = 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge';
-
 export type FontWeight = 'light' | 'normal' | 'semibold' | 'bold';
 
 // Weekday display format options
@@ -26,12 +24,6 @@ export type WeekdayColorMode = 'text' | 'grid';
 export type WeekdayColorTarget = 'header' | 'column';
 // header = only weekday header row, column = all days in that weekday column
 
-// 9-position grid for calendar text in day cell
-export type CellPosition =
-  | 'top-left' | 'top-center' | 'top-right'
-  | 'center-left' | 'center' | 'center-right'
-  | 'bottom-left' | 'bottom-center' | 'bottom-right';
-
 // Weekday colors (text-only, specific day overrides general)
 export interface WeekdayColors {
   default: string;      // All weekdays
@@ -40,30 +32,13 @@ export interface WeekdayColors {
   sunday?: string;      // Sunday override
 }
 
-// Typography settings for calendar text
 export type LanguageOption = 'english' | 'arabic' | 'urdu' | 'hindi';
-
-export interface CalendarTypography {
-  fontFamily: string;
-  fontSize: FontSize;
-  fontWeight: FontWeight;
-  textColor: string;
-  language: LanguageOption;
-}
 
 export interface FontOption {
   id: string;
   name: string;
   family: string;
   language: LanguageOption;
-}
-
-// Styling for month/year header
-export interface HeaderStyle {
-  backgroundColor: string;
-  gradientEnd: string;
-  textColor: string;
-  showGradient: boolean;
 }
 
 // Picture header configuration
@@ -82,37 +57,22 @@ export interface PictureHeader {
 // Hijri date adjustment range
 export type HijriAdjustment = -3 | -2 | -1 | 0 | 1 | 2 | 3;
 
+// How a Hijri month's first day is decided
+export type HijriRule = 'local' | 'umalqura';
+
 // Panchang month system
 // Amanta: Month ends on Amavasya (New Moon) - South India
 // Purnimanta: Month ends on Purnima (Full Moon) - North India
 export type MonthSystem = 'amanta' | 'purnimanta';
 
-// Per-calendar typography and position settings
+// Per-calendar lettering
 export interface CalendarSettings {
-  position: CellPosition;
   fontFamily: string;
-  fontSize: number; // Custom pixel size
+  fontSize: number; // Size when this is the main calendar, in pixels
   fontWeight: FontWeight;
-  textColor: string;
+  textColor: string; // Empty follows the theme
   language: LanguageOption;
   headerFormat: HeaderDateFormat; // Format for month header display
-}
-
-// Combined color settings
-export interface ColorSettings {
-  // Header colors
-  headerBackground: string;
-  headerText: string;
-  // Grid colors
-  gridBackground: string;
-  gridBorder: string;
-  // Day cell colors
-  dayText: string;
-  todayBackground: string;
-  todayText: string;
-  selectedBackground: string;
-  // Weekday specific
-  weekdayColors: WeekdayColors;
 }
 
 // Month header typography
@@ -132,64 +92,32 @@ export interface WeekdayHeaderSettings {
   colorTarget: WeekdayColorTarget;
 }
 
-// Clean Settings structure
 export interface Settings {
-  // Theme
   theme: ThemeMode;
-
-  // Display
   layout: LayoutDirection;
   displayMode: DisplayMode;
   primaryCalendar: CalendarType;
-  enabledCalendars: CalendarType[]; // For multi-mode
+  enabledCalendars: CalendarType[];
+  firstDayOfWeek: FirstDayOfWeek;
+  /** Sunrise and sunset inside every day of the large month view. */
+  showSunTimes: boolean;
 
-  // Weekday Header (legacy - kept for compatibility)
-  weekdayFormat: WeekdayFormat;
   weekdayColors: WeekdayColors;
   weekdayColorMode: WeekdayColorMode;
   weekdayColorTarget: WeekdayColorTarget;
-  firstDayOfWeek: FirstDayOfWeek;
-
-  // Calendar Text (Primary) - legacy
-  primaryPosition: CellPosition;
-  primaryTypography: CalendarTypography;
-
-  // Calendar Text (Secondary) - legacy
-  secondaryTypography: CalendarTypography;
-
-  // Header styling - legacy
-  headerStyle: HeaderStyle;
-
-  // Picture header
+  weekdayHeader: WeekdayHeaderSettings;
+  headerTypography: HeaderTypography;
   pictureHeader: PictureHeader;
 
-  // Hijri date adjustment (for moon sighting)
-  hijriAdjustment: HijriAdjustment;
-
-  // === NEW: Per-calendar settings ===
   gregorianSettings: CalendarSettings;
   hijriSettings: CalendarSettings;
   panchangSettings: CalendarSettings;
 
-  // === NEW: Combined color settings ===
-  colorSettings: ColorSettings;
-
-  // === NEW: Month header typography ===
-  headerTypography: HeaderTypography;
-
-  // === NEW: Weekday header settings ===
-  weekdayHeader: WeekdayHeaderSettings;
-
-  // === NEW: Panchang month system ===
+  hijriAdjustment: HijriAdjustment;
+  hijriRule: HijriRule;
   monthSystem: MonthSystem;
-
-  // Moon icon style
-  moonIconStyle: MoonIconStyle;
-
-  // === NEW: Panchang adjustment ===
   panchangAdjustment: PanchangAdjustment;
-
-  // === NEW: User location for astronomical calculations ===
+  moonIconStyle: MoonIconStyle;
   userLocation: UserLocation;
 }
 
@@ -246,6 +174,10 @@ export interface PanchangData {
     month: number; // 1-12 month index
   };
   samvat: number;
+  /** The lunar day that began and ended without ever meeting a sunrise, if this day holds one. */
+  skipped: { number: number; paksha: 'shukla' | 'krishna'; name: string; nameHindi: string } | null;
+  /** True when yesterday's sunrise fell in the same lunar day. */
+  repeated: boolean;
 }
 
 // Moon icon style for display
@@ -284,8 +216,8 @@ export interface DayData {
     month: number;
     year: number;
   };
-  hijri?: HijriDate;
-  panchang?: PanchangData;
+  hijri: HijriDate;
+  panchang: PanchangData;
   events: CalendarEvent[];
   isToday: boolean;
   isCurrentMonth: boolean;

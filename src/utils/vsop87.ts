@@ -366,10 +366,6 @@ function getNutation(jd: number): { deltaPsi: number; deltaEpsilon: number; epsi
 
   // Mean elongation of Moon from Sun
   const D = (297.85036 + 445267.111480 * t - 0.0019142 * t * t) * Math.PI / 180;
-  // Mean anomaly of Sun
-  const M = (357.52772 + 35999.050340 * t - 0.0001603 * t * t) * Math.PI / 180;
-  // Mean anomaly of Moon
-  const Mprime = (134.96298 + 477198.867398 * t + 0.0086972 * t * t) * Math.PI / 180;
   // Moon's argument of latitude
   const F = (93.27191 + 483202.017538 * t - 0.0036825 * t * t) * Math.PI / 180;
   // Longitude of ascending node of Moon
@@ -388,20 +384,6 @@ function getNutation(jd: number): { deltaPsi: number; deltaEpsilon: number; epsi
   const epsilon = (epsilon0 + deltaEpsilon * 180 / Math.PI) * Math.PI / 180;
 
   return { deltaPsi, deltaEpsilon, epsilon };
-}
-
-/**
- * Apply aberration correction
- */
-function getAberration(jd: number): number {
-  const t = (jd - 2451545.0) / 36525;
-  const e = 0.016708634 - 0.000042037 * t;
-  const pi = (102.93735 + 1.71946 * t) * Math.PI / 180;
-  const k = 20.49552 / 3600 * Math.PI / 180; // Constant of aberration
-
-  const sunLong = getSunLongitudeVSOP87(jd);
-
-  return -k * Math.cos(sunLong - pi) / (1 - e * Math.cos(sunLong - pi));
 }
 
 /**

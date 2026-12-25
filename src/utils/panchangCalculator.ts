@@ -1,18 +1,13 @@
 /**
- * Panchang Calculator - Enhanced Version
+ * Panchang: the five limbs of a Hindu calendar day, read at local sunrise.
  *
- * Calculates Hindu calendar elements including Tithi, Nakshatra, Yoga, Karana
- * Uses VSOP87 for Sun position and ELP2000 for Moon position
- *
- * Accuracy: ~10 arcseconds for Moon, ~1 arcsecond for Sun
- * Suitable for general Panchang display with potential ±1 tithi variance at boundaries
+ * Months follow the sun's sidereal (Lahiri) sign at the new moon that opens them, which
+ * is also what reveals an Adhik (extra) month: two new moons with the sun in one sign.
  */
-
-import { PanchangData, MonthSystem, UserLocation, PanchangAdjustment } from '../types';
-import { getSunLongitudeVSOP87 } from './vsop87';
-import { getMoonLongitudeELP } from './elp2000';
-import { getSunrise } from './sunCalculator';
+import type { MonthSystem, PanchangAdjustment, PanchangData, UserLocation } from '../types';
 import { DEFAULT_LOCATION } from './locations';
+import { ayanamsa, dayKey, elongation, lunation, memo, moonLongitude, newMoon, nextElongation, placeKey, riseSet, sunLongitude } from './astro';
+import { addDays } from './hijriCalendar';
 
 // Tithi names (30 tithis in a lunar month)
 const tithiNames = {
@@ -106,438 +101,134 @@ const masaNames = {
   ],
 };
 
-/**
- * Calculate Julian Day Number
- */
-export function getJulianDay(date: Date): number {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const hour = date.getHours();
-  const minute = date.getMinutes();
+const NAK = 360 / 27;
+const wrap = (d: number) => ((d % 360) + 360) % 360;
 
-  const dayFraction = (hour + minute / 60) / 24;
-
-  const a = Math.floor((14 - month) / 12);
-  const y = year + 4800 - a;
-  const m = month + 12 * a - 3;
-
-  return (
-    day +
-    Math.floor((153 * m + 2) / 5) +
-    365 * y +
-    Math.floor(y / 4) -
-    Math.floor(y / 100) +
-    Math.floor(y / 400) -
-    32045 +
-    dayFraction - 0.5
-  );
+/** Seven karanas repeat eight times; four fixed ones close the dark half and open the bright one. */
+export function karanaIndex(elong: number): number {
+  const half = Math.floor(elong / 6); // 0..59
+  if (half === 0) return 10; // Kimstughna
+  return half >= 57 ? half - 50 : (half - 1) % 7;
 }
 
-/**
- * Calculate Tithi (lunar day) using VSOP87/ELP2000
- */
-function calculateTithi(jd: number): { number: number; paksha: 'shukla' | 'krishna'; degree: number } {
-  const sunLong = getSunLongitudeVSOP87(jd);
-  const moonLong = getMoonLongitudeELP(jd);
+/** Sun's sidereal sign, 0 = Mesha. */
+const solarSign = (ms: number) => Math.floor(wrap(sunLongitude(ms) - ayanamsa(ms)) / 30);
 
-  let diff = moonLong - sunLong;
-  if (diff < 0) diff += 360;
+const lunarMonths = new Map<number, { index: number; isAdhik: boolean; samvat: number }>();
 
-  const tithiNum = Math.floor(diff / 12) + 1;
-  const paksha = tithiNum <= 15 ? 'shukla' : 'krishna';
-  const adjustedTithi = tithiNum > 15 ? tithiNum - 15 : tithiNum;
-
-  return { number: adjustedTithi, paksha, degree: diff };
-}
-
-/**
- * Calculate Nakshatra using ELP2000
- */
-function calculateNakshatra(jd: number): number {
-  const moonLong = getMoonLongitudeELP(jd);
-  return Math.floor(moonLong / (360 / 27)) + 1;
-}
-
-/**
- * Calculate Yoga using VSOP87/ELP2000
- */
-function calculateYoga(jd: number): number {
-  const sunLong = getSunLongitudeVSOP87(jd);
-  const moonLong = getMoonLongitudeELP(jd);
-
-  let sum = sunLong + moonLong;
-  if (sum >= 360) sum -= 360;
-
-  return Math.floor(sum / (360 / 27)) + 1;
-}
-
-/**
- * Calculate Karana
- */
-function calculateKarana(jd: number): number {
-  const sunLong = getSunLongitudeVSOP87(jd);
-  const moonLong = getMoonLongitudeELP(jd);
-
-  let diff = moonLong - sunLong;
-  if (diff < 0) diff += 360;
-
-  return Math.floor(diff / 6) % 11 + 1;
-}
-
-/**
- * Calculate Hindu month (Masa) using VSOP87
- * Accounts for Purnimanta vs Amanta systems
- */
-function calculateMasa(jd: number, paksha: 'shukla' | 'krishna', monthSystem: MonthSystem = 'purnimanta'): { index: number; isAdhik: boolean } {
-  const sunLong = getSunLongitudeVSOP87(jd);
-
-  // Solar month index based on sun's position
-  let masaIndex = Math.floor(sunLong / 30);
-
-  // In Purnimanta system, Krishna Paksha belongs to the next month
-  if (monthSystem === 'purnimanta' && paksha === 'krishna') {
-    masaIndex = (masaIndex + 1) % 12;
+/** The new-moon-to-new-moon month opened by new moon `k`. */
+function lunarMonth(k: number) {
+  let m = lunarMonths.get(k);
+  if (!m) {
+    const opens = newMoon(k), sign = solarSign(opens);
+    const index = (sign + 1) % 12;
+    const when = new Date(opens);
+    // Pausha, Magha and Phalguna that open after 1 January still belong to last spring's year.
+    const spring = when.getUTCFullYear() - (index >= 8 && when.getUTCMonth() < 6 ? 1 : 0);
+    m = { index, isAdhik: solarSign(newMoon(k + 1)) === sign, samvat: spring + 57 };
+    lunarMonths.set(k, m);
   }
-
-  // TODO: Detect Adhik Masa (intercalary month)
-  // This requires tracking when Sun doesn't cross a rashi boundary during a lunar month
-
-  return { index: masaIndex, isAdhik: false };
+  return m;
 }
 
-/**
- * Calculate Vikram Samvat year
- */
-function calculateSamvat(date: Date): number {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  // Vikram Samvat is approximately 57 years ahead of Gregorian
-  // New year starts around mid-April (Chaitra month)
-  if (month < 3) { // Before April
-    return year + 56;
-  }
-  return year + 57;
+/** Lunar day (0..29) in force at sunrise. */
+function sunriseTithi(date: Date, place: UserLocation): number {
+  const { start, sunrise } = riseSet(date, place);
+  return Math.floor(elongation(sunrise ?? start + 6 * 3_600_000) / 12);
 }
 
-/**
- * Apply adjustment to date
- */
-function applyAdjustment(date: Date, adjustment: PanchangAdjustment): Date {
-  if (adjustment === 0) return date;
-  const adjusted = new Date(date);
-  adjusted.setDate(adjusted.getDate() + adjustment);
-  return adjusted;
-}
+const days = memo<PanchangData>(3000);
 
-/**
- * Calculate full Panchang data for a date
- *
- * @param date - The date to calculate for
- * @param monthSystem - 'purnimanta' (North India) or 'amanta' (South India)
- * @param location - User's location for sunrise calculation
- * @param adjustment - Manual adjustment (-2 to +2 days)
- */
 export function calculatePanchang(
   date: Date,
   monthSystem: MonthSystem = 'purnimanta',
-  location: UserLocation = DEFAULT_LOCATION,
-  adjustment: PanchangAdjustment = 0
+  place: UserLocation = DEFAULT_LOCATION,
+  adjustment: PanchangAdjustment = 0,
 ): PanchangData {
-  // Apply adjustment
-  const adjustedDate = applyAdjustment(date, adjustment);
-
-  // Get sunrise time for the location (traditional Panchang starts at sunrise)
-  const sunrise = getSunrise(adjustedDate, location.latitude, location.longitude, location.timezoneOffset);
-
-  // If sunrise is available, use sunrise time; otherwise use 6:00 AM local
-  let calcDate: Date;
-  if (sunrise) {
-    calcDate = sunrise;
-  } else {
-    calcDate = new Date(adjustedDate);
-    calcDate.setHours(6, 0, 0, 0);
-  }
-
-  const jd = getJulianDay(calcDate);
-  const tithi = calculateTithi(jd);
-  const nakshatraNum = calculateNakshatra(jd);
-  const yogaNum = calculateYoga(jd);
-  const karanaNum = calculateKarana(jd);
-  const vara = adjustedDate.getDay();
-  const masa = calculateMasa(jd, tithi.paksha, monthSystem);
-  const samvat = calculateSamvat(adjustedDate);
-
-  const tithiIndex = tithi.paksha === 'shukla' ? tithi.number - 1 : tithi.number + 14;
-
-  return {
-    tithi: {
-      name: tithiNames.english[tithiIndex],
-      nameHindi: tithiNames.hindi[tithiIndex],
-      number: tithi.number,
-      paksha: tithi.paksha,
-    },
-    nakshatra: {
-      name: nakshatraNames.english[nakshatraNum - 1],
-      nameHindi: nakshatraNames.hindi[nakshatraNum - 1],
-      number: nakshatraNum,
-    },
-    yoga: {
-      name: yogaNames.english[yogaNum - 1],
-      nameHindi: yogaNames.hindi[yogaNum - 1],
-      number: yogaNum,
-    },
-    karana: {
-      name: karanaNames.english[karanaNum - 1],
-      nameHindi: karanaNames.hindi[karanaNum - 1],
-      number: karanaNum,
-    },
-    vara: {
-      name: varaNames.english[vara],
-      nameHindi: varaNames.hindi[vara],
-    },
-    masa: {
-      name: masaNames.english[masa.index],
-      nameHindi: masaNames.hindi[masa.index],
-      isAdhik: masa.isAdhik,
-      month: masa.index + 1,
-    },
-    samvat,
-  };
+  return days(`${dayKey(date)}/${monthSystem}/${adjustment}/${placeKey(place)}`, () => {
+    const basis = addDays(date, adjustment);
+    const { start, sunrise } = riseSet(basis, place);
+    const at = sunrise ?? start + 6 * 3_600_000;
+    const elong = elongation(at), shift = ayanamsa(at);
+    const tithi = Math.floor(elong / 12); // 0..29
+    const moon = wrap(moonLongitude(at) - shift);
+    const nakshatra = Math.floor(moon / NAK);
+    const yoga = Math.floor(wrap(moon + sunLongitude(at) - shift) / NAK);
+    const karana = karanaIndex(elong);
+    const krishna = tithi >= 15;
+    const base = lunarMonth(lunation(at));
+    // Where months end at the full moon, the dark half already carries the next month's name.
+    const month = monthSystem === 'purnimanta' && krishna && !base.isAdhik ? (base.index + 1) % 12 : base.index;
+    const vara = date.getDay();
+    const missed = (sunriseTithi(addDays(basis, 1), place) - tithi + 30) % 30 === 2 ? (tithi + 1) % 30 : -1;
+    return {
+      tithi: {
+        name: tithiNames.english[tithi], nameHindi: tithiNames.hindi[tithi],
+        number: (tithi % 15) + 1, paksha: krishna ? 'krishna' : 'shukla',
+      },
+      nakshatra: { name: nakshatraNames.english[nakshatra], nameHindi: nakshatraNames.hindi[nakshatra], number: nakshatra + 1 },
+      yoga: { name: yogaNames.english[yoga], nameHindi: yogaNames.hindi[yoga], number: yoga + 1 },
+      karana: { name: karanaNames.english[karana], nameHindi: karanaNames.hindi[karana], number: karana + 1 },
+      vara: { name: varaNames.english[vara], nameHindi: varaNames.hindi[vara] },
+      masa: { name: masaNames.english[month], nameHindi: masaNames.hindi[month], isAdhik: base.isAdhik, month: month + 1 },
+      samvat: base.samvat,
+      skipped: missed < 0 ? null : {
+        name: tithiNames.english[missed], nameHindi: tithiNames.hindi[missed],
+        number: (missed % 15) + 1, paksha: missed >= 15 ? 'krishna' : 'shukla',
+      },
+      repeated: sunriseTithi(addDays(basis, -1), place) === tithi,
+    };
+  });
 }
 
-/**
- * Find the date when a specific tithi is active at sunrise
- * Uses sunrise-based calculation consistent with calculatePanchang
- *
- * @param startDate - Start searching from this date
- * @param targetTithi - Target tithi number (1-15)
- * @param targetPaksha - Target paksha ('shukla' or 'krishna')
- * @param forward - Search forward (true) or backward (false)
- * @param location - Location for sunrise calculation
- */
-export function findTithiDate(
-  startDate: Date,
-  targetTithi: number,
-  targetPaksha: 'shukla' | 'krishna',
-  forward: boolean = true,
-  location: UserLocation = DEFAULT_LOCATION
-): Date {
-  const maxDays = 35; // Maximum search range
-  const direction = forward ? 1 : -1;
+export interface TithiSpan { index: number; name: string; nameHindi: string; paksha: 'shukla' | 'krishna'; number: number; from: number; to: number }
 
-  let currentDate = new Date(startDate);
-
-  for (let i = 0; i < maxDays; i++) {
-    // Calculate at sunrise time (consistent with calculatePanchang)
-    const sunrise = getSunrise(currentDate, location.latitude, location.longitude, location.timezoneOffset);
-    const calcTime = sunrise || new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 6, 0, 0);
-
-    const jd = getJulianDay(calcTime);
-    const tithi = calculateTithi(jd);
-
-    if (tithi.number === targetTithi && tithi.paksha === targetPaksha) {
-      return currentDate;
-    }
-
-    currentDate.setDate(currentDate.getDate() + direction);
-  }
-
-  // If not found, return the start date
-  return startDate;
-}
-
-/**
- * Find the start of a Panchang month (Shukla Pratipada)
- */
-export function findPanchangMonthStart(
-  date: Date,
-  monthSystem: MonthSystem = 'purnimanta',
-  location: UserLocation = DEFAULT_LOCATION
-): Date {
-  // In Purnimanta, month starts after Purnima (with Shukla Pratipada)
-  // In Amanta, month starts after Amavasya (with Shukla Pratipada)
-  return findTithiDate(date, 1, 'shukla', false, location);
-}
-
-/**
- * Get Tithi name
- */
-export function getTithiName(number: number, paksha: 'shukla' | 'krishna', hindi: boolean = false): string {
-  const index = paksha === 'shukla' ? number - 1 : number + 14;
-  return hindi ? tithiNames.hindi[index] : tithiNames.english[index];
-}
-
-/**
- * Get Nakshatra name
- */
-export function getNakshatraName(number: number, hindi: boolean = false): string {
-  return hindi ? nakshatraNames.hindi[number - 1] : nakshatraNames.english[number - 1];
-}
-
-/**
- * Get Yoga name
- */
-export function getYogaName(number: number, hindi: boolean = false): string {
-  return hindi ? yogaNames.hindi[number - 1] : yogaNames.english[number - 1];
-}
-
-/**
- * Get Karana name
- */
-export function getKaranaName(number: number, hindi: boolean = false): string {
-  return hindi ? karanaNames.hindi[number - 1] : karanaNames.english[number - 1];
-}
-
-/**
- * Get Masa (month) name
- */
-export function getMasaName(index: number, hindi: boolean = false): string {
-  return hindi ? masaNames.hindi[index] : masaNames.english[index];
-}
-
-// Export month names for use in other components
-export { masaNames as hinduMonthNames };
-
-/**
- * Get current Panchang date info (for calendar grid navigation)
- */
-export function getCurrentPanchangDate(
-  monthSystem: MonthSystem = 'purnimanta',
-  location: UserLocation = DEFAULT_LOCATION,
-  adjustment: PanchangAdjustment = 0
-): { masa: number; samvat: number; tithi: number; paksha: 'shukla' | 'krishna' } {
-  const today = new Date();
-  const panchang = calculatePanchang(today, monthSystem, location, adjustment);
-  return {
-    masa: panchang.masa.month,
-    samvat: panchang.samvat,
-    tithi: panchang.tithi.number,
-    paksha: panchang.tithi.paksha,
-  };
-}
-
-/**
- * Find the Gregorian date for a specific tithi in a given Panchang month
- * This searches for a specific tithi within a month context
- */
-export function findGregorianDateForTithi(
-  approximateDate: Date,
-  targetTithiNumber: number,
-  targetPaksha: 'shukla' | 'krishna',
-  monthSystem: MonthSystem = 'purnimanta',
-  location: UserLocation = DEFAULT_LOCATION,
-  adjustment: PanchangAdjustment = 0
-): Date {
-  // Search around the approximate date
-  let searchDate = new Date(approximateDate);
-
-  // For Shukla paksha tithis 1-15, search from the approximate date
-  // For Krishna paksha tithis 1-15, search about 15 days later
-  if (targetPaksha === 'krishna') {
-    searchDate.setDate(searchDate.getDate() + 14);
-  }
-
-  // Adjust starting point based on tithi number
-  searchDate.setDate(searchDate.getDate() + targetTithiNumber - 8);
-
-  // Search within a 10-day window
-  for (let offset = -5; offset <= 5; offset++) {
-    const checkDate = new Date(searchDate);
-    checkDate.setDate(checkDate.getDate() + offset);
-
-    const panchang = calculatePanchang(checkDate, monthSystem, location, adjustment);
-
-    if (panchang.tithi.number === targetTithiNumber && panchang.tithi.paksha === targetPaksha) {
-      return checkDate;
-    }
-  }
-
-  return searchDate;
-}
-
-/**
- * Get an array of Gregorian dates for all 30 tithis in a Panchang month
- * Returns dates starting from Shukla Pratipada to Amavasya (or Purnima depending on system)
- */
-export function getPanchangMonthDates(
-  masa: number,
-  samvat: number,
-  monthSystem: MonthSystem = 'purnimanta',
-  location: UserLocation = DEFAULT_LOCATION,
-  adjustment: PanchangAdjustment = 0
-): { date: Date; tithi: number; paksha: 'shukla' | 'krishna'; isCurrentMonth: boolean }[] {
-  const dates: { date: Date; tithi: number; paksha: 'shukla' | 'krishna'; isCurrentMonth: boolean }[] = [];
-
-  // Approximate Gregorian date for this Panchang month
-  // Samvat is ~57 years ahead of Gregorian, and masa 1 (Chaitra) starts around March/April
-  const gregorianYear = samvat - 57;
-  const approximateMonth = (masa + 1) % 12; // Rough mapping
-  const approximateDate = new Date(gregorianYear, approximateMonth, 15);
-
-  // Find Shukla Pratipada (start of the month)
-  const monthStart = findTithiDate(approximateDate, 1, 'shukla', false);
-
-  // Generate 30 tithi dates (15 Shukla + 15 Krishna)
-  let currentDate = new Date(monthStart);
-
-  // Shukla Paksha (1-15)
-  for (let i = 1; i <= 15; i++) {
-    const panchang = calculatePanchang(currentDate, monthSystem, location, adjustment);
-
-    // Check if we're still in the target tithi range
-    if (panchang.tithi.paksha === 'shukla') {
-      dates.push({
-        date: new Date(currentDate),
-        tithi: panchang.tithi.number,
-        paksha: 'shukla',
-        isCurrentMonth: true,
-      });
-    }
-
-    currentDate.setDate(currentDate.getDate() + 1);
-  }
-
-  // Krishna Paksha (1-15)
-  for (let i = 1; i <= 15; i++) {
-    const panchang = calculatePanchang(currentDate, monthSystem, location, adjustment);
-
-    dates.push({
-      date: new Date(currentDate),
-      tithi: panchang.tithi.number,
-      paksha: 'krishna',
-      isCurrentMonth: true,
+/** Every tithi that touches a window of time, with the moments it starts and ends. */
+export function tithisBetween(from: number, to: number): TithiSpan[] {
+  const out: TithiSpan[] = [];
+  let index = Math.floor(elongation(from) / 12);
+  let start = nextElongation(from - 1.3 * 86_400_000, index * 12);
+  while (start < to) {
+    const end = nextElongation(start + 43_200_000, ((index + 1) % 30) * 12);
+    out.push({
+      index, from: start, to: end, number: (index % 15) + 1, paksha: index >= 15 ? 'krishna' : 'shukla',
+      name: tithiNames.english[index], nameHindi: tithiNames.hindi[index],
     });
-
-    currentDate.setDate(currentDate.getDate() + 1);
+    index = (index + 1) % 30;
+    start = end;
   }
-
-  return dates;
+  return out;
 }
 
-/**
- * Get days in a Panchang month (always 30 tithis, but maps to ~29-30 Gregorian days)
- */
-export function getDaysInPanchangMonth(): number {
-  return 30; // Always 30 tithis in a lunar month
-}
+const amavasyaAtSunset = (date: Date, place: UserLocation) => {
+  const { sunset } = riseSet(date, place);
+  return sunset !== null && Math.floor(elongation(sunset) / 12) === 29 ? sunset : null;
+};
 
 /**
- * Navigate to previous Panchang month
+ * Observances that follow directly from the lunar day. Festivals whose date depends on
+ * regional custom are left out rather than guessed.
  */
-export function getPreviousPanchangMonth(masa: number, samvat: number): { masa: number; samvat: number } {
-  if (masa === 1) {
-    return { masa: 12, samvat: samvat - 1 };
+export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation, system: MonthSystem = 'purnimanta'): string | null {
+  const dusk = amavasyaAtSunset(date, place);
+  if (dusk !== null && amavasyaAtSunset(addDays(date, -1), place) === null) {
+    const m = lunarMonth(lunation(dusk));
+    if (m.index === 6 && !m.isAdhik) return 'Diwali';
   }
-  return { masa: masa - 1, samvat };
+  const held = [p.repeated ? null : p.tithi, p.skipped];
+  if (held.some((t) => t?.paksha === 'shukla' && t.number === 1)) {
+    const next = calculatePanchang(addDays(date, 1), system, place);
+    if (next.masa.month === 1 && !next.masa.isAdhik && next.tithi.paksha === 'shukla') return 'Hindu new year';
+  }
+  for (const t of [p.tithi, p.skipped]) {
+    if (t?.number === 11) return 'Ekadashi';
+    if (t?.number === 15) return t.paksha === 'shukla' ? 'Purnima' : 'Amavasya';
+  }
+  return null;
 }
 
-/**
- * Navigate to next Panchang month
- */
-export function getNextPanchangMonth(masa: number, samvat: number): { masa: number; samvat: number } {
-  if (masa === 12) {
-    return { masa: 1, samvat: samvat + 1 };
-  }
-  return { masa: masa + 1, samvat };
+/** The eighth of daylight traditionally avoided, by weekday from Sunday. */
+export function rahuKaal(weekday: number, sunrise: number, sunset: number): [number, number] {
+  const part = [8, 2, 7, 5, 6, 4, 3][weekday], eighth = (sunset - sunrise) / 8;
+  return [sunrise + (part - 1) * eighth, sunrise + part * eighth];
 }

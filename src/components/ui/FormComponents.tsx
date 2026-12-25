@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState, useEffect, useRef, createContext, useContext } from 'react';
-import { CellPosition } from '../../types';
+import { useState, useRef, createContext, useContext } from 'react';
 
 // Context for managing accordion behavior
 const AccordionContext = createContext<{
@@ -36,17 +35,10 @@ export function SettingsSection({
   const handleToggle = () => {
     if (context) {
       context.setOpenSection(isOpen ? null : title);
+      // Only after a tap: scrolling on first load would drag the whole page down.
+      if (!isOpen) setTimeout(() => sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
     }
   };
-
-  // Scroll into view when opened
-  useEffect(() => {
-    if (isOpen && sectionRef.current) {
-      setTimeout(() => {
-        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-    }
-  }, [isOpen]);
 
   return (
     <div ref={sectionRef} className="settings-section group">
@@ -167,46 +159,6 @@ export function ColorInput({
           Reset
         </button>
       )}
-    </div>
-  );
-}
-
-// Position grid selector - dark theme
-export function PositionSelector({
-  value,
-  onChange,
-}: {
-  value: CellPosition;
-  onChange: (pos: CellPosition) => void;
-}) {
-  const positions: CellPosition[] = [
-    'top-left', 'top-center', 'top-right',
-    'center-left', 'center', 'center-right',
-    'bottom-left', 'bottom-center', 'bottom-right',
-  ];
-
-  const positionLabels: Record<CellPosition, string> = {
-    'top-left': '↖', 'top-center': '↑', 'top-right': '↗',
-    'center-left': '←', 'center': '•', 'center-right': '→',
-    'bottom-left': '↙', 'bottom-center': '↓', 'bottom-right': '↘',
-  };
-
-  return (
-    <div className="grid grid-cols-3 gap-1.5 w-fit p-2 bg-[var(--bg-glass)] rounded-xl border border-[var(--border-subtle)]">
-      {positions.map((pos) => (
-        <button
-          key={pos}
-          onClick={() => onChange(pos)}
-          title={pos.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')}
-          className={`w-10 h-10 text-lg rounded-lg transition-all duration-200 ${
-            value === pos
-              ? 'bg-[var(--gold-primary)] text-[var(--bg-deep)] shadow-md'
-              : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          {positionLabels[pos]}
-        </button>
-      ))}
     </div>
   );
 }

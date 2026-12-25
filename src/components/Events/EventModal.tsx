@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, FormEvent, ChangeEvent } from 'react';
-import { CalendarEvent, CalendarType } from '../../types';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import type { CalendarEvent, CalendarType } from '../../types';
 import { useEvents } from '../../context/EventsContext';
-import { toISODateString } from '../../utils/dateUtils';
+import { useSettings } from '../../context/SettingsContext';
+import { toISODateString } from '../../utils/monthView';
 import { ImageCropperModal } from '../ImageCropper';
 
 interface EventModalProps {
@@ -21,44 +22,26 @@ const EMOJI_LIST = [
   '🤲', '📿', '🪔', '🎑', '🏮', '🧧', '🎋', '🎍', '🎎', '🎏',
 ];
 
-export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventModalProps) {
+/** Mounted fresh each time it opens, so the form always starts from the right event. */
+export function EventModal(props: EventModalProps) {
+  return props.isOpen ? <EventForm key={props.editEvent?.id ?? 'new'} {...props} /> : null;
+}
+
+function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
+  const { settings } = useSettings();
   const { addEvent, updateEvent, deleteEvent } = useEvents();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [title, setTitle] = useState('');
-  const [emoji, setEmoji] = useState<string | undefined>();
-  const [imageUrl, setImageUrl] = useState<string | undefined>();
-  const [color, setColor] = useState('#e0e7ff');
-  const [recurring, setRecurring] = useState<CalendarEvent['recurring']>('none');
-  const [calendarType, setCalendarType] = useState<CalendarType>('gregorian');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState(editEvent?.title ?? '');
+  const [emoji, setEmoji] = useState(editEvent?.emoji);
+  const [imageUrl, setImageUrl] = useState(editEvent?.imageUrl);
+  const [color, setColor] = useState(editEvent?.color || '#d4a853');
+  const [recurring, setRecurring] = useState<CalendarEvent['recurring']>(editEvent?.recurring ?? 'none');
+  const [calendarType, setCalendarType] = useState<CalendarType>(editEvent?.calendarType ?? settings.primaryCalendar);
+  const [description, setDescription] = useState(editEvent?.description ?? '');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageCropper, setShowImageCropper] = useState(false);
   const [tempImageData, setTempImageData] = useState<string>('');
-
-  // Reset form when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      if (editEvent) {
-        setTitle(editEvent.title);
-        setEmoji(editEvent.emoji);
-        setImageUrl(editEvent.imageUrl);
-        setColor(editEvent.color || '#e0e7ff');
-        setRecurring(editEvent.recurring);
-        setCalendarType(editEvent.calendarType);
-        setDescription(editEvent.description || '');
-      } else {
-        setTitle('');
-        setEmoji(undefined);
-        setImageUrl(undefined);
-        setColor('#e0e7ff');
-        setRecurring('none');
-        setCalendarType('gregorian');
-        setDescription('');
-      }
-      setShowEmojiPicker(false);
-    }
-  }, [isOpen, editEvent]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -67,7 +50,8 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
     const eventData = {
       title: title.trim(),
-      date: toISODateString(selectedDate),
+      // Editing a repeat must not move the day it first happened.
+      date: editEvent?.date ?? toISODateString(selectedDate),
       emoji,
       imageUrl,
       color,
@@ -126,19 +110,18 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
     setShowEmojiPicker(false);
   };
 
-  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 z-[90] flex items-center justify-center p-4">
+      <div className="event-form bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b p-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">
+        <div className="sticky top-0 z-10 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] p-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">
             {editEvent ? 'Edit Event' : 'Add Event'}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 hover:bg-[var(--bg-elevated)] rounded-full transition-colors"
             aria-label="Close"
           >
             <svg
@@ -160,7 +143,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           {/* Date Display */}
-          <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
+          <div className="text-sm text-[var(--text-secondary)] bg-[var(--bg-elevated)] p-2 rounded">
             Date: {selectedDate?.toLocaleDateString('en-US', {
               weekday: 'long',
               year: 'numeric',
@@ -171,14 +154,14 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
           {/* Title */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Event Title *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               placeholder="Enter event title"
               required
             />
@@ -186,12 +169,12 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
           {/* Emoji & Image */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Icon (Emoji or Image)
             </label>
             <div className="flex gap-2 items-center">
               {/* Current icon preview */}
-              <div className="w-12 h-12 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+              <div className="w-12 h-12 border-2 border-dashed border-[var(--border-accent)] rounded-lg flex items-center justify-center bg-[var(--bg-elevated)]">
                 {emoji && <span className="text-2xl">{emoji}</span>}
                 {imageUrl && (
                   <img
@@ -201,7 +184,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
                   />
                 )}
                 {!emoji && !imageUrl && (
-                  <span className="text-gray-400 text-xs">No icon</span>
+                  <span className="text-[var(--text-muted)] text-xs">No icon</span>
                 )}
               </div>
 
@@ -209,7 +192,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                className="px-3 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
               >
                 Pick Emoji
               </button>
@@ -218,7 +201,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                className="px-3 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
               >
                 Upload Image
               </button>
@@ -235,7 +218,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
                 <button
                   type="button"
                   onClick={handleEditImage}
-                  className="px-3 py-2 border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 text-sm"
+                  className="px-3 py-2 border border-[var(--border-accent)] text-[var(--gold-primary)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
                 >
                   Edit
                 </button>
@@ -258,14 +241,14 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
             {/* Emoji Picker */}
             {showEmojiPicker && (
-              <div className="mt-2 p-2 border border-gray-200 rounded-lg bg-white shadow-lg max-h-48 overflow-y-auto">
+              <div className="mt-2 p-2 border border-[var(--border-subtle)] rounded-lg bg-[var(--bg-surface)] shadow-lg max-h-48 overflow-y-auto">
                 <div className="grid grid-cols-10 gap-1">
                   {EMOJI_LIST.map((e) => (
                     <button
                       key={e}
                       type="button"
                       onClick={() => handleEmojiSelect(e)}
-                      className="text-xl p-1 hover:bg-gray-100 rounded transition-colors"
+                      className="text-xl p-1 hover:bg-[var(--bg-elevated)] rounded transition-colors"
                     >
                       {e}
                     </button>
@@ -277,7 +260,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
           {/* Color */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Event Color
             </label>
             <div className="flex items-center gap-2">
@@ -289,7 +272,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
               />
               <div
                 className="flex-1 p-2 rounded text-sm"
-                style={{ backgroundColor: color }}
+                style={{ borderLeft: `4px solid ${color}`, background: 'var(--bg-elevated)' }}
               >
                 Preview: {title || 'Event Title'}
               </div>
@@ -298,30 +281,30 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
           {/* Recurring */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Repeat
             </label>
             <select
               value={recurring}
               onChange={(e) => setRecurring(e.target.value as CalendarEvent['recurring'])}
-              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
             >
               <option value="none">Does not repeat</option>
               <option value="weekly">Every week</option>
               <option value="monthly">Every month</option>
-              <option value="yearly">Every year (e.g., Birthday)</option>
+              <option value="yearly">Every year</option>
             </select>
           </div>
 
           {/* Calendar Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Calendar Type
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
+              Repeats by
             </label>
             <select
               value={calendarType}
               onChange={(e) => setCalendarType(e.target.value as CalendarType)}
-              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
             >
               <option value="gregorian">Gregorian</option>
               <option value="hijri">Hijri (Islamic)</option>
@@ -331,13 +314,13 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Description (Optional)
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               rows={3}
               placeholder="Add notes or details..."
             />
@@ -349,7 +332,7 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
               <button
                 type="button"
                 onClick={handleDelete}
-                className="px-4 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                className="px-4 py-2 text-red-400 border border-red-400/40 rounded-lg hover:bg-red-500/10 transition-colors"
               >
                 Delete
               </button>
@@ -357,13 +340,13 @@ export function EventModal({ isOpen, onClose, selectedDate, editEvent }: EventMo
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex-1 px-4 py-2 bg-[var(--gold-primary)] text-[var(--bg-deep)] font-semibold rounded-lg hover:bg-[var(--gold-light)] transition-colors"
             >
               {editEvent ? 'Update' : 'Add Event'}
             </button>

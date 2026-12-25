@@ -65,13 +65,13 @@ export function ImageCropperModal({
 
   return (
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-[var(--bg-surface)] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold text-gray-800">Edit Image</h2>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">Edit Image</h2>
           <button
             onClick={onCancel}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -99,8 +99,8 @@ export function ImageCropperModal({
           {/* Zoom Control */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-gray-700">Zoom</label>
-              <span className="text-sm text-gray-500">{zoom.toFixed(1)}x</span>
+              <label className="text-sm font-medium text-[var(--text-secondary)]">Zoom</label>
+              <span className="text-sm text-[var(--text-muted)]">{zoom.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -109,15 +109,15 @@ export function ImageCropperModal({
               step={0.1}
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-2 bg-[var(--bg-elevated)] rounded-lg appearance-none cursor-pointer accent-[var(--gold-primary)]"
             />
           </div>
 
           {/* Rotation Control */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-gray-700">Rotation</label>
-              <span className="text-sm text-gray-500">{rotation}°</span>
+              <label className="text-sm font-medium text-[var(--text-secondary)]">Rotation</label>
+              <span className="text-sm text-[var(--text-muted)]">{rotation}°</span>
             </div>
             <input
               type="range"
@@ -126,29 +126,29 @@ export function ImageCropperModal({
               step={1}
               value={rotation}
               onChange={(e) => setRotation(Number(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-2 bg-[var(--bg-elevated)] rounded-lg appearance-none cursor-pointer accent-[var(--gold-primary)]"
             />
           </div>
 
           {/* Position Presets */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Position Presets</label>
+            <label className="text-sm font-medium text-[var(--text-secondary)]">Position Presets</label>
             <div className="flex gap-2">
               <button
                 onClick={() => handlePositionPreset('top')}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors"
               >
                 Top
               </button>
               <button
                 onClick={() => handlePositionPreset('center')}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors"
               >
                 Center
               </button>
               <button
                 onClick={() => handlePositionPreset('bottom')}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors"
               >
                 Bottom
               </button>
@@ -157,11 +157,11 @@ export function ImageCropperModal({
 
           {/* Quick Rotation Buttons */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Quick Rotate</label>
+            <label className="text-sm font-medium text-[var(--text-secondary)]">Quick Rotate</label>
             <div className="flex gap-2">
               <button
                 onClick={() => setRotation((r) => (r - 90 + 360) % 360)}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center justify-center gap-1"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors flex items-center justify-center gap-1"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -170,7 +170,7 @@ export function ImageCropperModal({
               </button>
               <button
                 onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center justify-center gap-1"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors flex items-center justify-center gap-1"
               >
                 <svg className="w-4 h-4 transform scale-x-[-1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -179,7 +179,7 @@ export function ImageCropperModal({
               </button>
               <button
                 onClick={handleReset}
-                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex-1 px-3 py-2 text-sm bg-gray-100 hover:bg-[var(--bg-elevated)] rounded-lg transition-colors"
               >
                 Reset
               </button>
@@ -191,14 +191,14 @@ export function ImageCropperModal({
         <div className="flex gap-3 p-4 border-t bg-gray-50">
           <button
             onClick={onCancel}
-            className="flex-1 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex-1 px-4 py-2 text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleApply}
             disabled={isProcessing}
-            className="flex-1 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-[var(--gold-light)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isProcessing ? 'Processing...' : 'Apply'}
           </button>

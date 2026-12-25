@@ -3,7 +3,6 @@ export {
   ButtonGroup,
   FormRow,
   ColorInput,
-  PositionSelector,
   SettingsSection,
   Toggle,
   Select,

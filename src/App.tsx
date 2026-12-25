@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { EventsProvider } from './context/EventsContext';
 import { CalendarGrid } from './components/Calendar/CalendarGrid';
 import { EventModal } from './components/Events/EventModal';
-import { DayEventsPanel } from './components/Events/DayEventsPanel';
+import { DayDetails } from './components/Day/DayDetails';
 import { IntegratedSidebar } from './components/Sidebar';
 import { PdfExportButton } from './components/PdfExport';
 import { MobileCalendar } from './mobile/MobileCalendar';
-import { DayData, CalendarEvent, CalendarType } from './types';
+import type { CalendarEvent, CalendarType } from './types';
 
 function CalendarApp() {
   const { settings, toggleCalendar, toggleTheme } = useSettings();
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
-  const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [showDayPanel, setShowDayPanel] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -20,10 +20,10 @@ function CalendarApp() {
   );
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
 
-  const handleDaySelect = (day: DayData) => {
-    setSelectedDay(day);
+  const handleDaySelect = useCallback((date: Date) => {
+    setSelectedDate(new Date(date));
     setShowDayPanel(true);
-  };
+  }, []);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -67,7 +67,7 @@ function CalendarApp() {
                   Celestial Calendar
                 </h1>
                 <p className="text-xs text-[var(--text-muted)] hidden sm:block">
-                  Multi-Calendar System
+                  Gregorian, Hijri and Panchang together
                 </p>
               </div>
             </div>
@@ -147,17 +147,17 @@ function CalendarApp() {
         <IntegratedSidebar
           isOpen={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
-          selectedDay={selectedDay}
+          selectedDate={selectedDate}
           onAddEvent={handleAddEvent}
           onEditEvent={handleEditEvent}
         />
 
         {/* Calendar Grid - Takes remaining space */}
         <div className="flex-1 p-4 pt-6 animate-fade-in min-w-0">
-          <div className="max-w-5xl mx-auto" id="calendar-export-root">
+          <div className="max-w-6xl mx-auto" id="calendar-export-root">
             <CalendarGrid
               onDaySelect={handleDaySelect}
-              selectedDate={selectedDay?.date || null}
+              selectedDate={selectedDate}
             />
           </div>
         </div>
@@ -173,12 +173,11 @@ function CalendarApp() {
                 <div className="w-12 h-1 bg-[var(--border-accent)] rounded-full" />
               </div>
               <div className="px-5 pb-6">
-                <DayEventsPanel
-                  day={selectedDay}
+                <DayDetails
+                  date={selectedDate}
                   onAddEvent={handleAddEvent}
                   onEditEvent={handleEditEvent}
-                  onClose={() => setShowDayPanel(false)}
-                />
+                  />
               </div>
             </div>
           </div>
@@ -194,7 +193,7 @@ function CalendarApp() {
       <EventModal
         isOpen={isEventModalOpen}
         onClose={handleCloseEventModal}
-        selectedDate={selectedDay?.date || null}
+        selectedDate={selectedDate}
         editEvent={editingEvent}
       />
 
@@ -210,7 +209,7 @@ function CalendarApp() {
               mobile
               isOpen
               onToggle={() => setMobileSettingsOpen(false)}
-              selectedDay={selectedDay}
+              selectedDate={selectedDate}
               onAddEvent={() => {
                 setMobileSettingsOpen(false);
                 handleAddEvent();

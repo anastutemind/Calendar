@@ -1,4 +1,4 @@
-import { NumberSystem, FontOption, FontSize } from '../types';
+import type { NumberSystem, FontOption, LanguageOption, CalendarType } from '../types';
 
 // Font options for each language
 export const fontOptions: FontOption[] = [
@@ -26,15 +26,6 @@ export const fontOptions: FontOption[] = [
   { id: 'tiro-devanagari', name: 'Tiro Devanagari', family: '"Tiro Devanagari Hindi", serif', language: 'hindi' },
   { id: 'mukta', name: 'Mukta', family: '"Mukta", sans-serif', language: 'hindi' },
 ];
-
-// Font size mappings - increased for better grid utilization
-export const fontSizeMap: Record<FontSize, { base: string; day: string; secondary: string; header: string; weekday: string }> = {
-  small: { base: '14px', day: '1.5rem', secondary: '0.7rem', header: '1.25rem', weekday: '0.75rem' },
-  medium: { base: '16px', day: '2rem', secondary: '0.85rem', header: '1.5rem', weekday: '0.875rem' },
-  large: { base: '18px', day: '2.5rem', secondary: '1rem', header: '1.75rem', weekday: '1rem' },
-  xlarge: { base: '20px', day: '3rem', secondary: '1.15rem', header: '2rem', weekday: '1.125rem' },
-  xxlarge: { base: '22px', day: '3.5rem', secondary: '1.3rem', header: '2.25rem', weekday: '1.25rem' },
-};
 
 // Font weight mappings
 export const fontWeightMap: Record<string, number> = {
@@ -222,3 +213,12 @@ export function getLanguageForNumberSystem(system: NumberSystem): 'english' | 'a
 export function isRTLSystem(system: NumberSystem): boolean {
   return system === 'arabic' || system === 'urdu';
 }
+
+/** Month name of a calendar in the chosen language, falling back to English where there is none. */
+export function monthName(calendar: CalendarType, month: number, language: LanguageOption): string {
+  const table: Record<string, string[] | undefined> =
+    calendar === 'hijri' ? hijriMonthNames : calendar === 'panchang' ? hinduMonthNames : monthNames;
+  return (table[language] ?? table.english!)[month - 1];
+}
+
+export const numeralsOf = (language: LanguageOption): NumberSystem => (language === 'english' ? 'western' : language);

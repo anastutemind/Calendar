@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
-import { useEvents } from '../context/EventsContext';
-import { CalendarEvent, DayData } from '../types';
-import { getMonthDays, getNextMonth, getPreviousMonth, toISODateString } from '../utils/dateUtils';
-import { gregorianToHijri } from '../utils/hijriCalendar';
+import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
+import { dayNumberOf, keyDays, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
+import { weekdayNames } from '../utils/numberSystems';
+import { getMoonPhase } from '../utils/moonPhase';
+import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { CALENDAR_LABEL } from '../utils/labels';
+import { Chevron, MonthPicker } from '../components/Calendar/MonthHeader';
+import { MoonIcon } from '../components/Calendar/MoonIcon';
+import { useMonth } from '../components/Calendar/useMonth';
 import { MobileDaySheet } from './MobileDaySheet';
 import { EventModal } from '../components/Events/EventModal';
 import { PdfExportButton } from '../components/PdfExport';
 import { IntegratedSidebar } from '../components/Sidebar';
-
-const WEEKDAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 interface MobileCalendarProps {
   /** Optional hook for a parent that wants to trap the drawer state. */
@@ -17,27 +20,36 @@ interface MobileCalendarProps {
 }
 
 /**
- * Phone layout: one month grid, big day numbers, Hijri underneath, and every
- * other calendar plus events in the tap-through sheet.
- *
- * The desktop view stacks up to three calendars inside every cell, which reads
- * as a wall of tiny numbers on a 390 px screen; this surface keeps the same
- * data and puts it where a thumb can reach it.
+ * Phone layout: the leading calendar large, the others beneath it in the same order in
+ * every cell, and the full story of a day one tap away. Swipe sideways to change month.
  */
 export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
   const { settings, toggleTheme } = useSettings();
-  const { events } = useEvents();
 
-  const today = useMemo(() => new Date(), []);
-  const [view, setView] = useState({ year: today.getFullYear(), month: today.getMonth() });
-  const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpenState] = useState(false);
 
-  const setSettingsOpen = (open: boolean) => {
+  const setSettingsOpen = useCallback((open: boolean) => {
     setSettingsOpenState(open);
     onSettingsOpenChange?.(open);
+  }, [onSettingsOpenChange]);
+
+  const month = useMonth();
+  const { days, basis, first, last, go, jump, hasToday } = month;
+  const main = settings.primaryCalendar, own = settings[`${main}Settings`];
+  const others = settings.displayMode === 'single' ? [] : settings.enabledCalendars.filter((c) => c !== main);
+  const title = spanTitle({ first, last }, main, own.language, own.headerFormat, basis);
+  const [picking, setPicking] = useState(false);
+
+  // A sideways swipe turns the page; anything steeper is left to scrolling.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchEnd = (e: TouchEvent) => {
+    if (!touch.current) return;
+    const dx = e.changedTouches[0].clientX - touch.current.x, dy = e.changedTouches[0].clientY - touch.current.y;
+    touch.current = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) go(dx < 0 ? 1 : -1);
   };
 
   // The Android shell calls this on the hardware/gesture back press so the
@@ -54,8 +66,12 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
         setEditingEvent(null);
         return true;
       }
-      if (selectedDay) {
-        setSelectedDay(null);
+      if (picking) {
+        setPicking(false);
+        return true;
+      }
+      if (selectedDate) {
+        setSelectedDate(null);
         return true;
       }
       return false;
@@ -63,52 +79,12 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
     return () => {
       delete host.__closeTopLayer;
     };
-  }, [settingsOpen, eventModalOpen, selectedDay]);
-
-  const showHijri = settings.enabledCalendars.includes('hijri');
-  const showPanchang = settings.enabledCalendars.includes('panchang');
-
-  const days = useMemo(
-    () => getMonthDays(view.year, view.month, settings.firstDayOfWeek, events),
-    [view.year, view.month, settings.firstDayOfWeek, events],
-  );
-
-  const weekdayLabels = useMemo(() => {
-    const order: number[] = [];
-    for (let i = 0; i < 7; i++) order.push((settings.firstDayOfWeek + i) % 7);
-    return order.map((index) => ({ index, label: WEEKDAY_LABELS[index] }));
-  }, [settings.firstDayOfWeek]);
-
-  const hijriLabel = useMemo(() => {
-    const first = gregorianToHijri(new Date(view.year, view.month, 1), settings.hijriAdjustment);
-    const last = gregorianToHijri(
-      new Date(view.year, view.month, new Date(view.year, view.month + 1, 0).getDate()),
-      settings.hijriAdjustment,
-    );
-    if (!first || !last) return '';
-    return first.month === last.month && first.year === last.year
-      ? `${first.monthName} ${first.year}`
-      : `${first.monthName} – ${last.monthName} ${last.year}`;
-  }, [view.year, view.month, settings.hijriAdjustment]);
-
-  const isCurrentMonth =
-    view.year === today.getFullYear() && view.month === today.getMonth();
-
-  const goToMonth = (delta: number) => {
-    const next = delta > 0 ? getNextMonth(view.year, view.month) : getPreviousMonth(view.year, view.month);
-    setView({ year: next.year, month: next.month });
-  };
-
-  const goToToday = () => setView({ year: today.getFullYear(), month: today.getMonth() });
+  }, [settingsOpen, eventModalOpen, selectedDate, picking, setSettingsOpen]);
 
   const openEventModal = (event: CalendarEvent | null) => {
     setEditingEvent(event);
     setEventModalOpen(true);
   };
-
-  const monthTitle = new Date(view.year, view.month, 1).toLocaleDateString('en-US', {
-    month: 'long',
-  });
 
   return (
     <div className="h-[100dvh] flex flex-col overflow-hidden">
@@ -161,117 +137,46 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
 
         {/* Month navigator */}
         <div className="flex items-center justify-between px-2 pb-2">
-          <button
-            onClick={() => goToMonth(-1)}
-            aria-label="Previous month"
-            className="w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-elevated)]"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <button onClick={goToToday} className="text-center flex-1 min-w-0">
-            <span
-              className="block text-xl leading-tight text-[var(--text-primary)]"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {monthTitle} <span className="text-[var(--text-muted)]">{view.year}</span>
-            </span>
-            {showHijri && hijriLabel && (
-              <span className="block text-[11px] text-[var(--hijri)] truncate">{hijriLabel}</span>
-            )}
-          </button>
-
-          <button
-            onClick={() => goToMonth(1)}
-            aria-label="Next month"
-            className="w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-elevated)]"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+          <button onClick={() => go(-1)} aria-label="Previous month" className="phone-nav"><Chevron back /></button>
+          <div className="text-center flex-1 min-w-0">
+            <button onClick={() => setPicking(true)} className={`month-title phone ${own.language}`}>
+              {title.months} <span className="month-year">{title.year}</span>
+            </button>
+            <div className="flex justify-center flex-wrap gap-1.5">
+              {others.map((c) => {
+                const s = settings[`${c}Settings`], t = spanTitle({ first, last }, c, s.language, s.headerFormat, basis);
+                return (
+                  <button key={c} onClick={() => month.lead(c)} className={`calendar-tag phone ${c}`} aria-label={`Make ${CALENDAR_LABEL[c]} the main calendar`}>
+                    <span className={s.language}>{t.months} {t.year}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <button onClick={() => go(1)} aria-label="Next month" className="phone-nav"><Chevron /></button>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col px-2 pb-3 min-h-0" id="calendar-export-root">
-        {/* Weekday header */}
-        <div className="grid grid-cols-7 gap-1 px-1 pb-1">
-          {weekdayLabels.map(({ index, label }) => (
-            <div
-              key={index}
-              className="text-center text-[10px] tracking-wider py-1"
-              style={{ color: weekdayColor(index, settings.weekdayColors) }}
-            >
-              {label}
-            </div>
+      <main className="flex-1 flex flex-col px-2 pt-1 pb-3 min-h-0" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)}
+        onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={onTouchEnd}>
+        <div className="grid grid-cols-7 gap-1 pb-1">
+          {weekOrder(settings.firstDayOfWeek).map((i) => (
+            <div key={i} className="weekday-cell phone" style={{ color: weekdayColor(i, settings.weekdayColors) || undefined }}>{weekdayNames.english.short[i]}</div>
           ))}
         </div>
 
-        {/* Month grid - rows stretch so the month fills a tall phone screen */}
-        <div className="flex-1 grid grid-cols-7 gap-1 auto-rows-fr pb-2">
-          {days.map((day) => (
-            <button
-              key={toISODateString(day.date)}
-              onClick={() => setSelectedDay(day)}
-              className={`relative rounded-xl flex flex-col items-center justify-center py-1.5 border transition-colors ${
-                day.isToday
-                  ? 'border-[var(--gold-primary)] bg-[var(--bg-elevated)]'
-                  : 'border-transparent bg-[var(--bg-surface)]'
-              } ${day.isCurrentMonth ? '' : 'opacity-35'}`}
-            >
-              <span
-                className={`text-[17px] leading-none font-semibold ${
-                  day.isToday ? 'text-[var(--gold-primary)]' : 'text-[var(--text-primary)]'
-                }`}
-              >
-                {day.gregorian.day}
-              </span>
-
-              {showHijri && (
-                <span className="text-[10px] leading-tight mt-0.5 text-[var(--hijri)]">
-                  {gregorianToHijri(day.date, settings.hijriAdjustment).day}
-                </span>
-              )}
-
-              {day.events.length > 0 && (
-                <span
-                  className="absolute bottom-1 flex gap-0.5"
-                  aria-label={`${day.events.length} events`}
-                >
-                  {day.events.slice(0, 3).map((event) => (
-                    <span
-                      key={event.id}
-                      className="w-1 h-1 rounded-full"
-                      style={{ background: event.color || 'var(--gold-primary)' }}
-                    />
-                  ))}
-                </span>
-              )}
-
-              {showPanchang && day.isToday && (
-                <span className="absolute top-1 right-1 w-1 h-1 rounded-full bg-[var(--panchang)]" />
-              )}
-            </button>
-          ))}
+        <div key={first.getTime()} className={`phone-grid ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
+          {days.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={setSelectedDate} />)}
         </div>
       </main>
 
-      {!isCurrentMonth && (
-        <button
-          onClick={goToToday}
-          className="fixed bottom-6 right-4 z-50 px-4 py-3 rounded-full shadow-xl text-sm font-medium"
-          style={{ background: 'var(--gold-primary)', color: 'var(--bg-deep)' }}
-        >
-          Today
-        </button>
-      )}
+      {!hasToday && <button onClick={() => jump(new Date())} className="today-button floating">Today</button>}
+      {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
 
-      {selectedDay && (
+      {selectedDate && (
         <MobileDaySheet
-          day={selectedDay}
-          onClose={() => setSelectedDay(null)}
+          date={selectedDate}
+          onClose={() => setSelectedDate(null)}
           onAddEvent={() => openEventModal(null)}
           onEditEvent={(event) => openEventModal(event)}
         />
@@ -283,7 +188,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
           setEventModalOpen(false);
           setEditingEvent(null);
         }}
-        selectedDate={selectedDay?.date || null}
+        selectedDate={selectedDate}
         editEvent={editingEvent}
       />
 
@@ -298,7 +203,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
               mobile
               isOpen
               onToggle={() => setSettingsOpen(false)}
-              selectedDay={selectedDay}
+              selectedDate={selectedDate ?? month.today}
               onAddEvent={() => {
                 setSettingsOpen(false);
                 openEventModal(null);
@@ -315,18 +220,39 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
   );
 }
 
-/** Weekend colours come from the user's weekday settings, defaulting to the theme. */
-function weekdayColor(dayIndex: number, colors: {
-  default: string;
-  friday?: string;
-  saturday?: string;
-  sunday?: string;
-}): string {
-  if (dayIndex === 5 && colors.friday) return colors.friday;
-  if (dayIndex === 6 && colors.saturday) return colors.saturday;
-  if (dayIndex === 0 && colors.sunday) return colors.sunday;
-  return colors.default;
-}
+const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
-// Everything the mobile surface needs is already imported above; the settings
-// drawer is rendered here so the phone shell has no extra plumbing.
+/** The short forms printed panchangs use. */
+const pakshaMark = (paksha: 'shukla' | 'krishna', language: LanguageOption) =>
+  language === 'hindi' ? (paksha === 'shukla' ? 'शु' : 'कृ') : paksha === 'shukla' ? 'S' : 'K';
+
+const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect }: {
+  day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
+}) {
+  const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
+  const moon = getMoonPhase(day.date, place);
+  const notes = keyDays(day, [main, ...others], settings);
+  return (
+    <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
+      aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...notes.map((n) => n.name)].join(', ')}
+      className={`phone-day ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
+      {MAIN_PHASES.has(moon.phase) && (
+        <span className="phone-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={11} south={place.latitude < 0} /></span>
+      )}
+      <span className="phone-main" style={{ color: own.textColor || undefined }}>{dayNumberOf(day, main, own.language)}</span>
+      {main === 'panchang' && <span className="phone-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</span>}
+      {others.map((c) => {
+        const s = settings[`${c}Settings`], opens = startsMonth(day, c, settings);
+        return (
+          <span key={c} className={`phone-other ${c} ${s.language} ${opens ? 'opens' : ''}`}>
+            {dayNumberOf(day, c, s.language)}{c === 'panchang' && <small> {pakshaMark(day.panchang.tithi.paksha, s.language)}</small>}
+          </span>
+        );
+      })}
+      <span className="phone-dots">
+        {notes.map((n) => <i key={n.name} className={n.calendar} />)}
+        {day.events.slice(0, 3).map((e) => <i key={e.id} style={{ background: e.color || 'var(--gold-primary)' }} />)}
+      </span>
+    </button>
+  );
+});

@@ -1,170 +1,110 @@
-import { HijriDate, HijriAdjustment } from '../types';
+/**
+ * Hijri dates.
+ *
+ * Two ways to decide when a month begins:
+ *  - `local`: the evening the crescent can first be seen by eye from the chosen place.
+ *    This is a calculation, not an announcement, so the day adjustment stays available.
+ *  - `umalqura`: the calendar printed in Saudi Arabia.
+ */
+import type { HijriAdjustment, HijriDate, HijriRule, UserLocation } from '../types';
 import { hijriMonthNames } from './numberSystems';
+import { DEFAULT_LOCATION } from './locations';
+import { crescent, dayKey, memo, newMoon, placeKey } from './astro';
 
-/**
- * Hijri Calendar Conversion
- * Based on the Umm al-Qura calendar algorithm
- * This is an approximation; for religious purposes, local moon sighting should be consulted
- */
-
-// Julian Day Number for Islamic calendar epoch (July 16, 622 CE Julian / July 19, 622 CE Gregorian)
-const HIJRI_EPOCH = 1948439.5;
-
-/**
- * Convert Gregorian date to Julian Day Number
- */
-function gregorianToJulian(year: number, month: number, day: number): number {
-  // Month is 0-indexed for consistency with JavaScript Date
-  const m = month + 1;
-  const y = year;
-
-  const a = Math.floor((14 - m) / 12);
-  const yAdj = y + 4800 - a;
-  const mAdj = m + 12 * a - 3;
-
-  // Gregorian calendar
-  const jdn =
-    day +
-    Math.floor((153 * mAdj + 2) / 5) +
-    365 * yAdj +
-    Math.floor(yAdj / 4) -
-    Math.floor(yAdj / 100) +
-    Math.floor(yAdj / 400) -
-    32045;
-
-  return jdn;
+export interface HijriOptions {
+  adjustment?: HijriAdjustment;
+  rule?: HijriRule;
+  place?: UserLocation;
 }
 
-/**
- * Convert Julian Day Number to Hijri date
- * Using the tabular Islamic calendar (arithmetic approximation)
- */
-function julianToHijri(jd: number): { year: number; month: number; day: number } {
-  const jdn = Math.floor(jd) + 0.5;
-  const l = Math.floor(jdn - HIJRI_EPOCH) + 10632;
-  const n = Math.floor((l - 1) / 10631);
-  const lAdj = l - 10631 * n + 354;
-  const j =
-    Math.floor((10985 - lAdj) / 5316) *
-      Math.floor((50 * lAdj) / 17719) +
-    Math.floor(lAdj / 5670) *
-      Math.floor((43 * lAdj) / 15238);
-  const lFinal =
-    lAdj -
-    Math.floor((30 - j) / 15) *
-      Math.floor((17719 * j) / 50) -
-    Math.floor(j / 16) *
-      Math.floor((15238 * j) / 43) +
-    29;
-  const month = Math.floor((24 * lFinal) / 709);
-  const day = lFinal - Math.floor((709 * month) / 24);
-  const year = 30 * n + j - 30;
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/** Whole days since 1970, ignoring clocks and time zones. */
+export const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+const fromDayNumber = (n: number) => {
+  const u = new Date(n * 86_400_000);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+};
 
-  return { year, month, day };
-}
+/** Day 1 by the 30-year arithmetic calendar: never far off, so a safe place to start looking. */
+const tabularStart = (year: number, month: number) =>
+  Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) - 492148;
 
-/**
- * Convert Gregorian date to Hijri date
- * @param date - The Gregorian date to convert
- * @param adjustment - Days to add/subtract for moon sighting variations (-2 to +2)
- */
-export function gregorianToHijri(date: Date, adjustment: HijriAdjustment = 0): HijriDate {
-  // Apply adjustment for moon sighting variations
-  const adjustedDate = new Date(date);
-  adjustedDate.setDate(adjustedDate.getDate() + adjustment);
+const step = (year: number, month: number, by: number) => {
+  const i = year * 12 + (month - 1) + by;
+  return { year: Math.floor(i / 12), month: (i % 12) + 1 };
+};
 
-  const jd = gregorianToJulian(adjustedDate.getFullYear(), adjustedDate.getMonth(), adjustedDate.getDate());
-  const hijri = julianToHijri(jd);
-
-  return {
-    year: hijri.year,
-    month: hijri.month,
-    day: hijri.day,
-    monthName: hijriMonthNames.english[hijri.month - 1] || '',
-    monthNameArabic: hijriMonthNames.arabic[hijri.month - 1] || '',
-  };
-}
-
-/**
- * Convert Hijri date to Gregorian date
- */
-export function hijriToGregorian(year: number, month: number, day: number): Date {
-  // Calculate Julian Day Number from Hijri date
-  const n = Math.floor((11 * year + 3) / 30);
-  const q = Math.floor(year / 30);
-  const r = year % 30;
-  const a = Math.floor((r * 11 + 3) / 30);
-  const w = 404 * year + 10331;
-  const q1 = Math.floor((w - 7219 + a) / 1096);
-  const q2 = Math.floor(Math.floor((w - 7219 + a) / 10631));
-
-  const jd =
-    day +
-    Math.ceil(29.5001 * (month - 1)) +
-    (year - 1) * 354 +
-    Math.floor((3 + 11 * year) / 30) +
-    HIJRI_EPOCH -
-    1;
-
-  // Convert Julian Day to Gregorian
-  const z = Math.floor(jd + 0.5);
-  const alpha = Math.floor((z - 1867216.25) / 36524.25);
-  const aGr = z + 1 + alpha - Math.floor(alpha / 4);
-  const b = aGr + 1524;
-  const c = Math.floor((b - 122.1) / 365.25);
-  const d = Math.floor(365.25 * c);
-  const e = Math.floor((b - d) / 30.6001);
-
-  const dayGr = b - d - Math.floor(30.6001 * e);
-  const monthGr = e < 14 ? e - 1 : e - 13;
-  const yearGr = monthGr > 2 ? c - 4716 : c - 4715;
-
-  return new Date(yearGr, monthGr - 1, dayGr);
-}
-
-/**
- * Get days in Hijri month (alternating 30 and 29 days, with adjustment for leap years)
- */
-export function getDaysInHijriMonth(year: number, month: number): number {
-  // Months alternate between 30 and 29 days
-  // Odd months have 30 days, even months have 29 days
-  // In leap years, the 12th month (Dhul Hijjah) has 30 days
-  if (month % 2 === 1) {
-    return 30;
-  } else if (month === 12 && isHijriLeapYear(year)) {
-    return 30;
+let ummAlQura: Intl.DateTimeFormat | null | undefined;
+function printed(day: number): { year: number; month: number; day: number } | null {
+  if (ummAlQura === undefined) {
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+        timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric',
+      });
+      ummAlQura = f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+    } catch {
+      ummAlQura = null;
+    }
   }
-  return 29;
+  if (!ummAlQura) return null;
+  const p: Record<string, number> = {};
+  for (const { type, value } of ummAlQura.formatToParts(day * 86_400_000)) p[type] = parseInt(value, 10);
+  return { year: p.year, month: p.month, day: p.day };
 }
 
-/**
- * Check if a Hijri year is a leap year
- * In the 30-year cycle, years 2, 5, 7, 10, 13, 16, 18, 21, 24, 26, and 29 are leap years
- */
-export function isHijriLeapYear(year: number): boolean {
-  const leapYears = [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29];
-  return leapYears.includes(((year - 1) % 30) + 1);
+const starts = memo<number>(2000);
+
+function baseStart(year: number, month: number, rule: HijriRule, place: UserLocation): number {
+  return starts(`${year}/${month}/${rule === 'local' ? placeKey(place) : ''}`, () => {
+    const guess = tabularStart(year, month);
+    if (rule === 'umalqura') {
+      for (let d = guess - 4; d <= guess + 4; d++) {
+        const p = printed(d);
+        if (p && p.year === year && p.month === month && p.day === 1) return d;
+      }
+      return guess;
+    }
+    // The new moon this month belongs to falls about a day and a half before the guess.
+    const k = Math.round(((guess - 1.5) * 86_400_000 - newMoon(0)) / (29.530588861 * 86_400_000));
+    const conjunction = newMoon(k);
+    const first = Math.floor((conjunction + place.longitude / 15 * 3_600_000) / 86_400_000);
+    for (let d = first; d < first + 4; d++) {
+      const c = crescent(fromDayNumber(d), place);
+      if (c && (c.band === 'eye' || c.band === 'likely')) return d + 1;
+    }
+    return first + 2; // polar places where the sun does not set
+  });
 }
 
-/**
- * Get the number of days in a Hijri year
- */
-export function getDaysInHijriYear(year: number): number {
-  return isHijriLeapYear(year) ? 355 : 354;
+export function hijriToGregorian(year: number, month: number, day: number, o: HijriOptions = {}): Date {
+  return fromDayNumber(baseStart(year, month, o.rule ?? 'local', o.place ?? DEFAULT_LOCATION) + day - 1 - (o.adjustment ?? 0));
 }
 
-/**
- * Format Hijri date as string
- */
-export function formatHijriDate(hijri: HijriDate, useArabicMonth: boolean = false): string {
-  const monthName = useArabicMonth ? hijri.monthNameArabic : hijri.monthName;
-  return `${hijri.day} ${monthName} ${hijri.year}`;
+const converted = memo<HijriDate>(3000);
+
+export function gregorianToHijri(date: Date, o: HijriOptions = {}): HijriDate {
+  const rule = o.rule ?? 'local', place = o.place ?? DEFAULT_LOCATION, shift = o.adjustment ?? 0;
+  return converted(`${dayKey(date)}/${shift}/${rule}/${placeKey(place)}`, () => {
+    const n = dayNumber(date) + shift;
+    const months = Math.floor((n + 492148) / 29.530588861);
+    let at = step(1, 1, months + 1);
+    while (baseStart(at.year, at.month, rule, place) > n) at = step(at.year, at.month, -1);
+    return {
+      ...at,
+      day: n - baseStart(at.year, at.month, rule, place) + 1,
+      monthName: hijriMonthNames.english[at.month - 1],
+      monthNameArabic: hijriMonthNames.arabic[at.month - 1],
+    };
+  });
 }
 
-/**
- * Get Hijri month name
- */
-export function getHijriMonthName(month: number, language: 'english' | 'arabic' | 'urdu' = 'english'): string {
-  const names = hijriMonthNames[language] || hijriMonthNames.english;
-  return names[month - 1] || '';
+export function getDaysInHijriMonth(year: number, month: number, o: HijriOptions = {}): number {
+  const next = step(year, month, 1);
+  return dayNumber(hijriToGregorian(next.year, next.month, 1, o)) - dayNumber(hijriToGregorian(year, month, 1, o));
 }
+
+const KEY_DAYS: Record<string, string> = {
+  '1-1': 'Islamic new year', '1-10': 'Ashura', '3-12': 'Mawlid', '9-1': 'Ramadan begins',
+  '10-1': 'Eid al-Fitr', '12-9': 'Day of Arafah', '12-10': 'Eid al-Adha',
+};
+export const hijriKeyDay = (h: HijriDate): string | null => KEY_DAYS[`${h.month}-${h.day}`] ?? null;

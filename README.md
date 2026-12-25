@@ -6,16 +6,35 @@ theme. Ships as a web app and as an Android app that runs entirely offline.
 
 ## What it shows
 
-- **Three calendars at once**: Gregorian, Hijri (with moon-sighting adjustment)
-  and the Hindu Panchang (tithi, nakshatra, yoga, karana, masa, samvat).
-- **Sky data per day**: moon phase and illumination, sunrise and sunset computed
-  from the chosen location (VSOP87 / ELP2000 in `src/utils`).
-- **Events** on any day, with yearly, monthly and weekly repetition.
+- **Three calendars at once**: Gregorian, Hijri and the Hindu Panchang. Any of them
+  can lead; the others sit beneath it in the same order in every cell, and a new
+  month in any calendar is highlighted on the day it begins.
+- **How the dates line up**: each day has a 24-hour line showing that the Gregorian
+  date changes at midnight, the Hijri date at sunset and the tithi with the moon.
+- **Sky data per day**: exact moon shape, moonrise and moonset, sunrise, sunset and
+  the three twilights, for the chosen place, daylight saving included.
+- **New crescent**: whether it can be seen by eye, only with a telescope, or not at
+  all, on the evenings that decide a Hijri month.
+- **Events** on any day, repeating weekly, monthly or yearly by whichever calendar
+  they belong to, so an Eid or a Purnima moves as it should.
 - **Typography and colour control**: per-calendar number system (Western,
-  Arabic, Urdu, Hindi), font size, weight, colour, cell position, weekday
-  colours, picture headers.
+  Arabic, Urdu, Hindi), font size, weight, colour, weekday colours, picture headers.
 - **Export**: the current month as PNG or PDF, light or dark, rendered on the
   device — no server involved.
+
+## How the dates are worked out
+
+- **Positions**: VSOP87 for the sun, ELP2000 for the moon, on real instants
+  (`src/utils/astro.ts`).
+- **Hijri**: by default a month begins after the first evening the crescent can be
+  seen by eye from your place (Odeh's 2004 criterion, the same as the Jantri app).
+  Settings can switch to the printed Umm al-Qura calendar, and either can be moved by
+  up to three days. These are calculations; the local announcement decides.
+- **Panchang**: read at local sunrise with the Lahiri ayanamsa. Months take their name
+  from the sun's sign at new moon, which also finds the Adhik month. Purnimanta and
+  Amanta are both supported, and a tithi that misses every sunrise is reported.
+- **Festivals**: only those that follow directly from the lunar day. Regional rules
+  can move others, so they are left out.
 
 ## Web
 
@@ -23,6 +42,7 @@ theme. Ships as a web app and as an Android app that runs entirely offline.
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # dist/
+npm test           # calendar, sky and settings checks
 ```
 
 ## Android
@@ -44,10 +64,9 @@ the build at the SDK with `android/local.properties` (`sdk.dir=/path/to/sdk`).
 
 ### Phone layout
 
-`src/mobile/` is the phone surface: a single month grid with large day numbers,
-Hijri underneath, event dots, and a tap-through sheet carrying the Panchang, sun
-and moon detail plus that day's events. Screens 900 px and wider still get the
-original multi-calendar desktop grid.
+`src/mobile/` is the phone surface: the leading calendar large, the others beneath it,
+and a sheet with the full day. Swipe sideways to change month. Screens 900 px and
+wider get the large grid with a side panel.
 
 ### Signing
 
