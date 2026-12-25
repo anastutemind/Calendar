@@ -312,8 +312,6 @@ export function getMoonApparentLongitude(jd: number): number {
 
   // Calculate nutation in longitude
   const D = 297.85036 + 445267.111480 * t;
-  const M = 357.52772 + 35999.050340 * t;
-  const Mp = 134.96298 + 477198.867398 * t;
   const F = 93.27191 + 483202.017538 * t;
   const omega = 125.04452 - 1934.136261 * t;
 

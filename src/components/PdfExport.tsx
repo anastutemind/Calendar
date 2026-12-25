@@ -13,13 +13,9 @@ interface ExportResult {
 /** Element the calendar renders into (see App.tsx). */
 const EXPORT_TARGET_ID = 'calendar-export-root';
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function fileStem(year: number, month: number): string {
-  return `celestial-calendar-${year}-${pad(month + 1)}`;
-}
+/** The month on screen, which is not always this month. */
+const fileStem = () =>
+  `celestial-calendar-${document.querySelector<HTMLElement>('[data-export-name]')?.dataset.exportName ?? 'month'}`;
 
 /**
  * Renders the on-screen calendar to a canvas.
@@ -51,6 +47,12 @@ async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
       logging: false,
       windowWidth: target.scrollWidth,
       windowHeight: target.scrollHeight,
+      // The copy restarts every animation, so without this the days are caught fading in.
+      onclone: (copy) => {
+        const still = copy.createElement('style');
+        still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .other-word { text-overflow: clip !important; }';
+        copy.head.append(still);
+      },
     });
   } finally {
     root.setAttribute('data-theme', previousTheme);
@@ -77,9 +79,6 @@ export function PdfExportButton() {
   const [selectedFormats, setSelectedFormats] = useState<ExportFormat[]>(['png', 'pdf']);
   const [results, setResults] = useState<ExportResult[]>([]);
 
-  const now = new Date();
-  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
   const toggleFormat = (format: ExportFormat) => {
     setSelectedFormats((prev) =>
       prev.includes(format) ? prev.filter((f) => f !== format) : [...prev, format],
@@ -94,7 +93,7 @@ export function PdfExportButton() {
 
     try {
       const canvas = await renderCalendar(selectedTheme);
-      const stem = fileStem(now.getFullYear(), now.getMonth());
+      const stem = fileStem();
       const newResults: ExportResult[] = [];
 
       for (const format of selectedFormats) {
@@ -157,7 +156,7 @@ export function PdfExportButton() {
                     onClick={() => setSelectedTheme('light')}
                     className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
                       selectedTheme === 'light'
-                        ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
+                        ? 'bg-[var(--gold-primary)] text-[var(--bg-deep)]'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
                     }`}
                   >
@@ -167,7 +166,7 @@ export function PdfExportButton() {
                     onClick={() => setSelectedTheme('dark')}
                     className={`flex-1 px-4 py-2 rounded-xl text-sm transition-all ${
                       selectedTheme === 'dark'
-                        ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
+                        ? 'bg-[var(--gold-primary)] text-[var(--bg-deep)]'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
                     }`}
                   >
@@ -185,7 +184,7 @@ export function PdfExportButton() {
                       onClick={() => toggleFormat(format)}
                       className={`flex-1 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
                         selectedFormats.includes(format)
-                          ? 'bg-[var(--gold-primary)] text-[var(--bg-primary)]'
+                          ? 'bg-[var(--gold-primary)] text-[var(--bg-deep)]'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-glass)]'
                       }`}
                     >
@@ -197,7 +196,7 @@ export function PdfExportButton() {
 
               <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-sm">
                 <p className="text-[var(--text-muted)]">
-                  Exporting <span className="text-[var(--gold-primary)]">{monthLabel}</span>
+                  The month on screen: <span className="text-[var(--gold-primary)] break-all">{fileStem()}</span>
                 </p>
                 <p className="text-[var(--text-muted)] mt-1">Saved to your Downloads folder.</p>
               </div>
@@ -223,7 +222,7 @@ export function PdfExportButton() {
                 className={`w-full px-4 py-3 rounded-xl font-medium transition-all ${
                   exporting || selectedFormats.length === 0
                     ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed'
-                    : 'bg-[var(--gold-primary)] text-[var(--bg-primary)] hover:brightness-110'
+                    : 'bg-[var(--gold-primary)] text-[var(--bg-deep)] hover:brightness-110'
                 }`}
               >
                 {exporting

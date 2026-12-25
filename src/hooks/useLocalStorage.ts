@@ -1,57 +1,42 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Custom hook for persisting state in localStorage
- */
+function read<T>(key: string, fallback: T): T {
+  try {
+    const item = window.localStorage.getItem(key);
+    return item ? (JSON.parse(item) as T) : fallback;
+  } catch (error) {
+    console.warn(`Could not read "${key}":`, error);
+    return fallback;
+  }
+}
+
+/** State that survives a restart and follows changes made in other tabs. */
 export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((prev: T) => T)) => void] {
-  // Get initial value from localStorage or use provided initial value
-  const [storedValue, setStoredValue] = useState<T>(() => {
+  const [stored, setStored] = useState<T>(() => read(key, initialValue));
+  // The latest value, so several changes in one tick build on each other.
+  const latest = useRef(stored);
+  const initial = useRef(initialValue);
+
+  const setValue = useCallback((value: T | ((prev: T) => T)) => {
+    const next = value instanceof Function ? value(latest.current) : value;
+    latest.current = next;
+    setStored(next);
     try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      window.localStorage.setItem(key, JSON.stringify(next));
     } catch (error) {
-      console.warn(`Error reading localStorage key "${key}":`, error);
-      return initialValue;
+      console.warn(`Could not save "${key}":`, error);
     }
-  });
-
-  // Use ref to always have access to latest value for functional updates
-  const storedValueRef = useRef<T>(storedValue);
-  useEffect(() => {
-    storedValueRef.current = storedValue;
-  }, [storedValue]);
-
-  // Update localStorage when state changes
-  const setValue = useCallback(
-    (value: T | ((prev: T) => T)) => {
-      try {
-        // Use ref for functional updates to always get latest value
-        const valueToStore = value instanceof Function ? value(storedValueRef.current) : value;
-        storedValueRef.current = valueToStore; // Update ref immediately for chained calls
-        setStoredValue(valueToStore);
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      } catch (error) {
-        console.warn(`Error setting localStorage key "${key}":`, error);
-      }
-    },
-    [key]
-  );
-
-  // Listen for storage changes in other tabs/windows
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === key && e.newValue) {
-        try {
-          setStoredValue(JSON.parse(e.newValue));
-        } catch (error) {
-          console.warn(`Error parsing localStorage change for key "${key}":`, error);
-        }
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
   }, [key]);
 
-  return [storedValue, setValue];
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key && e.key !== null) return;
+      latest.current = read(key, initial.current);
+      setStored(latest.current);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [key]);
+
+  return [stored, setValue];
 }

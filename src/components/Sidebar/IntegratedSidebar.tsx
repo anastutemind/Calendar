@@ -1,16 +1,15 @@
 import { useState, useRef } from 'react';
-import { DayData, CalendarEvent, CalendarType, HijriAdjustment, CellPosition, MoonIconStyle, HeaderDateFormat, PanchangAdjustment } from '../../types';
-import { DayEventsContent } from './DayEventsContent';
+import type { CalendarEvent, CalendarType, HijriAdjustment, MoonIconStyle, HeaderDateFormat, PanchangAdjustment, LanguageOption } from '../../types';
+import { DayDetails } from '../Day/DayDetails';
 import { useSettings } from '../../context/SettingsContext';
 import { getFontsForLanguage } from '../../utils/numberSystems';
 import { ImageCropperModal } from '../ImageCropper';
-import { PRESET_LOCATIONS, searchLocations } from '../../utils/locations';
+import { searchLocations, formatCoordinates } from '../../utils/locations';
 import {
   SettingsSection,
   ButtonGroup,
   FormRow,
   ColorInput,
-  PositionSelector,
   Toggle,
   Select,
   AccordionProvider,
@@ -19,7 +18,7 @@ import {
 interface IntegratedSidebarProps {
   isOpen: boolean;
   onToggle: () => void;
-  selectedDay: DayData | null;
+  selectedDate: Date;
   onAddEvent: () => void;
   onEditEvent: (event: CalendarEvent) => void;
   /** Rendered inside the phone drawer instead of the fixed desktop column. */
@@ -78,57 +77,13 @@ function NumberInput({
   );
 }
 
-export function IntegratedSidebar({
-  isOpen,
-  onToggle,
-  selectedDay,
-  onAddEvent,
-  onEditEvent,
-  mobile = false,
-}: IntegratedSidebarProps) {
-  const [activeTab, setActiveTab] = useState<TabType>('settings');
-  const {
-    settings,
-    updateSettings,
-    updateCalendarSettings,
-    updateColorSettings,
-    updateHeaderTypography,
-    updateWeekdayHeader,
-    updateWeekdayColors,
-    updatePictureHeader,
-    updateLocation,
-    resetSettings,
-  } = useSettings();
+const LANGUAGES: Record<CalendarType, readonly LanguageOption[]> = {
+  gregorian: ['english', 'urdu', 'hindi'],
+  hijri: ['english', 'arabic', 'urdu'],
+  panchang: ['english', 'hindi'],
+};
 
-  const [locationSearch, setLocationSearch] = useState('');
-  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
-  const locationResults = locationSearch.length >= 2 ? searchLocations(locationSearch) : [];
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [showImageCropper, setShowImageCropper] = useState(false);
-  const [tempImageData, setTempImageData] = useState('');
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setTempImageData(reader.result as string);
-        setShowImageCropper(true);
-      };
-      reader.readAsDataURL(file);
-    }
-    e.target.value = '';
-  };
-
-  const handleCroppedImage = (croppedImage: string) => {
-    updatePictureHeader({ imageData: croppedImage, enabled: true });
-    setShowImageCropper(false);
-    setTempImageData('');
-  };
-
-  // Calendar settings component for each calendar type
-  const CalendarSettingsPanel = ({
+function CalendarSettingsPanel({
     calendarType,
     title,
     showAdjustment = false,
@@ -138,24 +93,18 @@ export function IntegratedSidebar({
     title: string;
     showAdjustment?: boolean;
     showPanchangAdjustment?: boolean;
-  }) => {
-    const calendarSettings = settings[`${calendarType}Settings` as 'gregorianSettings' | 'hijriSettings' | 'panchangSettings'];
+  }) {
+    const { settings, updateSettings, updateCalendarSettings } = useSettings();
+    const calendarSettings = settings[`${calendarType}Settings`];
     const fonts = getFontsForLanguage(calendarSettings.language);
 
     return (
       <SettingsSection title={title}>
-        <FormRow label="Position">
-          <PositionSelector
-            value={calendarSettings.position}
-            onChange={(pos) => updateCalendarSettings(calendarType, { position: pos })}
-          />
-        </FormRow>
-
         <FormRow label="Language">
           <ButtonGroup
-            options={['english', 'arabic', 'urdu', 'hindi'] as const}
+            options={LANGUAGES[calendarType]}
             value={calendarSettings.language}
-            onChange={(val) => updateCalendarSettings(calendarType, { language: val })}
+            onChange={(val) => updateCalendarSettings(calendarType, { language: val, fontFamily: '' })}
             labels={{ english: 'EN', arabic: 'AR', urdu: 'UR', hindi: 'HI' }}
             size="small"
           />
@@ -165,15 +114,17 @@ export function IntegratedSidebar({
           <Select
             value={calendarSettings.fontFamily}
             onChange={(val) => updateCalendarSettings(calendarType, { fontFamily: val })}
-            options={fonts.map(f => f.family) as readonly string[]}
-            labels={Object.fromEntries(fonts.map(f => [f.family, f.name]))}
+            options={['', ...fonts.map((f) => f.family)] as readonly string[]}
+            labels={{ '': 'Theme font', ...Object.fromEntries(fonts.map((f) => [f.family, f.name])) }}
           />
         </FormRow>
 
-        <FormRow label="Size">
+        <FormRow label="Size" hint="Used when this is the main calendar">
           <NumberInput
             value={calendarSettings.fontSize}
             onChange={(val) => updateCalendarSettings(calendarType, { fontSize: val })}
+            min={16}
+            max={64}
           />
         </FormRow>
 
@@ -190,7 +141,7 @@ export function IntegratedSidebar({
           <ColorInput
             label="Text Color"
             value={calendarSettings.textColor}
-            onChange={(val) => updateCalendarSettings(calendarType, { textColor: val || '#000000' })}
+            onChange={(val) => updateCalendarSettings(calendarType, { textColor: val || '' })}
           />
         </FormRow>
 
@@ -210,7 +161,19 @@ export function IntegratedSidebar({
         </FormRow>
 
         {showAdjustment && (
-          <FormRow label="Date Adjustment" hint="For moon sighting variations">
+          <FormRow label="Month begins" hint={settings.hijriRule === 'local' ? `When the moon can be seen by eye from ${settings.userLocation.name}` : 'By the printed Saudi calendar'}>
+            <ButtonGroup
+              options={['local', 'umalqura'] as const}
+              value={settings.hijriRule}
+              onChange={(val) => updateSettings({ hijriRule: val })}
+              labels={{ local: 'Local moon', umalqura: 'Umm al-Qura' }}
+              size="small"
+            />
+          </FormRow>
+        )}
+
+        {showAdjustment && (
+          <FormRow label="Date Adjustment" hint="If your area announced a different day">
             <div className="flex items-center gap-1.5 flex-wrap">
               {([-3, -2, -1, 0, 1, 2, 3] as HijriAdjustment[]).map((adj) => (
                 <button
@@ -254,6 +217,59 @@ export function IntegratedSidebar({
         )}
       </SettingsSection>
     );
+}
+
+export function IntegratedSidebar({
+  isOpen,
+  onToggle,
+  selectedDate,
+  onAddEvent,
+  onEditEvent,
+  mobile = false,
+}: IntegratedSidebarProps) {
+  const [activeTab, setActiveTab] = useState<TabType>(mobile ? 'settings' : 'calendar');
+  // Choosing a day in the grid brings its details forward.
+  const [shownDate, setShownDate] = useState(selectedDate);
+  if (shownDate !== selectedDate) {
+    setShownDate(selectedDate);
+    if (!mobile) setActiveTab('calendar');
+  }
+  const {
+    settings,
+    updateSettings,
+    updateHeaderTypography,
+    updateWeekdayHeader,
+    updateWeekdayColors,
+    updatePictureHeader,
+    updateLocation,
+    resetSettings,
+  } = useSettings();
+
+  const [locationSearch, setLocationSearch] = useState('');
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const locationResults = locationSearch.length >= 2 ? searchLocations(locationSearch) : [];
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showImageCropper, setShowImageCropper] = useState(false);
+  const [tempImageData, setTempImageData] = useState('');
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setTempImageData(reader.result as string);
+        setShowImageCropper(true);
+      };
+      reader.readAsDataURL(file);
+    }
+    e.target.value = '';
+  };
+
+  const handleCroppedImage = (croppedImage: string) => {
+    updatePictureHeader({ imageData: croppedImage, enabled: true });
+    setShowImageCropper(false);
+    setTempImageData('');
   };
 
   return (
@@ -264,12 +280,12 @@ export function IntegratedSidebar({
             ? 'flex flex-col w-full h-full'
             : `hidden lg:flex flex-col border-r border-[var(--border-subtle)]
           transition-all duration-300 ease-in-out h-screen sticky top-0
-          ${isOpen ? 'w-[300px] min-w-[300px]' : 'w-14 min-w-14'}`
+          ${isOpen ? 'w-[340px] min-w-[340px]' : 'w-14 min-w-14'}`
         }
         style={{
           overflow: 'hidden',
           backgroundColor: 'var(--sidebar-bg)',
-          fontFamily: 'var(--font-display)',
+          fontFamily: 'var(--font-body)',
         }}
       >
         {/* Header with Toggle */}
@@ -287,7 +303,7 @@ export function IntegratedSidebar({
                     : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]'
                 }`}
               >
-                Events
+                Day
               </button>
               <button
                 onClick={() => setActiveTab('settings')}
@@ -322,8 +338,8 @@ export function IntegratedSidebar({
           <div className="flex-1 overflow-y-auto sidebar-panel">
             {activeTab === 'calendar' ? (
               <div className="p-4">
-                <DayEventsContent
-                  day={selectedDay}
+                <DayDetails
+                  date={selectedDate}
                   onAddEvent={onAddEvent}
                   onEditEvent={onEditEvent}
                 />
@@ -339,6 +355,16 @@ export function IntegratedSidebar({
                         value={settings.layout}
                         onChange={(val) => updateSettings({ layout: val })}
                         labels={{ horizontal: 'Horizontal', vertical: 'Vertical' }}
+                        size="small"
+                      />
+                    </FormRow>
+
+                    <FormRow label="Day cells" hint={mobile ? 'Square leaves room for the chosen day below' : undefined}>
+                      <ButtonGroup
+                        options={['tall', 'square'] as const}
+                        value={settings.cellShape}
+                        onChange={(val) => updateSettings({ cellShape: val })}
+                        labels={{ tall: mobile ? 'Tall' : 'Standard', square: 'Square' }}
                         size="small"
                       />
                     </FormRow>
@@ -382,6 +408,12 @@ export function IntegratedSidebar({
                       />
                     </FormRow>
 
+                    <Toggle
+                      checked={settings.showSunTimes}
+                      onChange={(checked) => updateSettings({ showSunTimes: checked })}
+                      label="Sunrise and sunset in each day"
+                    />
+
                     <FormRow label="Moon Icon" hint="Moon phase display style">
                       <ButtonGroup
                         options={['emoji', 'realistic', 'bw'] as const}
@@ -404,7 +436,7 @@ export function IntegratedSidebar({
 
                   {/* Location Settings */}
                   <SettingsSection title="Location">
-                    <FormRow label="City" hint="For Panchang sunrise calculations">
+                    <FormRow label="City" hint="Sun, moon, Hijri and Panchang all use it">
                       <div className="relative">
                         <input
                           type="text"
@@ -447,84 +479,34 @@ export function IntegratedSidebar({
                       Current: <span className="text-[var(--text-secondary)]">{settings.userLocation.name}</span>
                       <br />
                       <span className="opacity-70">
-                        {settings.userLocation.latitude.toFixed(2)}°N, {settings.userLocation.longitude.toFixed(2)}°E
+                        {formatCoordinates(settings.userLocation.latitude, settings.userLocation.longitude)}
                       </span>
                     </div>
                   </SettingsSection>
 
                   {/* Colors Section */}
-                  <SettingsSection title="Colors">
-                    <FormRow label="Header">
-                      <div className="space-y-2">
-                        <ColorInput
-                          label="Background"
-                          value={settings.colorSettings.headerBackground}
-                          onChange={(val) => updateColorSettings({ headerBackground: val || '#1e293b' })}
-                        />
-                        <ColorInput
-                          label="Text"
-                          value={settings.colorSettings.headerText}
-                          onChange={(val) => updateColorSettings({ headerText: val || '#f8fafc' })}
-                        />
-                      </div>
-                    </FormRow>
-
-                    <FormRow label="Grid">
-                      <div className="space-y-2">
-                        <ColorInput
-                          label="Background"
-                          value={settings.colorSettings.gridBackground}
-                          onChange={(val) => updateColorSettings({ gridBackground: val || '#0f172a' })}
-                        />
-                        <ColorInput
-                          label="Border"
-                          value={settings.colorSettings.gridBorder}
-                          onChange={(val) => updateColorSettings({ gridBorder: val || '#334155' })}
-                        />
-                      </div>
-                    </FormRow>
-
-                    <FormRow label="Day Cell">
-                      <div className="space-y-2">
-                        <ColorInput
-                          label="Text"
-                          value={settings.colorSettings.dayText}
-                          onChange={(val) => updateColorSettings({ dayText: val || '#e2e8f0' })}
-                        />
-                        <ColorInput
-                          label="Today BG"
-                          value={settings.colorSettings.todayBackground}
-                          onChange={(val) => updateColorSettings({ todayBackground: val || '#d4a853' })}
-                        />
-                        <ColorInput
-                          label="Selected BG"
-                          value={settings.colorSettings.selectedBackground}
-                          onChange={(val) => updateColorSettings({ selectedBackground: val || '#1e40af' })}
-                        />
-                      </div>
-                    </FormRow>
-
+                  <SettingsSection title="Weekday Colors">
                     <FormRow label="Weekdays">
                       <div className="space-y-2">
                         <ColorInput
                           label="Default"
                           value={settings.weekdayColors.default}
-                          onChange={(val) => updateWeekdayColors({ default: val || '#94a3b8' })}
+                          onChange={(val) => updateWeekdayColors({ default: val || '' })}
                         />
                         <ColorInput
                           label="Friday"
                           value={settings.weekdayColors.friday}
-                          onChange={(val) => updateWeekdayColors({ friday: val })}
+                          onChange={(val) => updateWeekdayColors({ friday: val || '' })}
                         />
                         <ColorInput
                           label="Saturday"
                           value={settings.weekdayColors.saturday}
-                          onChange={(val) => updateWeekdayColors({ saturday: val })}
+                          onChange={(val) => updateWeekdayColors({ saturday: val || '' })}
                         />
                         <ColorInput
                           label="Sunday"
                           value={settings.weekdayColors.sunday}
-                          onChange={(val) => updateWeekdayColors({ sunday: val })}
+                          onChange={(val) => updateWeekdayColors({ sunday: val || '' })}
                         />
                       </div>
                     </FormRow>
@@ -557,6 +539,7 @@ export function IntegratedSidebar({
                         value={settings.headerTypography.fontFamily}
                         onChange={(val) => updateHeaderTypography({ fontFamily: val })}
                         options={[
+                          '',
                           '"Playfair Display", serif',
                           '"Roboto", sans-serif',
                           '"Open Sans", sans-serif',
@@ -564,6 +547,7 @@ export function IntegratedSidebar({
                           '"Montserrat", sans-serif',
                         ] as readonly string[]}
                         labels={{
+                          '': 'Theme font',
                           '"Playfair Display", serif': 'Playfair Display',
                           '"Roboto", sans-serif': 'Roboto',
                           '"Open Sans", sans-serif': 'Open Sans',

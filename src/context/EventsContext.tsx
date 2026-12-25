@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useCallback } from 'react';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { CalendarEvent } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
@@ -19,7 +19,6 @@ interface EventsContextType {
   addEvent: (event: Omit<CalendarEvent, 'id'>) => void;
   updateEvent: (id: string, updates: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
-  getEventsForDate: (dateStr: string) => CalendarEvent[];
   clearAllEvents: () => void;
 }
 
@@ -29,7 +28,7 @@ export function EventsProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useLocalStorage<CalendarEvent[]>('calendar-events', defaultEvents);
 
   const generateId = () => {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
   };
 
   const addEvent = useCallback((event: Omit<CalendarEvent, 'id'>) => {
@@ -50,58 +49,15 @@ export function EventsProvider({ children }: { children: ReactNode }) {
     setEvents((prev) => prev.filter((event) => event.id !== id));
   }, [setEvents]);
 
-  const getEventsForDate = useCallback(
-    (dateStr: string) => {
-      const targetDate = new Date(dateStr);
-
-      return events.filter((event) => {
-        const eventDate = new Date(event.date);
-
-        // Exact match
-        if (event.date === dateStr) return true;
-
-        // Yearly recurring - same month and day
-        if (event.recurring === 'yearly') {
-          return (
-            eventDate.getMonth() === targetDate.getMonth() &&
-            eventDate.getDate() === targetDate.getDate()
-          );
-        }
-
-        // Monthly recurring - same day of month
-        if (event.recurring === 'monthly') {
-          return eventDate.getDate() === targetDate.getDate();
-        }
-
-        // Weekly recurring - same day of week
-        if (event.recurring === 'weekly') {
-          return eventDate.getDay() === targetDate.getDay();
-        }
-
-        return false;
-      });
-    },
-    [events]
-  );
-
   const clearAllEvents = useCallback(() => {
     setEvents([]);
   }, [setEvents]);
 
-  return (
-    <EventsContext.Provider
-      value={{
-        events,
-        addEvent,
-        updateEvent,
-        deleteEvent,
-        getEventsForDate,
-        clearAllEvents,
-      }}
-    >
-      {children}
-    </EventsContext.Provider>
+  const value = useMemo(
+    () => ({ events, addEvent, updateEvent, deleteEvent, clearAllEvents }),
+    [events, addEvent, updateEvent, deleteEvent, clearAllEvents],
   );
+  return <EventsContext.Provider value={value}>{children}</EventsContext.Provider>;
 }
 
 export function useEvents() {

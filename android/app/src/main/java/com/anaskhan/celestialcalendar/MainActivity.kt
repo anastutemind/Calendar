@@ -19,7 +19,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
 import java.io.File
 import java.io.ByteArrayInputStream
 
@@ -34,32 +36,41 @@ import java.io.ByteArrayInputStream
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private lateinit var frame: FrameLayout
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         webView = WebView(this).apply {
-            setBackgroundColor(0xFF080C14.toInt())
+            setBackgroundColor(DARK)
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
 
-        // targetSdk 35+ draws edge to edge; keep content clear of the bars.
-        // The listener sits on the decor view because the content insets are
-        // resolved there before they reach a plain WebView child.
-        window.decorView.setOnApplyWindowInsetsListener { _, insets ->
-            @Suppress("DEPRECATION")
-            val top = insets.systemWindowInsetTop
-            @Suppress("DEPRECATION")
-            val bottom = insets.systemWindowInsetBottom
-            webView.setPadding(0, top, 0, bottom)
-            insets
+        // targetSdk 35+ draws edge to edge. The page is kept clear of the bars and the
+        // keyboard by padding a frame around it: padding a WebView itself does not move
+        // the page inside.
+        frame = FrameLayout(this).apply {
+            setBackgroundColor(DARK)
+            addView(webView)
+            setOnApplyWindowInsetsListener { view, insets ->
+                @Suppress("DEPRECATION")
+                view.setPadding(
+                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
+                )
+                insets
+            }
         }
+        setContentView(frame)
 
-        setContentView(webView)
+        // Android 16 no longer calls onBackPressed for apps that target it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::goBack)
+        }
 
         with(webView.settings) {
             javaScriptEnabled = true
@@ -194,15 +205,12 @@ class MainActivity : Activity() {
         webView.onResume()
     }
 
-    @Deprecated("Android 13+ routes back through onBackPressedDispatcher on newer shells")
-    override fun onBackPressed() {
-        // Let the web UI close its own sheet/drawer/modal before the app exits.
-        webView.evaluateJavascript(BACK_SCRIPT) { result ->
-            if (result?.trim() != "true") {
-                @Suppress("DEPRECATION")
-                super.onBackPressed()
-            }
-        }
+    @Deprecated("Only called before Android 13")
+    override fun onBackPressed() = goBack()
+
+    /** Lets the page close its own sheet, drawer or dialog before the app exits. */
+    private fun goBack() {
+        webView.evaluateJavascript(BACK_SCRIPT) { closed -> if (closed != "true") finish() }
     }
 
     override fun onDestroy() {
@@ -212,6 +220,16 @@ class MainActivity : Activity() {
 
     /** Writes exported PNG/PDF files into the device's Downloads collection. */
     inner class AndroidBridge {
+        /** Keeps the bars in step with the page's light or dark theme. */
+        @JavascriptInterface
+        fun setTheme(light: Boolean) = runOnUiThread {
+            frame.setBackgroundColor(if (light) LIGHT else DARK)
+            val icons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+        }
+
         @JavascriptInterface
         fun saveFile(name: String, mimeType: String, base64: String): String {
             return try {
@@ -248,10 +266,12 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val DARK = 0xFF080C14.toInt()
+        private const val LIGHT = 0xFFF7F3E8.toInt()
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711
         private const val BACK_SCRIPT =
-            "(function(){try{return String(!!(window.__closeTopLayer && window.__closeTopLayer()))}catch(e){return 'false'}})()"
+            "(function(){try{return !!(window.__closeTopLayer && window.__closeTopLayer())}catch(e){return false}})()"
     }
 }
