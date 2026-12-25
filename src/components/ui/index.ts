@@ -1,11 +1,2 @@
-export {
-  Card,
-  ButtonGroup,
-  FormRow,
-  ColorInput,
-  SettingsSection,
-  Toggle,
-  Select,
-  CheckboxGroup,
-  AccordionProvider,
-} from './FormComponents';
+export { ButtonGroup, ColorInput, FormRow, NumberInput, Select, Toggle } from './FormComponents';
+export { Icon, type IconName } from './Icon';

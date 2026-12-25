@@ -19,7 +19,7 @@ export function useToday(): Date {
 
 /** The month on screen, for whichever calendar leads. Shared by the large and phone layouts. */
 export function useMonth() {
-  const { settings, updateSettings } = useSettings();
+  const { settings, setMain } = useSettings();
   const { events } = useEvents();
   const today = useToday();
   const [anchor, setAnchor] = useState(today);
@@ -46,8 +46,8 @@ export function useMonth() {
   const lead = useCallback((calendar: CalendarType) => {
     // Turning the page over to another calendar should not lose today.
     if (hasToday) setAnchor(new Date());
-    updateSettings({ primaryCalendar: calendar });
-  }, [hasToday, updateSettings]);
+    setMain(calendar);
+  }, [hasToday, setMain]);
 
   return { ...grid, basis, today, hasToday, direction, go, jump, lead, anchor };
 }

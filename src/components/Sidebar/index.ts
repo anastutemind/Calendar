@@ -1,1 +1,0 @@
-export { IntegratedSidebar } from './IntegratedSidebar';
