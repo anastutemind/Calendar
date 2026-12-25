@@ -1,49 +1,17 @@
 import { useState } from 'react';
 import type { CalendarType, Settings } from '../../types';
 import type { Basis, MonthSpan } from '../../utils/monthView';
-import { findMonth, hijriOf, panchangOf, spanTitle, yearOf } from '../../utils/monthView';
+import { spanTitle } from '../../utils/monthView';
 import { CALENDAR_LABEL } from '../../utils/labels';
 import { Icon } from '../ui';
-import { fontWeightMap, monthName } from '../../utils/numberSystems';
+import { MonthPicker } from './MonthPicker';
+import { fontWeightMap } from '../../utils/numberSystems';
 
-export function Chevron({ back = false }: { back?: boolean }) {
+function Chevron({ back = false }: { back?: boolean }) {
   return (
     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
       <path strokeLinecap="round" strokeLinejoin="round" d={back ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'} />
     </svg>
-  );
-}
-
-/** Jump to any month and year of the leading calendar. */
-export function MonthPicker({ settings, basis, span, onPick, onClose }: {
-  settings: Settings; basis: Basis; span: MonthSpan; onPick: (d: Date) => void; onClose: () => void;
-}) {
-  const main = settings.primaryCalendar, language = settings[`${main}Settings`].language;
-  const shown = yearOf(span.last, main, basis);
-  const [year, setYear] = useState(shown);
-  const now = main === 'gregorian' ? span.first.getMonth() + 1 : main === 'hijri' ? hijriOf(span.first, basis).month : panchangOf(span.last, basis).masa.month;
-  return (
-    <div className="modal-overlay" onClick={onClose} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="month-picker" role="dialog" aria-label="Choose a month" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <button className="nav-button" onClick={() => setYear(year - 1)} aria-label="Previous year"><Chevron back /></button>
-          <label className="text-center">
-            <span className="block text-xs text-[var(--text-muted)]">{main === 'panchang' ? 'Vikram Samvat' : `${CALENDAR_LABEL[main]} year`}</span>
-            <input autoFocus type="number" value={year} aria-label="Year" onChange={(e) => setYear(Number(e.target.value))} className="year-input" />
-          </label>
-          <button className="nav-button" onClick={() => setYear(year + 1)} aria-label="Next year"><Chevron /></button>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-            <button key={m} disabled={year < 1 || year > 9999}
-              className={`month-choice ${language} ${m === now && year === shown ? 'on' : ''}`}
-              onClick={() => { onPick(findMonth(main, year, m, basis)); onClose(); }}>
-              {monthName(main, m, language)}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 

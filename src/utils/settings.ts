@@ -14,8 +14,7 @@ export const defaultSettings: Settings = {
   showSunTimes: true,
   weekdayColors: { default: '', friday: '', saturday: '', sunday: '' },
   weekdayColorMode: 'text',
-  weekdayColorTarget: 'header',
-  weekdayHeader: { fontSize: 12, fontWeight: 'semibold', format: 'short-cap', colorMode: 'text', colorTarget: 'column' },
+  weekdayHeader: { fontSize: 12, fontWeight: 'semibold', format: 'short-cap' },
   headerTypography: { fontSize: 32, fontWeight: 'normal' },
   pictureHeader: {
     enabled: false, imageData: '', height: 'medium', fit: 'cover', position: 'center', borderRadius: 'medium',
@@ -30,7 +29,16 @@ export const defaultSettings: Settings = {
   panchangAdjustment: 0,
   moonIconStyle: 'realistic',
   userLocation: DEFAULT_LOCATION,
+  englishOnly: false,
+  glance: 'day',
 };
+
+/** The settings as the screens use them: one switch puts every calendar in English. */
+export function inEffect(s: Settings): Settings {
+  if (!s.englishOnly) return s;
+  const english = (c: CalendarSettings): CalendarSettings => ({ ...c, language: 'english' });
+  return { ...s, gregorianSettings: english(s.gregorianSettings), hijriSettings: english(s.hijriSettings), panchangSettings: english(s.panchangSettings) };
+}
 
 export const ALL_CALENDARS: CalendarType[] = ['gregorian', 'hijri', 'panchang'];
 

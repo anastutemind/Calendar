@@ -4,6 +4,7 @@ import { useEvents } from '../../context/EventsContext';
 import { useSettings } from '../../context/SettingsContext';
 import { toISODateString } from '../../utils/monthView';
 import { ImageCropperModal } from '../ImageCropper';
+import { Toggle } from '../ui';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -33,6 +34,8 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(editEvent?.title ?? '');
+  const [date, setDate] = useState(editEvent?.date ?? toISODateString(selectedDate ?? new Date()));
+  const [holiday, setHoliday] = useState(editEvent?.holiday ?? false);
   const [emoji, setEmoji] = useState(editEvent?.emoji);
   const [imageUrl, setImageUrl] = useState(editEvent?.imageUrl);
   const [color, setColor] = useState(editEvent?.color || '#d4a853');
@@ -46,12 +49,12 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
-    if (!title.trim() || !selectedDate) return;
+    if (!title.trim() || !date) return;
 
     const eventData = {
       title: title.trim(),
-      // Editing a repeat must not move the day it first happened.
-      date: editEvent?.date ?? toISODateString(selectedDate),
+      date,
+      holiday: holiday || undefined,
       emoji,
       imageUrl,
       color,
@@ -142,15 +145,10 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          {/* Date Display */}
-          <div className="text-sm text-[var(--text-secondary)] bg-[var(--bg-elevated)] p-2 rounded">
-            Date: {selectedDate?.toLocaleDateString('en-US', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </div>
+          <label className="block">
+            <span className="block text-sm font-medium text-[var(--text-secondary)] mb-1">{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'Date'}</span>
+            <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </label>
 
           {/* Title */}
           <div>
@@ -166,6 +164,8 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
               required
             />
           </div>
+
+          <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
 
           {/* Emoji & Image */}
           <div>
@@ -297,7 +297,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
           </div>
 
           {/* Calendar Type */}
-          <div>
+          {recurring !== 'none' && <div>
             <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
               Repeats by
             </label>
@@ -310,7 +310,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
               <option value="hijri">Hijri (Islamic)</option>
               <option value="panchang">Panchang (Hindu)</option>
             </select>
-          </div>
+          </div>}
 
           {/* Description */}
           <div>

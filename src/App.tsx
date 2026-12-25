@@ -44,7 +44,7 @@ function CalendarApp() {
         {panel && (
           <aside className="side-panel no-print" aria-label={PANELS[panel]}>
             {panel === 'day' && <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />}
-            {panel === 'events' && <EventsView today={today} onDay={showDay} onAdd={() => setEvent('new')} onEdit={setEvent} />}
+            {panel === 'events' && <EventsView today={today} onDay={showDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPanel('settings'); setPage('holidays'); }} />}
             {panel === 'settings' && <SettingsView page={page} onPage={setPage} />}
           </aside>
         )}

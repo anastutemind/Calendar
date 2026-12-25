@@ -1,6 +1,6 @@
 import type { IconName } from '../ui';
 
-export type SettingsPage = 'calendars' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'week' | 'title' | 'picture' | 'place' | 'save';
+export type SettingsPage = 'calendars' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'week' | 'title' | 'picture' | 'place' | 'holidays' | 'save';
 
 export const PAGES: Record<SettingsPage, { title: string; icon: IconName }> = {
   calendars: { title: 'Calendars to show', icon: 'calendars' },
@@ -12,5 +12,6 @@ export const PAGES: Record<SettingsPage, { title: string; icon: IconName }> = {
   title: { title: 'Month title', icon: 'title' },
   picture: { title: 'Picture above the month', icon: 'picture' },
   place: { title: 'Location', icon: 'place' },
+  holidays: { title: 'My holidays', icon: 'events' },
   save: { title: 'Save as picture or PDF', icon: 'save' },
 };

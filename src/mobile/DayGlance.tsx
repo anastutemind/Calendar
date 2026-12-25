@@ -2,26 +2,28 @@ import { useMemo } from 'react';
 import type { CalendarEvent, CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
-import { clock, sunDay } from '../utils/astro';
+import { clock, moonRiseSet, sunDay } from '../utils/astro';
 import { getMoonPhase, phaseAt } from '../utils/moonPhase';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays, toISODateString } from '../utils/monthView';
 import { DayTimeline } from '../components/Day/DayTimeline';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
+import { Trackers } from '../components/Trackers';
+import { ButtonGroup } from '../components/ui';
 
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The space under a square grid: the chosen day at a glance, then what else the month holds. */
-export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit }: {
-  date: Date; days: DayData[]; calendars: CalendarType[];
+export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd, onEdit }: {
+  today: Date; date: Date; days: DayData[]; calendars: CalendarType[];
   onOpen: () => void; onPick: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void;
 }) {
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const { events } = useEvents();
   const place = settings.userLocation;
   const day = useMemo(() => describeDay(date, events, settings), [date, events, settings]);
-  const { sun, moon } = useMemo(() => {
+  const { sun, moon, moonTimes } = useMemo(() => {
     const sun = sunDay(date, place);
-    return { sun, moon: phaseAt(sun.sunset ?? sun.start + 18 * 3_600_000) };
+    return { sun, moonTimes: moonRiseSet(sun.start, place), moon: phaseAt(sun.sunset ?? sun.start + 18 * 3_600_000) };
   }, [date, place]);
   const { hijri, panchang } = day;
   const sighting = calendars.includes('hijri') ? crescentTonight(day, settings) : null;
@@ -29,15 +31,17 @@ export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit
   const ahead = useMemo(() => days
     .filter((d) => d.isCurrentMonth && toISODateString(d.date) !== toISODateString(date))
     .flatMap((d) => [
-      ...keyDays(d, calendars, settings).map((n) => ({ date: d.date, name: n.name, mark: n.calendar as string, color: undefined as string | undefined })),
+      ...keyDays(d, [settings.primaryCalendar], settings).map((n) => ({ date: d.date, name: n.name, mark: n.calendar as string, color: undefined as string | undefined })),
       ...d.events.map((e) => ({ date: d.date, name: e.title, mark: 'event', color: e.color || 'var(--gold-primary)' })),
-    ]), [days, date, calendars, settings]);
+    ]), [days, date, settings]);
 
   const phases = useMemo(() => days.filter((d) => d.isCurrentMonth)
     .map((d) => ({ date: d.date, moon: getMoonPhase(d.date, place) })).filter((p) => MAIN_PHASES.has(p.moon.phase)), [days, place]);
 
   return (
     <section className="glance" aria-label="Chosen day">
+      <ButtonGroup options={['day', 'trackers'] as const} value={settings.glance} onChange={(glance) => updateSettings({ glance })} labels={{ day: 'Day', trackers: 'My trackers' }} />
+      {settings.glance === 'trackers' ? <Trackers today={today} /> : (<>
       <button className="glance-day" onClick={onOpen}>
         <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={44} south={place.latitude < 0} />
         <span className="min-w-0 flex-1">
@@ -46,6 +50,7 @@ export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit
           {calendars.includes('panchang') && (
             <span className="also panchang">{panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}</span>
           )}
+          <small>{moon.name}, {moon.illumination}% lit</small>
         </span>
         <span className="glance-more">Full day ›</span>
       </button>
@@ -53,16 +58,17 @@ export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit
       <div className="glance-facts">
         <span><small>Sunrise</small>{clock(sun.sunrise, place)}</span>
         <span><small>Sunset</small>{clock(sun.sunset, place)}</span>
-        <span><small>{moon.name}</small>{moon.illumination}% lit</span>
+        <span><small>Moonrise</small>{clock(moonTimes.rise, place)}</span>
+        <span><small>Moonset</small>{clock(moonTimes.set, place)}</span>
       </div>
 
       {sighting && <p className={`sighting ${sighting.band}`}>{CRESCENT_TEXT[sighting.band].long}</p>}
       <div className="glance-list">
         {notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}
         {day.events.map((e) => (
-          <button key={e.id} onClick={() => onEdit(e)} className="glance-event" style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>{e.emoji} {e.title}</button>
+          <button key={e.id} onClick={() => onEdit(e)} className={`glance-event ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>{e.emoji} {e.title}</button>
         ))}
-        <button onClick={onAdd} className="add-event">+ Add event</button>
+        <button onClick={onAdd} className="add-event big">+ Add event on {date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</button>
       </div>
 
       <div className="glance-moons">
@@ -89,6 +95,7 @@ export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit
       )}
 
       {calendars.length > 1 && <div className="glance-line"><DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} /></div>}
+      </>)}
     </section>
   );
 }

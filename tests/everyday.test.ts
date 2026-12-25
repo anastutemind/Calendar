@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { searchLocations, typedCoordinates, DEFAULT_LOCATION } from '../src/utils/locations';
+import { readHolidays } from '../src/utils/holidays';
+import { readTracker, span } from '../src/utils/trackers';
+import { defaultSettings, inEffect, readSettings } from '../src/utils/settings';
+import { occasions } from '../src/utils/upcoming';
+import { describeDay } from '../src/utils/monthView';
+import type { CalendarEvent, Tracker } from '../src/types';
+
+const first = (q: string) => searchLocations(q)[0];
+
+test('towns and cities are found by any usual spelling', () => {
+  for (const [typed, name] of [['bhopal', 'Bhopal'], ['BANGALORE', 'Bangalore'], ['panjim', 'Panaji'], ['mapusa', 'Mapusa'], ['margao', 'Margao'], ['london', 'London'], ['sao paulo', 'Sao Paulo'], ['jeddah', 'Jeddah'], ['new del', 'New Delhi']]) {
+    assert.equal(first(typed)?.name, name, typed);
+  }
+  assert.ok(searchLocations('goa').some((p) => p.country.startsWith('Goa')));
+  assert.equal(searchLocations('zzzz').length, 0);
+  assert.equal(DEFAULT_LOCATION.name, 'New Delhi');
+});
+
+test('every place has a usable position and clock', () => {
+  for (const q of ['a', 'b', 'k', 'm', 's', 't']) for (const p of searchLocations(q, 400)) {
+    assert.ok(Math.abs(p.latitude) <= 90 && Math.abs(p.longitude) <= 180, p.name);
+    assert.ok(Number.isFinite(p.timezoneOffset) && Math.abs(p.timezoneOffset) <= 14, `${p.name} ${p.timezoneOffset}`);
+    // A clock is within a few hours of the sun, except beside the date line.
+    assert.ok(Math.abs(p.longitude / 15 - p.timezoneOffset) < 4 || Math.abs(p.longitude) > 150, `${p.name} ${p.longitude} ${p.timezoneOffset}`);
+  }
+  assert.deepEqual([typedCoordinates('15.49, 73.83')?.latitude, typedCoordinates('95, 10'), typedCoordinates('goa')], [15.49, null, null]);
+});
+
+test('a pasted holiday list is read however the dates are written', () => {
+  const { found, missed } = readHolidays('26/01/2027 Republic Day\n1. 19 Dec Goa Liberation Day\n2027-08-15\tIndependence Day\nMarch 22, 2027 (Monday) - Holi\n25-12-27 Christmas\nId-ul-Fitr 10 March\n31 Feb Nothing\nnotes', 2027);
+  assert.deepEqual(found.map((h) => `${h.date} ${h.title}`), ['2027-01-26 Republic Day', '2027-12-19 Goa Liberation Day', '2027-08-15 Independence Day', '2027-03-22 Holi', '2027-12-25 Christmas', '2027-03-10 Id-ul-Fitr']);
+  assert.deepEqual(missed, ['31 Feb Nothing', 'notes']);
+});
+
+test('trackers count up and down', () => {
+  const t = (o: Partial<Tracker>): Tracker => ({ id: '1', title: 'x', date: '1990-03-31', kind: 'up', yearly: false, ...o }), today = new Date(2026, 11, 26);
+  assert.deepEqual(span(new Date(1990, 2, 31), today), { years: 36, months: 8, days: 26 });
+  assert.equal(readTracker(t({}), today).line, '36 years, 8 months, 26 days');
+  assert.equal(readTracker(t({ date: '2026-12-26' }), today).line, '0 days');
+  assert.deepEqual([readTracker(t({ kind: 'down', date: '2027-01-01' }), today).value, readTracker(t({ kind: 'down', date: '2026-12-26' }), today).value], ['6', 'Today']);
+  assert.equal(readTracker(t({ kind: 'down', yearly: true, date: '2020-12-25' }), today).value, '364');
+  assert.equal(readTracker(t({ kind: 'down', date: '2026-12-20' }), today).unit, 'days ago');
+  assert.equal(readTracker(t({ date: '2024-02-29' }), new Date(2025, 1, 28)).line, '1 year');
+});
+
+test('one switch puts every calendar in English and gives the choice back', () => {
+  const s = readSettings({ ...defaultSettings, englishOnly: true, hijriSettings: { ...defaultSettings.hijriSettings, language: 'urdu' } });
+  assert.equal(s.hijriSettings.language, 'urdu');
+  assert.equal(inEffect(s).hijriSettings.language, 'english');
+  assert.equal(inEffect({ ...s, englishOnly: false }).hijriSettings.language, 'urdu');
+  assert.equal(defaultSettings.englishOnly, false);
+});
+
+test('an own holiday is on its day, and smaller days are in the events list', () => {
+  const e: CalendarEvent = { id: '1', title: 'Goa Liberation Day', date: '2026-12-19', recurring: 'yearly', calendarType: 'gregorian', holiday: true };
+  assert.ok(describeDay(new Date(2027, 11, 19), [e], defaultSettings).events[0].holiday);
+  const names = occasions(new Date(2027, 4, 1), new Date(2027, 5, 1), [e], defaultSettings).map((o) => o.name);
+  assert.ok(names.includes("Mother's Day"));
+});

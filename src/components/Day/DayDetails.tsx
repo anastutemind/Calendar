@@ -46,10 +46,10 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
         <div className="min-w-0 flex-1">
           <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
           <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
-          {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span></div>}
+          {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} {!settings.englishOnly && <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span>}</div>}
           {calendars.includes('panchang') && (
             <div className="also panchang">
-              {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} <span className="hindi">{panchang.masa.nameHindi}</span>
+              {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} {!settings.englishOnly && <span className="hindi">{panchang.masa.nameHindi}</span>}
             </div>
           )}
           {notes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}</div>}
@@ -66,15 +66,25 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
           <button onClick={onAddEvent} className="add-event">+ Add</button>
         </div>
         {day.events.length === 0 ? <p className="quiet">Nothing planned</p> : day.events.map((e) => (
-          <button key={e.id} onClick={() => onEditEvent(e)} className="event-row" style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
+          <button key={e.id} onClick={() => onEditEvent(e)} className={`event-row ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
             {e.emoji && <span className="text-lg">{e.emoji}</span>}
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />}
             <span className="min-w-0 flex-1">
               <span className="block truncate">{e.title}</span>
-              {(e.recurring !== 'none' || e.description) && <small className="block truncate">{[e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(' · ')}</small>}
+              {(e.holiday || e.recurring !== 'none' || e.description) && <small className="block truncate">{[e.holiday && 'Holiday', e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(' · ')}</small>}
             </span>
           </button>
         ))}
+      </section>
+
+      <section className="details-card">
+        <h4>Rise and set</h4>
+        <div className="tiles mt-2">
+          <span><small>Sunrise</small>{time(sun.sunrise)}</span>
+          <span><small>Sunset</small>{time(sun.sunset)}</span>
+          <span><small>Moonrise</small>{time(sky.rise.rise)}</span>
+          <span><small>Moonset</small>{time(sky.rise.set)}</span>
+        </div>
       </section>
 
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}
@@ -89,8 +99,6 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
           </div>
         )}
         <div className="tiles">
-          <span><small>Moonrise</small>{time(sky.rise.rise)}</span>
-          <span><small>Moonset</small>{time(sky.rise.set)}</span>
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>
         </div>

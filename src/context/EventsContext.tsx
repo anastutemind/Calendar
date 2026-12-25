@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
-import { CalendarEvent } from '../types';
+import type { CalendarEvent, Tracker } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 // Sample default events
@@ -14,12 +14,17 @@ const defaultEvents: CalendarEvent[] = [
   },
 ];
 
+const generateId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+
 interface EventsContextType {
   events: CalendarEvent[];
   addEvent: (event: Omit<CalendarEvent, 'id'>) => void;
   updateEvent: (id: string, updates: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
-  clearAllEvents: () => void;
+  addEvents: (events: Omit<CalendarEvent, 'id'>[]) => void;
+  trackers: Tracker[];
+  saveTracker: (tracker: Omit<Tracker, 'id'> & { id?: string }) => void;
+  deleteTracker: (id: string) => void;
 }
 
 const EventsContext = createContext<EventsContextType | undefined>(undefined);
@@ -27,9 +32,7 @@ const EventsContext = createContext<EventsContextType | undefined>(undefined);
 export function EventsProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useLocalStorage<CalendarEvent[]>('calendar-events', defaultEvents);
 
-  const generateId = () => {
-    return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-  };
+  const [trackers, setTrackers] = useLocalStorage<Tracker[]>('calendar-trackers', []);
 
   const addEvent = useCallback((event: Omit<CalendarEvent, 'id'>) => {
     const newEvent: CalendarEvent = {
@@ -49,13 +52,18 @@ export function EventsProvider({ children }: { children: ReactNode }) {
     setEvents((prev) => prev.filter((event) => event.id !== id));
   }, [setEvents]);
 
-  const clearAllEvents = useCallback(() => {
-    setEvents([]);
+  const addEvents = useCallback((list: Omit<CalendarEvent, 'id'>[]) => {
+    setEvents((prev) => [...prev, ...list.map((e) => ({ ...e, id: generateId() }))]);
   }, [setEvents]);
 
+  const saveTracker = useCallback((t: Omit<Tracker, 'id'> & { id?: string }) => {
+    setTrackers((prev) => (t.id ? prev.map((x) => (x.id === t.id ? { ...t, id: x.id } : x)) : [...prev, { ...t, id: generateId() }]));
+  }, [setTrackers]);
+  const deleteTracker = useCallback((id: string) => setTrackers((prev) => prev.filter((t) => t.id !== id)), [setTrackers]);
+
   const value = useMemo(
-    () => ({ events, addEvent, updateEvent, deleteEvent, clearAllEvents }),
-    [events, addEvent, updateEvent, deleteEvent, clearAllEvents],
+    () => ({ events, addEvent, addEvents, updateEvent, deleteEvent, trackers, saveTracker, deleteTracker }),
+    [events, addEvent, addEvents, updateEvent, deleteEvent, trackers, saveTracker, deleteTracker],
   );
   return <EventsContext.Provider value={value}>{children}</EventsContext.Provider>;
 }

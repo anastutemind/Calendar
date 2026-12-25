@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import type { CalendarEvent } from '../../types';
+import type { CalendarEvent, Settings } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
-import { dayNumber } from '../../utils/hijriCalendar';
-import { hijriOf, panchangOf, parseISODateString, toISODateString } from '../../utils/monthView';
+import { addDays, dayNumber } from '../../utils/hijriCalendar';
+import { hijriOf, monthAround, panchangOf, parseISODateString, spanTitle, toISODateString, type MonthSpan } from '../../utils/monthView';
+import { convertNumber, numeralsOf } from '../../utils/numberSystems';
+import { CALENDAR_LABEL } from '../../utils/labels';
+import { Trackers } from '../Trackers';
 import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
 const MONTHS = 12;
@@ -11,11 +14,19 @@ const REPEATS = { none: 'Once', weekly: 'Every week', monthly: 'Every month', ye
 const LABEL: Record<Family, string> = { yours: 'Yours', hijri: 'Islamic', panchang: 'Hindu', gregorian: 'General', sky: 'Moon and sky' };
 const colorOf = (o: Occasion) => o.color || (o.family === 'yours' ? 'var(--gold-primary)' : `var(--${o.family})`);
 
-/** The year ahead, month by month: the big days in full, the ones that come round every month in small. */
-export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void }) {
+interface EventsProps { today: Date; onDay: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onHolidays: () => void }
+
+/** Twelve months of the main calendar: the big days in full, the ones that come round every month in small. */
+export function EventsView(props: EventsProps) {
+  const { settings } = useSettings();
+  return <EventsList key={settings.primaryCalendar} {...props} />;
+}
+
+function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
   const { settings } = useSettings();
   const { events } = useEvents();
-  const [family, setFamily] = useState<Family | 'all'>('all');
+  const main = settings.primaryCalendar, { language } = settings[`${main}Settings`];
+  const [family, setFamily] = useState<Family | 'all' | 'main'>('main');
   // The first months appear at once; the rest of the year is worked out just after.
   const [ready, setReady] = useState(2);
   useEffect(() => {
@@ -23,35 +34,49 @@ export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay
     const t = setTimeout(() => setReady(ready + 1), 30);
     return () => clearTimeout(t);
   }, [ready]);
-  const monthOf = useCallback((i: number) => {
-    const from = i === 0 ? today : new Date(today.getFullYear(), today.getMonth() + i, 1);
-    return occasions(from, new Date(today.getFullYear(), today.getMonth() + i + 1, 1), events, settings);
-  }, [today, events, settings]);
+  const spans = useMemo(() => {
+    const out: MonthSpan[] = [monthAround(today, main, settings)];
+    while (out.length < MONTHS) out.push(monthAround(addDays(out[out.length - 1].last, 1), main, settings));
+    return out;
+  }, [today, main, settings]);
+  const monthOf = useCallback((i: number) => occasions(spans[i].first, addDays(spans[i].last, 1), events, settings), [spans, events, settings]);
 
-  const away = (d: Date) => { const n = dayNumber(d) - dayNumber(today); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`; };
+  const away = (d: Date) => {
+    const n = dayNumber(d) - dayNumber(today);
+    if (n < 0) return n === -1 ? 'Yesterday' : `${-n} days ago`;
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
+  };
+  const digits = (n: number) => convertNumber(n, numeralsOf(language));
+  /** The main calendar's own number large, with the everyday date under it. */
+  const block = (d: Date) => (main === 'gregorian'
+    ? <><b className={language}>{digits(d.getDate())}</b>{d.toLocaleDateString('en-US', { weekday: 'short' })}</>
+    : <><b className={language}>{digits(main === 'hijri' ? hijriOf(d, settings).day : panchangOf(d, settings).tithi.number)}</b>{d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</>);
   const other = (o: Occasion) => {
+    if (o.family === main) return main === 'gregorian' ? null : o.date.toLocaleDateString('en-US', { weekday: 'long' });
     if (o.family === 'hijri') { const h = hijriOf(o.date, settings); return `${h.day} ${h.monthName} ${h.year}`; }
     if (o.family !== 'panchang') return null;
     const p = panchangOf(o.date, settings);
     return `${p.masa.name} ${p.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} ${p.tithi.name}`;
   };
-  const families: Family[] = ['yours', ...(['hijri', 'panchang'] as const).filter((c) => settings.enabledCalendars.includes(c)), 'gregorian', 'sky'];
-  const picked = family !== 'all' && families.includes(family) ? family : 'all';
-  const year = useMemo(() => Array.from({ length: ready }, (_, i) => i).map(monthOf), [ready, monthOf]);
-  const shown = year.map((all, i) => ({
-    date: new Date(today.getFullYear(), today.getMonth() + i, 1),
+  const families: Family[] = ['yours', ...settings.enabledCalendars.filter((c) => c !== main), ...(settings.enabledCalendars.includes('gregorian') ? [] : ['gregorian' as const]), 'sky'];
+  const picked = family === 'all' || family === 'main' || families.includes(family) ? family : 'main';
+  const belongs = (o: Occasion) => {
     // Full and new moons already stand for these two in the mixed list.
-    list: all.filter((o) => (picked === 'all' ? o.name !== 'Purnima' && o.name !== 'Amavasya' : o.family === picked)),
-  }));
-  const next = shown.flatMap((m) => m.list).find((o) => !o.regular);
+    if (picked === 'all') return o.name !== 'Purnima' && o.name !== 'Amavasya';
+    if (picked === 'main') return o.family === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
+    return o.family === picked;
+  };
+  const year = useMemo(() => Array.from({ length: ready }, (_, i) => i).map(monthOf), [ready, monthOf]);
+  const shown = year.map((all, i) => ({ span: spans[i], list: all.filter(belongs) }));
+  const next = shown.flatMap((m) => m.list).find((o) => !o.regular && dayNumber(o.date) >= dayNumber(today));
 
   return (
     <div className="events">
       <div className="page-head"><h2>Events</h2><button type="button" className="main-button" onClick={onAdd}>Add event</button></div>
       <div className="filters" role="radiogroup" aria-label="Show">
-        {(['all', ...families] as const).map((f) => (
+        {(['main', 'all', ...families] as const).map((f) => (
           <button key={f} type="button" role="radio" aria-checked={picked === f} onClick={() => setFamily(f)}>
-            {f !== 'all' && <i style={{ background: f === 'yours' ? 'var(--gold-primary)' : `var(--${f})` }} />}{f === 'all' ? 'All' : LABEL[f]}
+            {f !== 'all' && <i style={{ background: f === 'yours' ? 'var(--gold-primary)' : `var(--${f === 'main' ? main : f})` }} />}{f === 'all' ? 'All' : f === 'main' ? CALENDAR_LABEL[main] : LABEL[f]}
           </button>
         ))}
       </div>
@@ -67,19 +92,19 @@ export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay
         </button>
       )}
 
-      {shown.map(({ date, list }) => {
-        const main = list.filter((o) => !o.regular), regular = list.filter((o) => o.regular);
+      {shown.map(({ span, list }) => {
+        const big = list.filter((o) => !o.regular), regular = list.filter((o) => o.regular);
         if (!list.length) return null;
         return (
-          <section key={date.getTime()}>
-            <h3>{date.toLocaleDateString('en-US', { month: 'long' })} <span>{date.getFullYear()}</span></h3>
-            {main.length > 0 && (
+          <section key={span.first.getTime()}>
+            <MonthTitle span={span} settings={settings} />
+            {big.length > 0 && (
               <div className="settings-list">
-                {main.map((o) => {
+                {big.map((o) => {
                   const detail = [o.note, other(o)].filter(Boolean).join(' · ');
                   return (
-                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className="occasion" style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
-                      <span className="date-block"><b>{o.date.getDate()}</b>{o.date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${dayNumber(o.date) < dayNumber(today) ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
+                      <span className="date-block">{block(o.date)}</span>
                       <span className="min-w-0 flex-1"><span>{o.event?.emoji} {o.name}</span>{detail && <small>{detail}</small>}</span>
                       <small className="away">{away(o.date)}</small>
                     </button>
@@ -91,7 +116,7 @@ export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay
               <div className="regulars">
                 {regular.map((o) => (
                   <button key={`${toISODateString(o.date)}${o.event?.id ?? o.name}`} type="button" onClick={() => onDay(o.date)}>
-                    <i style={{ background: colorOf(o) }} /><b>{o.date.getDate()}</b> {o.name}
+                    <i style={{ background: colorOf(o) }} /><b>{o.date.toLocaleDateString('en-US', { day: 'numeric', month: main === 'gregorian' ? undefined : 'short' })}</b> {o.name}
                   </button>
                 ))}
               </div>
@@ -103,13 +128,18 @@ export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay
       <p className="quiet px-1 mt-4">Islamic dates are calculated for {settings.userLocation.name}; your local announcement decides. Festival dates can differ by a day between regions.</p>
 
       <section>
-        <h3>All your events</h3>
+        <h3>My trackers</h3>
+        <div className="settings-card"><Trackers today={today} /></div>
+      </section>
+
+      <section>
+        <div className="card-head"><h3>All your events</h3><button type="button" className="add-event" onClick={onHolidays}>My holidays</button></div>
         {events.length === 0 ? <p className="quiet px-1">You have not added any yet</p> : (
           <div className="settings-list">
             {[...events].sort((a, b) => a.date.localeCompare(b.date)).map((e) => (
               <button key={e.id} type="button" onClick={() => onEdit(e)}>
                 <i className="mark" style={{ background: e.color || 'var(--gold-primary)' }} />
-                <span className="min-w-0 flex-1"><span>{e.emoji} {e.title}</span><small>{REPEATS[e.recurring]}, from {parseISODateString(e.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
+                <span className="min-w-0 flex-1"><span>{e.emoji} {e.title}</span><small>{e.holiday && 'Holiday. '}{REPEATS[e.recurring]}, from {parseISODateString(e.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
                 <small>Edit</small>
               </button>
             ))}
@@ -118,4 +148,10 @@ export function EventsView({ today, onDay, onAdd, onEdit }: { today: Date; onDay
       </section>
     </div>
   );
+}
+
+function MonthTitle({ span, settings }: { span: MonthSpan; settings: Settings }) {
+  const main = settings.primaryCalendar, { language } = settings[`${main}Settings`], title = spanTitle(span, main, language, 'full', settings);
+  const day = (d: Date) => d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+  return <h3><b className={language}>{title.months}</b> <span className={language}>{title.year}</span>{main !== 'gregorian' && <small>{day(span.first)} to {day(span.last)}</small>}</h3>;
 }

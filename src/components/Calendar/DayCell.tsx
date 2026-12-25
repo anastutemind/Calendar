@@ -46,7 +46,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
   const crescent = shown.includes('hijri') ? crescentTonight(day, settings) : null;
   const notes = keyDays(day, shown, settings);
   const { sunrise, sunset } = sunTimes(day, settings);
-  const tint = settings.weekdayColorTarget === 'column' ? weekdayColor(day.dayOfWeek, settings.weekdayColors) : '';
+  const tint = weekdayColor(day.dayOfWeek, settings.weekdayColors), holiday = day.events.some((e) => e.holiday);
   const label = day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -55,7 +55,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
       onClick={() => onSelect(day)}
       tabIndex={tabIndex}
       data-day={day.date.getTime()}
-      aria-label={[label, ...notes.map((n) => n.name)].join(', ')}
+      aria-label={[label, ...day.events.filter((e) => e.holiday).map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
       aria-current={day.isToday ? 'date' : undefined}
       aria-pressed={isSelected}
       className={`day-cell ${day.isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}
@@ -64,7 +64,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
       <span className="day-top">
         <span className={`day-main ${mainSettings.language}`} style={{
           ...lettering(mainSettings), fontSize: Math.min(mainSettings.fontSize, 64),
-          ...(tint && settings.weekdayColorMode === 'text' ? { color: tint } : null),
+          ...(tint && settings.weekdayColorMode === 'text' ? { color: tint } : null), ...(holiday ? { color: 'var(--holiday)' } : null),
         }}>
           {dayNumberOf(day, main, mainSettings.language)}
         </span>
@@ -80,7 +80,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
           <span className={`sighting ${crescent.band}`} title={CRESCENT_TEXT[crescent.band].long}>{CRESCENT_TEXT[crescent.band].short}</span>
         )}
         {day.events.slice(0, 2).map((e) => (
-          <span key={e.id} className="event-badge" style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
+          <span key={e.id} className={`event-badge ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
             {e.emoji && <span>{e.emoji}</span>}
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-3 h-3 rounded-full object-cover" />}
             <span className="truncate">{e.title}</span>

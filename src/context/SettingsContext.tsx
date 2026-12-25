@@ -3,7 +3,7 @@ import type {
   CalendarSettings, CalendarType, HeaderTypography, PictureHeader, Settings, UserLocation, WeekdayColors, WeekdayHeaderSettings,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { besideWith, defaultSettings, leadWith, readSettings } from '../utils/settings';
+import { besideWith, defaultSettings, inEffect, leadWith, readSettings } from '../utils/settings';
 
 interface SettingsContextType {
   settings: Settings;
@@ -24,7 +24,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [stored, setStored] = useLocalStorage<unknown>('calendar-settings-v4', {});
-  const settings = useMemo(() => readSettings(stored), [stored]);
+  const settings = useMemo(() => inEffect(readSettings(stored)), [stored]);
   const change = useCallback((to: (s: Settings) => Partial<Settings>) => {
     setStored((prev: unknown) => { const s = readSettings(prev); return { ...s, ...to(s) }; });
   }, [setStored]);

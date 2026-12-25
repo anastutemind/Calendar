@@ -6,14 +6,13 @@ import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { weekdayNames } from '../utils/numberSystems';
 import { getMoonPhase } from '../utils/moonPhase';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
-import { CALENDAR_LABEL } from '../utils/labels';
-import { MonthPicker } from '../components/Calendar/MonthHeader';
+import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { useMonth } from '../components/Calendar/useMonth';
 import { DayDetails } from '../components/Day/DayDetails';
 import { EventModal } from '../components/Events/EventModal';
 import { EventsView } from '../components/Events/EventsView';
-import { SettingsView } from '../components/Settings/SettingsView';
+import { CalendarsPage, SettingsView } from '../components/Settings/SettingsView';
 import type { SettingsPage } from '../components/Settings/pages';
 import { Icon } from '../components/ui';
 import { DayGlance } from './DayGlance';
@@ -33,6 +32,7 @@ export function MobileCalendar() {
   const [page, setPage] = useState<SettingsPage | null>(null);
   const [date, setDate] = useState(today);
   const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
 
   const main = settings.primaryCalendar, own = settings[`${main}Settings`];
@@ -69,15 +69,19 @@ export function MobileCalendar() {
   useEffect(() => {
     const host = window as unknown as { __closeTopLayer?: () => boolean };
     host.__closeTopLayer = () => {
+      // A form inside the page, such as a tracker, marks its own close button.
+      const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
       if (event) setEvent(null);
       else if (picking) setPicking(false);
+      else if (choosing) setChoosing(false);
+      else if (openForm) openForm.click();
       else if (tab === 'settings' && page) setPage(null);
       else if (tab !== 'month') setTab('month');
       else return false;
       return true;
     };
     return () => { delete host.__closeTopLayer; };
-  }, [event, picking, page, tab]);
+  }, [event, picking, choosing, page, tab]);
 
   const isToday = dayNumber(date) === dayNumber(today);
   return (
@@ -94,17 +98,13 @@ export function MobileCalendar() {
               <button type="button" onClick={() => go(1)} aria-label="Next month" className="round"><Icon name="next" /></button>
             </div>
             <div className="phone-chips">
-              <div>
+              <p>
                 {others.map((c) => {
                   const s = settings[`${c}Settings`], t = spanTitle({ first, last }, c, s.language, s.headerFormat, basis);
-                  return (
-                    <button key={c} type="button" onClick={() => month.lead(c)} className={`calendar-tag phone ${c}`} aria-label={`${t.months} ${t.year}. Make ${CALENDAR_LABEL[c]} the main calendar`}>
-                      <span className={s.language}>{t.months} {t.year}</span>
-                    </button>
-                  );
+                  return <span key={c} className={`${c} ${s.language}`}>{t.months} {t.year}</span>;
                 })}
-              </div>
-              <button type="button" className="calendars-button" onClick={() => { setPage('calendars'); setTab('settings'); }}><Icon name="calendars" size={16} />Calendars</button>
+              </p>
+              <button type="button" className="round" onClick={() => setChoosing(true)} aria-label="Choose calendars"><Icon name="calendars" size={21} /></button>
             </div>
           </header>
 
@@ -112,7 +112,7 @@ export function MobileCalendar() {
             <h2 className={`export-title ${own.language}`}>{title.months} {title.year}</h2>
             <div className="grid grid-cols-7 gap-1 pb-1">
               {weekOrder(settings.firstDayOfWeek).map((i) => (
-                <div key={i} className="weekday-cell phone" style={{ color: weekdayColor(i, settings.weekdayColors) || undefined }}>{weekdayNames.english.short[i]}</div>
+                <div key={i} className="weekday-cell phone">{weekdayNames.english.short[i]}</div>
               ))}
             </div>
             <div key={first.getTime()} className={`phone-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
@@ -120,7 +120,7 @@ export function MobileCalendar() {
             </div>
           </main>
 
-          {square && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} onOpen={() => openDay(focus.date)} onPick={setDate}
+          {square && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={setDate}
             onAdd={() => { setDate(focus.date); setEvent('new'); }} onEdit={setEvent} />}
         </div>
 
@@ -137,7 +137,7 @@ export function MobileCalendar() {
                 <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
               </div>
             )}
-            {tab === 'events' && <EventsView today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} />}
+            {tab === 'events' && <EventsView today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
             {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} />}
           </div>
         )}
@@ -151,6 +151,14 @@ export function MobileCalendar() {
         ))}
       </nav>
 
+      {choosing && (
+        <div className="modal-overlay sheet-overlay" onClick={() => setChoosing(false)}>
+          <div className="sheet" role="dialog" aria-label="Choose calendars" onClick={(e) => e.stopPropagation()}>
+            <div className="picker-head"><h3>Calendars</h3><button type="button" className="round" onClick={() => setChoosing(false)} aria-label="Close"><Icon name="close" size={20} /></button></div>
+            <CalendarsPage />
+          </div>
+        </div>
+      )}
       {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
@@ -168,15 +176,16 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chose
 }) {
   const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
   const moon = getMoonPhase(day.date, place);
-  const notes = keyDays(day, [main, ...others], settings);
+  const notes = keyDays(day, [main, ...others], settings), holidays = day.events.filter((e) => e.holiday);
+  const color = holidays.length ? 'var(--holiday)' : weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor || undefined;
   return (
     <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
-      aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...notes.map((n) => n.name)].join(', ')}
+      aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...holidays.map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
       className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
       {MAIN_PHASES.has(moon.phase) && (
         <span className="phone-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={11} south={place.latitude < 0} /></span>
       )}
-      <span className={`phone-main ${own.language}`} style={{ color: own.textColor || undefined }}>{dayNumberOf(day, main, own.language)}</span>
+      <span className={`phone-main ${own.language}`} style={{ color }}>{dayNumberOf(day, main, own.language)}</span>
       {main === 'panchang' && <span className="phone-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</span>}
       <span className="phone-others">{others.map((c) => {
         const s = settings[`${c}Settings`], opens = startsMonth(day, c, settings);
