@@ -61,7 +61,7 @@ export function CalendarGrid({ onDaySelect, selectedDate }: CalendarGridProps) {
       <div className={vertical ? 'flex p-3 gap-1' : 'p-3'}>
         <WeekdayHeader firstDayOfWeek={settings.firstDayOfWeek} vertical={vertical} weekdayHeader={settings.weekdayHeader}
           weekdayColors={settings.weekdayColors} language={settings.displayMode === 'single' ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
-        <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${month.direction > 0 ? 'from-right' : 'from-left'}`}
+        <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>
           {cells.map((day) => (
             <DayCell key={toISODateString(day.date)} day={day} settings={settings} first={day === days[0]}

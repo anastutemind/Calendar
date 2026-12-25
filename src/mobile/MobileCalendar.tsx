@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
 import { dayNumberOf, keyDays, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
@@ -9,6 +9,7 @@ import { CALENDAR_LABEL } from '../utils/labels';
 import { Chevron, MonthPicker } from '../components/Calendar/MonthHeader';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { useMonth } from '../components/Calendar/useMonth';
+import { DayGlance } from './DayGlance';
 import { MobileDaySheet } from './MobileDaySheet';
 import { EventModal } from '../components/Events/EventModal';
 import { PdfExportButton } from '../components/PdfExport';
@@ -42,6 +43,14 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
   const others = settings.displayMode === 'single' ? [] : settings.enabledCalendars.filter((c) => c !== main);
   const title = spanTitle({ first, last }, main, own.language, own.headerFormat, basis);
   const [picking, setPicking] = useState(false);
+
+  // Square cells leave room below, so a tap fills that first and the sheet opens from there.
+  const square = settings.cellShape === 'square';
+  const [glanced, setGlanced] = useState<Date | null>(null);
+  const inMonth = days.filter((d) => d.isCurrentMonth);
+  const focus = (glanced && days.find((d) => d.date.getTime() === glanced.getTime())) || inMonth.find((d) => d.isToday) || inMonth[0];
+  const tap = useCallback((d: Date) => (square ? setGlanced(d) : setSelectedDate(d)), [square, setGlanced, setSelectedDate]);
+  const shown = useMemo(() => settings.enabledCalendars.filter((c) => c === main || settings.displayMode !== 'single'), [settings.enabledCalendars, settings.displayMode, main]);
 
   // A sideways swipe turns the page; anything steeper is left to scrolling.
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -157,7 +166,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col px-2 pt-1 pb-3 min-h-0" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)}
+      <main className={`${square ? 'flex-none pb-1' : 'flex-1 pb-3'} flex flex-col px-2 pt-1 min-h-0`} id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)}
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={onTouchEnd}>
         <div className="grid grid-cols-7 gap-1 pb-1">
           {weekOrder(settings.firstDayOfWeek).map((i) => (
@@ -165,12 +174,17 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
           ))}
         </div>
 
-        <div key={first.getTime()} className={`phone-grid ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
-          {days.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={setSelectedDate} />)}
+        <div key={first.getTime()} className={`phone-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
+          {days.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={square && day === focus} />)}
         </div>
       </main>
 
-      {!hasToday && <button onClick={() => jump(new Date())} className="today-button floating">Today</button>}
+      {square && (
+        <DayGlance date={focus.date} days={days} calendars={shown} onOpen={() => setSelectedDate(focus.date)} onPick={setGlanced} onToday={hasToday ? undefined : () => { setGlanced(null); jump(new Date()); }}
+          onAdd={() => openEventModal(null)} onEdit={openEventModal} />
+      )}
+
+      {!hasToday && !square && <button onClick={() => jump(new Date())} className="today-button floating">Today</button>}
       {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
 
       {selectedDate && (
@@ -188,7 +202,7 @@ export function MobileCalendar({ onSettingsOpenChange }: MobileCalendarProps) {
           setEventModalOpen(false);
           setEditingEvent(null);
         }}
-        selectedDate={selectedDate}
+        selectedDate={selectedDate ?? (square ? focus.date : null)}
         editEvent={editingEvent}
       />
 
@@ -226,8 +240,8 @@ const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 const pakshaMark = (paksha: 'shukla' | 'krishna', language: LanguageOption) =>
   language === 'hindi' ? (paksha === 'shukla' ? 'शु' : 'कृ') : paksha === 'shukla' ? 'S' : 'K';
 
-const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect }: {
-  day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
+const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chosen }: {
+  chosen: boolean; day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
 }) {
   const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
   const moon = getMoonPhase(day.date, place);
@@ -235,20 +249,20 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect }: {
   return (
     <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...notes.map((n) => n.name)].join(', ')}
-      className={`phone-day ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
+      className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
       {MAIN_PHASES.has(moon.phase) && (
         <span className="phone-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={11} south={place.latitude < 0} /></span>
       )}
       <span className="phone-main" style={{ color: own.textColor || undefined }}>{dayNumberOf(day, main, own.language)}</span>
       {main === 'panchang' && <span className="phone-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</span>}
-      {others.map((c) => {
+      <span className="phone-others">{others.map((c) => {
         const s = settings[`${c}Settings`], opens = startsMonth(day, c, settings);
         return (
           <span key={c} className={`phone-other ${c} ${s.language} ${opens ? 'opens' : ''}`}>
             {dayNumberOf(day, c, s.language)}{c === 'panchang' && <small> {pakshaMark(day.panchang.tithi.paksha, s.language)}</small>}
           </span>
         );
-      })}
+      })}</span>
       <span className="phone-dots">
         {notes.map((n) => <i key={n.name} className={n.calendar} />)}
         {day.events.slice(0, 3).map((e) => <i key={e.id} style={{ background: e.color || 'var(--gold-primary)' }} />)}

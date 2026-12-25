@@ -41,3 +41,8 @@ test('each main moon phase names exactly one evening', () => {
     last = { ...last, [phase]: i };
   }
 });
+
+test('cell shape is kept, and settings saved before it existed stay on the tall grid', () => {
+  assert.equal(readSettings({ hijriRule: 'local', cellShape: 'square' }).cellShape, 'square');
+  assert.equal(readSettings({ hijriRule: 'local' }).cellShape, 'tall');
+});

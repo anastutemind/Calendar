@@ -359,6 +359,16 @@ export function IntegratedSidebar({
                       />
                     </FormRow>
 
+                    <FormRow label="Day cells" hint={mobile ? 'Square leaves room for the chosen day below' : undefined}>
+                      <ButtonGroup
+                        options={['tall', 'square'] as const}
+                        value={settings.cellShape}
+                        onChange={(val) => updateSettings({ cellShape: val })}
+                        labels={{ tall: mobile ? 'Tall' : 'Standard', square: 'Square' }}
+                        size="small"
+                      />
+                    </FormRow>
+
                     <FormRow label="Display Mode">
                       <ButtonGroup
                         options={['multi', 'single'] as const}

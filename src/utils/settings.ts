@@ -7,6 +7,7 @@ const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
 export const defaultSettings: Settings = {
   theme: 'dark',
   layout: 'horizontal',
+  cellShape: 'tall',
   displayMode: 'multi',
   primaryCalendar: 'gregorian',
   enabledCalendars: ['gregorian', 'hijri'],

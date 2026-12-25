@@ -68,6 +68,9 @@ the build at the SDK with `android/local.properties` (`sdk.dir=/path/to/sdk`).
 and a sheet with the full day. Swipe sideways to change month. Screens 900 px and
 wider get the large grid with a side panel.
 
+Day cells can stretch to fill the screen or be square (Settings, Display). Square cells
+leave room underneath for the chosen day and the month's other key days.
+
 ### Signing
 
 The upload key never enters this repo. Create `android/keystore.properties`

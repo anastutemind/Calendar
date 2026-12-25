@@ -95,6 +95,8 @@ export interface WeekdayHeaderSettings {
 export interface Settings {
   theme: ThemeMode;
   layout: LayoutDirection;
+  /** Phone and desktop day cells: stretched to fill the screen, or square. */
+  cellShape: 'tall' | 'square';
   displayMode: DisplayMode;
   primaryCalendar: CalendarType;
   enabledCalendars: CalendarType[];
