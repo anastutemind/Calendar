@@ -104,7 +104,8 @@ export function getDaysInHijriMonth(year: number, month: number, o: HijriOptions
 }
 
 const KEY_DAYS: Record<string, string> = {
-  '1-1': 'Islamic new year', '1-10': 'Ashura', '3-12': 'Mawlid', '9-1': 'Ramadan begins',
-  '10-1': 'Eid al-Fitr', '12-9': 'Day of Arafah', '12-10': 'Eid al-Adha',
+  '1-1': 'Islamic new year', '1-10': 'Ashura', '3-12': 'Mawlid', '7-27': 'Shab-e-Miraj (traditional date)', '8-15': 'Shab-e-Barat (mid-Shaban)',
+  '9-1': 'Ramadan begins', '9-20': 'Last ten nights begin at sunset', '10-1': 'Eid al-Fitr',
+  '12-1': 'First ten days of Dhul Hijjah', '12-8': 'Hajj begins', '12-9': 'Day of Arafah', '12-10': 'Eid al-Adha', '12-11': 'Days of Tashriq begin',
 };
 export const hijriKeyDay = (h: HijriDate): string | null => KEY_DAYS[`${h.month}-${h.day}`] ?? null;

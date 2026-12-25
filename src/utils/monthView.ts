@@ -11,7 +11,8 @@ import { crescent, riseSet, type Crescent } from './astro';
 import {
   addDays, dayNumber, getDaysInHijriMonth, gregorianToHijri, hijriKeyDay, hijriToGregorian, type HijriOptions,
 } from './hijriCalendar';
-import { calculatePanchang, panchangKeyDay } from './panchangCalculator';
+import { calculatePanchang, festivalsOn, panchangKeyDay } from './panchangCalculator';
+import { civilDays } from './civilDays';
 import { convertNumber, monthName, numeralsOf } from './numberSystems';
 
 export type Basis = Pick<Settings, 'hijriAdjustment' | 'hijriRule' | 'monthSystem' | 'panchangAdjustment' | 'userLocation'>;
@@ -71,15 +72,22 @@ export function describeDay(date: Date, events: CalendarEvent[], b: Basis, isCur
   };
 }
 
-/** Well-known days, only from the calendars in view. */
+/** Well-known days, only from the calendars in view. A festival outranks the plain lunar day it falls on. */
 export function keyDays(day: DayData, calendars: CalendarType[], b: Basis): { calendar: CalendarType; name: string }[] {
   const out: { calendar: CalendarType; name: string }[] = [];
+  if (calendars.includes('gregorian')) for (const name of civilDays(day.date, b.userLocation)) out.push({ calendar: 'gregorian', name });
   const h = calendars.includes('hijri') && hijriKeyDay(day.hijri);
   if (h) out.push({ calendar: 'hijri', name: h });
-  const p = calendars.includes('panchang') && panchangKeyDay(day.panchang, day.date, b.userLocation, b.monthSystem);
-  if (p) out.push({ calendar: 'panchang', name: p });
+  if (calendars.includes('panchang')) {
+    const feasts = festivalsOn(day.date, b.userLocation), p = panchangKeyDay(day.panchang, day.date, b.userLocation, b.monthSystem);
+    if (p && (!feasts.length || !LUNAR_DAYS.has(p))) feasts.push(p);
+    for (const name of feasts) out.push({ calendar: 'panchang', name });
+  }
   return out;
 }
+
+/** Lunar days that come round every month. */
+export const LUNAR_DAYS = new Set(['Ekadashi', 'Purnima', 'Amavasya']);
 
 /** The new crescent, on the few evenings around a month's end when people look for it. */
 export function crescentTonight(day: DayData, b: Basis): Crescent | null {

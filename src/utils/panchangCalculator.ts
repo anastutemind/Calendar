@@ -6,8 +6,8 @@
  */
 import type { MonthSystem, PanchangAdjustment, PanchangData, UserLocation } from '../types';
 import { DEFAULT_LOCATION } from './locations';
-import { ayanamsa, dayKey, elongation, lunation, memo, moonLongitude, newMoon, nextElongation, placeKey, riseSet, sunLongitude } from './astro';
-import { addDays } from './hijriCalendar';
+import { ayanamsa, dayKey, elongation, lunation, memo, moonLongitude, dateAt, newMoon, nextElongation, placeKey, riseSet, sunLongitude } from './astro';
+import { addDays, dayNumber } from './hijriCalendar';
 
 // Tithi names (30 tithis in a lunar month)
 const tithiNames = {
@@ -225,6 +225,74 @@ export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation,
     if (t?.number === 15) return t.paksha === 'shukla' ? 'Purnima' : 'Amavasya';
   }
   return null;
+}
+
+/** The moment of the day that decides a festival. */
+type Moment = 'sunrise' | 'morning' | 'midday' | 'afternoon' | 'dusk' | 'midnight';
+
+/** Festivals by month (counted from Chaitra, new moon to new moon), lunar day 0 to 29, and deciding moment. */
+const FESTIVALS: [name: string, month: number, tithi: number, when: Moment][] = [
+  ['Ram Navami', 0, 8, 'midday'], ['Hanuman Jayanti', 0, 14, 'sunrise'], ['Buddha Purnima', 1, 14, 'sunrise'],
+  ['Guru Purnima', 3, 14, 'sunrise'], ['Raksha Bandhan', 4, 14, 'sunrise'], ['Janmashtami', 4, 22, 'midnight'],
+  ['Ganesh Chaturthi', 5, 3, 'midday'], ['Navratri begins', 6, 0, 'sunrise'], ['Dussehra', 6, 9, 'afternoon'],
+  ['Karwa Chauth', 6, 18, 'dusk'], ['Dhanteras', 6, 27, 'dusk'], ['Govardhan Puja', 7, 0, 'sunrise'],
+  ['Bhai Dooj', 7, 1, 'midday'], ['Chhath Puja', 7, 5, 'sunrise'], ['Guru Nanak Jayanti', 7, 14, 'sunrise'],
+  ['Vasant Panchami', 10, 4, 'morning'], ['Maha Shivaratri', 10, 28, 'midnight'],
+];
+
+function momentOf(date: Date, when: Moment, place: UserLocation): number {
+  const { start, sunrise, sunset } = riseSet(date, place);
+  const up = sunrise ?? start + 6 * 3_600_000, down = sunset ?? start + 18 * 3_600_000;
+  const along = { sunrise: 0, morning: 0.25, midday: 0.5, afternoon: 0.66, dusk: 1, midnight: 0 }[when];
+  return when === 'midnight' ? down + (86_400_000 - (down - up)) / 2 : up + (down - up) * along;
+}
+
+/** The first day whose deciding moment falls inside the span, or the day it opens on if it misses them all. */
+function dayOf(from: number, to: number, when: Moment, place: UserLocation): Date {
+  const first = dateAt(from, place);
+  for (let i = -1; i < 3; i++) {
+    const d = addDays(first, i), at = momentOf(d, when, place);
+    if (at >= from && at < to) return d;
+  }
+  return first;
+}
+
+const festivalMonths = memo<Map<number, string[]>>(200);
+
+/** Every festival in the lunar month opened by new moon `k`, by day number. */
+function festivalsOf(k: number, place: UserLocation): Map<number, string[]> {
+  return festivalMonths(`${k}|${placeKey(place)}`, () => {
+    const out = new Map<number, string[]>(), month = lunarMonth(k), opens = newMoon(k);
+    const add = (d: Date, name: string) => out.set(dayNumber(d), [...(out.get(dayNumber(d)) ?? []), name]);
+    if (month.isAdhik) return out;
+    const span = (tithi: number): [number, number] => {
+      const from = tithi === 0 ? opens : nextElongation(opens + (tithi - 1.5) * 0.984 * 86_400_000, tithi * 12);
+      return [from, nextElongation(from + 43_200_000, (tithi + 1) * 12 % 360)];
+    };
+    for (const [name, m, tithi, when] of FESTIVALS) if (m === month.index) add(dayOf(...span(tithi), when, place), name);
+    if (month.index === 11) {
+      // The bonfire is lit on the full moon evening, but waits a day when the unlucky first half (Bhadra) lasts
+      // past midnight and the full moon still holds for seven eighths of the next day.
+      const [from, to] = span(14), eve = dayOf(from, to, 'dusk', place), next = riseSet(addDays(eve, 1), place);
+      const waits = nextElongation(from + 3_600_000, 174) > momentOf(eve, 'midnight', place) && next.sunrise !== null && next.sunset !== null
+        && to > next.sunrise + (next.sunset - next.sunrise) * 7 / 8;
+      const fire = addDays(eve, waits ? 1 : 0);
+      add(fire, 'Holika Dahan'); add(addDays(fire, 1), 'Holi');
+    }
+    return out;
+  });
+}
+
+/** Festivals on a day, for the traditions most widely followed. Local custom can differ by a day. */
+export function festivalsOn(date: Date, place: UserLocation): string[] {
+  const start = riseSet(date, place).start, k = lunation(start + 43_200_000), out: string[] = [];
+  for (const at of [k - 1, k, k + 1]) out.push(...(festivalsOf(at, place).get(dayNumber(date)) ?? []));
+  // The sun enters Makara; after sunset it is kept the next day.
+  if (date.getMonth() === 0 && date.getDate() > 10 && date.getDate() < 20) {
+    const dusk = (d: Date) => momentOf(d, 'dusk', place);
+    if (solarSign(dusk(date)) === 9 && solarSign(dusk(addDays(date, -1))) === 8) out.push('Makar Sankranti');
+  }
+  return out;
 }
 
 /** The eighth of daylight traditionally avoided, by weekday from Sunday. */

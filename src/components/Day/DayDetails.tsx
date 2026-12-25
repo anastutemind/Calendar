@@ -8,6 +8,7 @@ import { rahuKaal, tithisBetween } from '../../utils/panchangCalculator';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
+import { SunChart } from './SunChart';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
@@ -42,20 +43,26 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
   return (
     <div className="day-details">
       <header>
-        <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
-        <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
-        {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span></div>}
-        {calendars.includes('panchang') && (
-          <div className="also panchang">
-            {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} <span className="hindi">{panchang.masa.nameHindi}</span>
-          </div>
-        )}
-        {notes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}</div>}
+        <div className="min-w-0 flex-1">
+          <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
+          <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+          {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span></div>}
+          {calendars.includes('panchang') && (
+            <div className="also panchang">
+              {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} <span className="hindi">{panchang.masa.nameHindi}</span>
+            </div>
+          )}
+          {notes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}</div>}
+        </div>
+        <figure>
+          <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={72} south={place.latitude < 0} />
+          <figcaption>{moon.illumination}% lit</figcaption>
+        </figure>
       </header>
 
       <section className="details-card">
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="!mb-0">Events</h4>
+        <div className="card-head">
+          <h4>Events</h4>
           <button onClick={onAddEvent} className="add-event">+ Add</button>
         </div>
         {day.events.length === 0 ? <p className="quiet">Nothing planned</p> : day.events.map((e) => (
@@ -73,10 +80,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}
 
       <section className="details-card">
-        <div className="flex items-center gap-4 mb-3">
-          <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={56} south={place.latitude < 0} />
-          <div><h4 className="!mb-0.5">{moon.name}</h4><p className="quiet">{moon.illumination}% lit at sunset, {moon.waxing ? 'growing' : 'shrinking'}</p></div>
-        </div>
+        <div className="card-head"><h4>{moon.name}</h4><span className="quiet">{moon.waxing ? 'Growing' : 'Shrinking'}</span></div>
         {sighting && (
           <div className={`sighting-box ${sighting.band}`}>
             <strong>{CRESCENT_TEXT[sighting.band].long}</strong>
@@ -84,25 +88,17 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        <Row label="Moonrise">{time(sky.rise.rise)}</Row>
-        <Row label="Moonset">{time(sky.rise.set)}</Row>
-        <Row label="Next full moon">{dated(sky.nextFull)}, {time(sky.nextFull)}</Row>
-        <Row label="Next new moon">{dated(sky.nextNew)}, {time(sky.nextNew)}</Row>
+        <div className="tiles">
+          <span><small>Moonrise</small>{time(sky.rise.rise)}</span>
+          <span><small>Moonset</small>{time(sky.rise.set)}</span>
+          <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
+          <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>
+        </div>
       </section>
 
       <section className="details-card">
-        <h4>Sun in {place.name}</h4>
-        <Row label="First light (18°)">{time(sun.astronomical[0])}</Row>
-        <Row label="Nautical dawn (12°)">{time(sun.nautical[0])}</Row>
-        <Row label="Civil dawn (6°)">{time(sun.civil[0])}</Row>
-        <Row label="Sunrise"><b>{time(sun.sunrise)}</b></Row>
-        <Row label="Midday">{time(sun.noon)}</Row>
-        <Row label="Evening golden hour">{time(sun.golden[1])}</Row>
-        <Row label="Sunset"><b>{time(sun.sunset)}</b></Row>
-        <Row label="Civil dusk (6°)">{time(sun.civil[1])}</Row>
-        <Row label="Nautical dusk (12°)">{time(sun.nautical[1])}</Row>
-        <Row label="Full darkness (18°)">{time(sun.astronomical[1])}</Row>
-        {length !== null && <Row label="Day length">{Math.floor(length / 60)} h {length % 60} min</Row>}
+        <div className="card-head"><h4>Sun in {place.name}</h4>{length !== null && <span className="quiet">{Math.floor(length / 60)} h {length % 60} min of daylight</span>}</div>
+        <SunChart key={sun.start} sun={sun} place={place} isToday={day.isToday} />
       </section>
 
       {calendars.includes('panchang') && (

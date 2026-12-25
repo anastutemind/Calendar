@@ -1,17 +1,16 @@
-import type { CalendarType, DayData } from '../../types';
+import type { CalendarType, DayData, Settings } from '../../types';
 import { addDays } from '../../utils/hijriCalendar';
 import { clock, dayStart, riseSet } from '../../utils/astro';
-import { hijriOf, monthNameOf, pakshaName, dayNumberOf, type Basis } from '../../utils/monthView';
+import { dayNumberOf, hijriOf, monthNameOf, pakshaName, type Basis } from '../../utils/monthView';
 import { convertNumber, numeralsOf } from '../../utils/numberSystems';
 import { tithisBetween } from '../../utils/panchangCalculator';
-import type { Settings } from '../../types';
+import { CALENDAR_LABEL } from '../../utils/labels';
 
-interface Piece { from: number; to: number; label: string }
+interface Piece { from: number; to: number; number: string }
 
 /**
- * The three calendars change date at different moments: midnight, sunset, and whenever
- * the moon has moved another twelve degrees. Drawn on one 24-hour line, it is plain why
- * their dates never quite match.
+ * One day, drawn as one bar for each calendar. The bar changes shade where that calendar
+ * moves to its next date: at midnight, at sunset, or when the moon has moved on far enough.
  */
 export function DayTimeline({ day, settings, basis, calendars }: { day: DayData; settings: Settings; basis: Basis; calendars: CalendarType[] }) {
   const place = basis.userLocation;
@@ -19,46 +18,51 @@ export function DayTimeline({ day, settings, basis, calendars }: { day: DayData;
   const { sunrise, sunset } = riseSet(day.date, place);
   const at = (ms: number) => Math.min(100, Math.max(0, ((ms - from) / (to - from)) * 100));
 
-  const rows: { calendar: CalendarType; note: string; pieces: Piece[] }[] = [];
-  if (calendars.includes('gregorian')) {
-    const s = settings.gregorianSettings;
-    rows.push({ calendar: 'gregorian', note: 'changes at midnight', pieces: [{ from, to, label: `${dayNumberOf(day, 'gregorian', s.language)} ${monthNameOf(day, 'gregorian', s.language)}` }] });
-  }
-  if (calendars.includes('hijri')) {
-    const { language } = settings.hijriSettings, next = hijriOf(addDays(day.date, 1), basis), turn = sunset ?? to;
-    const name = (d: DayData) => `${dayNumberOf(d, 'hijri', language)} ${monthNameOf(d, 'hijri', language)}`;
-    rows.push({ calendar: 'hijri', note: 'changes at sunset', pieces: [
-      { from, to: turn, label: name(day) }, { from: turn, to, label: name({ ...day, hijri: next }) },
-    ] });
-  }
-  if (calendars.includes('panchang')) {
-    const { language } = settings.panchangSettings;
-    rows.push({ calendar: 'panchang', note: 'changes with the moon', pieces: tithisBetween(from, to).map((t) => ({
-      from: t.from, to: t.to, label: `${pakshaName(t.paksha, language)} ${convertNumber(t.number, numeralsOf(language))}`,
-    })) });
-  }
+  const rows = calendars.map((calendar): { calendar: CalendarType; word: string; when: string; pieces: Piece[] } => {
+    const { language } = settings[`${calendar}Settings`], word = monthNameOf(day, calendar, language);
+    if (calendar === 'gregorian') return { calendar, word, when: 'New date at midnight', pieces: [{ from, to, number: dayNumberOf(day, calendar, language) }] };
+    if (calendar === 'hijri') {
+      const next = { ...day, hijri: hijriOf(addDays(day.date, 1), basis) }, turn = sunset ?? to;
+      return { calendar, word, when: sunset ? `New date at sunset, ${clock(sunset, place)}` : 'The sun does not set here today, so it changes at midnight', pieces: [
+        { from, to: turn, number: dayNumberOf(day, calendar, language) }, { from: turn, to, number: dayNumberOf(next, calendar, language) },
+      ] };
+    }
+    const spans = tithisBetween(from, to).filter((t) => t.to > from && t.from < to), turns = spans.slice(1).map((t) => clock(t.from, place));
+    return {
+      calendar, word: `${word} ${pakshaName(day.panchang.tithi.paksha, language)}`,
+      when: turns.length ? `New date when the moon moves on, ${turns.join(' and ')}` : 'No new date today: the moon is still on its way',
+      pieces: spans.map((t) => ({ from: t.from, to: t.to, number: convertNumber(t.number, numeralsOf(language)) })),
+    };
+  });
 
   return (
     <section className="details-card">
-      <h4>How the dates line up</h4>
-      <div className="timeline">
-        <div className="timeline-sky" aria-hidden style={{ background: sunrise && sunset ? `linear-gradient(90deg, var(--sky-night) ${at(sunrise) - 6}%, var(--sky-dawn) ${at(sunrise)}%, var(--sky-day) ${at(sunrise) + 7}%, var(--sky-day) ${at(sunset) - 7}%, var(--sky-dusk) ${at(sunset)}%, var(--sky-night) ${at(sunset) + 6}%)` : 'var(--sky-day)' }}>
-          {sunrise && <span style={{ left: `${at(sunrise)}%` }}>{clock(sunrise, place, true)}</span>}
-          {sunset && <span style={{ left: `${at(sunset)}%` }}>{clock(sunset, place, true)}</span>}
+      <h4>When does the date change?</h4>
+      <p className="quiet">This is one day. Each calendar moves to its next date at a different time.</p>
+      <div className="turns">
+        <div className="turns-scale" aria-hidden>
+          <span style={{ left: 0 }}>Midnight</span>
+          {sunrise && <span style={{ left: `${at(sunrise)}%` }}>Sunrise</span>}
+          {sunset && <span style={{ left: `${at(sunset)}%` }}>Sunset</span>}
+          <span style={{ left: '100%' }}>Midnight</span>
         </div>
-        {rows.map((row) => (
-          <div key={row.calendar}>
-            <div className="timeline-row">
-              {row.pieces.filter((p) => p.to > from && p.from < to).map((p) => (
-                <span key={p.from} className={`timeline-piece ${row.calendar}`} title={`${p.label}: ${clock(p.from, place)} to ${clock(p.to, place)}`}
-                  style={{ left: `${at(p.from)}%`, width: `calc(${at(p.to) - at(p.from)}% - 2px)` }}>
-                  {at(p.to) - at(p.from) > 14 && <span className={settings[`${row.calendar}Settings`].language}>{p.label}</span>}
-                </span>
-              ))}
+        <div className="turns-sky" aria-hidden style={{ background: sunrise && sunset ? `linear-gradient(90deg, var(--sky-night) ${at(sunrise) - 6}%, var(--sky-dawn) ${at(sunrise)}%, var(--sky-day) ${at(sunrise) + 8}%, var(--sky-day) ${at(sunset) - 8}%, var(--sky-dusk) ${at(sunset)}%, var(--sky-night) ${at(sunset) + 6}%)` : 'var(--sky-day)' }} />
+        {rows.map((row) => {
+          const { language } = settings[`${row.calendar}Settings`];
+          return (
+            <div key={row.calendar} className={`turn ${row.calendar}`}>
+              <p><b>{CALENDAR_LABEL[row.calendar]}</b> <span className={language}>{row.word}</span></p>
+              <div className="turn-bar">
+                {row.pieces.map((p, i) => (
+                  <span key={p.from} className={i % 2 ? 'next' : ''} style={{ left: `${at(p.from)}%`, width: `${at(p.to) - at(p.from)}%` }}>
+                    {at(p.to) - at(p.from) > 7 && <b className={language}>{p.number}</b>}
+                  </span>
+                ))}
+              </div>
+              <small>{row.when}</small>
             </div>
-            <p className={`timeline-note ${row.calendar}`}>{row.note}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

@@ -1,0 +1,58 @@
+/** Everything worth knowing about in one month: feasts, national days, the sky and your own events. */
+import type { CalendarEvent, CalendarType, Settings } from '../types';
+import { clock, dateAt, dayStart, eclipseAt, nextElongation, nextSunLongitude } from './astro';
+import { addDays, dayNumber } from './hijriCalendar';
+import { describeDay, keyDays, LUNAR_DAYS, startsMonth } from './monthView';
+
+export type Family = 'yours' | 'hijri' | 'panchang' | 'gregorian' | 'sky';
+export interface Occasion {
+  date: Date; name: string; family: Family; note?: string; color?: string; event?: CalendarEvent;
+  /** Comes round every month or week, so it is shown small. */
+  regular: boolean;
+}
+
+const SEASONS: [number, string, string][] = [
+  [0, 'March equinox', 'Day and night are about equal'], [90, 'June solstice', 'Longest day in the north'],
+  [180, 'September equinox', 'Day and night are about equal'], [270, 'December solstice', 'Shortest day in the north'],
+];
+
+function skyOf(from: Date, to: Date, s: Settings): Occasion[] {
+  const place = s.userLocation, start = dayStart(from, place), end = dayStart(to, place), out: Occasion[] = [];
+  const add = (ms: number, name: string, regular: boolean, note?: string) => out.push({ date: dateAt(ms, place), name, family: 'sky', regular, note: note ?? clock(ms, place) });
+  for (const [angle, body] of [[0, 'sun'], [180, 'moon']] as const) {
+    for (let t = nextElongation(start, angle); t < end; t = nextElongation(t + 20 * 86_400_000, angle)) {
+      if (t < start) continue;
+      add(t, body === 'sun' ? 'New moon' : 'Full moon', true);
+      const e = eclipseAt(t, body, place);
+      if (e) add(e.at, `${body === 'sun' ? 'Solar' : 'Lunar'} eclipse`, false, e.seen
+        ? `${e.total ? 'Total' : 'Partial'}, visible from ${place.name}` : `Not visible from ${place.name}`);
+    }
+  }
+  for (const [angle, name, note] of SEASONS) {
+    const t = nextSunLongitude(start, angle);
+    if (t < end) add(t, name, false, `${note}, ${clock(t, place)}`);
+  }
+  return out;
+}
+
+/** All occasions from `from` up to, not including, `to`, in date order. */
+export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Settings): Occasion[] {
+  const out = skyOf(from, to, s), shown = s.enabledCalendars;
+  // National days belong to everyone, whichever calendars are on show.
+  const asked: CalendarType[] = ['gregorian', ...shown.filter((c) => c !== 'gregorian')];
+  for (let d = from; dayNumber(d) < dayNumber(to); d = addDays(d, 1)) {
+    const day = describeDay(d, events, s);
+    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', color: e.color, event: e, regular: e.recurring === 'weekly', note: e.description });
+    for (const k of keyDays(day, asked, s)) {
+      if (k.name === "New Year's Day" && day.events.some((e) => e.title.startsWith('New Year'))) continue;
+      // A lunar day can hold two sunrises; once is enough here.
+      if (LUNAR_DAYS.has(k.name) && day.panchang.repeated) continue;
+      out.push({ date: d, name: k.name, family: k.calendar, regular: LUNAR_DAYS.has(k.name) });
+    }
+    if (shown.includes('hijri')) {
+      if (startsMonth(day, 'hijri', s) && ![1, 9, 10, 12].includes(day.hijri.month)) out.push({ date: d, name: `${day.hijri.monthName} begins`, family: 'hijri', regular: true });
+      if (day.hijri.day === 13 && day.hijri.month !== 9 && day.hijri.month !== 12) out.push({ date: d, name: 'White days (13–15)', family: 'hijri', regular: true });
+    }
+  }
+  return out.sort((a, b) => dayNumber(a.date) - dayNumber(b.date) || Number(a.regular) - Number(b.regular));
+}
