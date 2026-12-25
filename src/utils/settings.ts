@@ -2,13 +2,12 @@ import type { CalendarSettings, CalendarType, Settings } from '../types';
 import { DEFAULT_LOCATION } from './locations';
 
 const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
-  ({ fontFamily: '', fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
+  ({ fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
 
 export const defaultSettings: Settings = {
   theme: 'dark',
   layout: 'horizontal',
   cellShape: 'tall',
-  displayMode: 'multi',
   primaryCalendar: 'gregorian',
   enabledCalendars: ['gregorian', 'hijri'],
   firstDayOfWeek: 1,
@@ -16,8 +15,8 @@ export const defaultSettings: Settings = {
   weekdayColors: { default: '', friday: '', saturday: '', sunday: '' },
   weekdayColorMode: 'text',
   weekdayColorTarget: 'header',
-  weekdayHeader: { fontFamily: '', fontSize: 12, fontWeight: 'semibold', format: 'short-cap', colorMode: 'text', colorTarget: 'column' },
-  headerTypography: { fontFamily: '', fontSize: 32, fontWeight: 'normal' },
+  weekdayHeader: { fontSize: 12, fontWeight: 'semibold', format: 'short-cap', colorMode: 'text', colorTarget: 'column' },
+  headerTypography: { fontSize: 32, fontWeight: 'normal' },
   pictureHeader: {
     enabled: false, imageData: '', height: 'medium', fit: 'cover', position: 'center', borderRadius: 'medium',
     showCaption: false, caption: '', captionPosition: 'below',
@@ -33,15 +32,31 @@ export const defaultSettings: Settings = {
   userLocation: DEFAULT_LOCATION,
 };
 
+export const ALL_CALENDARS: CalendarType[] = ['gregorian', 'hijri', 'panchang'];
+
+/**
+ * A new main calendar. If it was already alongside, the two trade places; otherwise it
+ * takes over from the old one. Either way the number of calendars on show stays the same.
+ */
+export function leadWith(s: Settings, lead: CalendarType): Partial<Settings> {
+  const on = s.enabledCalendars.includes(lead) ? s.enabledCalendars : s.enabledCalendars.map((c) => (c === s.primaryCalendar ? lead : c));
+  return { primaryCalendar: lead, enabledCalendars: ALL_CALENDARS.filter((c) => on.includes(c)) };
+}
+
+/** Shows or hides one calendar beside the main one, which itself always stays. */
+export function besideWith(s: Settings, calendar: CalendarType, on: boolean): Partial<Settings> {
+  return { enabledCalendars: ALL_CALENDARS.filter((c) => c === s.primaryCalendar || (c === calendar ? on : s.enabledCalendars.includes(c))) };
+}
+
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-// Colours, fonts and sizes earlier versions wrote by default. Several were black on a dark page.
+// Colours and sizes earlier versions wrote by default. Several were black on a dark page.
 const OLD_COLOURS = new Set(['#000000', '#1f2937', '#059669', '#7c3aed', '#dc2626', '#374151']);
-const OLD_FONTS = new Set(['"Roboto", sans-serif', '"Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif', '"Noto Sans Devanagari", sans-serif', '"Playfair Display", serif']);
 
 /**
  * Turns whatever was saved, by this version or an earlier one, into complete settings.
- * Choices are kept; untouched old defaults give way to the theme.
+ * Choices are kept; untouched old defaults give way to the theme. Typefaces are no longer a
+ * choice, so any saved one is left behind.
  */
 export function readSettings(saved: unknown): Settings {
   if (!isRecord(saved)) return defaultSettings;
@@ -55,7 +70,7 @@ export function readSettings(saved: unknown): Settings {
       const known = Object.fromEntries(Object.entries(value).filter(([k, v]) => k in fallback && v !== undefined));
       if (earlier && key !== 'pictureHeader' && key !== 'userLocation') {
         for (const [k, v] of Object.entries(known)) {
-          const stale = (typeof v === 'string' && (OLD_COLOURS.has(v) || OLD_FONTS.has(v)))
+          const stale = (typeof v === 'string' && OLD_COLOURS.has(v))
             || (k === 'fontSize' && (v === 70 || v === 24)) || (key === 'weekdayHeader' && k === 'format');
           if (stale) delete known[k];
         }
@@ -67,9 +82,11 @@ export function readSettings(saved: unknown): Settings {
   if (isRecord(saved.calendars)) out.enabledCalendars = Object.keys(saved.calendars).filter((k) => (saved.calendars as Record<string, unknown>)[k]);
 
   const settings = out as unknown as Settings;
-  const all: CalendarType[] = ['gregorian', 'hijri', 'panchang'];
+  const all = ALL_CALENDARS;
   const enabled = all.filter((c) => settings.enabledCalendars.includes(c));
   if (!all.includes(settings.primaryCalendar)) settings.primaryCalendar = 'gregorian';
-  settings.enabledCalendars = enabled.includes(settings.primaryCalendar) ? enabled : [settings.primaryCalendar, ...enabled];
+  // Version 2 hid the others with a separate switch.
+  if (saved.displayMode === 'single') settings.enabledCalendars = [settings.primaryCalendar];
+  else settings.enabledCalendars = enabled.includes(settings.primaryCalendar) ? enabled : [settings.primaryCalendar, ...enabled];
   return settings;
 }

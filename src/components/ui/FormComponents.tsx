@@ -1,304 +1,75 @@
-import type { ReactNode } from 'react';
-import { useState, useRef, createContext, useContext } from 'react';
+import { useState, type ReactNode } from 'react';
 
-// Context for managing accordion behavior
-const AccordionContext = createContext<{
-  openSection: string | null;
-  setOpenSection: (section: string | null) => void;
-} | null>(null);
-
-export function AccordionProvider({ children }: { children: ReactNode }) {
-  const [openSection, setOpenSection] = useState<string | null>('Display');
-  return (
-    <AccordionContext.Provider value={{ openSection, setOpenSection }}>
-      {children}
-    </AccordionContext.Provider>
-  );
-}
-
-// Collapsible section component with auto-collapse
-export function SettingsSection({
-  title,
-  icon,
-  children,
-  defaultOpen = false
-}: {
-  title: string;
-  icon?: ReactNode;
-  children: ReactNode;
-  defaultOpen?: boolean;
-}) {
-  const context = useContext(AccordionContext);
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const isOpen = context ? context.openSection === title : defaultOpen;
-
-  const handleToggle = () => {
-    if (context) {
-      context.setOpenSection(isOpen ? null : title);
-      // Only after a tap: scrolling on first load would drag the whole page down.
-      if (!isOpen) setTimeout(() => sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
-    }
-  };
-
-  return (
-    <div ref={sectionRef} className="settings-section group">
-      <button
-        type="button"
-        onClick={handleToggle}
-        className="settings-section-header w-full"
-      >
-        <div className="flex items-center gap-3">
-          {icon && <span className="text-[var(--gold-primary)]">{icon}</span>}
-          <span>{title}</span>
-        </div>
-        <svg
-          className={`w-5 h-5 text-[var(--text-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      {isOpen && (
-        <div className="settings-section-content">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Card component - now uses dark theme
-export function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="bg-[var(--bg-elevated)] rounded-xl border border-[var(--border-subtle)] mb-4 overflow-hidden">
-      <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)]">
-        <h3 className="font-semibold text-[var(--text-primary)]" style={{ fontFamily: 'var(--font-display)' }}>{title}</h3>
-      </div>
-      <div className="p-4">{children}</div>
-    </div>
-  );
-}
-
-// Button group component - dark theme
-export function ButtonGroup<T extends string>({
-  options,
-  value,
-  onChange,
-  labels,
-  size = 'default'
-}: {
-  options: readonly T[];
-  value: T;
-  onChange: (val: T) => void;
-  labels?: Record<T, string>;
-  size?: 'small' | 'default';
+/** One choice out of a few, all in view. */
+export function ButtonGroup<T extends string>({ options, value, onChange, labels }: {
+  options: readonly T[]; value: T; onChange: (val: T) => void; labels?: Record<T, string>;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="choices" role="radiogroup">
       {options.map((opt) => (
-        <button
-          key={opt}
-          onClick={() => onChange(opt)}
-          className={`
-            ${size === 'small' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm'}
-            rounded-lg font-medium transition-all duration-200
-            ${value === opt
-              ? 'bg-[var(--gold-primary)] text-[var(--bg-deep)] shadow-md'
-              : 'bg-[var(--bg-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
-            }
-          `}
-        >
-          {labels?.[opt] || opt}
-        </button>
+        <button key={opt} type="button" role="radio" aria-checked={value === opt} onClick={() => onChange(opt)}>{labels?.[opt] ?? opt}</button>
       ))}
     </div>
   );
 }
 
-// Form row component - dark theme
 export function FormRow({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="mb-5 last:mb-0">
-      <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">{label}</label>
-      {hint && <p className="text-xs text-[var(--text-muted)] mb-2">{hint}</p>}
+    <div className="form-row">
+      <p className="form-label">{label}</p>
+      {hint && <p className="form-hint">{hint}</p>}
       {children}
     </div>
   );
 }
 
-// Color input with label - dark theme
-export function ColorInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string | undefined;
-  onChange: (val: string | undefined) => void;
-}) {
+export function ColorInput({ label, value, onChange }: { label: string; value: string | undefined; onChange: (val: string) => void }) {
   return (
-    <div className="flex items-center gap-3 p-2 rounded-lg bg-[var(--bg-glass)] border border-[var(--border-subtle)]">
-      <div className="relative">
-        <input
-          type="color"
-          value={value || '#374151'}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-8 h-8 rounded-lg cursor-pointer border-2 border-[var(--border-accent)] appearance-none bg-transparent"
-          style={{ backgroundColor: value || '#374151' }}
-        />
-      </div>
-      <span className="text-sm text-[var(--text-secondary)] flex-1">{label}</span>
-      {value && (
-        <button
-          onClick={() => onChange(undefined)}
-          className="text-xs text-[var(--text-muted)] hover:text-red-400 transition-colors px-2 py-1 rounded hover:bg-[var(--bg-elevated)]"
-        >
-          Reset
-        </button>
-      )}
+    <div className="color-row">
+      <label>
+        <input type="color" value={value || '#8795aa'} onChange={(e) => onChange(e.target.value)} />
+        <span>{label}</span>
+      </label>
+      {value ? <button type="button" onClick={() => onChange('')}>Reset</button> : <small>Follows the theme</small>}
     </div>
   );
 }
 
-// Toggle switch component
-export function Toggle({
-  checked,
-  onChange,
-  label,
-  description,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  label: string;
-  description?: string;
+export function Toggle({ checked, onChange, label, description }: {
+  checked: boolean; onChange: (checked: boolean) => void; label: ReactNode; description?: string;
 }) {
   return (
-    <label className="flex items-start gap-3 cursor-pointer group">
-      <div className="relative mt-0.5">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          className="sr-only"
-        />
-        <div className={`
-          w-11 h-6 rounded-full transition-colors duration-200
-          ${checked ? 'bg-[var(--gold-primary)]' : 'bg-[var(--bg-glass)] border border-[var(--border-subtle)]'}
-        `}>
-          <div className={`
-            absolute top-1 w-4 h-4 rounded-full transition-all duration-200 shadow-md
-            ${checked
-              ? 'left-6 bg-[var(--bg-deep)]'
-              : 'left-1 bg-[var(--text-muted)]'
-            }
-          `} />
-        </div>
-      </div>
-      <div className="flex-1">
-        <span className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--gold-light)] transition-colors">
-          {label}
-        </span>
-        {description && (
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">{description}</p>
-        )}
-      </div>
+    <label className="toggle">
+      <span className="min-w-0 flex-1">
+        <span className="form-label">{label}</span>
+        {description && <span className="form-hint">{description}</span>}
+      </span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <i aria-hidden />
     </label>
   );
 }
 
-// Select dropdown - dark theme
-export function Select<T extends string>({
-  value,
-  onChange,
-  options,
-  labels,
-}: {
-  value: T;
-  onChange: (val: T) => void;
-  options: readonly T[];
-  labels?: Record<T, string>;
+export function Select<T extends string>({ value, onChange, options, labels, label }: {
+  value: T; onChange: (val: T) => void; options: readonly T[]; labels?: Record<T, string>; label: string;
 }) {
   return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="w-full px-4 py-2.5 rounded-lg bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm appearance-none cursor-pointer hover:border-[var(--border-accent)] focus:border-[var(--gold-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--gold-primary)]/20 transition-all"
-      >
-        {options.map((opt) => (
-          <option key={opt} value={opt} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
-            {labels?.[opt] || opt}
-          </option>
-        ))}
-      </select>
-      <svg
-        className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-      </svg>
-    </div>
+    <select className="field" aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      {options.map((opt) => <option key={opt} value={opt}>{labels?.[opt] ?? opt}</option>)}
+    </select>
   );
 }
 
-// Checkbox group for multi-select
-export function CheckboxGroup<T extends string>({
-  options,
-  value,
-  onChange,
-  labels,
-}: {
-  options: readonly T[];
-  value: T[];
-  onChange: (val: T[]) => void;
-  labels?: Record<T, string>;
-}) {
-  const handleToggle = (opt: T) => {
-    if (value.includes(opt)) {
-      onChange(value.filter(v => v !== opt));
-    } else {
-      onChange([...value, opt]);
-    }
-  };
-
+/** Checked when you leave the box, so a number can be typed freely. */
+export function NumberInput({ value, onChange, min, max, label }: { value: number; onChange: (val: number) => void; min: number; max: number; label: string }) {
+  const [typed, setTyped] = useState<string | null>(null);
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((opt) => (
-        <label
-          key={opt}
-          className={`
-            flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all duration-200 border
-            ${value.includes(opt)
-              ? 'bg-[var(--gold-primary)]/10 border-[var(--gold-primary)] text-[var(--gold-light)]'
-              : 'bg-[var(--bg-glass)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-accent)]'
-            }
-          `}
-        >
-          <input
-            type="checkbox"
-            checked={value.includes(opt)}
-            onChange={() => handleToggle(opt)}
-            className="sr-only"
-          />
-          <span className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-            value.includes(opt)
-              ? 'bg-[var(--gold-primary)] border-[var(--gold-primary)]'
-              : 'border-[var(--border-accent)]'
-          }`}>
-            {value.includes(opt) && (
-              <svg className="w-3 h-3 text-[var(--bg-deep)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-          </span>
-          <span className="text-sm font-medium capitalize">{labels?.[opt] || opt}</span>
-        </label>
-      ))}
-    </div>
+    <span className="flex items-center gap-2">
+      <input className="field !w-24" type="number" aria-label={label} min={min} max={max} value={typed ?? value}
+        onChange={(e) => setTyped(e.target.value)}
+        onBlur={() => { if (typed !== null) onChange(Math.max(min, Math.min(max, parseInt(typed) || value))); setTyped(null); }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      <span className="form-hint">pixels, {min} to {max}</span>
+    </span>
   );
 }

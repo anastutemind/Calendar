@@ -3,7 +3,7 @@ import type {
   CalendarSettings, CalendarType, HeaderTypography, PictureHeader, Settings, UserLocation, WeekdayColors, WeekdayHeaderSettings,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { defaultSettings, readSettings } from '../utils/settings';
+import { besideWith, defaultSettings, leadWith, readSettings } from '../utils/settings';
 
 interface SettingsContextType {
   settings: Settings;
@@ -14,7 +14,8 @@ interface SettingsContextType {
   updateHeaderTypography: (updates: Partial<HeaderTypography>) => void;
   updateWeekdayHeader: (updates: Partial<WeekdayHeaderSettings>) => void;
   updateLocation: (location: UserLocation) => void;
-  toggleCalendar: (calendar: CalendarType) => void;
+  setMain: (calendar: CalendarType) => void;
+  setBeside: (calendar: CalendarType, on: boolean) => void;
   toggleTheme: () => void;
   resetSettings: () => void;
 }
@@ -29,11 +30,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [setStored]);
 
   const actions = useMemo(() => ({
-    updateSettings: (updates: Partial<Settings>) => change((s) => {
-      // Whatever leads must also be switched on.
-      const lead = updates.primaryCalendar;
-      return lead && !s.enabledCalendars.includes(lead) ? { ...updates, enabledCalendars: [...s.enabledCalendars, lead] } : updates;
-    }),
+    updateSettings: (updates: Partial<Settings>) => change(() => updates),
     updateWeekdayColors: (u: Partial<WeekdayColors>) => change((s) => ({ weekdayColors: { ...s.weekdayColors, ...u } })),
     updatePictureHeader: (u: Partial<PictureHeader>) => change((s) => ({ pictureHeader: { ...s.pictureHeader, ...u } })),
     updateCalendarSettings: (calendar: CalendarType, u: Partial<CalendarSettings>) => change((s) => {
@@ -43,18 +40,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     updateHeaderTypography: (u: Partial<HeaderTypography>) => change((s) => ({ headerTypography: { ...s.headerTypography, ...u } })),
     updateWeekdayHeader: (u: Partial<WeekdayHeaderSettings>) => change((s) => ({ weekdayHeader: { ...s.weekdayHeader, ...u } })),
     updateLocation: (userLocation: UserLocation) => change(() => ({ userLocation })),
-    toggleCalendar: (calendar: CalendarType) => change((s) => {
-      if (!s.enabledCalendars.includes(calendar)) {
-        return { enabledCalendars: [...s.enabledCalendars, calendar], displayMode: 'multi' };
-      }
-      const left = s.enabledCalendars.filter((c) => c !== calendar);
-      if (left.length === 0) return {};
-      return {
-        enabledCalendars: left,
-        primaryCalendar: s.primaryCalendar === calendar ? left[0] : s.primaryCalendar,
-        displayMode: left.length === 1 ? 'single' : s.displayMode,
-      };
-    }),
+    setMain: (calendar: CalendarType) => change((s) => leadWith(s, calendar)),
+    setBeside: (calendar: CalendarType, on: boolean) => change((s) => besideWith(s, calendar, on)),
     toggleTheme: () => change((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
     resetSettings: () => setStored(defaultSettings),
   }), [change, setStored]);

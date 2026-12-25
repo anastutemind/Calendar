@@ -1,31 +1,4 @@
-import type { NumberSystem, FontOption, LanguageOption, CalendarType } from '../types';
-
-// Font options for each language
-export const fontOptions: FontOption[] = [
-  // English fonts
-  { id: 'roboto', name: 'Roboto', family: '"Roboto", sans-serif', language: 'english' },
-  { id: 'open-sans', name: 'Open Sans', family: '"Open Sans", sans-serif', language: 'english' },
-  { id: 'lato', name: 'Lato', family: '"Lato", sans-serif', language: 'english' },
-  { id: 'poppins', name: 'Poppins', family: '"Poppins", sans-serif', language: 'english' },
-
-  // Arabic fonts
-  { id: 'amiri', name: 'Amiri', family: '"Amiri", serif', language: 'arabic' },
-  { id: 'cairo', name: 'Cairo', family: '"Cairo", sans-serif', language: 'arabic' },
-  { id: 'scheherazade', name: 'Scheherazade', family: '"Scheherazade New", serif', language: 'arabic' },
-  { id: 'noto-arabic', name: 'Noto Naskh Arabic', family: '"Noto Naskh Arabic", serif', language: 'arabic' },
-
-  // Urdu fonts
-  { id: 'jameel-noori', name: 'Jameel Noori', family: '"Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif', language: 'urdu' },
-  { id: 'noto-nastaliq', name: 'Noto Nastaliq', family: '"Noto Nastaliq Urdu", serif', language: 'urdu' },
-  { id: 'mehr-nastaliq', name: 'Mehr Nastaliq', family: '"Mehr Nastaliq", "Noto Nastaliq Urdu", serif', language: 'urdu' },
-  { id: 'urdu-typesetting', name: 'Urdu Typesetting', family: '"Urdu Typesetting", "Noto Nastaliq Urdu", serif', language: 'urdu' },
-
-  // Hindi fonts
-  { id: 'noto-devanagari', name: 'Noto Sans Devanagari', family: '"Noto Sans Devanagari", sans-serif', language: 'hindi' },
-  { id: 'poppins-hindi', name: 'Poppins', family: '"Poppins", sans-serif', language: 'hindi' },
-  { id: 'tiro-devanagari', name: 'Tiro Devanagari', family: '"Tiro Devanagari Hindi", serif', language: 'hindi' },
-  { id: 'mukta', name: 'Mukta', family: '"Mukta", sans-serif', language: 'hindi' },
-];
+import type { NumberSystem, LanguageOption, CalendarType } from '../types';
 
 // Font weight mappings
 export const fontWeightMap: Record<string, number> = {
@@ -50,21 +23,6 @@ export const borderRadiusMap: Record<string, string> = {
   medium: '0.5rem',
   large: '0.75rem',
 };
-
-/**
- * Get fonts for a specific language
- */
-export function getFontsForLanguage(language: 'english' | 'arabic' | 'urdu' | 'hindi'): FontOption[] {
-  return fontOptions.filter(font => font.language === language);
-}
-
-/**
- * Get default font for a language
- */
-export function getDefaultFontForLanguage(language: 'english' | 'arabic' | 'urdu' | 'hindi'): string {
-  const fonts = getFontsForLanguage(language);
-  return fonts[0]?.family || 'system-ui, sans-serif';
-}
 
 // Number mappings for different numeral systems
 const numberMappings: Record<NumberSystem, string[]> = {

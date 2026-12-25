@@ -8,8 +8,6 @@ export type LayoutDirection = 'vertical' | 'horizontal';
 
 export type FirstDayOfWeek = 0 | 1 | 6; // Sunday, Monday, Saturday
 
-export type DisplayMode = 'multi' | 'single';
-
 export type FontWeight = 'light' | 'normal' | 'semibold' | 'bold';
 
 // Weekday display format options
@@ -33,13 +31,6 @@ export interface WeekdayColors {
 }
 
 export type LanguageOption = 'english' | 'arabic' | 'urdu' | 'hindi';
-
-export interface FontOption {
-  id: string;
-  name: string;
-  family: string;
-  language: LanguageOption;
-}
 
 // Picture header configuration
 export interface PictureHeader {
@@ -67,7 +58,6 @@ export type MonthSystem = 'amanta' | 'purnimanta';
 
 // Per-calendar lettering
 export interface CalendarSettings {
-  fontFamily: string;
   fontSize: number; // Size when this is the main calendar, in pixels
   fontWeight: FontWeight;
   textColor: string; // Empty follows the theme
@@ -77,14 +67,12 @@ export interface CalendarSettings {
 
 // Month header typography
 export interface HeaderTypography {
-  fontFamily: string;
   fontSize: number;
   fontWeight: FontWeight;
 }
 
 // Weekday header settings
 export interface WeekdayHeaderSettings {
-  fontFamily: string;
   fontSize: number;
   fontWeight: FontWeight;
   format: WeekdayFormat;
@@ -97,8 +85,8 @@ export interface Settings {
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */
   cellShape: 'tall' | 'square';
-  displayMode: DisplayMode;
   primaryCalendar: CalendarType;
+  /** The main calendar and whichever others are shown alongside it. */
   enabledCalendars: CalendarType[];
   firstDayOfWeek: FirstDayOfWeek;
   /** Sunrise and sunset inside every day of the large month view. */

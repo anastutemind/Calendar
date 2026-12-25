@@ -17,9 +17,10 @@ theme. Ships as a web app and as an Android app that runs entirely offline.
   all, on the evenings that decide a Hijri month.
 - **Events** on any day, repeating weekly, monthly or yearly by whichever calendar
   they belong to, so an Eid or a Purnima moves as it should.
-- **Typography and colour control**: per-calendar number system (Western,
+- **One or more calendars beside the main one**, chosen in Settings.
+- **Number and colour control**: per-calendar number system (Western,
   Arabic, Urdu, Hindi), font size, weight, colour, weekday colours, picture headers.
-- **Export**: the current month as PNG or PDF, light or dark, rendered on the
+- **Export** (in Settings): the current month as PNG or PDF, light or dark, rendered on the
   device — no server involved.
 
 ## How the dates are worked out
@@ -89,8 +90,11 @@ still builds, unsigned.
 
 ## Fonts
 
-Fonts are self-hosted (`public/fonts`, generated into `src/fonts.css`) so the
-Android build renders identically offline. Regenerate with `npm run fonts`.
+Noto Sans for English and Arabic, Noto Nastaliq Urdu for Urdu and Tiro Devanagari
+Hindi for Hindi, all under the Open Font License (`public/fonts/OFL-*.txt`). They are
+self-hosted (`public/fonts`, generated into `src/fonts.css`) so the Android build
+renders identically offline. `npm run fonts` rebuilds them from the installed Noto
+fonts and `scripts/fonts`.
 
 ## Scripts
 
@@ -99,6 +103,6 @@ Android build renders identically offline. Regenerate with `npm run fonts`.
 | `npm run dev` | Vite dev server |
 | `npm run build` | Type-check and build the web app |
 | `npm run build:android` | Build, then sync assets into the Android project |
-| `npm run fonts` | Re-download and self-host the font set |
+| `npm run fonts` | Rebuild the self-hosted font set |
 | `npm run export` | Headless export through the local export server |
 | `npm run export:server` | Local export server (desktop only) |

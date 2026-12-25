@@ -12,9 +12,10 @@ import { useMonth } from './useMonth';
 interface CalendarGridProps {
   onDaySelect: (date: Date) => void;
   selectedDate: Date | null;
+  onCalendars: () => void;
 }
 
-export function CalendarGrid({ onDaySelect, selectedDate }: CalendarGridProps) {
+export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: CalendarGridProps) {
   const { settings } = useSettings();
   const month = useMonth();
   const { days, basis, first, last, go, jump } = month;
@@ -57,10 +58,10 @@ export function CalendarGrid({ onDaySelect, selectedDate }: CalendarGridProps) {
   return (
     <div className="calendar-container" data-export-name={exportName(first, last)}>
       <PictureHeader pictureHeader={settings.pictureHeader} />
-      <MonthHeader settings={settings} basis={basis} span={{ first, last }} hasToday={month.hasToday} onGo={go} onJump={jump} onLead={month.lead} />
+      <MonthHeader settings={settings} basis={basis} span={{ first, last }} hasToday={month.hasToday} onGo={go} onJump={jump} onToday={() => { const now = new Date(); onDaySelect(now); jump(now); }} onLead={month.lead} onCalendars={onCalendars} />
       <div className={vertical ? 'flex p-3 gap-1' : 'p-3'}>
         <WeekdayHeader firstDayOfWeek={settings.firstDayOfWeek} vertical={vertical} weekdayHeader={settings.weekdayHeader}
-          weekdayColors={settings.weekdayColors} language={settings.displayMode === 'single' ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
+          weekdayColors={settings.weekdayColors} language={settings.enabledCalendars.length === 1 ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
         <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>
           {cells.map((day) => (

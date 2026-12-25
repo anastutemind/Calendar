@@ -10,7 +10,6 @@ import { weekdayColor } from '../../utils/weekdays';
 import { MoonIcon } from './MoonIcon';
 
 const lettering = (s: CalendarSettings): CSSProperties => ({
-  fontFamily: s.fontFamily || undefined,
   fontWeight: fontWeightMap[s.fontWeight],
   color: s.textColor || undefined,
 });
@@ -23,8 +22,8 @@ function OtherDate({ day, calendar, settings, first }: { day: DayData; calendar:
   const word = calendar === 'panchang' && !opens && !first ? pakshaName(day.panchang.tithi.paksha, s.language) : month;
   return (
     <div className={`other-date ${calendar} ${opens ? 'opens' : ''}`} style={{ color: s.textColor || undefined }}>
-      <span className="other-day" style={{ fontWeight: fontWeightMap[s.fontWeight] }}>{dayNumberOf(day, calendar, s.language)}</span>
-      <span className={`other-word ${s.language}`} style={{ fontFamily: s.fontFamily || undefined }}>{word}</span>
+      <span className={`other-day ${s.language}`} style={{ fontWeight: fontWeightMap[s.fontWeight] }}>{dayNumberOf(day, calendar, s.language)}</span>
+      <span className={`other-word ${s.language}`}>{word}</span>
     </div>
   );
 }
@@ -41,7 +40,7 @@ interface DayCellProps {
 
 export const DayCell = memo(function DayCell({ day, settings, isSelected, first, tabIndex, onSelect }: DayCellProps) {
   const { primaryCalendar: main, userLocation: place } = settings;
-  const shown = settings.displayMode === 'single' ? [main] : settings.enabledCalendars;
+  const shown = settings.enabledCalendars;
   const mainSettings = settings[`${main}Settings`];
   const moon = getMoonPhase(day.date, place);
   const crescent = shown.includes('hijri') ? crescentTonight(day, settings) : null;
@@ -63,7 +62,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
       style={tint && settings.weekdayColorMode === 'grid' ? { background: `color-mix(in srgb, ${tint} 16%, var(--bg-surface))` } : undefined}
     >
       <span className="day-top">
-        <span className="day-main" style={{
+        <span className={`day-main ${mainSettings.language}`} style={{
           ...lettering(mainSettings), fontSize: Math.min(mainSettings.fontSize, 64),
           ...(tint && settings.weekdayColorMode === 'text' ? { color: tint } : null),
         }}>

@@ -18,7 +18,7 @@ export function WeekdayHeader({ firstDayOfWeek, vertical, weekdayHeader, weekday
         return (
           <div key={i} className={`weekday-cell ${language}`} style={{
             color: fill ? undefined : color || undefined, background: fill ? `color-mix(in srgb, ${color} 22%, transparent)` : undefined,
-            fontFamily: weekdayHeader.fontFamily || undefined, fontSize: weekdayHeader.fontSize, fontWeight: fontWeightMap[weekdayHeader.fontWeight],
+            fontSize: weekdayHeader.fontSize, fontWeight: fontWeightMap[weekdayHeader.fontWeight],
           }}>
             {format(names.short[i], names.full[i], weekdayHeader.format)}
           </div>

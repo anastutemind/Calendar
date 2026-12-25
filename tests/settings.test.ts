@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultSettings, readSettings } from '../src/utils/settings';
+import { besideWith, defaultSettings, leadWith, readSettings } from '../src/utils/settings';
 import { getMoonPhase } from '../src/utils/moonPhase';
 import { addDays } from '../src/utils/hijriCalendar';
 import { DEFAULT_LOCATION } from '../src/utils/locations';
@@ -22,7 +22,7 @@ test('settings from the previous version keep choices and drop unreadable defaul
   assert.equal(s.userLocation.name, 'Bhopal');
   assert.equal(s.gregorianSettings.textColor, '');
   assert.equal(s.gregorianSettings.fontSize, defaultSettings.gregorianSettings.fontSize);
-  assert.ok(!('position' in s.gregorianSettings));
+  assert.ok(!('position' in s.gregorianSettings) && !('fontFamily' in s.gregorianSettings));
   assert.deepEqual([s.hijriSettings.textColor, s.hijriSettings.fontSize], ['#ff8800', 40]);
 });
 
@@ -45,4 +45,26 @@ test('each main moon phase names exactly one evening', () => {
 test('cell shape is kept, and settings saved before it existed stay on the tall grid', () => {
   assert.equal(readSettings({ hijriRule: 'local', cellShape: 'square' }).cellShape, 'square');
   assert.equal(readSettings({ hijriRule: 'local' }).cellShape, 'tall');
+});
+
+test('one calendar on its own in the earlier version stays on its own', () => {
+  const s = readSettings({ hijriRule: 'local', displayMode: 'single', primaryCalendar: 'hijri', enabledCalendars: ['gregorian', 'hijri', 'panchang'] });
+  assert.deepEqual(s.enabledCalendars, ['hijri']);
+  assert.ok(!('displayMode' in s));
+});
+
+test('none, one or both of the others can stand beside the main calendar', () => {
+  let s = { ...defaultSettings, primaryCalendar: 'gregorian' as const, enabledCalendars: ['gregorian' as const] };
+  const on = (c: 'hijri' | 'panchang' | 'gregorian', x: boolean) => { s = { ...s, ...besideWith(s, c, x) } as typeof s; return s.enabledCalendars as string[]; };
+  assert.deepEqual(on('panchang', true), ['gregorian', 'panchang']);
+  assert.deepEqual(on('hijri', true), ['gregorian', 'hijri', 'panchang']);
+  assert.deepEqual(on('gregorian', false), ['gregorian', 'hijri', 'panchang']);
+  assert.deepEqual(on('hijri', false), ['gregorian', 'panchang']);
+});
+
+test('changing the main calendar keeps the number on show', () => {
+  const s = { ...defaultSettings, primaryCalendar: 'gregorian' as const, enabledCalendars: ['gregorian' as const, 'hijri' as const] };
+  assert.deepEqual(leadWith(s, 'hijri'), { primaryCalendar: 'hijri', enabledCalendars: ['gregorian', 'hijri'] });
+  assert.deepEqual(leadWith(s, 'panchang'), { primaryCalendar: 'panchang', enabledCalendars: ['hijri', 'panchang'] });
+  assert.deepEqual(leadWith({ ...s, enabledCalendars: ['gregorian'] }, 'hijri').enabledCalendars, ['hijri']);
 });

@@ -11,10 +11,9 @@ import { MoonIcon } from '../components/Calendar/MoonIcon';
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The space under a square grid: the chosen day at a glance, then what else the month holds. */
-export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit, onToday }: {
+export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit }: {
   date: Date; days: DayData[]; calendars: CalendarType[];
-  /** Given only when another month is showing. */
-  onToday?: () => void; onOpen: () => void; onPick: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void;
+  onOpen: () => void; onPick: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void;
 }) {
   const { settings } = useSettings();
   const { events } = useEvents();
@@ -64,7 +63,6 @@ export function DayGlance({ date, days, calendars, onOpen, onPick, onAdd, onEdit
           <button key={e.id} onClick={() => onEdit(e)} className="glance-event" style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>{e.emoji} {e.title}</button>
         ))}
         <button onClick={onAdd} className="add-event">+ Add event</button>
-        {onToday && <button onClick={onToday} className="today-button ml-auto">Today</button>}
       </div>
 
       <div className="glance-moons">
