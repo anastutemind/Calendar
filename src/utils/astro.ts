@@ -314,3 +314,53 @@ export function crescent(date: Date, place: UserLocation): Crescent | null {
     };
   });
 }
+
+/* ---------- the sun through a day ---------- */
+
+/** Degrees above the horizon, negative once the sun is down. */
+export const sunAltitude = (ms: number, place: UserLocation) => seenFrom(sunEq(ms), ms, place).alt;
+
+/** The next moment the sun reaches a longitude: 0, 90, 180 and 270 open the seasons. */
+export function nextSunLongitude(ms: number, target: number): number {
+  let t = ms + norm(target - sunLongitude(ms)) / 0.98565 * DAY;
+  for (let i = 0; i < 6; i++) t += signed(target - sunLongitude(t)) / 0.98565 * DAY;
+  return t;
+}
+
+/** The calendar date at a place, as a plain local Date. */
+export function dateAt(ms: number, place: UserLocation): Date {
+  const d = new Date(ms + utcOffset(place, ms) * 3_600_000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+/* ---------- eclipses ---------- */
+
+const SUN_KM = 696_000, MOON_KM = 1737.4, EARTH_KM = 6378.14;
+const size = (radius: number, km: number) => Math.asin(radius / km) / RAD;
+/** Angle between two directions. */
+const apart = (a: { ra: number; dec: number }, b: { ra: number; dec: number }) =>
+  2 * Math.asin(Math.sqrt(sin((a.dec - b.dec) / 2) ** 2 + cos(a.dec) * cos(b.dec) * sin((a.ra - b.ra) / 2) ** 2)) / RAD;
+
+export interface Eclipse { at: number; body: 'sun' | 'moon'; total: boolean; seen: boolean }
+
+/** An eclipse at this new or full moon, if there is one, and whether any of it can be seen from the place. */
+export function eclipseAt(ms: number, body: 'sun' | 'moon', place: UserLocation): Eclipse | null {
+  let least = Infinity, at = ms, seen = false, total = false;
+  for (let t = ms - 3.5 * 3_600_000; t <= ms + 3.5 * 3_600_000; t += 300_000) {
+    const sun = sunEq(t), moon = moonEq(t);
+    if (body === 'moon') {
+      const shadow = { ra: norm(sun.ra + 180), dec: -sun.dec };
+      const umbra = 1.02 * (0.99834 * size(EARTH_KM, moon.km) + size(EARTH_KM, sun.km) - size(SUN_KM, sun.km));
+      const gap = apart(shadow, moon), own = size(MOON_KM, moon.km);
+      if (gap - umbra - own < least) { least = gap - umbra - own; at = t; total = gap + own < umbra; }
+      if (gap < umbra + own && seenFrom(moon, t, place).alt > 0) seen = true;
+    } else {
+      // Somewhere on Earth, the moon can be shifted by up to its parallax.
+      const gap = apart(sun, moon) - size(EARTH_KM, moon.km) + size(EARTH_KM, sun.km) - size(SUN_KM, sun.km) - size(MOON_KM, moon.km);
+      if (gap < least) { least = gap; at = t; }
+      const s = seenFrom(sun, t, place), m = seenFrom(moon, t, place), touch = size(SUN_KM, s.km) + size(MOON_KM, m.km);
+      if (s.alt > 0 && apart(s, m) < touch) { seen = true; if (apart(s, m) < size(MOON_KM, m.km) - size(SUN_KM, s.km)) total = true; }
+    }
+  }
+  return least < 0 ? { at, body, total, seen } : null;
+}
