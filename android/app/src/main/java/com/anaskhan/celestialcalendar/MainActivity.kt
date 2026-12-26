@@ -11,6 +11,7 @@ import android.provider.MediaStore
 import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
+import android.graphics.drawable.ColorDrawable
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -43,7 +44,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         webView = WebView(this).apply {
-            setBackgroundColor(DARK)
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -54,7 +54,6 @@ class MainActivity : Activity() {
         // keyboard by padding a frame around it: padding a WebView itself does not move
         // the page inside.
         frame = FrameLayout(this).apply {
-            setBackgroundColor(DARK)
             addView(webView)
             setOnApplyWindowInsetsListener { view, insets ->
                 @Suppress("DEPRECATION")
@@ -66,6 +65,8 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
+        // The right colours from the first moment, before the page has loaded.
+        showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()))
 
         // Android 16 no longer calls onBackPressed for apps that target it.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -205,6 +206,8 @@ class MainActivity : Activity() {
         webView.onResume()
     }
 
+    // Newer Android is handled by the back callback registered in onCreate.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Only called before Android 13")
     override fun onBackPressed() = goBack()
 
@@ -218,20 +221,30 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun wasUpdated() = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
+
+    private fun showTheme(light: Boolean) {
+        val color = if (light) LIGHT else DARK
+        window.setBackgroundDrawable(ColorDrawable(color))
+        frame.setBackgroundColor(color)
+        webView.setBackgroundColor(color)
+        val icons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+    }
+
     /** Writes exported PNG/PDF files into the device's Downloads collection. */
     inner class AndroidBridge {
-        /** Keeps the bars in step with the page's light or dark theme. */
         /** Whether an earlier version was here before this one, so its look can be kept. */
         @JavascriptInterface
-        fun wasUpdated(): Boolean = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
+        fun wasUpdated(): Boolean = this@MainActivity.wasUpdated()
 
+        /** Keeps the bars in step with the page's light or dark theme, now and at the next start. */
         @JavascriptInterface
         fun setTheme(light: Boolean) = runOnUiThread {
-            frame.setBackgroundColor(if (light) LIGHT else DARK)
-            val icons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility =
-                window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+            getPreferences(MODE_PRIVATE).edit().putBoolean("light", light).apply()
+            showTheme(light)
         }
 
         @JavascriptInterface

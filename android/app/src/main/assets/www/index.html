@@ -7,6 +7,15 @@
     <meta name="description" content="A beautiful multi-calendar application supporting Gregorian, Hijri, and Panchang calendars" />
     <meta name="theme-color" content="#e3e7ee" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
+    <script>
+      // The saved theme before the first paint, so the page never flashes the other one.
+      (function () {
+        var theme;
+        try { theme = JSON.parse(localStorage.getItem('calendar-settings-v4')).theme; } catch (e) { /* nothing saved yet */ }
+        if (!theme) theme = window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated() ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <script type="module" crossorigin src="/assets/index-BwvsOYhB.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-PJtgZY3D.css">
   </head>
