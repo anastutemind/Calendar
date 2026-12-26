@@ -15,7 +15,7 @@ export function HolidaysPage() {
   const add = (list: HolidayLine[]) => {
     const known = new Set(mine.map((e) => `${e.date}|${e.title.toLowerCase()}`));
     const fresh = list.filter((h) => { const k = `${h.date}|${h.title.toLowerCase()}`; return !known.has(k) && !!known.add(k); });
-    addEvents(fresh.map((h) => ({ ...h, holiday: true, color: '#d64545', recurring: yearly ? 'yearly' as const : 'none' as const, calendarType: 'gregorian' as const })));
+    addEvents(fresh.map((h) => ({ ...h, holiday: true, color: '#b5656a', recurring: yearly ? 'yearly' as const : 'none' as const, calendarType: 'gregorian' as const })));
     setSaid(`${fresh.length} added${fresh.length < list.length ? `, ${list.length - fresh.length} already there` : ''}`);
   };
   const one = (e: FormEvent) => { e.preventDefault(); if (!title.trim() || !date) return; add([{ title: title.trim(), date }]); setTitle(''); };

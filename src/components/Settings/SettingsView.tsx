@@ -112,7 +112,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
         <FormRow label="Week starts on">
           <ButtonGroup options={['0', '1', '6'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />
         </FormRow>
-        <FormRow label="Colours" hint="For the date numbers in that column. Holidays of your own stay red.">
+        <FormRow label="Colours" hint="For the date numbers in that column. Holidays of your own stay red. Strong colours are softened to suit the theme.">
           <ColorInput label="Every day" value={settings.weekdayColors.default} onChange={(v) => updateWeekdayColors({ default: v })} />
           <ColorInput label="Friday" value={settings.weekdayColors.friday} onChange={(v) => updateWeekdayColors({ friday: v })} />
           <ColorInput label="Saturday" value={settings.weekdayColors.saturday} onChange={(v) => updateWeekdayColors({ saturday: v })} />

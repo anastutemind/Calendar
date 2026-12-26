@@ -5,6 +5,7 @@ import { dayNumberOf, keyDays, pakshaName, spanTitle, startsMonth, toISODateStri
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { weekdayNames } from '../utils/numberSystems';
 import { getMoonPhase } from '../utils/moonPhase';
+import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
@@ -177,7 +178,7 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chose
   const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
   const moon = getMoonPhase(day.date, place);
   const notes = keyDays(day, [main, ...others], settings), holidays = day.events.filter((e) => e.holiday);
-  const color = holidays.length ? 'var(--holiday)' : weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor || undefined;
+  const color = holidays.length ? 'var(--holiday)' : softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor, settings.theme) || undefined;
   return (
     <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...holidays.map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
