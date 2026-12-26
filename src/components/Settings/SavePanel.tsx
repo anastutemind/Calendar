@@ -44,7 +44,7 @@ async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
 
     return await html2canvas(target, {
       scale: 2,
-      backgroundColor: theme === 'dark' ? '#0a0f1e' : '#f4f5fa',
+      backgroundColor: theme === 'dark' ? '#0a0d17' : '#f6f5f2',
       useCORS: false,
       logging: false,
       windowWidth: target.scrollWidth,

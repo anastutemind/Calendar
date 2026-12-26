@@ -6,12 +6,13 @@ import { getMoonPhase } from '../../utils/moonPhase';
 import {
   CRESCENT_TEXT, crescentTonight, dayNumberOf, keyDays, monthNameOf, pakshaName, startsMonth, sunTimes,
 } from '../../utils/monthView';
+import { softColor } from '../../utils/softColor';
 import { weekdayColor } from '../../utils/weekdays';
 import { MoonIcon } from './MoonIcon';
 
-const lettering = (s: CalendarSettings): CSSProperties => ({
+const lettering = (s: CalendarSettings, theme: Settings['theme']): CSSProperties => ({
   fontWeight: fontWeightMap[s.fontWeight],
-  color: s.textColor || undefined,
+  color: softColor(s.textColor, theme) || undefined,
 });
 
 /** One other calendar's date: always number first, then the word that places it. */
@@ -21,7 +22,7 @@ function OtherDate({ day, calendar, settings, first }: { day: DayData; calendar:
   const month = monthNameOf(day, calendar, s.language);
   const word = calendar === 'panchang' && !opens && !first ? pakshaName(day.panchang.tithi.paksha, s.language) : month;
   return (
-    <div className={`other-date ${calendar} ${opens ? 'opens' : ''}`} style={{ color: s.textColor || undefined }}>
+    <div className={`other-date ${calendar} ${opens ? 'opens' : ''}`} style={{ color: softColor(s.textColor, settings.theme) || undefined }}>
       <span className={`other-day ${s.language}`} style={{ fontWeight: fontWeightMap[s.fontWeight] }}>{dayNumberOf(day, calendar, s.language)}</span>
       <span className={`other-word ${s.language}`}>{word}</span>
     </div>
@@ -46,7 +47,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
   const crescent = shown.includes('hijri') ? crescentTonight(day, settings) : null;
   const notes = keyDays(day, shown, settings);
   const { sunrise, sunset } = sunTimes(day, settings);
-  const tint = weekdayColor(day.dayOfWeek, settings.weekdayColors), holiday = day.events.some((e) => e.holiday);
+  const tint = softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), settings.theme), holiday = day.events.some((e) => e.holiday);
   const label = day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -63,7 +64,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
     >
       <span className="day-top">
         <span className={`day-main ${mainSettings.language}`} style={{
-          ...lettering(mainSettings), fontSize: Math.min(mainSettings.fontSize, 64),
+          ...lettering(mainSettings, settings.theme), fontSize: Math.min(mainSettings.fontSize, 64),
           ...(tint && settings.weekdayColorMode === 'text' ? { color: tint } : null), ...(holiday ? { color: 'var(--holiday)' } : null),
         }}>
           {dayNumberOf(day, main, mainSettings.language)}

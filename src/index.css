@@ -5,102 +5,102 @@
 
 /* ============================================
    CELESTIAL CALENDAR - design system
-   Night: deep ink blue with warm gold. Day: cool paper with indigo.
-   Each calendar keeps one colour everywhere: blue, green, saffron.
+   Night: midnight blue with gold. Day: warm paper with royal blue. Rich, never neon.
+   Each calendar keeps one colour everywhere: sapphire, emerald, copper.
    ============================================ */
 
 @layer base {
   :root {
-    --bg-deep: #0a0f1e;
-    --bg-surface: #131a2e;
-    --bg-elevated: #1a2340;
-    --bg-glass: rgba(19, 26, 46, 0.85);
-    --bg-card: #111830;
+    --bg-deep: #0a0d17;
+    --bg-surface: #141929;
+    --bg-elevated: #1e2540;
+    --bg-glass: rgba(20, 25, 41, 0.88);
+    --bg-card: #121726;
 
-    /* The accent: gold by night, indigo by day */
-    --gold-primary: #f2c462;
-    --gold-light: #ffdc93;
-    --gold-dark: #b98a2c;
-    --on-accent: #1d1503;
-    --accent-soft: rgba(242, 196, 98, 0.14);
-    --accent-fill: linear-gradient(160deg, #ffd98a, #eab54c);
+    /* The accent: gold by night, royal blue by day */
+    --gold-primary: #e6bd6a;
+    --gold-light: #f6d998;
+    --gold-dark: #a87d34;
+    --on-accent: #1d1505;
+    --accent-soft: rgba(230, 189, 106, 0.14);
+    --accent-fill: linear-gradient(155deg, #f3d28c, #d6a550);
 
-    --gregorian: #8fb4ff;
-    --gregorian-soft: rgba(143, 180, 255, 0.14);
-    --hijri: #55d6a6;
-    --hijri-soft: rgba(85, 214, 166, 0.14);
-    --panchang: #ffab6b;
-    --panchang-soft: rgba(255, 171, 107, 0.14);
-    --holiday: #ff7b72;
-    --sky: #c3b5ff;
-    --sky-soft: rgba(195, 181, 255, 0.14);
+    --gregorian: #8cb0f2;
+    --gregorian-soft: rgba(140, 176, 242, 0.14);
+    --hijri: #5fcba2;
+    --hijri-soft: rgba(95, 203, 162, 0.14);
+    --panchang: #f0a06a;
+    --panchang-soft: rgba(240, 160, 106, 0.14);
+    --holiday: #f4777b;
+    --sky: #b9a8f0;
+    --sky-soft: rgba(185, 168, 240, 0.14);
 
-    --text-primary: #f4f6ff;
-    --text-secondary: #bcc6e2;
-    --text-muted: #919dbf;
+    --text-primary: #f6f4ee;
+    --text-secondary: #c3c8d9;
+    --text-muted: #959db6;
 
-    --border-subtle: rgba(160, 178, 230, 0.13);
-    --border-accent: rgba(160, 178, 230, 0.28);
-    --shadow-elevation: 0 12px 36px rgba(2, 5, 16, 0.5);
-    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 10px rgba(2, 5, 16, 0.28);
-    --backdrop: radial-gradient(120% 60% at 85% -10%, #26356b 0%, transparent 60%), radial-gradient(90% 50% at 0% 0%, #1b2550 0%, transparent 65%), #0a0f1e;
-    --hero: radial-gradient(110% 130% at 92% 0%, #3a4a8c 0%, transparent 58%), linear-gradient(150deg, #1d2750, #141b36);
+    --border-subtle: rgba(170, 184, 226, 0.12);
+    --border-accent: rgba(170, 184, 226, 0.26);
+    --shadow-elevation: 0 12px 36px rgba(0, 0, 0, 0.45);
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 10px rgba(0, 0, 0, 0.22);
+    --backdrop: radial-gradient(110% 50% at 88% -8%, #26305c 0%, transparent 62%), radial-gradient(80% 36% at 0% 0%, #1c2145 0%, transparent 65%), #0a0d17;
+    --hero: radial-gradient(110% 130% at 92% 0%, #38457e 0%, transparent 60%), linear-gradient(150deg, #1d2442, #141a2e);
 
     /* Sans serif, with the classic styles for Hindi everywhere and for Urdu where it is marked */
     --font: 'Figtree', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', system-ui, sans-serif;
     --font-urdu: 'Figtree', 'Noto Nastaliq Urdu', serif;
 
-    --moon-lit: #f3eee0;
-    --moon-dark: #2a3454;
-    --moon-rim: rgba(243, 238, 224, 0.3);
-    --sky-night: #16204a;
-    --sky-dawn: #e0905f;
-    --sky-day: #5f9fdc;
-    --sky-dusk: #d8785f;
+    --moon-lit: #eeeae0;
+    --moon-dark: #2b334f;
+    --moon-rim: rgba(238, 234, 224, 0.28);
+    --sky-night: #182247;
+    --sky-dawn: #bd9078;
+    --sky-day: #7f9db8;
+    --sky-dusk: #b07f74;
 
     --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   [data-theme="light"] {
-    --bg-deep: #f4f5fa;
+    --bg-deep: #f6f5f2;
     --bg-surface: #ffffff;
     --bg-elevated: #ffffff;
     --bg-glass: rgba(255, 255, 255, 0.92);
     --bg-card: #ffffff;
 
-    --gold-primary: #3f4bb8;
-    --gold-light: #5c69d8;
-    --gold-dark: #2f3a96;
+    --gold-primary: #2f4586;
+    --gold-light: #4a62ad;
+    --gold-dark: #223465;
     --on-accent: #ffffff;
-    --accent-soft: rgba(63, 75, 184, 0.1);
-    --accent-fill: linear-gradient(160deg, #5c69d8, #3f4bb8);
+    --accent-soft: rgba(47, 69, 134, 0.1);
+    --accent-fill: linear-gradient(155deg, #4a62ad, #2c4080);
 
-    --gregorian: #2c5fc4;
-    --gregorian-soft: rgba(44, 95, 196, 0.1);
-    --hijri: #0b7a58;
-    --hijri-soft: rgba(11, 122, 88, 0.1);
-    --panchang: #b4500f;
-    --panchang-soft: rgba(180, 80, 15, 0.1);
-    --holiday: #c62828;
-    --sky: #6b4fc0;
-    --sky-soft: rgba(107, 79, 192, 0.1);
+    --gregorian: #2b5cb0;
+    --gregorian-soft: rgba(43, 92, 176, 0.14);
+    --hijri: #0e7256;
+    --hijri-soft: rgba(14, 114, 86, 0.14);
+    --panchang: #ab4f16;
+    --panchang-soft: rgba(171, 79, 22, 0.14);
+    --holiday: #bc2f3d;
+    --sky: #6648b4;
+    --sky-soft: rgba(102, 72, 180, 0.14);
 
-    --text-primary: #161b33;
-    --text-secondary: #454d6e;
-    --text-muted: #626a8a;
+    --text-primary: #181c2c;
+    --text-secondary: #454b60;
+    --text-muted: #61677d;
 
-    --border-subtle: rgba(40, 52, 110, 0.11);
-    --border-accent: rgba(40, 52, 110, 0.24);
-    --shadow-elevation: 0 12px 36px rgba(30, 40, 90, 0.16);
-    --shadow-card: 0 1px 2px rgba(30, 40, 90, 0.05), 0 6px 18px rgba(30, 40, 90, 0.05);
-    --backdrop: radial-gradient(120% 45% at 85% -8%, #dbe2ff 0%, transparent 62%), radial-gradient(90% 40% at 0% 0%, #fdeedd 0%, transparent 60%), #f4f5fa;
-    --hero: radial-gradient(110% 130% at 92% 0%, #cfd9ff 0%, transparent 58%), linear-gradient(150deg, #ffffff, #eef1fd);
+    --border-subtle: rgba(50, 46, 38, 0.1);
+    --border-accent: rgba(50, 46, 38, 0.22);
+    --shadow-elevation: 0 12px 36px rgba(50, 46, 38, 0.14);
+    --shadow-card: 0 1px 2px rgba(50, 46, 38, 0.04), 0 6px 18px rgba(50, 46, 38, 0.04);
+    --backdrop: radial-gradient(120% 45% at 85% -8%, #dfe5f8 0%, transparent 62%), radial-gradient(90% 40% at 0% 0%, #f8ebd8 0%, transparent 60%), #f6f5f2;
+    --hero: radial-gradient(110% 130% at 92% 0%, #d6def6 0%, transparent 58%), linear-gradient(150deg, #ffffff, #f3f4fb);
 
     --moon-lit: #fffaf0;
-    --moon-dark: #5a6384;
-    --moon-rim: rgba(70, 80, 120, 0.5);
-    --sky-night: #2b3868;
+    --moon-dark: #666b78;
+    --moon-rim: rgba(80, 82, 92, 0.45);
+    --sky-night: #3a4256;
   }
 
   * {
@@ -330,12 +330,12 @@
   .key-day.big.panchang { background: var(--panchang-soft); }
   .sighting { font-weight: 500; color: var(--text-muted); }
   .sighting::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
-  .sighting.optical { color: #7fa8e0; }
-  .sighting.likely { color: #d9a441; }
-  .sighting.eye { color: #46b97b; }
-  [data-theme="light"] .sighting.optical { color: #2f62a8; }
-  [data-theme="light"] .sighting.likely { color: #8a5b0a; }
-  [data-theme="light"] .sighting.eye { color: #14703f; }
+  .sighting.optical { color: #8cb0f2; }
+  .sighting.likely { color: #e0b055; }
+  .sighting.eye { color: #5fcba2; }
+  [data-theme="light"] .sighting.optical { color: #2b5cb0; }
+  [data-theme="light"] .sighting.likely { color: #85590e; }
+  [data-theme="light"] .sighting.eye { color: #0e7256; }
   .more { font-size: 0.6875rem; color: var(--text-muted); }
 
   /* Other calendars: same place, same order, number first, so the eye can run down a column. */
@@ -372,7 +372,7 @@
   .side-panel { width: 360px; flex-shrink: 0; overflow-y: auto; padding: 16px; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
 
   .phone-app { position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  .phone-stage { position: relative; flex: 1; min-height: 0; }
+  .phone-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; }
   .phone-head { padding: 8px 6px 4px 14px; }
   .phone-head .today-button, .page-head .today-button { min-height: 36px; padding: 0 14px; }
   .phone-chips { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -381,7 +381,7 @@
   .phone-chips .hijri { color: var(--hijri); }
   .phone-chips .panchang { color: var(--panchang); }
   .phone-chips .round { color: var(--gold-primary); background: var(--accent-soft); width: 40px; height: 40px; margin: 0 4px 4px 0; }
-  .phone-page { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
+  .phone-page { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
   .page-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -14px 8px; padding: 8px 6px 8px 14px; background: color-mix(in srgb, var(--bg-deep) 84%, transparent); backdrop-filter: blur(14px); }
   .page-head h2 { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
   .page-head .round:first-child { margin-left: -10px; }
@@ -471,8 +471,8 @@
   .main-button:disabled { opacity: 0.6; }
   .plain-button { min-height: 44px; padding: 0 14px; font-size: 0.9375rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
   .save-result { margin-top: 12px; font-size: 0.875rem; overflow-wrap: anywhere; color: var(--text-primary); }
-  .save-result.failed, .reset { color: #e5645f; }
-  [data-theme="light"] .save-result.failed, [data-theme="light"] .reset { color: #b3261e; }
+  .save-result.failed, .reset { color: #f4777b; }
+  [data-theme="light"] .save-result.failed, [data-theme="light"] .reset { color: #bc2f3d; }
   .reset { display: block; min-height: 48px; margin: 20px auto 0; padding: 0 16px; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
   .export-title { display: none; padding: 10px 0 12px; font-size: 1.5rem; text-align: center; color: var(--text-primary); }
 
@@ -492,7 +492,7 @@
   .phone-grid.square .phone-other small, .phone-grid.square .phone-half { display: none; }
   .phone-day.chosen { box-shadow: inset 0 0 0 1.5px var(--gold-light); }
 
-  .glance { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 6px; padding: 12px 16px 20px; border-top: 1px solid var(--border-subtle); border-radius: 24px 24px 0 0; background: var(--bg-surface); box-shadow: 0 -8px 26px rgba(2, 5, 16, 0.12); }
+  .glance { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-top: 6px; padding: 12px 16px 20px; border-top: 1px solid var(--border-subtle); border-radius: 24px 24px 0 0; background: var(--bg-surface); box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.12); }
   .glance-day { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; }
   .glance-day strong { display: block; font-size: 1.0625rem; font-weight: 600; color: var(--text-primary); }
   .glance .today-pill { margin-left: 8px; white-space: nowrap; }
@@ -528,10 +528,10 @@
 
   .day-grid.square .day-cell { aspect-ratio: 1; }
   .phone-day:active { background: var(--bg-elevated); }
-  .phone-day.today { border-color: transparent; background: var(--accent-fill); box-shadow: 0 6px 18px color-mix(in srgb, var(--gold-primary) 28%, transparent); }
-  .phone-day.today :is(.phone-main, .phone-half, .phone-other, .phone-moon) { color: var(--on-accent) !important; }
-  .phone-day.today .phone-dots i { background: var(--on-accent) !important; }
-  .phone-day.today.chosen { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--gold-primary); }
+  /* Marked by its frame and a tint, so its numbers keep their own colours like any other day. */
+  .phone-day.today { border: 2px solid var(--gold-primary); background: color-mix(in srgb, var(--gold-primary) 17%, var(--bg-surface)); }
+  .phone-day.today .phone-main { font-weight: 800; }
+  .phone-day.today.chosen { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 3.5px var(--gold-primary); }
   .phone-day.other-month { opacity: 0.35; }
   .phone-main { font-size: clamp(1rem, 5.2vw, 1.375rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-primary); }
   .phone-half { font-size: 0.625rem; line-height: 1.2; color: var(--text-muted); }
@@ -592,10 +592,12 @@
   .turns-scale span { display: grid; }
   .turns-scale span:last-child { text-align: right; }
   .turns-scale b { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
-  .turns-stage { position: relative; display: grid; gap: 6px; padding-bottom: 6px; }
-  :is(.turn-bar, .turn-line, .turn-list li).gregorian { --own: var(--gregorian); }
-  :is(.turn-bar, .turn-line, .turn-list li).hijri { --own: var(--hijri); }
-  :is(.turn-bar, .turn-line, .turn-list li).panchang { --own: var(--panchang); }
+  /* Its own layer: the raised labels inside must not show through a page opened on top. */
+  .turns-stage { position: relative; isolation: isolate; display: grid; gap: 6px; padding-bottom: 6px; }
+  :is(.turn-name, .turn-bar, .turn-line, .turn-list li).gregorian { --own: var(--gregorian); }
+  :is(.turn-name, .turn-bar, .turn-line, .turn-list li).hijri { --own: var(--hijri); }
+  :is(.turn-name, .turn-bar, .turn-line, .turn-list li).panchang { --own: var(--panchang); }
+  .turn-name { position: relative; z-index: 2; justify-self: start; margin: 4px 0 -2px; padding-right: 8px; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--own); background: var(--bg-surface); }
   .turn-bar { position: relative; height: 42px; }
   .turn-bar > span { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; overflow: hidden; color: var(--own); background: color-mix(in srgb, var(--own) 18%, var(--bg-surface)); border-radius: 8px; }
   .turn-bar > span:has(b) { overflow: visible; }
@@ -643,7 +645,7 @@
   .sun-now b { margin-right: 4px; font-weight: 700; color: var(--text-primary); }
   .sun-now small { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
   .sun-chart { display: block; width: 100%; margin-top: 8px; border-radius: 16px; cursor: ew-resize; touch-action: pan-y; user-select: none; }
-  .sun-chart text { fill: #fff; font-family: var(--font); font-weight: 600; paint-order: stroke; stroke: rgba(8, 14, 34, 0.45); stroke-width: 2.5px; }
+  .sun-chart text { fill: #fff; font-family: var(--font); font-weight: 600; paint-order: stroke; stroke: rgba(14, 16, 22, 0.45); stroke-width: 2.5px; }
   .sun-mark { font-size: 12px; }
   .sun-hour { font-size: 10.5px; opacity: 0.85; }
   .sun-hint { margin: 8px 0 14px; }
@@ -660,7 +662,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(6, 10, 24, 0.6);
+    background: rgba(8, 9, 12, 0.6);
     backdrop-filter: blur(8px);
     z-index: 50;
     display: flex;

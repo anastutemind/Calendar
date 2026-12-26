@@ -38,7 +38,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   const [holiday, setHoliday] = useState(editEvent?.holiday ?? false);
   const [emoji, setEmoji] = useState(editEvent?.emoji);
   const [imageUrl, setImageUrl] = useState(editEvent?.imageUrl);
-  const [color, setColor] = useState(editEvent?.color || '#d4a853');
+  const [color, setColor] = useState(editEvent?.color || '#dcae58');
   const [recurring, setRecurring] = useState<CalendarEvent['recurring']>(editEvent?.recurring ?? 'none');
   const [calendarType, setCalendarType] = useState<CalendarType>(editEvent?.calendarType ?? settings.primaryCalendar);
   const [description, setDescription] = useState(editEvent?.description ?? '');

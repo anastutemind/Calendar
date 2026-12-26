@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { CalendarType, DayData, Settings } from '../../types';
 import { addDays } from '../../utils/hijriCalendar';
 import { clock, dayStart, riseSet, utcOffset } from '../../utils/astro';
@@ -55,13 +56,16 @@ export function DayTimeline({ day, settings, basis, calendars }: { day: DayData;
           {rows.map((row) => {
             const { language } = settings[`${row.calendar}Settings`];
             return (
-              <div key={row.calendar} className={`turn-bar ${row.calendar}`}>
+              <Fragment key={row.calendar}>
+              <span className={`turn-name ${row.calendar}`}>{CALENDAR_LABEL[row.calendar]}</span>
+              <div className={`turn-bar ${row.calendar}`}>
                 {row.pieces.map((p, i) => (
                   <span key={p.from} className={i % 2 ? 'next' : ''} style={{ left: `${at(p.from)}%`, width: `${at(p.to) - at(p.from)}%` }}>
                     {at(p.to) - at(p.from) > 7 && <b className={language}>{p.number}</b>}
                   </span>
                 ))}
               </div>
+              </Fragment>
             );
           })}
           {lines.map(({ ms, calendar }, i) => {
