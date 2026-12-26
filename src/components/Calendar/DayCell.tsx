@@ -81,7 +81,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
           <span className={`sighting ${crescent.band}`} title={CRESCENT_TEXT[crescent.band].long}>{CRESCENT_TEXT[crescent.band].short}</span>
         )}
         {day.events.slice(0, 2).map((e) => (
-          <span key={e.id} className={`event-badge ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
+          <span key={e.id} className={`event-badge ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>
             {e.emoji && <span>{e.emoji}</span>}
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-3 h-3 rounded-full object-cover" />}
             <span className="truncate">{e.title}</span>
