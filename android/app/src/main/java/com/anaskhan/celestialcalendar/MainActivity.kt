@@ -221,6 +221,10 @@ class MainActivity : Activity() {
     /** Writes exported PNG/PDF files into the device's Downloads collection. */
     inner class AndroidBridge {
         /** Keeps the bars in step with the page's light or dark theme. */
+        /** Whether an earlier version was here before this one, so its look can be kept. */
+        @JavascriptInterface
+        fun wasUpdated(): Boolean = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
+
         @JavascriptInterface
         fun setTheme(light: Boolean) = runOnUiThread {
             frame.setBackgroundColor(if (light) LIGHT else DARK)

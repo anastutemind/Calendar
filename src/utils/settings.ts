@@ -101,3 +101,9 @@ export function readSettings(saved: unknown): Settings {
   else settings.enabledCalendars = enabled.includes(settings.primaryCalendar) ? enabled : [settings.primaryCalendar, ...enabled];
   return settings;
 }
+
+/**
+ * What to begin with when nothing has been saved. Someone who never opened Settings has
+ * nothing saved either, so after an update they keep the look they had: dark, with tall days.
+ */
+export const startingSettings = (updated: boolean): Settings => (updated ? { ...defaultSettings, theme: 'dark', cellShape: 'tall' } : defaultSettings);
