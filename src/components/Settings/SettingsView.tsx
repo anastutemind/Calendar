@@ -93,7 +93,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
     case 'look': return (
       <div className="settings-card">
         <FormRow label="Theme"><ButtonGroup options={['light', 'dark'] as const} value={settings.theme} onChange={(theme) => updateSettings({ theme })} labels={{ light: 'Light', dark: 'Dark' }} /></FormRow>
-        <FormRow label="Shape of each day" hint={phone ? 'Square leaves room below for the day you tap' : undefined}>
+        <FormRow label="Shape of each day" hint={phone ? 'Square leaves room below for the day you tap. Tall fills the screen with the month.' : undefined}>
           <ButtonGroup options={['tall', 'square'] as const} value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })} labels={{ tall: 'Tall', square: 'Square' }} />
         </FormRow>
         {!phone && (

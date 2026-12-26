@@ -5,10 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/app-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="A beautiful multi-calendar application supporting Gregorian, Hijri, and Panchang calendars" />
-    <meta name="theme-color" content="#0a0d17" />
+    <meta name="theme-color" content="#e3e7ee" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
-    <script type="module" crossorigin src="/assets/index-BWWbJvxC.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CiqoSgAO.css">
+    <script>
+      // The saved theme before the first paint, so the page never flashes the other one.
+      (function () {
+        var theme;
+        try { theme = JSON.parse(localStorage.getItem('calendar-settings-v4')).theme; } catch (e) { /* nothing saved yet */ }
+        if (!theme) theme = window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated() ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-BwvsOYhB.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-PJtgZY3D.css">
   </head>
   <body>
     <div id="root"></div>

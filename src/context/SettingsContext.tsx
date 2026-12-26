@@ -3,7 +3,7 @@ import type {
   CalendarSettings, CalendarType, HeaderTypography, PictureHeader, Settings, UserLocation, WeekdayColors, WeekdayHeaderSettings,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { besideWith, defaultSettings, inEffect, leadWith, readSettings } from '../utils/settings';
+import { besideWith, defaultSettings, inEffect, leadWith, readSettings, startingSettings } from '../utils/settings';
 
 interface SettingsContextType {
   settings: Settings;
@@ -20,10 +20,16 @@ interface SettingsContextType {
   resetSettings: () => void;
 }
 
+const KEY = 'calendar-settings-v4';
+// Present only inside the Android app.
+const shell = () => (window as unknown as { AndroidBridge?: { setTheme?: (light: boolean) => void; wasUpdated?: () => boolean } }).AndroidBridge;
+
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [stored, setStored] = useLocalStorage<unknown>('calendar-settings-v4', {});
+  const [stored, setStored] = useLocalStorage<unknown>(KEY, startingSettings(shell()?.wasUpdated?.() ?? false));
+  // Written down at once, so a later update does not have to guess again.
+  useEffect(() => { if (window.localStorage.getItem(KEY) === null) setStored((s: unknown) => s); }, [setStored]);
   const settings = useMemo(() => inEffect(readSettings(stored)), [stored]);
   const change = useCallback((to: (s: Settings) => Partial<Settings>) => {
     setStored((prev: unknown) => { const s = readSettings(prev); return { ...s, ...to(s) }; });
@@ -48,9 +54,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
-    // Present only inside the Android app.
-    const shell = window as unknown as { AndroidBridge?: { setTheme?: (light: boolean) => void } };
-    shell.AndroidBridge?.setTheme?.(settings.theme === 'light');
+    shell()?.setTheme?.(settings.theme === 'light');
   }, [settings.theme]);
 
   const value = useMemo(() => ({ settings, ...actions }), [settings, actions]);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { besideWith, defaultSettings, leadWith, readSettings } from '../src/utils/settings';
+import { besideWith, defaultSettings, leadWith, readSettings, startingSettings } from '../src/utils/settings';
 import { getMoonPhase } from '../src/utils/moonPhase';
 import { softColor } from '../src/utils/softColor';
 import { addDays } from '../src/utils/hijriCalendar';
@@ -76,4 +76,10 @@ test('strong picked colours are calmed for each theme, quiet ones are left alone
     for (const quiet of ['', '#ffffff', '#8795aa']) assert.equal(softColor(quiet, theme), quiet);
   }
   assert.notEqual(softColor('#00ff00', 'dark'), softColor('#00ff00', 'light'));
+});
+
+test('an update keeps the dark, tall look for someone who never saved a setting; a new install starts soft and light', () => {
+  const look = (s: ReturnType<typeof startingSettings>) => [s.theme, s.cellShape];
+  assert.deepEqual(look(readSettings(startingSettings(true))), ['dark', 'tall']);
+  assert.deepEqual(look(readSettings(startingSettings(false))), ['light', 'square']);
 });

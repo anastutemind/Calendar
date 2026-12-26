@@ -59,7 +59,7 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
     <div className="calendar-container" data-export-name={exportName(first, last)}>
       <PictureHeader pictureHeader={settings.pictureHeader} />
       <MonthHeader settings={settings} basis={basis} span={{ first, last }} hasToday={month.hasToday} onGo={go} onJump={jump} onToday={() => { const now = new Date(); onDaySelect(now); jump(now); }} onLead={month.lead} onCalendars={onCalendars} />
-      <div className={vertical ? 'flex p-3 gap-1' : 'p-3'}>
+      <div className={`month-well ${vertical ? 'flex gap-1' : ''}`}>
         <WeekdayHeader firstDayOfWeek={settings.firstDayOfWeek} vertical={vertical} weekdayHeader={settings.weekdayHeader} language={settings.enabledCalendars.length === 1 ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
         <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>

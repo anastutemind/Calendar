@@ -159,7 +159,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              className="field"
               placeholder="Enter event title"
               required
             />
@@ -174,7 +174,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             </label>
             <div className="flex gap-2 items-center">
               {/* Current icon preview */}
-              <div className="w-12 h-12 border-2 border-dashed border-[var(--border-accent)] rounded-lg flex items-center justify-center bg-[var(--bg-elevated)]">
+              <div className="icon-well">
                 {emoji && <span className="text-2xl">{emoji}</span>}
                 {imageUrl && (
                   <img
@@ -192,7 +192,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className="px-3 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
+                className="soft-button"
               >
                 Pick Emoji
               </button>
@@ -201,7 +201,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
+                className="soft-button"
               >
                 Upload Image
               </button>
@@ -218,7 +218,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
                 <button
                   type="button"
                   onClick={handleEditImage}
-                  className="px-3 py-2 border border-[var(--border-accent)] text-[var(--gold-primary)] rounded-lg hover:bg-[var(--bg-elevated)] text-sm"
+                  className="soft-button"
                 >
                   Edit
                 </button>
@@ -287,7 +287,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             <select
               value={recurring}
               onChange={(e) => setRecurring(e.target.value as CalendarEvent['recurring'])}
-              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              className="field"
             >
               <option value="none">Does not repeat</option>
               <option value="weekly">Every week</option>
@@ -304,7 +304,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             <select
               value={calendarType}
               onChange={(e) => setCalendarType(e.target.value as CalendarType)}
-              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              className="field"
             >
               <option value="gregorian">Gregorian</option>
               <option value="hijri">Hijri (Islamic)</option>
@@ -320,7 +320,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-2 border border-[var(--border-accent)] rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              className="field"
               rows={3}
               placeholder="Add notes or details..."
             />
@@ -340,13 +340,13 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-[var(--border-accent)] rounded-lg hover:bg-[var(--bg-elevated)] transition-colors"
+              className="soft-button flex-1"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[var(--gold-primary)] text-[var(--bg-deep)] font-semibold rounded-lg hover:bg-[var(--gold-light)] transition-colors"
+              className="save-button flex-1"
             >
               {editEvent ? 'Update' : 'Add Event'}
             </button>

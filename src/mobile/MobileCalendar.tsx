@@ -1,7 +1,7 @@
-import { memo, useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
-import { dayNumberOf, keyDays, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
+import { dayNumberOf, keyDays, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { weekdayNames } from '../utils/numberSystems';
 import { getMoonPhase } from '../utils/moonPhase';
@@ -26,7 +26,7 @@ const TABS: Record<Tab, string> = { month: 'Month', day: 'Day', events: 'Events'
  * so it is where you left it when you come back, and can be saved from Settings.
  */
 export function MobileCalendar() {
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const month = useMonth();
   const { days, basis, first, last, go, jump, hasToday, today } = month;
   const [tab, setTab] = useState<Tab>('month');
@@ -40,19 +40,31 @@ export function MobileCalendar() {
   const others = settings.enabledCalendars.filter((c) => c !== main);
   const title = spanTitle({ first, last }, main, own.language, own.headerFormat, basis);
 
-  // Square cells leave room below, so a tap fills that; tall ones open the day itself.
-  const square = settings.cellShape === 'square';
+  // The puck rests on the chosen day, or on today, or on the first when the page has turned.
   const inMonth = days.filter((d) => d.isCurrentMonth);
-  const focus = days.find((d) => dayNumber(d.date) === dayNumber(date)) ?? inMonth.find((d) => d.isToday) ?? inMonth[0];
+  const focus = inMonth.find((d) => dayNumber(d.date) === dayNumber(date)) ?? inMonth.find((d) => d.isToday) ?? inMonth[0];
+  const place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
+  const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
+  const week = settings.monthView === 'week';
+  // Tall days fill the screen with the month; otherwise the chosen day's details follow below.
+  const roomy = !week && settings.cellShape === 'tall';
 
   /** Shows a day, turning the month to it only when it is not already in view. */
   const show = useCallback((d: Date) => {
     setDate(d);
     if (dayNumber(d) < dayNumber(first) || dayNumber(d) > dayNumber(last)) jump(d);
   }, [first, last, jump]);
-  const tap = useCallback((d: Date) => { setDate(d); if (!square) setTab('day'); }, [square]);
   const openDay = (d: Date) => { show(d); setTab('day'); };
   const goToday = () => show(new Date());
+  const turn = (by: 1 | -1) => (week ? show(addDays(focus.date, 7 * by)) : go(by));
+  // A first tap moves the puck; a second one on the same day opens it.
+  const chosen = useRef(0);
+  useEffect(() => { chosen.current = dayNumber(focus.date); }, [focus]);
+  const tap = useCallback((d: Date) => { if (dayNumber(d) === chosen.current) { setDate(d); setTab('day'); } else show(d); }, [show]);
+  const planned = [
+    ...focus.events.map((e) => ({ name: `${e.emoji ? `${e.emoji} ` : ''}${e.title}`, color: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' })),
+    ...keyDays(focus, [main, ...others], settings).map((n) => ({ name: n.name, color: `var(--${n.calendar})` })),
+  ];
 
   // A sideways swipe turns the page; anything steeper is left to scrolling.
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -88,41 +100,65 @@ export function MobileCalendar() {
   return (
     <div className="phone-app">
       <div className="phone-stage">
-        <div className="h-full flex flex-col" inert={tab !== 'month'}>
-          <header className="phone-head">
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => setPicking(true)} className={`month-title phone ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>
-                {title.months} <span className="month-year">{title.year}</span>
-              </button>
-              <button type="button" onClick={goToday} className={`today-button ${hasToday ? 'here' : ''}`}>Today</button>
-              <button type="button" onClick={() => go(-1)} aria-label="Previous month" className="round"><Icon name="back" /></button>
-              <button type="button" onClick={() => go(1)} aria-label="Next month" className="round"><Icon name="next" /></button>
+        <div className={`month-page ${roomy ? 'roomy' : ''}`} inert={tab !== 'month'}>
+          <header className="soft-head">
+            <div className="soft-bar">
+              <div className={`view-switch ${week ? '' : 'second'}`} role="radiogroup" aria-label="Show">
+                {(['week', 'month'] as const).map((v) => (
+                  <button key={v} type="button" role="radio" aria-checked={settings.monthView === v} onClick={() => { setDate(focus.date); updateSettings({ monthView: v }); }}>{v === 'week' ? 'Week' : 'Month'}</button>
+                ))}
+              </div>
+              <button type="button" onClick={goToday} className={`today-button ${hasToday && focus.isToday ? 'here' : ''}`}>Today</button>
+              <button type="button" className="round" onClick={() => setChoosing(true)} aria-label="Choose calendars"><Icon name="calendars" size={20} /></button>
             </div>
-            <div className="phone-chips">
-              <p>
+            <div className="soft-date">
+              <span key={dayNumber(focus.date)} className={`big-day ${own.language}`}>{dayNumberOf(focus, main, own.language)}</span>
+              <span className="soft-where">
+                <strong>{focus.date.toLocaleDateString('en-US', { weekday: 'long' })}</strong>
+                <span className="soft-month">
+                  <button type="button" onClick={() => turn(-1)} aria-label={week ? 'Previous week' : 'Previous month'}><Icon name="back" size={18} /></button>
+                  <button type="button" onClick={() => setPicking(true)} className={own.language} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}</button>
+                  <button type="button" onClick={() => turn(1)} aria-label={week ? 'Next week' : 'Next month'}><Icon name="next" size={18} /></button>
+                </span>
+              </span>
+            </div>
+            {others.length > 0 && (
+              <p className="soft-others">
                 {others.map((c) => {
-                  const s = settings[`${c}Settings`], t = spanTitle({ first, last }, c, s.language, s.headerFormat, basis);
-                  return <span key={c} className={`${c} ${s.language}`}>{t.months} {t.year}</span>;
+                  const { language } = settings[`${c}Settings`];
+                  return <span key={c} className={`${c} ${language}`}>{dayNumberOf(focus, c, language)} {c === 'panchang' && `${pakshaName(focus.panchang.tithi.paksha, language)} `}{monthNameOf(focus, c, language)}</span>;
                 })}
               </p>
-              <button type="button" className="round" onClick={() => setChoosing(true)} aria-label="Choose calendars"><Icon name="calendars" size={21} /></button>
-            </div>
+            )}
           </header>
 
-          <main className={`${square ? 'flex-none pb-1' : 'flex-1 pb-2'} flex flex-col px-2 pt-1 min-h-0`} id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)} {...swipe(go)}>
+          <main className="track" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)} style={{ '--rows': weeks.length, '--least': `${46 + 21 * others.length}px` } as CSSProperties} {...swipe(turn)}>
             <h2 className={`export-title ${own.language}`}>{title.months} {title.year}</h2>
-            <div className="grid grid-cols-7 gap-1 pb-1">
-              {weekOrder(settings.firstDayOfWeek).map((i) => (
-                <div key={i} className="weekday-cell phone">{weekdayNames.english.short[i]}</div>
-              ))}
+            <div className="track-names">
+              {weekOrder(settings.firstDayOfWeek).map((i) => <span key={i}>{weekdayNames.english.short[i]}</span>)}
             </div>
-            <div key={first.getTime()} className={`phone-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
-              {days.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={square && day === focus} />)}
+            <div className={`track-days ${week ? 'week' : settings.cellShape}`}>
+              <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, ${week ? 0 : row * 100}%)` }} />
+              <div key={first.getTime()} className={month.direction > 0 ? 'from-right' : 'from-left'}>
+                {weeks.map((w, i) => (
+                  <div key={toISODateString(w[0].date)} className={`track-week ${week && i !== row ? 'folded' : ''}`} inert={week && i !== row}>
+                    {w.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} />)}
+                  </div>
+                ))}
+              </div>
             </div>
           </main>
 
-          {square && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={setDate}
-            onAdd={() => { setDate(focus.date); setEvent('new'); }} onEdit={setEvent} />}
+          <div className="planned">
+            <button type="button" className="planned-text" onClick={() => openDay(focus.date)}>
+              {planned.length > 0 && <i style={{ background: planned[0].color }} />}
+              <span>{planned[0]?.name ?? 'Nothing planned'}</span>
+              {planned.length > 1 && <small>+{planned.length - 1} more</small>}
+            </button>
+            <button type="button" className="planned-add" aria-label={`Add an event on ${focus.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`} onClick={() => { setDate(focus.date); setEvent('new'); }}><Icon name="add" /></button>
+          </div>
+
+          {!roomy && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={show} onEdit={setEvent} />}
         </div>
 
         {tab !== 'month' && (
@@ -146,7 +182,7 @@ export function MobileCalendar() {
 
       <nav className="tab-bar" aria-label="Main">
         {(Object.keys(TABS) as Tab[]).map((t) => (
-          <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { setPage(null); setTab(t); }}>
+          <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { setPage(null); if (t === 'day' && tab === 'month') setDate(focus.date); setTab(t); }}>
             <span><Icon name={t} /></span>{TABS[t]}
           </button>
         ))}
