@@ -44,7 +44,7 @@ async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
 
     return await html2canvas(target, {
       scale: 2,
-      backgroundColor: theme === 'dark' ? '#0a0d17' : '#f6f5f2',
+      backgroundColor: theme === 'dark' ? '#22262e' : '#e3e7ee',
       useCORS: false,
       logging: false,
       windowWidth: target.scrollWidth,
@@ -52,7 +52,7 @@ async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
       // The copy restarts every animation, so without this the days are caught fading in.
       onclone: (copy) => {
         const still = copy.createElement('style');
-        still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .other-word { text-overflow: clip !important; } .today-button, .nav-button, .calendars-button { visibility: hidden; } .export-title { display: block !important; }';
+        still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .other-word { text-overflow: clip !important; } .today-button, .nav-button, .calendars-button { visibility: hidden; } .export-title { display: block !important; } .puck { display: none !important; } .track-week { height: var(--row) !important; opacity: 1 !important; overflow: visible !important; } .track-days.week .phone-other small { display: none; }';
         copy.head.append(still);
       },
     });

@@ -5,9 +5,10 @@ const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
   ({ fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
 
 export const defaultSettings: Settings = {
-  theme: 'dark',
+  theme: 'light',
   layout: 'horizontal',
-  cellShape: 'tall',
+  cellShape: 'square',
+  monthView: 'month',
   primaryCalendar: 'gregorian',
   enabledCalendars: ['gregorian', 'hijri'],
   firstDayOfWeek: 1,
@@ -69,7 +70,9 @@ const OLD_COLOURS = new Set(['#000000', '#1f2937', '#059669', '#7c3aed', '#dc262
 export function readSettings(saved: unknown): Settings {
   if (!isRecord(saved)) return defaultSettings;
   const earlier = !('hijriRule' in saved);
-  const out: Record<string, unknown> = { ...defaultSettings };
+  // Settings saved before days had a choice of shape came from the tall grid, in the dark.
+  const before = Object.keys(saved).length > 0 ? { cellShape: 'tall', theme: 'dark' } : {};
+  const out: Record<string, unknown> = { ...defaultSettings, ...before };
   for (const [key, fallback] of Object.entries(defaultSettings)) {
     const value = saved[key];
     if (value === undefined || value === null) continue;

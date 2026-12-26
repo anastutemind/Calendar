@@ -13,9 +13,9 @@ import { ButtonGroup } from '../components/ui';
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The space under a square grid: the chosen day at a glance, then what else the month holds. */
-export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd, onEdit }: {
+export function DayGlance({ today, date, days, calendars, onOpen, onPick, onEdit }: {
   today: Date; date: Date; days: DayData[]; calendars: CalendarType[];
-  onOpen: () => void; onPick: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void;
+  onOpen: () => void; onPick: (d: Date) => void; onEdit: (e: CalendarEvent) => void;
 }) {
   const { settings, updateSettings } = useSettings();
   const { events } = useEvents();
@@ -45,12 +45,12 @@ export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd,
       <button className="glance-day" onClick={onOpen}>
         <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={44} south={place.latitude < 0} />
         <span className="min-w-0 flex-1">
-          <strong>{date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}{day.isToday && <span className="today-pill">Today</span>}</strong>
+          <strong>{moon.name}</strong>
+          <small>{moon.illumination}% lit</small>
           {calendars.includes('hijri') && <span className="also hijri">{hijri.day} {hijri.monthName} {hijri.year}</span>}
           {calendars.includes('panchang') && (
             <span className="also panchang">{panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}</span>
           )}
-          <small>{moon.name}, {moon.illumination}% lit</small>
         </span>
         <span className="glance-more">Full day ›</span>
       </button>
@@ -63,13 +63,12 @@ export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd,
       </div>
 
       {sighting && <p className={`sighting ${sighting.band}`}>{CRESCENT_TEXT[sighting.band].long}</p>}
-      <div className="glance-list">
+      {(notes.length > 0 || day.events.length > 0) && <div className="glance-list">
         {notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}
         {day.events.map((e) => (
           <button key={e.id} onClick={() => onEdit(e)} className={`glance-event ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>{e.emoji} {e.title}</button>
         ))}
-        <button onClick={onAdd} className="add-event big">+ Add event on {date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</button>
-      </div>
+      </div>}
 
       <div className="glance-moons">
         {phases.map((p) => (

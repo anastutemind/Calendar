@@ -79,6 +79,8 @@ export interface Settings {
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */
   cellShape: 'tall' | 'square';
+  /** The phone's month tab: the whole month, or folded to the chosen week. */
+  monthView: 'month' | 'week';
   primaryCalendar: CalendarType;
   /** The main calendar and whichever others are shown alongside it. */
   enabledCalendars: CalendarType[];
