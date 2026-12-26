@@ -55,13 +55,13 @@ export function SunChart({ sun, place, isToday }: { sun: SunDay; place: UserLoca
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag(e); }} onPointerMove={(e) => e.buttons > 0 && drag(e)}>
         <defs>
           <linearGradient id={`${id}s`}>{stops.map((s) => <stop key={s.at} offset={s.at} stopColor={s.color} />)}</linearGradient>
-          <radialGradient id={`${id}g`}><stop offset="0" stopColor="#e6d2a6" stopOpacity="0.75" /><stop offset="1" stopColor="#cda578" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}g`}><stop offset="0" stopColor="#f9d791" stopOpacity="0.75" /><stop offset="1" stopColor="#f2b053" stopOpacity="0" /></radialGradient>
           <clipPath id={`${id}a`}><rect width={W} height={ground} /></clipPath>
           <clipPath id={`${id}b`}><rect y={ground} width={W} height={H - ground} /></clipPath>
         </defs>
         <rect width={W} height={H} fill={`url(#${id}s)`} />
-        <path d={`M0 ${ground}C50 ${ground - 9} 90 ${ground - 2} 140 ${ground - 6}S230 ${ground - 11} 280 ${ground - 4}S340 ${ground - 8} ${W} ${ground - 3}V${H}H0Z`} fill="#101319" opacity="0.42" />
-        <rect y={ground} width={W} height={H - ground} fill="#101319" opacity="0.5" />
+        <path d={`M0 ${ground}C50 ${ground - 9} 90 ${ground - 2} 140 ${ground - 6}S230 ${ground - 11} 280 ${ground - 4}S340 ${ground - 8} ${W} ${ground - 3}V${H}H0Z`} fill="#0c1320" opacity="0.42" />
+        <rect y={ground} width={W} height={H - ground} fill="#0c1320" opacity="0.5" />
         <path d={path} clipPath={`url(#${id}b)`} fill="none" stroke="#fff" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="3 4" />
         <path d={path} clipPath={`url(#${id}a)`} fill="none" stroke="#fff" strokeOpacity="0.95" strokeWidth="2.2" />
         <line x2={W} y1={ground} y2={ground} stroke="#fff" strokeOpacity="0.5" />
@@ -73,7 +73,7 @@ export function SunChart({ sun, place, isToday }: { sun: SunDay; place: UserLoca
         ))}
         <line x1={x(at)} x2={x(at)} y1={0} y2={H - FOOT + 6} stroke="#fff" strokeOpacity="0.55" />
         {alt > -1 && <circle cx={x(at)} cy={y(alt)} r="26" fill={`url(#${id}g)`} />}
-        <circle cx={x(at)} cy={y(alt)} r="8" fill={alt > -1 ? '#ecdcb6' : 'none'} stroke={alt > -1 ? '#fff' : '#ecdcb6'} strokeWidth="1.6" strokeDasharray={alt > -1 ? undefined : '3 2.4'} />
+        <circle cx={x(at)} cy={y(alt)} r="8" fill={alt > -1 ? '#fae1a6' : 'none'} stroke={alt > -1 ? '#fff' : '#fae1a6'} strokeWidth="1.6" strokeDasharray={alt > -1 ? undefined : '3 2.4'} />
         {['12 AM', '6 AM', '12 PM', '6 PM', '12 AM'].map((h, i) => (
           <text key={i} x={i === 0 ? 8 : i === 4 ? W - 8 : i * W / 4} y={H - 8} textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'} className="sun-hour">{h}</text>
         ))}
@@ -102,7 +102,7 @@ function Scene({ stage }: { stage: StageName }) {
       <defs><linearGradient id={id} x2="0" y2="1"><stop stopColor={high} /><stop offset="0.85" stopColor={low} /></linearGradient></defs>
       <rect width="56" height="44" fill={`url(#${id})`} />
       {[[9, 7], [31, 5], [46, 12], [20, 14], [39, 19], [5, 20], [27, 23], [50, 25]].slice(0, stars).map(([x, y]) => <circle key={x} cx={x} cy={y} r="0.9" fill="#fff" />)}
-      {sun !== null && <circle cx="38" cy={sun} r="5" fill="#f5ecd6" />}
+      {sun !== null && <circle cx="38" cy={sun} r="5" fill="#fcf1d1" />}
       <path d="M0 35Q14 29 28 34T56 32V44H0Z" fill={land} />
       <path d="M12 36V27M12 28c-5 0-5-7 0-8 5 1 5 8 0 8Z" fill={land} stroke={land} strokeWidth="1.6" />
     </svg>

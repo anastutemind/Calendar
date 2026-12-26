@@ -1,6 +1,6 @@
 /** How the sky looks for a given height of the sun. */
 const STOPS: [altitude: number, r: number, g: number, b: number][] = [
-  [-18, 17, 21, 32], [-12, 31, 38, 58], [-7, 61, 70, 98], [-3, 124, 102, 122], [0, 187, 138, 114], [4, 208, 178, 140], [10, 146, 174, 195], [35, 108, 145, 178],
+  [-18, 12, 19, 38], [-12, 24, 36, 76], [-7, 53, 67, 120], [-3, 137, 99, 131], [0, 216, 138, 99], [4, 232, 184, 125], [10, 137, 182, 215], [35, 88, 150, 206],
 ];
 
 export function skyAt(altitude: number): string {
@@ -14,12 +14,12 @@ export function skyAt(altitude: number): string {
 export type StageName = 'night' | 'astronomical' | 'nautical' | 'civil' | 'golden' | 'day';
 
 export const STAGES: Record<StageName, { name: string; looks: string; scene: [string, string]; land: string; stars: number; sun: number | null }> = {
-  day: { name: 'Daylight', looks: 'Full, clear light', scene: ['#6c93b4', '#c6d6df'], land: '#526b5b', stars: 0, sun: 11 },
-  golden: { name: 'Golden hour', looks: 'Low sun, long shadows', scene: ['#92abbe', '#dfc59a'], land: '#635940', stars: 0, sun: 27 },
-  civil: { name: 'Civil twilight', looks: 'Sun is down, still easy to see', scene: ['#5d688c', '#c4967c'], land: '#373848', stars: 1, sun: null },
-  nautical: { name: 'Nautical twilight', looks: 'Only outlines are left', scene: ['#2c3553', '#7b687f'], land: '#1b1e2c', stars: 4, sun: null },
-  astronomical: { name: 'Astronomical twilight', looks: 'A last trace of glow', scene: ['#191f32', '#373f5a'], land: '#10131d', stars: 6, sun: null },
-  night: { name: 'Night', looks: 'Fully dark, all stars out', scene: ['#0c0f17', '#191e2c'], land: '#07090d', stars: 8, sun: null },
+  day: { name: 'Daylight', looks: 'Full, clear light', scene: ['#5694ce', '#c1def0'], land: '#447153', stars: 0, sun: 11 },
+  golden: { name: 'Golden hour', looks: 'Low sun, long shadows', scene: ['#84afd0', '#f7cd8e'], land: '#695a37', stars: 0, sun: 27 },
+  civil: { name: 'Civil twilight', looks: 'Sun is down, still easy to see', scene: ['#5265a0', '#e59970'], land: '#34344e', stars: 1, sun: null },
+  nautical: { name: 'Nautical twilight', looks: 'Only outlines are left', scene: ['#223063', '#86648c'], land: '#161b33', stars: 4, sun: null },
+  astronomical: { name: 'Astronomical twilight', looks: 'A last trace of glow', scene: ['#121c3c', '#2e3a6a'], land: '#0c1124', stars: 6, sun: null },
+  night: { name: 'Night', looks: 'Fully dark, all stars out', scene: ['#080d1c', '#131b35'], land: '#05080e', stars: 8, sun: null },
 };
 
 export const stageAt = (altitude: number): StageName =>

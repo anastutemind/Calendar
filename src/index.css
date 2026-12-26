@@ -5,55 +5,55 @@
 
 /* ============================================
    CELESTIAL CALENDAR - design system
-   Night: graphite with champagne. Day: warm paper with slate ink. Nothing is strongly saturated.
-   Each calendar keeps one colour everywhere: steel blue, sage, clay.
+   Night: midnight blue with gold. Day: warm paper with royal blue. Rich, never neon.
+   Each calendar keeps one colour everywhere: sapphire, emerald, copper.
    ============================================ */
 
 @layer base {
   :root {
-    --bg-deep: #0e1014;
-    --bg-surface: #16191f;
-    --bg-elevated: #20242c;
-    --bg-glass: rgba(22,25,31,0.88);
-    --bg-card: #14171c;
+    --bg-deep: #0a0d17;
+    --bg-surface: #141929;
+    --bg-elevated: #1e2540;
+    --bg-glass: rgba(20, 25, 41, 0.88);
+    --bg-card: #121726;
 
-    /* The accent: champagne by night, slate by day */
-    --gold-primary: #d3bf98;
-    --gold-light: #e6d7b8;
-    --gold-dark: #917d58;
-    --on-accent: #1b1812;
-    --accent-soft: rgba(211, 191, 152, 0.12);
-    --accent-fill: linear-gradient(160deg, #dccba9, #c6b088);
+    /* The accent: gold by night, royal blue by day */
+    --gold-primary: #e6bd6a;
+    --gold-light: #f6d998;
+    --gold-dark: #a87d34;
+    --on-accent: #1d1505;
+    --accent-soft: rgba(230, 189, 106, 0.14);
+    --accent-fill: linear-gradient(155deg, #f3d28c, #d6a550);
 
-    --gregorian: #9fb2cc;
-    --gregorian-soft: rgba(159, 178, 204, 0.13);
-    --hijri: #94b7a5;
-    --hijri-soft: rgba(148, 183, 165, 0.13);
-    --panchang: #cba182;
-    --panchang-soft: rgba(203, 161, 130, 0.13);
-    --holiday: #cf868b;
-    --sky: #b3adc8;
-    --sky-soft: rgba(179, 173, 200, 0.13);
+    --gregorian: #8cb0f2;
+    --gregorian-soft: rgba(140, 176, 242, 0.14);
+    --hijri: #5fcba2;
+    --hijri-soft: rgba(95, 203, 162, 0.14);
+    --panchang: #f0a06a;
+    --panchang-soft: rgba(240, 160, 106, 0.14);
+    --holiday: #f4777b;
+    --sky: #b9a8f0;
+    --sky-soft: rgba(185, 168, 240, 0.14);
 
-    --text-primary: #eeece6;
-    --text-secondary: #bcbdc1;
-    --text-muted: #9396a0;
+    --text-primary: #f6f4ee;
+    --text-secondary: #c3c8d9;
+    --text-muted: #959db6;
 
-    --border-subtle: rgba(214, 216, 226, 0.09);
-    --border-accent: rgba(214, 216, 226, 0.2);
+    --border-subtle: rgba(170, 184, 226, 0.12);
+    --border-accent: rgba(170, 184, 226, 0.26);
     --shadow-elevation: 0 12px 36px rgba(0, 0, 0, 0.45);
     --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 10px rgba(0, 0, 0, 0.22);
-    --backdrop: radial-gradient(120% 50% at 85% -10%, #1f232c 0%, transparent 62%), #0e1014;
-    --hero: radial-gradient(110% 130% at 92% 0%, #2d313b 0%, transparent 60%), linear-gradient(150deg, #1e2128, #16191f);
+    --backdrop: radial-gradient(110% 50% at 88% -8%, #26305c 0%, transparent 62%), radial-gradient(80% 36% at 0% 0%, #1c2145 0%, transparent 65%), #0a0d17;
+    --hero: radial-gradient(110% 130% at 92% 0%, #38457e 0%, transparent 60%), linear-gradient(150deg, #1d2442, #141a2e);
 
     /* Sans serif, with the classic styles for Hindi everywhere and for Urdu where it is marked */
     --font: 'Figtree', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', system-ui, sans-serif;
     --font-urdu: 'Figtree', 'Noto Nastaliq Urdu', serif;
 
     --moon-lit: #eeeae0;
-    --moon-dark: #31353f;
+    --moon-dark: #2b334f;
     --moon-rim: rgba(238, 234, 224, 0.28);
-    --sky-night: #1d2333;
+    --sky-night: #182247;
     --sky-dawn: #bd9078;
     --sky-day: #7f9db8;
     --sky-dusk: #b07f74;
@@ -63,39 +63,39 @@
   }
 
   [data-theme="light"] {
-    --bg-deep: #f6f4f0;
+    --bg-deep: #f6f5f2;
     --bg-surface: #ffffff;
     --bg-elevated: #ffffff;
     --bg-glass: rgba(255, 255, 255, 0.92);
     --bg-card: #ffffff;
 
-    --gold-primary: #3e4a61;
-    --gold-light: #5a6780;
-    --gold-dark: #2c3648;
+    --gold-primary: #2f4586;
+    --gold-light: #4a62ad;
+    --gold-dark: #223465;
     --on-accent: #ffffff;
-    --accent-soft: rgba(62, 74, 97, 0.09);
-    --accent-fill: linear-gradient(160deg, #536078, #3e4a61);
+    --accent-soft: rgba(47, 69, 134, 0.1);
+    --accent-fill: linear-gradient(155deg, #4a62ad, #2c4080);
 
-    --gregorian: #47617f;
-    --gregorian-soft: rgba(71, 97, 127, 0.13);
-    --hijri: #3d6955;
-    --hijri-soft: rgba(61, 105, 85, 0.13);
-    --panchang: #8c5638;
-    --panchang-soft: rgba(140, 86, 56, 0.13);
-    --holiday: #9c444c;
-    --sky: #62597e;
-    --sky-soft: rgba(98, 89, 126, 0.13);
+    --gregorian: #2b5cb0;
+    --gregorian-soft: rgba(43, 92, 176, 0.14);
+    --hijri: #0e7256;
+    --hijri-soft: rgba(14, 114, 86, 0.14);
+    --panchang: #ab4f16;
+    --panchang-soft: rgba(171, 79, 22, 0.14);
+    --holiday: #bc2f3d;
+    --sky: #6648b4;
+    --sky-soft: rgba(102, 72, 180, 0.14);
 
-    --text-primary: #1f2126;
-    --text-secondary: #4c4f57;
-    --text-muted: #666972;
+    --text-primary: #181c2c;
+    --text-secondary: #454b60;
+    --text-muted: #61677d;
 
     --border-subtle: rgba(50, 46, 38, 0.1);
     --border-accent: rgba(50, 46, 38, 0.22);
     --shadow-elevation: 0 12px 36px rgba(50, 46, 38, 0.14);
     --shadow-card: 0 1px 2px rgba(50, 46, 38, 0.04), 0 6px 18px rgba(50, 46, 38, 0.04);
-    --backdrop: radial-gradient(120% 45% at 85% -8%, #ebe7df 0%, transparent 62%), #f6f4f0;
-    --hero: radial-gradient(110% 130% at 92% 0%, #e6e3dd 0%, transparent 58%), linear-gradient(150deg, #ffffff, #f7f5f1);
+    --backdrop: radial-gradient(120% 45% at 85% -8%, #dfe5f8 0%, transparent 62%), radial-gradient(90% 40% at 0% 0%, #f8ebd8 0%, transparent 60%), #f6f5f2;
+    --hero: radial-gradient(110% 130% at 92% 0%, #d6def6 0%, transparent 58%), linear-gradient(150deg, #ffffff, #f3f4fb);
 
     --moon-lit: #fffaf0;
     --moon-dark: #666b78;
@@ -330,12 +330,12 @@
   .key-day.big.panchang { background: var(--panchang-soft); }
   .sighting { font-weight: 500; color: var(--text-muted); }
   .sighting::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
-  .sighting.optical { color: #9fb2cc; }
-  .sighting.likely { color: #cdb27c; }
-  .sighting.eye { color: #94b7a5; }
-  [data-theme="light"] .sighting.optical { color: #47617f; }
-  [data-theme="light"] .sighting.likely { color: #7a5f2c; }
-  [data-theme="light"] .sighting.eye { color: #3d6955; }
+  .sighting.optical { color: #8cb0f2; }
+  .sighting.likely { color: #e0b055; }
+  .sighting.eye { color: #5fcba2; }
+  [data-theme="light"] .sighting.optical { color: #2b5cb0; }
+  [data-theme="light"] .sighting.likely { color: #85590e; }
+  [data-theme="light"] .sighting.eye { color: #0e7256; }
   .more { font-size: 0.6875rem; color: var(--text-muted); }
 
   /* Other calendars: same place, same order, number first, so the eye can run down a column. */
@@ -471,8 +471,8 @@
   .main-button:disabled { opacity: 0.6; }
   .plain-button { min-height: 44px; padding: 0 14px; font-size: 0.9375rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
   .save-result { margin-top: 12px; font-size: 0.875rem; overflow-wrap: anywhere; color: var(--text-primary); }
-  .save-result.failed, .reset { color: #cf868b; }
-  [data-theme="light"] .save-result.failed, [data-theme="light"] .reset { color: #9c444c; }
+  .save-result.failed, .reset { color: #f4777b; }
+  [data-theme="light"] .save-result.failed, [data-theme="light"] .reset { color: #bc2f3d; }
   .reset { display: block; min-height: 48px; margin: 20px auto 0; padding: 0 16px; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
   .export-title { display: none; padding: 10px 0 12px; font-size: 1.5rem; text-align: center; color: var(--text-primary); }
 
@@ -529,7 +529,7 @@
   .day-grid.square .day-cell { aspect-ratio: 1; }
   .phone-day:active { background: var(--bg-elevated); }
   /* Marked by its frame and a tint, so its numbers keep their own colours like any other day. */
-  .phone-day.today { border: 2px solid var(--gold-primary); background: color-mix(in srgb, var(--gold-primary) 15%, var(--bg-surface)); }
+  .phone-day.today { border: 2px solid var(--gold-primary); background: color-mix(in srgb, var(--gold-primary) 17%, var(--bg-surface)); }
   .phone-day.today .phone-main { font-weight: 800; }
   .phone-day.today.chosen { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 3.5px var(--gold-primary); }
   .phone-day.other-month { opacity: 0.35; }

@@ -266,8 +266,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val DARK = 0xFF0E1014.toInt()
-        private const val LIGHT = 0xFFF6F4F0.toInt()
+        private const val DARK = 0xFF0A0D17.toInt()
+        private const val LIGHT = 0xFFF6F5F2.toInt()
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711

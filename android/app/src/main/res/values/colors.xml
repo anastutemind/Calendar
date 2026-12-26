@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_deep">#0E1014</color>
-    <color name="gold_primary">#D3BF98</color>
-    <color name="gold_light">#E6D7B8</color>
-    <color name="surface">#16191F</color>
+    <color name="bg_deep">#0A0D17</color>
+    <color name="gold_primary">#E6BD6A</color>
+    <color name="gold_light">#F6D998</color>
+    <color name="surface">#141929</color>
 </resources>

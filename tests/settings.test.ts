@@ -72,7 +72,7 @@ test('changing the main calendar keeps the number on show', () => {
 
 test('strong picked colours are calmed for each theme, quiet ones are left alone', () => {
   for (const theme of ['dark', 'light'] as const) {
-    for (const hex of ['#00ff00', '#ff0000', '#0000ff']) assert.match(softColor(hex, theme), /^oklch\(0\.\d+ 0\.075 [\d.]+\)$/);
+    for (const hex of ['#00ff00', '#ff0000', '#0000ff']) assert.match(softColor(hex, theme), /^oklch\(0\.\d+ 0\.145 [\d.]+\)$/);
     for (const quiet of ['', '#ffffff', '#8795aa']) assert.equal(softColor(quiet, theme), quiet);
   }
   assert.notEqual(softColor('#00ff00', 'dark'), softColor('#00ff00', 'light'));
