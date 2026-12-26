@@ -18,10 +18,6 @@ export type WeekdayFormat = 'short-upper' | 'short-cap' | 'full-upper' | 'full-c
 export type WeekdayColorMode = 'text' | 'grid';
 // text = color the text, grid = color the cell background
 
-// What to color with weekday colors
-export type WeekdayColorTarget = 'header' | 'column';
-// header = only weekday header row, column = all days in that weekday column
-
 // Weekday colors (text-only, specific day overrides general)
 export interface WeekdayColors {
   default: string;      // All weekdays
@@ -76,8 +72,6 @@ export interface WeekdayHeaderSettings {
   fontSize: number;
   fontWeight: FontWeight;
   format: WeekdayFormat;
-  colorMode: WeekdayColorMode;
-  colorTarget: WeekdayColorTarget;
 }
 
 export interface Settings {
@@ -94,7 +88,6 @@ export interface Settings {
 
   weekdayColors: WeekdayColors;
   weekdayColorMode: WeekdayColorMode;
-  weekdayColorTarget: WeekdayColorTarget;
   weekdayHeader: WeekdayHeaderSettings;
   headerTypography: HeaderTypography;
   pictureHeader: PictureHeader;
@@ -109,6 +102,22 @@ export interface Settings {
   panchangAdjustment: PanchangAdjustment;
   moonIconStyle: MoonIconStyle;
   userLocation: UserLocation;
+
+  /** Every calendar in English words and 0-9, whatever language each one is set to. */
+  englishOnly: boolean;
+  /** What the space under a square grid shows. */
+  glance: 'day' | 'trackers';
+}
+
+/** A favourite date: counting up from it, like an age, or down to it. */
+export interface Tracker {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  kind: 'up' | 'down';
+  /** Counting down starts again after each anniversary. */
+  yearly: boolean;
+  emoji?: string;
 }
 
 export interface CalendarEvent {
@@ -121,6 +130,8 @@ export interface CalendarEvent {
   recurring: 'none' | 'yearly' | 'monthly' | 'weekly';
   calendarType: CalendarType;
   description?: string;
+  /** A day off: its number is red on the grid. */
+  holiday?: boolean;
 }
 
 export interface HijriDate {

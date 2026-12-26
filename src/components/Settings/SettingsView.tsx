@@ -2,10 +2,11 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import type { CalendarType, HeaderDateFormat, HijriAdjustment, LanguageOption, PanchangAdjustment } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { CALENDAR_LABEL } from '../../utils/labels';
-import { formatCoordinates, searchLocations } from '../../utils/locations';
+import { DEFAULT_LOCATION, formatCoordinates, searchLocations, typedCoordinates } from '../../utils/locations';
 import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { ButtonGroup, ColorInput, FormRow, Icon, NumberInput, Select, Toggle } from '../ui';
+import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
 import { SavePanel } from './SavePanel';
 
@@ -54,7 +55,7 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   const groups: { name: string; pages: SettingsPage[] }[] = [
     { name: 'Calendars', pages: ['calendars', 'gregorian', 'hijri', 'panchang'] },
     { name: 'Look', pages: phone ? ['look', 'week'] : ['look', 'week', 'title', 'picture'] },
-    { name: 'Place', pages: ['place'] },
+    { name: 'Place and days', pages: ['place', 'holidays'] },
     { name: 'Share', pages: ['save'] },
   ];
   return (
@@ -86,6 +87,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
     case 'calendars': return <CalendarsPage />;
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
     case 'place': return <PlacePage />;
+    case 'holidays': return <HolidaysPage />;
     case 'picture': return <PicturePage />;
     case 'save': return <SavePanel />;
     case 'look': return (
@@ -110,18 +112,15 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
         <FormRow label="Week starts on">
           <ButtonGroup options={['0', '1', '6'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />
         </FormRow>
-        <FormRow label="Colours">
+        <FormRow label="Colours" hint="For the date numbers in that column. Holidays of your own stay red.">
           <ColorInput label="Every day" value={settings.weekdayColors.default} onChange={(v) => updateWeekdayColors({ default: v })} />
           <ColorInput label="Friday" value={settings.weekdayColors.friday} onChange={(v) => updateWeekdayColors({ friday: v })} />
           <ColorInput label="Saturday" value={settings.weekdayColors.saturday} onChange={(v) => updateWeekdayColors({ saturday: v })} />
           <ColorInput label="Sunday" value={settings.weekdayColors.sunday} onChange={(v) => updateWeekdayColors({ sunday: v })} />
         </FormRow>
         {!phone && (<>
-          <FormRow label="Colour what">
-            <ButtonGroup options={['header', 'column'] as const} value={settings.weekdayColorTarget} onChange={(weekdayColorTarget) => updateSettings({ weekdayColorTarget })} labels={{ header: 'Weekday names', column: 'The whole column' }} />
-          </FormRow>
           <FormRow label="Colour how">
-            <ButtonGroup options={['text', 'grid'] as const} value={settings.weekdayColorMode} onChange={(weekdayColorMode) => updateSettings({ weekdayColorMode })} labels={{ text: 'Text', grid: 'Background' }} />
+            <ButtonGroup options={['text', 'grid'] as const} value={settings.weekdayColorMode} onChange={(weekdayColorMode) => updateSettings({ weekdayColorMode })} labels={{ text: 'The numbers', grid: 'The background' }} />
           </FormRow>
           <FormRow label="Weekday names">
             <ButtonGroup options={['short-cap', 'short-upper', 'full-cap', 'full-upper'] as const} value={settings.weekdayHeader.format} onChange={(format) => updateWeekdayHeader({ format })}
@@ -141,8 +140,8 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   }
 }
 
-function CalendarsPage() {
-  const { settings, setMain, setBeside } = useSettings();
+export function CalendarsPage() {
+  const { settings, updateSettings, setMain, setBeside } = useSettings();
   const main = settings.primaryCalendar;
   return (<>
     <div className="settings-card">
@@ -163,6 +162,9 @@ function CalendarsPage() {
         <Toggle key={c} checked={settings.enabledCalendars.includes(c)} onChange={(on) => setBeside(c, on)} label={<span className={`dot ${c}`}>{CALENDAR_LABEL[c]}</span>} description={ABOUT[c]} />
       ))}
     </div>
+    <div className="settings-card">
+      <Toggle checked={settings.englishOnly} onChange={(englishOnly) => updateSettings({ englishOnly })} label="Everything in English" description="Month names and numbers in English letters and 0 to 9, for every calendar" />
+    </div>
   </>);
 }
 
@@ -171,7 +173,7 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
   const own = settings[`${calendar}Settings`];
   return (
     <div className="settings-card">
-      <FormRow label="Language"><ButtonGroup options={LANGUAGES[calendar]} value={own.language} onChange={(language) => updateCalendarSettings(calendar, { language })} labels={LANGUAGE_LABEL} /></FormRow>
+      {settings.englishOnly ? <FormRow label="Language" hint="“Everything in English” is on. Turn it off under Calendars to show to pick another."><span /></FormRow> : <FormRow label="Language"><ButtonGroup options={LANGUAGES[calendar]} value={own.language} onChange={(language) => updateCalendarSettings(calendar, { language })} labels={LANGUAGE_LABEL} /></FormRow>}
       {calendar === 'hijri' && (<>
         <FormRow label="A month begins" hint={settings.hijriRule === 'local' ? `When the new moon can be seen by eye from ${settings.userLocation.name}` : 'By the printed Saudi calendar'}>
           <ButtonGroup options={['local', 'umalqura'] as const} value={settings.hijriRule} onChange={(hijriRule) => updateSettings({ hijriRule })} labels={{ local: 'Local moon', umalqura: 'Umm al-Qura' }} />
@@ -203,14 +205,14 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
 function PlacePage() {
   const { settings, updateLocation } = useSettings();
   const [typed, setTyped] = useState('');
-  const found = typed.trim().length >= 2 ? searchLocations(typed) : [];
+  const found = typed.trim().length >= 2 ? [typedCoordinates(typed) ?? [], searchLocations(typed)].flat() : [];
   const { name, latitude, longitude } = settings.userLocation;
   return (
     <div className="settings-card">
       <p className="form-label">{name}</p>
       <p className="form-hint">{formatCoordinates(latitude, longitude)}. Sun, moon, Hijri and Panchang are all worked out for here.</p>
-      <input className="field mt-3" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find another city" aria-label="Find another city" />
-      {typed.trim().length >= 2 && found.length === 0 && <p className="form-hint mt-3">No city by that name. Try the nearest large one.</p>}
+      <input className="field mt-3" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find your city or town" aria-label="Find your city or town" />
+      {typed.trim().length >= 2 && found.length === 0 && <p className="form-hint mt-3">No place by that name. Try the nearest town, or type its latitude and longitude, such as 15.49, 73.83.</p>}
       {found.length > 0 && (
         <div className="settings-list mt-3">
           {found.map((l) => (
@@ -221,6 +223,8 @@ function PlacePage() {
           ))}
         </div>
       )}
+      {name !== DEFAULT_LOCATION.name && !typed && <button type="button" className="plain-button !px-0" onClick={() => updateLocation(DEFAULT_LOCATION)}>Back to New Delhi</button>}
+      <p className="form-hint mt-3">2,500 Indian towns and the main cities of every country, all kept in the app. Indian places from GeoNames, CC BY 4.0.</p>
     </div>
   );
 }

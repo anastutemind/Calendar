@@ -28,3 +28,28 @@ export function civilDays(date: Date, place: UserLocation): string[] {
   }
   return out;
 }
+
+const MINOR: Record<string, string> = {
+  '2-14': "Valentine's Day", '3-20': 'Day of Happiness', '3-22': 'Water Day', '4-7': 'World Health Day', '4-23': 'Book Day', '5-31': 'No Tobacco Day', '6-5': 'Environment Day',
+  '6-21': 'Yoga Day', '7-11': 'Population Day', '8-19': 'Photography Day', '9-21': 'Day of Peace', '10-5': "World Teachers' Day", '10-10': 'Mental Health Day', '10-31': 'Halloween',
+  '11-19': "Men's Day", '12-1': 'AIDS Day', '12-3': 'Day of Persons with Disabilities', '12-10': 'Human Rights Day', '12-24': 'Christmas Eve', '12-31': "New Year's Eve",
+};
+const MINOR_INDIA: Record<string, string> = {
+  '1-12': 'National Youth Day', '1-15': 'Army Day', '1-23': 'Netaji Jayanti', '1-25': "Voters' Day", '1-30': "Martyrs' Day", '2-28': 'Science Day', '4-24': 'Panchayati Raj Day',
+  '5-11': 'Technology Day', '7-1': "Doctors' Day", '7-26': 'Kargil Victory Day', '8-7': 'Handloom Day', '8-29': 'Sports Day', '9-14': 'Hindi Diwas', '9-15': "Engineers' Day",
+  '10-8': 'Air Force Day', '10-31': 'National Unity Day', '11-26': 'Constitution Day', '12-4': 'Navy Day', '12-16': 'Victory Day', '12-23': "Farmers' Day",
+};
+
+/** Smaller observances, for the events list only. */
+export function minorDays(date: Date, place: UserLocation): string[] {
+  const m = date.getMonth() + 1, d = date.getDate(), key = `${m}-${d}`, out: string[] = [];
+  if (MINOR[key]) out.push(MINOR[key]);
+  if (MINOR_INDIA[key] && /^Asia\/(Kolkata|Calcutta)$/.test(place.timezone)) out.push(MINOR_INDIA[key]);
+  if (date.getDay() === 0) {
+    const nth = Math.ceil(d / 7);
+    if (m === 5 && nth === 2) out.push("Mother's Day");
+    if (m === 6 && nth === 3) out.push("Father's Day");
+    if (m === 8 && nth === 1) out.push('Friendship Day');
+  }
+  return out;
+}

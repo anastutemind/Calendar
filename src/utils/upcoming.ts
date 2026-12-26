@@ -1,13 +1,14 @@
 /** Everything worth knowing about in one month: feasts, national days, the sky and your own events. */
 import type { CalendarEvent, CalendarType, Settings } from '../types';
 import { clock, dateAt, dayStart, eclipseAt, nextElongation, nextSunLongitude } from './astro';
+import { minorDays } from './civilDays';
 import { addDays, dayNumber } from './hijriCalendar';
 import { describeDay, keyDays, LUNAR_DAYS, startsMonth } from './monthView';
 
 export type Family = 'yours' | 'hijri' | 'panchang' | 'gregorian' | 'sky';
 export interface Occasion {
   date: Date; name: string; family: Family; note?: string; color?: string; event?: CalendarEvent;
-  /** Comes round every month or week, so it is shown small. */
+  /** Comes round every month or week, or is a lesser day, so it is shown small. */
   regular: boolean;
 }
 
@@ -49,6 +50,7 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
       if (LUNAR_DAYS.has(k.name) && day.panchang.repeated) continue;
       out.push({ date: d, name: k.name, family: k.calendar, regular: LUNAR_DAYS.has(k.name) });
     }
+    for (const name of minorDays(d, s.userLocation)) out.push({ date: d, name, family: 'gregorian', regular: true });
     if (shown.includes('hijri')) {
       if (startsMonth(day, 'hijri', s) && ![1, 9, 10, 12].includes(day.hijri.month)) out.push({ date: d, name: `${day.hijri.monthName} begins`, family: 'hijri', regular: true });
       if (day.hijri.day === 13 && day.hijri.month !== 9 && day.hijri.month !== 12) out.push({ date: d, name: 'White days (13–15)', family: 'hijri', regular: true });

@@ -3,7 +3,8 @@
  * Includes major cities across India and other countries
  */
 
-import { PresetLocation, UserLocation } from '../types';
+import type { PresetLocation, UserLocation } from '../types';
+import { INDIA, WORLD } from '../data/cities';
 
 // Default location (New Delhi, India)
 export const DEFAULT_LOCATION: UserLocation = {
@@ -336,42 +337,69 @@ export const PRESET_LOCATIONS: PresetLocation[] = [
   },
 ];
 
-/**
- * Search locations by name
- */
-export function searchLocations(query: string): PresetLocation[] {
-  const lowerQuery = query.toLowerCase().trim();
-  if (!lowerQuery) return [];
+const ALIASES: Record<string, string> = {
+  bengaluru: 'bangalore', bangalore: 'bengaluru', bombay: 'mumbai', calcutta: 'kolkata', madras: 'chennai', gurgaon: 'gurugram', gurugram: 'gurgaon',
+  allahabad: 'prayagraj', prayagraj: 'allahabad', baroda: 'vadodara', mysore: 'mysuru', mysuru: 'mysore', panjim: 'panaji', madgaon: 'margao',
+  trivandrum: 'thiruvananthapuram', poona: 'pune', benares: 'varanasi', banaras: 'varanasi', kashi: 'varanasi', cochin: 'kochi', kochi: 'cochin', calicut: 'kozhikode',
+  mangalore: 'mangaluru', mangaluru: 'mangalore', pondicherry: 'puducherry', simla: 'shimla', vizag: 'visakhapatnam', makkah: 'mecca', madinah: 'medina',
+};
 
-  return PRESET_LOCATIONS.filter(
-    loc => loc.name.toLowerCase().includes(lowerQuery) ||
-           loc.country.toLowerCase().includes(lowerQuery)
-  ).slice(0, 10); // Limit to 10 results
+// Places people look for that the lists leave out.
+const EXTRA = `Panaji|Goa|15.499|73.828
+Margao|Goa|15.273|73.958
+Ponda|Goa|15.403|74.015
+Bicholim|Goa|15.589|73.947
+Canacona|Goa|15.01|74.05
+Curchorem|Goa|15.263|74.109`;
+const EXTRA_WORLD = 'Medina|Saudi Arabia|24.469|39.611|Asia/Riyadh\nJeddah|Saudi Arabia|21.543|39.173|Asia/Riyadh\nAbu Dhabi|United Arab Emirates|24.454|54.377|Asia/Dubai\nSharjah|United Arab Emirates|25.346|55.421|Asia/Dubai\nBirmingham|Britain (UK)|52.486|-1.89|Europe/London\nManchester|Britain (UK)|53.481|-2.242|Europe/London\nSan Francisco|United States|37.775|-122.419|America/Los_Angeles\nHouston|United States|29.76|-95.37|America/Chicago\nWashington|United States|38.907|-77.037|America/New_York';
+
+/** Small letters without accents or punctuation, so "sao paulo" finds São Paulo. */
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Hours ahead of UTC now, for a named zone. */
+export function offsetOf(timezone: string, at = new Date()): number {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+      .formatToParts(at).map((x) => [x.type, Number(x.value)]));
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - at.getTime()) / 900_000) / 4;
+  } catch { return 0; }
 }
 
-/**
- * Get location by ID
- */
-export function getLocationById(id: string): PresetLocation | undefined {
-  return PRESET_LOCATIONS.find(loc => loc.id === id);
-}
-
-/**
- * Create custom location
- */
-export function createCustomLocation(
-  name: string,
-  latitude: number,
-  longitude: number,
-  timezoneOffset: number
-): UserLocation {
-  return {
-    name,
-    latitude,
-    longitude,
-    timezone: 'Custom',
-    timezoneOffset,
+interface Found { place: PresetLocation; name: string; region: string }
+let all: Found[] | null = null;
+function places(): Found[] {
+  if (all) return all;
+  const seen = new Set<string>(), out: Found[] = [];
+  const add = (p: PresetLocation) => {
+    const key = `${plain(p.name)}|${Math.round(p.latitude)}|${Math.round(p.longitude)}`;
+    if (seen.has(key)) return;
+    seen.add(key); out.push({ place: p, name: plain(p.name), region: plain(p.country) });
   };
+  PRESET_LOCATIONS.forEach(add);
+  const read = (text: string, zone?: string) => text.split('\n').forEach((line) => {
+    const [name, region, lat, lng, tz = zone ?? 'UTC'] = line.split('|');
+    add({ id: `${name}-${lat}-${lng}`, name, country: zone ? `${region}, India` : region, latitude: Number(lat), longitude: Number(lng), timezone: tz, timezoneOffset: zone ? 5.5 : NaN });
+  });
+  read(EXTRA, 'Asia/Kolkata'); read(INDIA, 'Asia/Kolkata'); read(EXTRA_WORLD); read(WORLD);
+  return (all = out);
+}
+
+/** Cities by name, state or country. Names that start with what was typed come first, larger places before smaller. */
+export function searchLocations(query: string, limit = 12): PresetLocation[] {
+  const typed = plain(query);
+  if (!typed) return [];
+  const wanted = [typed, ...(ALIASES[typed] ? [ALIASES[typed]] : [])];
+  const score = (f: Found) => Math.min(...wanted.map((q) => (f.name === q ? 0 : f.name.startsWith(q) ? 1 : ` ${f.name}`.includes(` ${q}`) ? 2 : f.region.startsWith(q) ? 3 : f.name.includes(q) ? 4 : ` ${f.region}`.includes(` ${q}`) ? 5 : 9)));
+  return places().map((f, i) => ({ f, i, s: score(f) })).filter((x) => x.s < 9).sort((a, b) => a.s - b.s || a.i - b.i).slice(0, limit)
+    .map(({ f: { place } }) => (Number.isNaN(place.timezoneOffset) ? { ...place, timezoneOffset: offsetOf(place.timezone) } : place));
+}
+
+/** "15.49, 73.83" typed by hand, on this device's own clock. */
+export function typedCoordinates(text: string): PresetLocation | null {
+  const m = text.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  if (!m || !validateCoordinates(Number(m[1]), Number(m[2]))) return null;
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return { id: 'typed', name: `${m[1]}, ${m[2]}`, country: 'These coordinates', latitude: Number(m[1]), longitude: Number(m[2]), timezone, timezoneOffset: offsetOf(timezone) };
 }
 
 /**
