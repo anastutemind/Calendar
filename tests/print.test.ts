@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { toInk } from '../src/print/ink';
 import { CmykJpeg } from '../src/print/jpeg';
 import { shuffled } from '../src/print/designs';
-import { placeAt } from '../src/utils/locations';
+import { placeAt, searchLocations } from '../src/utils/locations';
 import { monthName } from '../src/utils/numberSystems';
 import { CmykPdf } from '../src/print/pdf';
 
@@ -70,4 +70,8 @@ test('Urdu names keep every letter when spaced out', () => {
 test('shuffling gives each of twelve months its own style, the same every time', () => {
   for (const seed of [1, 7, 4821]) { assert.equal(new Set(shuffled(seed)).size, 12); assert.deepEqual(shuffled(seed), shuffled(seed)); }
   assert.notDeepEqual(shuffled(1), shuffled(2));
+});
+
+test('the places of pilgrimage and large cities abroad are found by either name', () => {
+  for (const [typed, zone] of [['makkah', 'Asia/Riyadh'], ['madinah', 'Asia/Riyadh'], ['lahore', 'Asia/Karachi'], ['doha', 'Asia/Qatar']]) assert.equal(searchLocations(typed)[0]?.timezone, zone, typed);
 });
