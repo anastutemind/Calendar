@@ -1,14 +1,17 @@
+import type { CSSProperties } from 'react';
 import { useSettings } from '../../context/SettingsContext';
 import { CALENDAR_LABEL } from '../../utils/labels';
 import { ALL_CALENDARS } from '../../utils/settings';
 import { Icon } from '../ui';
 
-/** The three calendars, always in the same places. The name makes one the main calendar; the box shows or hides it beside the main one. */
+/** The calendars chosen in Settings, always in the same order. The name makes one the main calendar; the box shows or hides it beside the main one. */
 export function CalendarSwitch() {
   const { settings, setMain, setBeside } = useSettings();
+  const shown = ALL_CALENDARS.filter((c) => settings.quickCalendars.includes(c));
+  if (!shown.length) return null;
   return (
-    <div className="calendar-switch no-print" role="group" aria-label="Calendars">
-      {ALL_CALENDARS.map((c) => {
+    <div style={{ '--of': shown.length } as CSSProperties} className="calendar-switch no-print" role="group" aria-label="Calendars">
+      {shown.map((c) => {
         const main = c === settings.primaryCalendar, on = settings.enabledCalendars.includes(c), name = CALENDAR_LABEL[c];
         return (
           <div key={c} className={`${c} ${main ? 'main' : on ? 'on' : ''}`}>

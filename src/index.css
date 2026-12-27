@@ -939,8 +939,8 @@
   .track-days { --row: 66px; }
   .track-days.week { --row: 84px; }
   .track-days.tall { --row: var(--fit); }
-  .track-week { position: relative; height: calc(var(--row) + var(--caps) * 17px); padding-top: calc(var(--caps) * 17px); }
-  .track-week.folded { padding-top: 0; }
+  .track-week { position: relative; height: calc(var(--row) + var(--head) + var(--foot)); padding-top: var(--head); padding-bottom: var(--foot); }
+  .track-week.folded { padding-block: 0; }
   .opening { position: absolute; left: calc(var(--at) * 100% / 7 + 2px); font-size: 0.75rem; font-weight: 700; line-height: 17px; white-space: nowrap; }
   .opening.left { left: auto; right: calc((6 - var(--at)) * 100% / 7 + 2px); }
   .opening.gregorian { color: var(--gregorian); }
@@ -1088,7 +1088,7 @@
 /* Where another calendar's month begins: one unbroken line, drawn behind the days */
 .track-weeks, .day-grid { position: relative; }
 .month-lines { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.month-lines .line { fill: none; stroke: var(--own); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.month-lines .line { fill: none; stroke: var(--own); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .month-lines .shade { fill: var(--own-soft); }
 .month-lines .gregorian { --own: var(--gregorian); --own-soft: var(--gregorian-soft); }
 .month-lines .hijri { --own: var(--hijri); --own-soft: var(--hijri-soft); }
@@ -1254,3 +1254,91 @@
 .track-days.least .phone-day.today::before { inset: 4px 2px 2px; }
 .month-page.tight .sky.trim .sky-date { padding-top: 2px; }
 .month-page.tight .track-names { line-height: 15px; }
+
+/* Pages are for reading and pressing, not for selecting. Only what is typed in can be. */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+
+.calendar-switch { grid-template-columns: repeat(var(--of, 3), minmax(0, 1fr)); }
+
+/* The sky is dragged from anywhere on it. The time is large and never under the finger. */
+.sky { position: relative; touch-action: pan-y; cursor: ew-resize; }
+.sky button { cursor: pointer; }
+.sky .sky-arc { margin-top: 10px; }
+.sky.trim .sky-arc { margin-top: 4px; }
+.sky .sky-arc::before { display: none; }
+.sky-when { display: grid; justify-items: end; align-self: start; margin-left: auto; padding-top: 2px; flex-shrink: 0; text-align: right; font-size: 0.8125rem; line-height: 1.3; font-weight: 500; }
+.sky-when b { font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+.sky-when small { font-size: 0.8125rem; opacity: 0.8; }
+.sky-when button { position: relative; min-height: 0; padding: 0; font-size: 0.8125rem; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.sky-when button::after { content: ''; position: absolute; inset: -12px -14px; }
+.sky-date { justify-content: flex-start; }
+.sky-now { width: 2px; margin-left: -1px; background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.75)); }
+.sky-grip { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 20px; margin-top: -11px; transform: translateX(-50%); color: #17335c; background: #fff; border-radius: 10px; box-shadow: 0 1px 5px rgb(5 10 24 / 0.4); pointer-events: none; transition: scale 140ms ease; }
+.sky.dragging .sky-grip { scale: 1.18; }
+.sky .sky-marks { height: 48px; }
+.sky.trim .sky-marks { height: 45px; }
+.sky .sky-marks > span, .sky.trim .sky-marks > span { top: 12px; }
+.month-page.tight .sky-reads { grid-template-columns: none; font-size: 0.8125rem; line-height: 1.25; }
+.month-page.tight .sky.trim .sky-arc { margin-top: 2px; }
+.sky-reads > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A day with something of yours in it is a tile of that colour, with a bar for each event. */
+.phone-day.marked::after { content: ''; position: absolute; z-index: -1; inset: 5px 2px 2px; background: color-mix(in srgb, var(--own) 24%, var(--bg-surface)); border-radius: 8px; }
+.phone-day.marked { isolation: isolate; }
+.phone-bars { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; height: 5px; overflow: hidden; border-radius: 0 0 8px 8px; }
+.phone-bars i { flex: 1; }
+.phone-day.marked.today::before { background: none; z-index: 1; inset: 5px 2px 2px; border-width: 2px; }
+.phone-icon { position: absolute; top: 4px; right: 4px; font-size: 0.8125rem; line-height: 1; }
+.phone-icon img { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; }
+.phone-day.marked .phone-dots { inset: 7px auto auto 6px; display: grid; gap: 2px; }
+.track-days.least .phone-bars { height: 3px; bottom: 2px; }
+.track-days.least .phone-day.marked::after { inset: 4px 2px 2px; }
+
+/* The next event, or the chosen day's, always in view under the month */
+.month-page .planned { gap: 10px; margin: 8px 0 0; padding: 0 16px; }
+.month-page .planned-text { display: grid; align-content: center; gap: 0; min-height: 50px; padding: 5px 12px; line-height: 1.3; background: color-mix(in srgb, var(--own, var(--text-muted)) 20%, var(--bg-surface)); border-radius: 8px; }
+.month-page .planned-text.none { background: none; padding-inline: 2px; }
+.planned-text b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+.month-page .planned-text small { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary); }
+.day-card-list button > span { flex-shrink: 0; font-size: 0.875rem; color: var(--text-secondary); }
+
+/* Time and alerts of an event */
+.alert-fields { display: grid; gap: 14px; }
+.time-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.time-row > span { padding-right: 6px; font-size: 0.875rem; color: var(--text-muted); }
+.lead-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin-top: 6px; }
+.lead-choices button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); border: 1.5px solid var(--border-accent); border-radius: 8px; cursor: pointer; }
+.lead-choices [aria-pressed='true'] { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-fill); }
+.alert-fields .form-hint { margin-top: -6px; }
+.allow-note { padding: 10px 12px; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gold-primary); border: 1.5px solid var(--gold-primary); border-radius: 8px; cursor: pointer; }
+.event-preview { flex: 1; min-width: 0; padding: 9px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 600; background: color-mix(in srgb, var(--own) 24%, var(--bg-surface)); border-bottom: 5px solid var(--own); border-radius: 8px; }
+.allow-list { margin-top: 6px; }
+.allow-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.allow-list li + li { border-top: 1px solid var(--border-subtle); }
+.allow-list b, .allow-list small { display: block; }
+.allow-list b { font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
+.allow-list small { font-size: 0.8125rem; color: var(--text-muted); }
+.try-alerts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 6px; }
+.try-alerts button { min-height: 46px; justify-content: center; }
+.track-days.snug .phone-day { padding-top: 6px; }
+.track-days.least .phone-day { padding-top: 3px; }
+.track-days.snug .phone-main { line-height: 1.05; }
+.track-days.least .phone-main { line-height: 1; }
+.track-days.week .phone-bars { bottom: 3px; }
+.month-page.tight .planned-text { min-height: 46px; }
+.month-page.tight .planned-add { height: 46px; }
+[data-theme='dark'] .phone-day.marked::after { background: color-mix(in srgb, var(--own) 40%, var(--bg-surface)); }
+[data-theme='dark'] .month-page .planned-text { background: color-mix(in srgb, var(--own, var(--text-muted)) 32%, var(--bg-surface)); }
+.month-page .planned-text.none { background: none !important; }
+/* Every tile keeps the same distance from the edges of its day, so the month lines pass between them. */
+.track-days .phone-day.today::before, .track-days.snug .phone-day.today::before, .track-days.least .phone-day.today::before,
+.track-days .phone-day.marked::after, .track-days.least .phone-day.marked::after, .track-days .phone-day.marked.today::before { inset: 3px 4px 2px; }
+.track-days .puck, .track-days.snug .puck { padding: 3px 4px 2px; }
+.track-days .phone-bars, .track-days.least .phone-bars, .track-days.week .phone-bars { left: 4px; right: 4px; bottom: 2px; }
+.track-days .phone-icon { top: 5px; right: 6px; }
+.phone-day.marked .phone-dots { inset: 7px auto auto 8px; }
+.track-days.snug .phone-day:not(.marked) .phone-dots { right: 6px; }
+/* The handle belongs to its own sky, and never shows over another page. */
+.sky { isolation: isolate; }
+@container (max-width: 340px) { .rise-scene.down .rise-disc { right: -6px; } }

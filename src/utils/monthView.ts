@@ -65,7 +65,7 @@ export function describeDay(date: Date, events: CalendarEvent[], b: Basis, isCur
     gregorian: { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() },
     hijri: hijriOf(date, b),
     panchang: panchangOf(date, b),
-    events: events.filter((e) => fallsOn(e, date, b)),
+    events: events.filter((e) => fallsOn(e, date, b)).sort((x, y) => (x.time ?? '').localeCompare(y.time ?? '')),
     isToday: sameDay(date, new Date()),
     isCurrentMonth,
     dayOfWeek: date.getDay(),

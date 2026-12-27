@@ -11,6 +11,7 @@ export const defaultSettings: Settings = {
   monthView: 'month',
   primaryCalendar: 'gregorian',
   enabledCalendars: ['gregorian', 'hijri'],
+  quickCalendars: ['gregorian', 'hijri', 'panchang'],
   firstDayOfWeek: 1,
   showSunTimes: true,
   weekdayColors: { default: '', friday: '', saturday: '', sunday: '' },

@@ -10,6 +10,7 @@ import { Sky } from './components/Sky';
 import { SettingsView } from './components/Settings/SettingsView';
 import type { SettingsPage } from './components/Settings/pages';
 import { Icon } from './components/ui';
+import { useAlertSync, useAskedDay } from './components/useAlerts';
 import { setStatusIcons } from './native';
 import { MobileCalendar } from './mobile/MobileCalendar';
 import type { CalendarEvent } from './types';
@@ -26,6 +27,7 @@ function CalendarApp() {
   const [date, setDate] = useState(today);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
   useEffect(() => setStatusIcons(settings.theme === 'light'), [settings.theme]);
+  useAskedDay((d) => { setDate(d); setPanel('day'); });
   const showDay = (d: Date) => { setDate(new Date(d)); setPanel('day'); };
 
   return (
@@ -77,6 +79,7 @@ function useIsPhone(): boolean {
 }
 
 function Root() {
+  useAlertSync();
   return useIsPhone() ? <MobileCalendar /> : <CalendarApp />;
 }
 

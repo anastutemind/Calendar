@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { moonRiseSet, sunDay } from '../utils/astro';
 import { phaseAt } from '../utils/moonPhase';
 import { dayNumberOf, describeDay, keyDays, monthNameOf } from '../utils/monthView';
+import { clockText } from '../utils/alerts';
 import { RiseSet } from '../components/Day/RiseSet';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Icon } from '../components/ui';
@@ -55,7 +56,7 @@ export function DayCard({ date, onClose, onOpen, onAdd, onEdit }: {
             <ul className="day-card-list">
               {day.events.map((e) => (
                 <li key={e.id}><button type="button" onClick={() => onEdit(e)} style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
-                  <i /><b>{e.emoji && `${e.emoji} `}{e.title}</b>{e.holiday && <small>Holiday</small>}<Icon name="next" size={16} />
+                  <i /><b>{e.emoji && `${e.emoji} `}{e.title}</b>{e.time && <span>{clockText(e.time)}</span>}{e.alerts && <Icon name="bell" size={16} />}{e.holiday && <small>Holiday</small>}<Icon name="next" size={16} />
                 </button></li>
               ))}
               {notes.map((n) => <li key={n.name} style={{ '--own': `var(--${n.calendar})` } as CSSProperties}><i /><b>{n.name}</b></li>)}

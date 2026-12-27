@@ -2,10 +2,38 @@ export type Point = readonly [number, number];
 /** Where the weeks sit: the top and bottom of each row of days, and the width they share. */
 export interface Rows { width: number; height: number; tops: number[]; bottoms: number[] }
 
-/** The line along which a month begins: in from the left under the old month, up, and out to the right. `inset` sets it inside another line. */
-export function borderOf(start: number, g: Rows, inset = 0): Point[] {
-  const row = Math.floor(start / 7), column = start % 7, top = g.tops[row] + inset, bottom = g.bottoms[row] + inset, x = (column * g.width) / 7 + inset;
+/** Between two lines that share a week, and between a line and the days beside it. */
+const APART = 4, CLEAR = 3;
+
+/** Room a week needs for the lines that run through it: above its days, and below them. */
+export function gutters(columns: readonly number[]): { above: number; below: number } {
+  const n = columns.length;
+  return { above: n * APART, below: columns.some((c) => c > 0) ? n * APART + 1 : 0 };
+}
+
+/**
+ * The line along which a month begins: in from the left under the old month, up, and out to the right.
+ * With `roomy` it runs in the gutters of its week, clear of every day; otherwise along the edges of the days.
+ */
+function along(row: number, column: number, g: Rows, rank: number, count: number, aside: number, roomy: boolean): Point[] {
+  const middle = (rank - (count - 1) / 2) * APART;
+  const top = g.tops[row] + (roomy ? -CLEAR - (count - 1 - rank) * APART : middle), bottom = g.bottoms[row] + (roomy ? CLEAR + rank * APART : middle);
+  const x = (column * g.width) / 7 + aside;
   return column === 0 ? [[0, top], [g.width, top]] : [[0, bottom], [x, bottom], [x, top], [g.width, top]];
+}
+
+/**
+ * Every line on the page, for calendars whose months begin at the given days. Lines that share a week are
+ * ordered by where they start, so that they never cross; two that begin on one day run side by side.
+ */
+export function linesOf(starts: readonly (readonly number[])[], g: Rows, roomy: boolean): { calendar: number; start: number; points: Point[] }[] {
+  const each = starts.flatMap((list, calendar) => list.map((start) => ({ calendar, start })));
+  return each.map(({ calendar, start }) => {
+    const row = Math.floor(start / 7), mates = each.filter((m) => Math.floor(m.start / 7) === row).sort((a, b) => a.start - b.start || a.calendar - b.calendar);
+    const rank = mates.findIndex((m) => m.calendar === calendar && m.start === start), twins = mates.filter((m) => m.start === start);
+    const aside = twins.length > 1 ? (twins.findIndex((m) => m.calendar === calendar) - (twins.length - 1) / 2) * 3 : 0;
+    return { calendar, start, points: along(row, start % 7, g, rank, mates.length, aside, roomy) };
+  });
 }
 
 /** One unbroken path through the points, with every inner corner rounded. */
@@ -24,13 +52,13 @@ export function rounded(points: readonly Point[], radius: number, closed = false
 }
 
 /** The ground of every second month, so neighbouring months are told apart by shade as well. */
-export function shadeOf(starts: readonly number[], g: Rows, radius: number): string {
+export function shadeOf(borders: readonly (readonly Point[])[], g: Rows, radius: number): string {
   let d = '';
-  for (let i = 0; i < starts.length; i += 2) {
-    const next = starts[i + 1];
+  for (let i = 0; i < borders.length; i += 2) {
+    const next = borders[i + 1];
     // Out along this border, back along the next one (or round the foot of the page).
-    const back: Point[] = next === undefined ? [[g.width, g.height], [0, g.height]] : [...borderOf(next, g)].reverse();
-    const line = rounded(borderOf(starts[i], g), radius), home = rounded(back, radius);
+    const back: Point[] = next === undefined ? [[g.width, g.height], [0, g.height]] : [...next].reverse();
+    const line = rounded(borders[i], radius), home = rounded(back, radius);
     d += `${line}${home.replace('M', 'L')}Z`;
   }
   return d;

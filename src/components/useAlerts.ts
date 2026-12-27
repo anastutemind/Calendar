@@ -1,0 +1,40 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEvents } from '../context/EventsContext';
+import { useSettings } from '../context/SettingsContext';
+import { alertStatus, isNativeApp, setAlerts, startDate } from '../native';
+import { dueAlerts } from '../utils/alerts';
+import { parseISODateString } from '../utils/monthView';
+
+/** Keeps the phone's list of alerts in step with the events and with how the calendars are set. */
+export function useAlertSync() {
+  const { events } = useEvents(), { settings } = useSettings();
+  const [turn, setTurn] = useState(0);
+  // Looked at again each time the app is opened, so the list never runs out.
+  useEffect(() => { const again = () => setTurn((t) => t + 1); window.addEventListener('app-shown', again); return () => window.removeEventListener('app-shown', again); }, []);
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    const wait = setTimeout(() => setAlerts(JSON.stringify(dueAlerts(events, new Date(), settings))), 250);
+    return () => clearTimeout(wait);
+  }, [events, settings, turn]);
+}
+
+const listen = (tell: () => void) => { window.addEventListener('app-shown', tell); return () => window.removeEventListener('app-shown', tell); };
+const fallback = '{"notify":true,"exact":true,"full":true}';
+
+/** What Android allows at the moment. Null outside the app, where there are no alerts. */
+export function useAlertStatus(): { notify: boolean; exact: boolean; full: boolean } | null {
+  const text = useSyncExternalStore(listen, () => alertStatus() ?? fallback);
+  return isNativeApp() ? JSON.parse(text) : null;
+}
+
+/** Opens the day of a notification that was tapped, whether it started the app or found it open. */
+export function useAskedDay(open: (d: Date) => void) {
+  const latest = useRef(open);
+  useEffect(() => { latest.current = open; });
+  useEffect(() => {
+    const look = () => { const day = startDate(); if (day) latest.current(parseISODateString(day)); };
+    look();
+    window.addEventListener('app-shown', look);
+    return () => window.removeEventListener('app-shown', look);
+  }, []);
+}

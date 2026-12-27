@@ -1,0 +1,42 @@
+import { allowAlerts } from '../../native';
+import { clockText, LEADS } from '../../utils/alerts';
+import { ButtonGroup, Icon } from '../ui';
+import { useAlertStatus } from '../useAlerts';
+
+/** When an event is, and how and when to be told about it. */
+export function AlertFields({ time, alerts, ring, onTime, onAlerts, onRing }: {
+  time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
+}) {
+  const status = useAlertStatus();
+  const leads = LEADS.filter((l) => time || l.allDay), on = alerts.filter((a) => leads.some((l) => l.minutes === a));
+  const toggle = (m: number) => {
+    onAlerts(on.includes(m) ? on.filter((a) => a !== m) : [...on, m]);
+    if (!on.includes(m) && status && !status.notify) allowAlerts('notify');
+  };
+  return (
+    <div className="alert-fields">
+      <div>
+        <label className="form-label" htmlFor="event-time">Time</label>
+        <div className="time-row">
+          <input id="event-time" type="time" className="field" value={time} onChange={(e) => onTime(e.target.value)} />
+          {time ? <button type="button" className="soft-button" onClick={() => onTime('')}>All day</button> : <span>All day</span>}
+        </div>
+      </div>
+      <div role="group" aria-label="Alert me">
+        <p className="form-label">Alert me</p>
+        <div className="lead-choices">
+          {leads.map((l) => <button key={l.minutes} type="button" aria-pressed={on.includes(l.minutes)} onClick={() => toggle(l.minutes)}>{on.includes(l.minutes) && <Icon name="tick" size={14} />}{time ? l.timed : l.allDay}</button>)}
+        </div>
+      </div>
+      {on.length > 0 && (<>
+        <ButtonGroup options={['notice', 'alarm'] as const} value={ring ? 'alarm' : 'notice'} onChange={(v) => onRing(v === 'alarm')} labels={{ notice: 'Notification', alarm: 'Alarm' }} />
+        <p className="form-hint">{ring ? 'Rings with a full screen until you stop it.' : 'One sound and a notification.'}{!time && ` Comes at ${clockText('09:00')}.`}</p>
+        {status && (!status.notify || !status.exact || (ring && !status.full)) && (
+          <button type="button" className="allow-note" onClick={() => allowAlerts(!status.notify ? 'notify' : !status.exact ? 'exact' : 'full')}>
+            {!status.notify ? 'Notifications are off for this app. Tap to allow them.' : !status.exact ? 'Alerts can come late. Tap to allow exact times.' : 'Tap to let alarms fill the locked screen.'}
+          </button>
+        )}
+      </>)}
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import { useEvents } from '../context/EventsContext';
 import { moonRiseSet, sunDay } from '../utils/astro';
 import { getMoonPhase, phaseAt } from '../utils/moonPhase';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays, toISODateString } from '../utils/monthView';
+import { clockText } from '../utils/alerts';
 import { RiseSet } from '../components/Day/RiseSet';
 import { DayTimeline } from '../components/Day/DayTimeline';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
@@ -63,7 +64,7 @@ export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd,
       <div className="glance-list">
         {notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}
         {day.events.map((e) => (
-          <button key={e.id} onClick={() => onEdit(e)} className={`glance-event ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>{e.emoji} {e.title}</button>
+          <button key={e.id} onClick={() => onEdit(e)} className={`glance-event ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>{e.emoji} {e.title}{e.time && `, ${clockText(e.time)}`}</button>
         ))}
         <button onClick={onAdd} className="add-event big"><Icon name="add" size={20} />Add event on {date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</button>
       </div>

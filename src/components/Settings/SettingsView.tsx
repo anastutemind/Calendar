@@ -6,6 +6,7 @@ import { DEFAULT_LOCATION, formatCoordinates, searchLocations, typedCoordinates 
 import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { ButtonGroup, ColorInput, FormRow, Icon, NumberInput, Select, ThemeButton, Toggle } from '../ui';
+import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
 import { SavePanel } from './SavePanel';
@@ -56,7 +57,7 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   const groups: { name: string; pages: SettingsPage[] }[] = [
     { name: 'Calendars', pages: ['calendars', 'gregorian', 'hijri', 'panchang'] },
     { name: 'Look', pages: phone ? ['look', 'week'] : ['look', 'week', 'title', 'picture'] },
-    { name: 'Place and days', pages: ['place', 'holidays'] },
+    { name: 'Place and days', pages: ['place', 'holidays', 'alerts'] },
     { name: 'Share', pages: ['save'] },
   ];
   return (
@@ -85,9 +86,10 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
 function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   const { settings, updateSettings, updateWeekdayColors, updateWeekdayHeader, updateHeaderTypography } = useSettings();
   switch (page) {
-    case 'calendars': return <CalendarsPage />;
+    case 'calendars': return <CalendarsPage phone={phone} />;
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
     case 'place': return <PlacePage />;
+    case 'alerts': return <AlertsPage />;
     case 'holidays': return <HolidaysPage />;
     case 'picture': return <PicturePage />;
     case 'save': return <SavePanel />;
@@ -141,7 +143,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   }
 }
 
-export function CalendarsPage() {
+function CalendarsPage({ phone }: { phone: boolean }) {
   const { settings, updateSettings, setMain, setBeside } = useSettings();
   const main = settings.primaryCalendar;
   return (<>
@@ -163,6 +165,16 @@ export function CalendarsPage() {
         <Toggle key={c} checked={settings.enabledCalendars.includes(c)} onChange={(on) => setBeside(c, on)} label={<span className={`dot ${c}`}>{CALENDAR_LABEL[c]}</span>} description={ABOUT[c]} />
       ))}
     </div>
+    {phone && (
+      <div className="settings-card">
+        <p className="form-label">Buttons on the month page</p>
+        <p className="form-hint">Turn off the ones you never switch to. With all three off, the row goes and the month gets its space.</p>
+        {ALL_CALENDARS.map((c) => (
+          <Toggle key={c} checked={settings.quickCalendars.includes(c)} label={<span className={`dot ${c}`}>{CALENDAR_LABEL[c]}</span>}
+            onChange={(on) => updateSettings({ quickCalendars: ALL_CALENDARS.filter((x) => (x === c ? on : settings.quickCalendars.includes(x))) })} />
+        ))}
+      </div>
+    )}
     <div className="settings-card">
       <Toggle checked={settings.englishOnly} onChange={(englishOnly) => updateSettings({ englishOnly })} label="Everything in English" description="Month names and numbers in English letters and 0 to 9, for every calendar" />
     </div>
