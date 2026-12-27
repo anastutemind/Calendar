@@ -865,7 +865,7 @@
   :root {
     --bg-deep: #10141c; --bg-surface: #10141c; --bg-elevated: #1d2330; --bg-glass: #10141c; --bg-card: #10141c; --backdrop: #10141c;
     --face: #242b39; --sheet: #10141c; --well: #1a202b;
-    --gold-primary: #9ccbf7; --gold-light: #c3e0fb; --gold-dark: #6aa9e0; --accent-fill: #9ccbf7; --on-accent: #071b2e; --accent-soft: rgba(124, 184, 240, 0.16); --sun: #ffb454;
+    --gold-primary: #9ccbf7; --gold-light: #c3e0fb; --gold-dark: #6aa9e0; --accent-fill: #9ccbf7; --on-accent: #071b2e; --accent-soft: rgba(124, 184, 240, 0.16); --sun: #ffb454; --on-sun: #1f1200;
     --text-primary: #edf1f8; --text-secondary: #bcc6d6; --text-muted: #96a2b5;
     --border-subtle: #262e3c; --border-accent: #3a4558;
     --raise: none; --raise-sm: none; --press: none; --press-sm: none; --shadow-card: none;
@@ -873,7 +873,7 @@
   [data-theme="light"] {
     --bg-deep: #fafbfc; --bg-surface: #fafbfc; --bg-elevated: #edf1f6; --bg-glass: #fafbfc; --bg-card: #fafbfc; --backdrop: #fafbfc;
     --face: #e6ebf2; --sheet: #fafbfc; --well: #eef2f6;
-    --gold-primary: #17599d; --gold-light: #124a84; --gold-dark: #0d3a69; --accent-fill: #17599d; --on-accent: #ffffff; --accent-soft: #dce9f6; --sun: #e08200;
+    --gold-primary: #17599d; --gold-light: #124a84; --gold-dark: #0d3a69; --accent-fill: #17599d; --on-accent: #ffffff; --accent-soft: #dce9f6; --sun: #ffb13d; --on-sun: #1f1200;
     --text-primary: #131a28; --text-secondary: #3d4a5e; --text-muted: #59677c;
     --border-subtle: #dde4ec; --border-accent: #c0cad7;
   }
@@ -947,13 +947,16 @@
   .opening.gregorian { color: var(--gregorian); }
   .opening.hijri { color: var(--hijri); }
   .opening.panchang { color: var(--panchang); }
+  .puck { padding: 7px 6px 5px; }
   .puck::before { border-radius: 8px; }
-  .phone-day { justify-content: flex-start; gap: 0; padding: 4px 0 0; border-radius: 0; }
+  .phone-day { justify-content: flex-start; gap: 0; padding: 6px 0 0; border-radius: 0; }
   .track-days .phone-moon { position: static; height: 19px; display: grid; place-items: center; transform: none; }
   .phone-moon > * { transform: scale(0.72); }
   .phone-moon.main > * { transform: none; }
   .phone-day.other-month { opacity: 0.42; }
-  .phone-day.today::before { inset: 2px 1px; border: 2px solid var(--sun); border-radius: 8px; }
+  /* Today's number sits on a solid tile, well inside the day, so no month line ever meets it. */
+  .phone-day.today::before { content: none; }
+  .phone-day.today .phone-main, .phone-day.today.chosen .phone-main { min-width: 1.7em; padding: 0 0.3em; text-align: center; color: var(--on-sun) !important; background: var(--sun); border-radius: 7px; }
   .phone-day.chosen .phone-main { color: var(--text-primary); }
   .track-days .phone-main { font-variant-numeric: tabular-nums; }
   .track-days .phone-dots { bottom: 3px; }
@@ -1027,9 +1030,8 @@
   .day-grid { gap: 0; }
   .day-cell { width: 100%; border: 0; border-radius: 0; }
   .day-cell { isolation: isolate; }
-  .day-cell.today { box-shadow: inset 0 0 0 2px var(--sun); border-radius: 8px; }
-  .day-cell.selected { background: var(--face); border-radius: 8px; }
-  .day-cell.selected.today { box-shadow: inset 0 0 0 2px var(--sun); }
+  .day-cell.today .day-main { margin-left: -0.18em; padding: 0.06em 0.22em; color: var(--on-sun) !important; background: var(--sun); border-radius: 8px; }
+  .day-cell.selected { background: var(--face); background-clip: content-box; border-radius: 8px; }
   .day-cell.selected .day-main { color: var(--text-primary); }
   .other-date.opens { background: none; }
 
