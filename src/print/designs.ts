@@ -55,9 +55,9 @@ const JOINS: Join[] = [
       for (let i = 0; i <= 12; i++) { const k = i / 12, a = k * k * (3 - 2 * k); g.addColorStop(k, t.paper + Math.round(a * 255).toString(16).padStart(2, '0')); }
       ctx.fillStyle = g; ctx.fillRect(-40, cut - 420, WIDE + 80, 462);
       write(ctx, named(page), 600, cut - 62, { size: 188, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, max: 1060 });
-      write(ctx, page.month.year, 600, cut + 58, { size: 56, color: hue, language: page.month.language, weight: 500 });
-      beside(ctx, page, t, cut + 122);
-      return cut + 146;
+      write(ctx, page.month.year, 600, cut + 72, { size: 56, color: hue, language: page.month.language, weight: 500 });
+      beside(ctx, page, t, cut + 134);
+      return cut + 158;
     },
   },
   {
@@ -68,9 +68,9 @@ const JOINS: Join[] = [
       ctx.save(); ctx.beginPath(); ctx.rect(-40, 0, WIDE + 80, cut + 70); ctx.clip(); ctx.globalAlpha = 0.5; ctx.fillStyle = hue; ctx.fill(wave(96, 52, 0.4)); ctx.globalAlpha = 0.72; ctx.fill(wave(54, 46, 1.1)); ctx.restore();
       ctx.save(); shadow(ctx, 18, -5, 'rgb(0 0 0 / 0.25)'); ctx.fillStyle = t.paper; ctx.fill(wave(8, 40, 1.9)); ctx.restore();
       yearOn(ctx, page, cut - 190, 92);
-      const wide = write(ctx, named(page), 60, cut + 84, { size: 124, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
-      beside(ctx, page, t, cut + 104, 'right', wide);
-      return cut + 162;
+      const wide = write(ctx, named(page), 60, cut + 102, { size: 116, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
+      beside(ctx, page, t, cut + 112, 'right', wide);
+      return cut + 176;
     },
   },
   {
@@ -96,9 +96,9 @@ const JOINS: Join[] = [
       ctx.save(); shadow(ctx, 30, -8, 'rgb(0 0 0 / 0.5)'); ctx.fillStyle = t.dark ? '#5b6270' : '#ffffff'; ctx.fill(tear(3, 24, 74)); ctx.restore();
       ctx.save(); shadow(ctx, 5, -2, 'rgb(0 0 0 / 0.28)'); const lit = ctx.createLinearGradient(0, cut, 0, cut + 130); lit.addColorStop(0, t.dark ? t.paper : mix(t.paper, '#e9e3d6', 0.6)); lit.addColorStop(1, t.paper); ctx.fillStyle = lit; ctx.fill(tear(3.35, 2, 70)); ctx.restore();
       yearOn(ctx, page, cut - 118, 92);
-      write(ctx, named(page), 600, cut + 104, { size: 132, color: mix(hue, t.dark ? '#ffffff' : '#141414', 0.2), language: page.month.language, serif: true, max: 1000 });
-      beside(ctx, page, t, cut + 200);
-      return cut + 224;
+      write(ctx, named(page), 600, cut + 98, { size: 124, color: mix(hue, t.dark ? '#ffffff' : '#141414', 0.2), language: page.month.language, serif: true, max: 1000 });
+      beside(ctx, page, t, cut + 208);
+      return cut + 231;
     },
   },
   {
@@ -130,10 +130,10 @@ const JOINS: Join[] = [
       const rise = (lift: number) => { const p = new Path2D(); p.ellipse(600, cut + 1010 - lift, 1420, 1190, 0, 0, Math.PI * 2); return p; };
       ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, WIDE + 80, cut + 160); ctx.clip();
       ctx.save(); shadow(ctx, 34, -6, 'rgb(0 0 0 / 0.4)'); ctx.fillStyle = hue; ctx.fill(rise(20)); ctx.restore(); ctx.fillStyle = t.paper; ctx.fill(rise(0)); ctx.restore();
-      write(ctx, named(page), 600, cut - 76, { size: 136, color: hue, language: page.month.language, serif: true, max: 860 });
-      write(ctx, page.month.year, 600, cut + 18, { size: 54, color: inks(t).ink, language: page.month.language, weight: 500 });
-      beside(ctx, page, t, cut + 76);
-      return cut + 98;
+      write(ctx, named(page), 600, cut - 84, { size: 136, color: hue, language: page.month.language, serif: true, max: 860 });
+      write(ctx, page.month.year, 600, cut + 38, { size: 54, color: inks(t).ink, language: page.month.language, weight: 500 });
+      beside(ctx, page, t, cut + 94);
+      return cut + 116;
     },
   },
   {
