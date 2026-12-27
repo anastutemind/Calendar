@@ -33,7 +33,7 @@ const named = (page: Page) => page.month.title, upper = (page: Page) => page.mon
 const photo = (ctx: Ctx, page: Page, to: number) => picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: to + 40 });
 /** The year in white on the photograph, with only as much shade behind it as it needs. */
 const yearOn = (ctx: Ctx, page: Page, y: number, size = 88) => { ctx.save(); shadow(ctx, 22, 3, 'rgb(0 0 0 / 0.55)'); write(ctx, page.month.year, WIDE - 56, y, { size, color: '#ffffff', language: page.month.language, weight: 700, align: 'right', max: 340 }); ctx.restore(); };
-const beside = (ctx: Ctx, page: Page, t: Tone, y: number, align: 'left' | 'center' | 'right' = 'center') => spans(ctx, page.month, align === 'center' ? WIDE / 2 : align === 'left' ? 60 : WIDE - 60, y, inks(t), 28, align);
+const beside = (ctx: Ctx, page: Page, t: Tone, y: number, align: 'left' | 'center' | 'right' = 'center', name = 0) => spans(ctx, page.month, align === 'center' ? WIDE / 2 : align === 'left' ? 60 : WIDE - 60, y, inks(t), 28, align, name ? WIDE - 160 - name : Infinity);
 
 /** Twelve ways for a photograph to become a page. Each returns where the dates may begin. */
 const JOINS: Join[] = [
@@ -68,8 +68,8 @@ const JOINS: Join[] = [
       ctx.save(); ctx.beginPath(); ctx.rect(-40, 0, WIDE + 80, cut + 70); ctx.clip(); ctx.globalAlpha = 0.5; ctx.fillStyle = hue; ctx.fill(wave(96, 52, 0.4)); ctx.globalAlpha = 0.72; ctx.fill(wave(54, 46, 1.1)); ctx.restore();
       ctx.save(); shadow(ctx, 18, -5, 'rgb(0 0 0 / 0.25)'); ctx.fillStyle = t.paper; ctx.fill(wave(8, 40, 1.9)); ctx.restore();
       yearOn(ctx, page, cut - 190, 92);
-      write(ctx, named(page), 60, cut + 84, { size: 124, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
-      beside(ctx, page, t, cut + 104, 'right');
+      const wide = write(ctx, named(page), 60, cut + 84, { size: 124, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
+      beside(ctx, page, t, cut + 104, 'right', wide);
       return cut + 162;
     },
   },
@@ -81,9 +81,9 @@ const JOINS: Join[] = [
       ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fill(slope(44)); ctx.restore();
       ctx.fillStyle = hue; ctx.fill(slope(30));
       ctx.save(); shadow(ctx, 26, -4, 'rgb(0 0 0 / 0.35)'); ctx.fillStyle = t.paper; ctx.fill(slope(0)); ctx.restore();
-      write(ctx, upper(page), 60, cut - 30, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 600 });
+      const wide = write(ctx, upper(page), 60, cut - 30, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 600 });
       write(ctx, page.month.year, 62, cut + 68, { size: 64, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
-      beside(ctx, page, t, cut + 74, 'right');
+      beside(ctx, page, t, cut + 74, 'right', wide);
       return cut + 126;
     },
   },
@@ -118,8 +118,8 @@ const JOINS: Join[] = [
       });
       picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 130 }, strokes);
       yearOn(ctx, page, cut - 236, 92);
-      write(ctx, named(page), 60, cut + 122, { size: 128, color: hue, language: page.month.language, weight: 700, align: 'left', max: 740 });
-      beside(ctx, page, t, cut + 124, 'right');
+      const wide = write(ctx, named(page), 60, cut + 122, { size: 128, color: hue, language: page.month.language, weight: 700, align: 'left', max: 740 });
+      beside(ctx, page, t, cut + 124, 'right', wide);
       return cut + 188;
     },
   },
@@ -205,8 +205,8 @@ const JOINS: Join[] = [
       }
       picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 130 }, shape);
       yearOn(ctx, page, cut - 344, 96);
-      write(ctx, named(page), 60, cut + 142, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
-      beside(ctx, page, t, cut + 150, 'right');
+      const wide = write(ctx, named(page), 60, cut + 142, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
+      beside(ctx, page, t, cut + 150, 'right', wide);
       return cut + 210;
     },
   },

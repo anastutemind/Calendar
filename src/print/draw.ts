@@ -153,10 +153,12 @@ function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle): void {
 }
 
 /** The months of the other calendars, side by side. */
-export function spans(ctx: Ctx, month: PrintMonth, x: number, y: number, s: GridStyle, size = 27, align: 'left' | 'center' | 'right' = 'center'): void {
+export function spans(ctx: Ctx, month: PrintMonth, x: number, y: number, s: GridStyle, size = 27, align: 'left' | 'center' | 'right' = 'center', room = Infinity): void {
   if (!month.spans.length) return;
   const gap = 40, wide = month.spans.map((p) => { ctx.font = face(p.language, size); return ctx.measureText(p.text).width; });
   const all = wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1);
+  // Too little room beside a long name: one under the other.
+  if (all > room) { month.spans.forEach((p, i) => write(ctx, p.text, align === 'left' ? x + wide[i] / 2 : x - wide[i] / 2, y + (i - (month.spans.length - 1) / 2) * size * 1.7, { size, color: s[p.calendar], language: p.language })); return; }
   let at = align === 'center' ? x - all / 2 : align === 'left' ? x : x - all;
   month.spans.forEach((p, i) => { write(ctx, p.text, at + wide[i] / 2, y, { size, color: s[p.calendar], language: p.language }); at += wide[i] + gap; });
 }

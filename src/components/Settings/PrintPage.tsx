@@ -9,7 +9,7 @@ import { monthsOfYear, printMonth, yearToPrint, type Shown } from '../../print/p
 import { dropPhoto, keepPhoto, keptPhotos, openPhoto, readyLogo, readyPhoto, seasonal, type Kept, type Open } from '../../print/photos';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { monthName } from '../../utils/numberSystems';
-import moonPhoto from '../../assets/moon.webp?inline';
+import moonPhoto from '../../assets/moon-large.webp';
 import { ButtonGroup, FormRow, Icon, Toggle } from '../ui';
 
 interface Plan extends Shown { paper: string; design: string; tone: number; bleed: boolean; name: string; phone: string; address: string; web: string }
