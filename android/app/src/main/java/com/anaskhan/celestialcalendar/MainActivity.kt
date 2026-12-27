@@ -267,6 +267,12 @@ class MainActivity : Activity() {
             window.decorView.systemUiVisibility = window.decorView.systemUiVisibility.let { if (dark) it or flag else it and flag.inv() }
         }
 
+        /** The small tap felt when a day is held. Follows the phone's own touch settings. */
+        @JavascriptInterface
+        fun holdFeedback() = runOnUiThread {
+            window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        }
+
         @JavascriptInterface
         fun saveFile(name: String, mimeType: String, base64: String): String {
             return try {

@@ -23,8 +23,8 @@ const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes
  * The sky over the chosen place, for one moment of the chosen day. Sliding a finger across it moves
  * the sun and moon along their real paths, and each calendar's date turns when its own day ends.
  */
-export function Sky({ date, settings, short = false, children }: { date: Date; settings: Settings; short?: boolean; children?: ReactNode }) {
-  const reach = short ? 60 : 108;
+export function Sky({ date, settings, short = false, arc, children }: { date: Date; settings: Settings; short?: boolean; /** Height left for the path of the sun, on a page the whole month has to fit. */ arc?: number; children?: ReactNode }) {
+  const reach = arc ?? (short ? 60 : 108), body = reach < 70 ? 26 : 40;
   const place = settings.userLocation, main = settings.primaryCalendar;
   const [hour, setHour] = useState<number | null>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ export function Sky({ date, settings, short = false, children }: { date: Date; s
   const isToday = dayNumber(date) === dayNumber(new Date());
 
   return (
-    <div className="sky">
+    <div className={`sky ${arc === undefined ? '' : 'trim'}`}>
       <div className="sky-air" style={{ '--high': high, '--low': low } as CSSProperties}>
         <div className="sky-stars" aria-hidden style={{ opacity: dark }}>{STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r }} />)}</div>
         {children}
@@ -107,8 +107,8 @@ export function Sky({ date, settings, short = false, children }: { date: Date; s
             <path d={moonPath} className="moon-path" /><path d={sunPath} />
           </svg>
           <i className="sky-now" style={{ left: `${x}%` }} />
-          <span className="sky-moon" style={{ left: `${x}%`, top: y(moonHigh), opacity: 0.55 + dark * 0.45 }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={40} south={place.latitude < 0} /></span>
-          <span className="sky-sun" style={{ left: `${x}%`, top: y(sunHigh), background: sunHigh < 7 ? '#ffd08a' : '#fff6da' }} />
+          <span className="sky-moon" style={{ left: `${x}%`, top: y(moonHigh), opacity: 0.55 + dark * 0.45 }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={body} south={place.latitude < 0} /></span>
+          <span className="sky-sun" style={{ width: body * 0.85, height: body * 0.85, left: `${x}%`, top: y(sunHigh), background: sunHigh < 7 ? '#ffd08a' : '#fff6da' }} />
           <b className="sky-time" style={{ left: `${Math.min(88, Math.max(12, x))}%` }}>{hour === null && isToday ? 'Now ' : ''}{clock(at, place)}</b>
         </div>
       </div>
