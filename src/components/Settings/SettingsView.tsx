@@ -7,10 +7,11 @@ import { ImageCropperModal } from '../ImageCropper';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { useEvents } from '../../context/EventsContext';
 import { addDays } from '../../utils/hijriCalendar';
-import { dayNumberOf, describeDay, monthNameOf, pakshaName } from '../../utils/monthView';
+import { dayNumberOf, describeDay } from '../../utils/monthView';
 import { getMoonPhase } from '../../utils/moonPhase';
 import { weekdayNames } from '../../utils/numberSystems';
 import { softColor } from '../../utils/softColor';
+import { readsAt } from '../../utils/widgetData';
 import { ButtonGroup, Choice, ColorPicker, FormRow, Icon, NumberInput, Stepped, ThemeButton, Toggle } from '../ui';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
@@ -127,7 +128,7 @@ function LookPage({ phone }: { phone: boolean }) {
             const c = columnOf(d.dayOfWeek), m = getMoonPhase(d.date, place), color = softColor(weekdayColors[c] || weekdayColors.default || own.textColor, theme) || undefined;
             const back = settings.weekdayColorMode === 'grid' && !phone && color;
             return (
-              <button key={d.dayOfWeek} type="button" aria-pressed={c === column} aria-label={`Colour ${COLUMN[c]}`} onClick={() => setColumn(c)}>
+              <button key={d.dayOfWeek} type="button" aria-pressed={c === column || (column === 'default' && !weekdayColors[c])} aria-label={`Colour ${COLUMN[c]}`} onClick={() => setColumn(c)}>
                 <small>{weekdayNames.english.short[d.dayOfWeek]}</small>
                 <MoonIcon phase={m.phase} angle={m.angle} style={settings.moonIconStyle} size={18} south={place.latitude < 0} />
                 <b className={own.language} style={back ? { background: `color-mix(in srgb, ${color} 24%, transparent)` } : { color }}>{dayNumberOf(d, main, own.language)}</b>
@@ -178,11 +179,10 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
   const { settings, updateSettings, updateCalendarSettings, setMain, setBeside } = useSettings();
   const own = settings[`${calendar}Settings`], main = settings.primaryCalendar === calendar;
   const place = main ? 'main' : settings.enabledCalendars.includes(calendar) ? 'beside' : 'hidden';
-  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
-  const reads = `${dayNumberOf(today, calendar, own.language)} ${calendar === 'panchang' ? `${pakshaName(today.panchang.tithi.paksha, own.language)} ` : ''}${monthNameOf(today, calendar, own.language)}`;
+  const reads = useMemo(() => readsAt(new Date(), calendar, settings), [calendar, settings]);
   const moved = (n: number) => (n === 0 ? 'Not moved' : `${signed(n)} ${Math.abs(n) === 1 ? 'day' : 'days'}`);
   return (<>
-    <div className={`reads-now ${calendar}`}><small>Today reads</small><b className={own.language}>{reads}</b><small>{ABOUT[calendar]}</small></div>
+    <div className={`reads-now ${calendar}`}><small>Now reads</small><b className={own.language}>{reads.number} {reads.month}</b><small>{ABOUT[calendar]}</small></div>
     <div className="settings-card">
       <FormRow label="On the month" hint={main ? 'The main calendar makes the grid. To hide this one, make another calendar the main one first.' : undefined}>
         <ButtonGroup label="On the month" options={['main', 'beside', 'hidden'] as const} value={place} off={main ? ['beside', 'hidden'] : []} labels={{ main: 'Main', beside: 'Alongside', hidden: 'Hidden' }}

@@ -53,6 +53,7 @@ export function PrintPage() {
     return () => { on = false; stop.current = true; };
   }, [events]);
 
+  const [signed] = useState(!!(name || phone || address || web));
   const logos = useRef<{ blob: Blob; image: Promise<ImageBitmap> } | null>(null);
   const held = useRef(new Map<string | Blob, Promise<Open>>());
   const pageOf = useCallback(async (m: typeof month): Promise<Page> => {
@@ -169,7 +170,7 @@ export function PrintPage() {
       <Toggle label="Moon on every date" checked={moon} onChange={(v) => change({ moon: v })} />
       <Toggle label="3 mm extra edge for the print shop" description="They trim it off, so colour reaches the edge" checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
 
-      <details className="owner" open={!!(name || phone || address || web)}>
+      <details className="owner" open={signed}>
         <summary>Name, logo and contact on every page</summary>
         <input className="field w-full" placeholder="Your name or business" aria-label="Your name or business" value={name} maxLength={60} onChange={(e) => change({ name: e.target.value })} />
         <input className="field w-full" placeholder="Phone" aria-label="Phone" type="tel" value={phone} maxLength={40} onChange={(e) => change({ phone: e.target.value })} />

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { defaultSettings } from '../src/utils/settings';
-import { widgetData } from '../src/utils/widgetData';
+import { readsAt, widgetData } from '../src/utils/widgetData';
 import type { CalendarEvent } from '../src/types';
 
 const today = new Date(2026, 11, 27);
@@ -45,4 +45,11 @@ test('events and holidays reach the widgets', () => {
     for (const theme of ['light', 'dark'] as const) writeFileSync(`${process.env.WIDGET_TABLES}/${theme}.json`, JSON.stringify(widgetData(today, events, { ...settings, theme })));
     writeFileSync(`${process.env.WIDGET_TABLES}/hijri.json`, JSON.stringify(widgetData(today, events, { ...settings, primaryCalendar: 'hijri', theme: 'light' })));
   }
+});
+
+test('a calendar page reads what the sky reads, before and after sunset', () => {
+  const noon = readsAt(new Date(2026, 11, 27, 12), 'hijri', settings), night = readsAt(new Date(2026, 11, 27, 22), 'hijri', settings), next = readsAt(new Date(2026, 11, 28, 12), 'hijri', settings);
+  assert.notEqual(noon.number, night.number);
+  assert.equal(night.number, next.number);
+  assert.equal(readsAt(new Date(2026, 11, 27, 22), 'gregorian', settings).number, '27');
 });
