@@ -35,7 +35,25 @@ const photo = (ctx: Ctx, page: Page, to: number) => picture(ctx, page, { x: -40,
 const yearOn = (ctx: Ctx, page: Page, y: number, size = 88) => { ctx.save(); shadow(ctx, 22, 3, 'rgb(0 0 0 / 0.55)'); write(ctx, page.month.year, WIDE - 56, y, { size, color: '#ffffff', language: page.month.language, weight: 700, align: 'right', max: 340 }); ctx.restore(); };
 const beside = (ctx: Ctx, page: Page, t: Tone, y: number, align: 'left' | 'center' | 'right' = 'center', name = 0) => spans(ctx, page.month, align === 'center' ? WIDE / 2 : align === 'left' ? 60 : WIDE - 60, y, inks(t), 28, align, name ? WIDE - 160 - name : Infinity);
 
-/** Twelve ways for a photograph to become a page. Each returns where the dates may begin. */
+const clear = (color: string, a: number) => color + Math.round(Math.min(1, Math.max(0, a)) * 255).toString(16).padStart(2, '0');
+/** The month in the middle with the year under it, or on the left with the other calendars beside it. */
+const centred = (ctx: Ctx, page: Page, t: Tone, cut: number, hue: string) => {
+  write(ctx, named(page), 600, cut + 98, { size: 124, color: mix(hue, t.dark ? '#ffffff' : '#141414', 0.2), language: page.month.language, serif: true, max: 1000 });
+  beside(ctx, page, t, cut + 208); return cut + 231;
+};
+const leftward = (ctx: Ctx, page: Page, t: Tone, cut: number, hue: string) => {
+  const wide = write(ctx, named(page), 60, cut + 102, { size: 116, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
+  beside(ctx, page, t, cut + 112, 'right', wide); return cut + 176;
+};
+const tear = (at: (x: number) => number, seed: number, deep: number, bottom: number) => below((x) => at(x) + (rough(x / 95 + seed) - 0.5) * deep + (hash(Math.round(x / 3) + seed * 9) - 0.5) * 7, bottom, 3);
+/** A sheet torn along a line: its rough pale core, then its face. */
+function torn(ctx: Ctx, page: Page, t: Tone, at: (x: number) => number, face: string, seed: number): void {
+  const end = page.height + 80;
+  ctx.save(); shadow(ctx, 30, -8, 'rgb(0 0 0 / 0.5)'); ctx.fillStyle = t.dark ? '#5b6270' : '#ffffff'; ctx.fill(tear((x) => at(x) - 24, seed, 74, end)); ctx.restore();
+  ctx.save(); shadow(ctx, 5, -2, 'rgb(0 0 0 / 0.28)'); ctx.fillStyle = face; ctx.fill(tear(at, seed + 0.35, 70, end)); ctx.restore();
+}
+
+/** Ways for a photograph to become a page. Each returns where the dates may begin. */
 const JOINS: Join[] = [
   {
     id: 'straight', name: 'Clean edge', at: 0.56,
@@ -124,90 +142,121 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'hill', name: 'Rise', at: 0.6,
+    id: 'soft', name: 'Soft wave', at: 0.57,
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
-      const rise = (lift: number) => { const p = new Path2D(); p.ellipse(600, cut + 1010 - lift, 1420, 1190, 0, 0, Math.PI * 2); return p; };
-      ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, WIDE + 80, cut + 160); ctx.clip();
-      ctx.save(); shadow(ctx, 34, -6, 'rgb(0 0 0 / 0.4)'); ctx.fillStyle = hue; ctx.fill(rise(20)); ctx.restore(); ctx.fillStyle = t.paper; ctx.fill(rise(0)); ctx.restore();
-      write(ctx, named(page), 600, cut - 84, { size: 136, color: hue, language: page.month.language, serif: true, max: 860 });
-      write(ctx, page.month.year, 600, cut + 38, { size: 54, color: inks(t).ink, language: page.month.language, weight: 500 });
-      beside(ctx, page, t, cut + 94);
-      return cut + 116;
-    },
-  },
-  {
-    id: 'glass', name: 'Glass', at: 0.585,
-    draw(ctx, page, t, cut, hue) {
-      photo(ctx, page, cut);
-      const b: Box = { x: -40, y: cut - 168, w: WIDE + 80, h: 168 };
-      // Frosted: the same picture behind it, without its detail.
-      ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 40 }, undefined, { ...page.photo, image: page.photo.soft });
-      ctx.fillStyle = t.dark ? 'rgb(10 14 24 / 0.5)' : 'rgb(255 255 255 / 0.76)'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.fillStyle = 'rgb(255 255 255 / 0.75)'; ctx.fillRect(b.x, b.y, b.w, 2.5); ctx.restore();
-      const ink = t.dark ? '#ffffff' : mix(hue, '#101010', 0.5);
-      write(ctx, named(page), 60, cut - 84, { size: 118, color: ink, language: page.month.language, weight: 700, align: 'left', max: 760 });
-      write(ctx, page.month.year, WIDE - 60, cut - 84, { size: 84, color: ink, language: page.month.language, weight: 500, align: 'right', max: 300 });
-      beside(ctx, page, t, cut + 44);
-      return cut + (page.month.spans.length ? 74 : 40);
-    },
-  },
-  {
-    id: 'letters', name: 'Letters', at: 0.545,
-    draw(ctx, page, t, cut) {
-      photo(ctx, page, cut);
-      const w = ctx.canvas.width, h = ctx.canvas.height, layer = document.createElement('canvas'); layer.width = w; layer.height = h;
-      const on = layer.getContext('2d')!, latin = page.month.language === 'english';
-      on.setTransform(ctx.getTransform());
-      // The picture runs on into the month's own name.
-      write(on, upper(page), 600, cut + (latin ? 98 : 110), { size: latin ? 330 : 200, color: '#000', language: page.month.language, weight: 700, max: 1112 });
-      on.globalCompositeOperation = 'source-in'; picture(on, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 270 }, undefined, { ...page.photo, y: 1 });
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.restore();
-      yearOn(ctx, page, cut - 72, 96);
-      beside(ctx, page, t, cut + 226);
-      return cut + 250;
-    },
-  },
-  {
-    id: 'seal', name: 'Seal', at: 0.55,
-    draw(ctx, page, t, cut, hue) {
-      photo(ctx, page, cut);
-      ctx.fillStyle = hue; ctx.fillRect(-40, cut - 7, WIDE + 80, 7);
-      ctx.save(); shadow(ctx, 36, 10, 'rgb(0 0 0 / 0.4)'); ctx.fillStyle = t.paper; ctx.fill(circle(600, cut, 186)); ctx.restore();
-      ctx.strokeStyle = hue; ctx.lineWidth = 9; ctx.stroke(circle(600, cut, 172)); ctx.lineWidth = 2; ctx.stroke(circle(600, cut, 159));
-      write(ctx, named(page), 600, cut - 24, { size: 84, color: hue, language: page.month.language, serif: true, max: 280 });
-      write(ctx, page.month.year, 600, cut + 58, { size: 60, color: inks(t).ink, language: page.month.language, weight: 500 });
-      const [one, two] = page.month.spans;
-      if (one) spans(ctx, { ...page.month, spans: [one] }, 60, cut + 60, inks(t), 28, 'left');
-      if (two) spans(ctx, { ...page.month, spans: [two] }, WIDE - 60, cut + 60, inks(t), 28, 'right');
-      return cut + 200;
-    },
-  },
-  {
-    id: 'slats', name: 'Slats', at: 0.58,
-    draw(ctx, page, t, cut, hue) {
-      const shape = new Path2D(); let y = cut - 366; shape.rect(-40, -40, WIDE + 80, y + 40);
-      // Each strip a little thinner and each gap a little wider, until only paper is left.
-      for (let i = 0; i < 11; i++) { const gap = 3 + i * 2.2, tall = 34 - i * 3; y += gap; shape.rect(-40, y, WIDE + 80, tall); y += tall; }
-      picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 90 }, shape);
-      yearOn(ctx, page, cut - 430, 96);
-      write(ctx, upper(page), 600, cut + 96, { size: 112, color: hue, language: page.month.language, weight: 700, max: 1060 });
-      beside(ctx, page, t, cut + 176);
-      return cut + 200;
-    },
-  },
-  {
-    id: 'mosaic', name: 'Mosaic', at: 0.57,
-    draw(ctx, page, t, cut, hue) {
-      const shape = new Path2D(), s = 40, top = cut - 280; shape.rect(-40, -40, WIDE + 80, top + 40);
-      for (let r = 0; r < 9; r++) for (let c = -1; c < 31; c++) {
-        const k = r / 8, luck = hash(c * 13.7 + r * 71.3);
-        if (luck > k * 1.08) { const small = k > 0.35 ? s * (1 - (k - 0.35) * 0.75) : s; shape.rect(c * s + (s - small) / 2, top + r * s + (s - small) / 2, small + 0.4, small + 0.4); }
+      // A wave with no edge: many thin veils, each a little lower, that add up to the paper.
+      const veils = 44;
+      for (let i = 0; i < veils; i++) {
+        const k = i / (veils - 1), wave = below((x) => cut - 236 + k * 214 + (92 - 44 * k) * Math.sin((x / WIDE) * 4.6 + 0.5 + k * 0.5) + 14 * Math.sin((x / WIDE) * 10 + k), page.height + 80);
+        ctx.fillStyle = i === veils - 1 ? t.paper : clear(t.paper, 0.02 + k * k * 0.36); ctx.fill(wave);
       }
-      picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 130 }, shape);
-      yearOn(ctx, page, cut - 344, 96);
-      const wide = write(ctx, named(page), 60, cut + 142, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 760 });
-      beside(ctx, page, t, cut + 150, 'right', wide);
-      return cut + 210;
+      yearOn(ctx, page, cut - 330, 92);
+      return centred(ctx, page, t, cut + 2, hue);
+    },
+  },
+  {
+    id: 'wash', name: 'Watercolour', at: 0.57,
+    draw(ctx, page, t, cut, hue) {
+      // The picture laid on wet paper: each wash dries a little further out than the last, and paler.
+      const flow = (n: number) => (x: number) => cut - 112 + n * 30 + (drift(x / 210 + n * 1.3) - 0.5) * 150 + (drift(x / 74 + n * 9) - 0.5) * 58 + (drift(x / 23 + n * 5) - 0.5) * 13;
+      [[4, 0.2], [3, 0.26], [2, 0.36], [1, 0.55], [0, 1]].forEach(([n, a]) => {
+        const edge = flow(n), p = new Path2D(); p.moveTo(-40, -40); for (let x = -40; x <= RIGHT; x += 4) p.lineTo(x, edge(x)); p.lineTo(RIGHT, -40); p.closePath();
+        ctx.save(); ctx.globalAlpha = a; picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 150 }, p);
+        // Pigment gathers where a wash stops.
+        ctx.globalAlpha = 0.16; ctx.strokeStyle = hue; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); for (let x = -40; x <= RIGHT; x += 6) ctx.lineTo(x, edge(x)); ctx.stroke(); ctx.restore();
+      });
+      yearOn(ctx, page, cut - 288, 92);
+      return centred(ctx, page, t, cut + 6, hue);
+    },
+  },
+  {
+    id: 'layers', name: 'Paper hills', at: 0.56,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 60);
+      // Sheets cut in curves and stacked, each paler than the one behind.
+      const tall = [70, 58, 52, 40, 30], turn = [0.2, 2.3, 4.2, 5.6, 1.5];
+      tall.forEach((h, n) => {
+        const k = n / 4, hill = below((x) => cut - 150 + n * 42 + h * Math.sin((x / WIDE) * (3.6 + n * 0.5) + turn[n]) + h * 0.34 * Math.sin((x / WIDE) * 7.4 + turn[n] * 1.7), page.height + 80);
+        ctx.save(); shadow(ctx, 20, -6, 'rgb(0 0 0 / 0.3)'); ctx.fillStyle = n === 4 ? t.paper : mix(hue, t.paper, 0.06 + k * 0.88); ctx.fill(hill); ctx.restore();
+      });
+      yearOn(ctx, page, cut - 292, 92);
+      return leftward(ctx, page, t, cut + 6, hue);
+    },
+  },
+  {
+    id: 'tide', name: 'Tide', at: 0.56,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 60);
+      const shore = (up: number, seed: number) => (x: number) => cut + 10 - up + 34 * Math.sin((x / WIDE) * 5 + seed) + (rough(x / 120 + seed * 3) - 0.5) * 84;
+      ctx.fillStyle = clear(t.paper, 0.3); ctx.fill(below(shore(128, 0.6), page.height + 80, 6)); ctx.fillStyle = clear(t.paper, 0.45); ctx.fill(below(shore(66, 1.4), page.height + 80, 6));
+      // Foam: fine bubbles, thickest along each line of water and thinning above it.
+      const foam = new Path2D(); [[128, 0.6, 420], [66, 1.4, 620], [0, 2.1, 900]].forEach(([up, seed, many], n) => {
+        const line = shore(up, seed);
+        for (let i = 0; i < many; i++) { const x = -20 + hash(i * 3.1 + n * 401) * (WIDE + 40), high = hash(i * 7.7 + n * 211) ** 2.6 * 58, r = 1.2 + hash(i * 1.9 + n * 97) ** 2 * (7 - high / 12), y = line(x) - high + 4; foam.moveTo(x + r, y); foam.arc(x, y, r, 0, 7); }
+      });
+      ctx.fillStyle = clear(t.paper, 0.86); ctx.fill(foam);
+      ctx.fillStyle = t.paper; ctx.fill(below(shore(0, 2.1), page.height + 80, 6));
+      yearOn(ctx, page, cut - 262, 92);
+      return leftward(ctx, page, t, cut + 14, hue);
+    },
+  },
+  {
+    id: 'sheets', name: 'Two torn sheets', at: 0.565,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 60);
+      torn(ctx, page, t, (x) => cut - 78 + 20 * Math.sin((x / WIDE) * 3.4 + 0.5), mix(hue, t.paper, t.dark ? 0.35 : 0.5), 11);
+      torn(ctx, page, t, (x) => cut + 22 + 18 * Math.sin((x / WIDE) * 2.7 + 3), t.paper, 23);
+      yearOn(ctx, page, cut - 196, 92);
+      return centred(ctx, page, t, cut + 8, hue);
+    },
+  },
+  {
+    id: 'corner', name: 'Torn slope', at: 0.57,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 90);
+      torn(ctx, page, t, (x) => cut - 208 + (x / WIDE) * 222, t.paper, 41);
+      const wide = write(ctx, named(page), 60, cut - 22, { size: 128, color: hue, language: page.month.language, serif: true, align: 'left', max: 560 });
+      write(ctx, page.month.year, 64, cut + 78, { size: 62, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
+      beside(ctx, page, t, cut + 88, 'right', wide);
+      return cut + 138;
+    },
+  },
+  {
+    id: 'haze', name: 'Drifting mist', at: 0.58,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 40);
+      // Mist lying across the picture, deep on the left and clearing to the right.
+      ctx.save(); ctx.beginPath(); ctx.rect(-40, 0, WIDE + 80, cut + 60); ctx.clip();
+      const g = ctx.createLinearGradient(420, cut - 520, 600 - 420 * 0.34, cut + 40);
+      for (let i = 0; i <= 12; i++) { const k = i / 12, a = k * k * (3 - 2 * k); g.addColorStop(0.16 + k * 0.72, clear(t.paper, a)); }
+      ctx.fillStyle = g; ctx.fillRect(-40, 0, WIDE + 80, cut + 60);
+      for (let i = 0; i < 26; i++) {
+        const x = hash(i * 9 + 1) * WIDE * 1.1 - 60, y = cut - 60 - hash(i * 5 + 3) * 250 * (1 - x / WIDE * 0.7), r = 150 + hash(i * 3) * 190;
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.3); const m = ctx.createRadialGradient(0, 0, 0, 0, 0, r); m.addColorStop(0, clear(t.paper, 0.46)); m.addColorStop(0.5, clear(t.paper, 0.2)); m.addColorStop(1, clear(t.paper, 0)); ctx.fillStyle = m; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+      }
+      const foot = ctx.createLinearGradient(0, cut - 110, 0, cut + 26); foot.addColorStop(0, clear(t.paper, 0)); foot.addColorStop(0.6, clear(t.paper, 0.75)); foot.addColorStop(1, t.paper); ctx.fillStyle = foot; ctx.fillRect(-40, cut - 110, WIDE + 80, 180); ctx.restore();
+      write(ctx, named(page), 56, cut - 58, { size: 168, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, align: 'left', max: 880 });
+      const wide = write(ctx, page.month.year, 64, cut + 66, { size: 62, color: hue, language: page.month.language, weight: 500, align: 'left' });
+      beside(ctx, page, t, cut + 72, 'right', wide);
+      return cut + 122;
+    },
+  },
+  {
+    id: 'silk', name: 'Silk', at: 0.56,
+    draw(ctx, page, t, cut, hue) {
+      photo(ctx, page, cut + 60);
+      // Two edges of a ribbon and the fine threads that run between them, crossing as it twists.
+      const a = (x: number) => cut - 118 + 74 * Math.sin((x / WIDE) * 4.1 + 0.2), b = (x: number) => cut + 4 + 46 * Math.sin((x / WIDE) * 3.2 + 2.5);
+      const last = below((x) => Math.max(a(x), b(x)) - 2, page.height + 80, 6);
+      ctx.save(); shadow(ctx, 22, -6, 'rgb(0 0 0 / 0.28)'); ctx.fillStyle = t.paper; ctx.fill(last); ctx.restore();
+      const ribbon = new Path2D(); for (let x = -40; x <= RIGHT; x += 6) ribbon.lineTo(x, a(x)); for (let x = RIGHT; x >= -40; x -= 6) ribbon.lineTo(x, b(x)); ribbon.closePath();
+      const g = ctx.createLinearGradient(0, 0, WIDE, 0); [0, 0.22, 0.45, 0.68, 0.86, 1].forEach((k, i) => g.addColorStop(k, clear(mix(hue, '#ffffff', i % 2 ? 0.42 : 0.04), 0.86)));
+      ctx.fillStyle = g; ctx.fill(ribbon);
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i <= 46; i++) { const k = i / 46; ctx.strokeStyle = clear('#ffffff', 0.12 + 0.3 * Math.abs(Math.sin(k * 9))); ctx.beginPath(); for (let x = -40; x <= RIGHT; x += 10) ctx.lineTo(x, a(x) * (1 - k) + b(x) * k); ctx.stroke(); }
+      yearOn(ctx, page, cut - 262, 92);
+      return leftward(ctx, page, t, cut + 22, hue);
     },
   },
 ];
@@ -237,40 +286,6 @@ const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
   ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
   const hue = accent(page, t), from = j.draw(ctx, page, t, page.height * j.at, hue), foot = signature(ctx, page, t, hue);
   grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: page.height - from - 34 - foot }, inks(t));
-};
-
-/** Slanted bands and diamonds, with room for a business. */
-const banner: Design = {
-  id: 'banner', name: 'Banner', photo: true,
-  draw(ctx, page, t) {
-    const h = page.height, cut = h * 0.545, main = page.photo.accent, deep = mix(main, '#0d1024', 0.62), ink = inks(t), lang = page.month.language;
-    ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, h + 80);
-    photo(ctx, page, cut); ctx.fillStyle = deep; ctx.fillRect(-40, cut - 6, WIDE + 80, 9);
-    const slab = (x: number, y: number, w: number, tall: number, lean: number, color: string) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w + lean, y + tall); ctx.lineTo(x, y + tall); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); };
-    const diamond = (x: number, y: number, r: number, text: string) => {
-      const p = new Path2D(); p.moveTo(x, y - r); p.quadraticCurveTo(x + r * 0.34, y - r * 0.34, x + r, y); p.quadraticCurveTo(x + r * 0.34, y + r * 0.34, x, y + r); p.quadraticCurveTo(x - r * 0.34, y + r * 0.34, x - r, y); p.quadraticCurveTo(x - r * 0.34, y - r * 0.34, x, y - r); p.closePath();
-      const full = new Path2D(); full.moveTo(x, y - r); full.lineTo(x + r, y); full.lineTo(x, y + r); full.lineTo(x - r, y); full.closePath();
-      ctx.save(); ctx.lineJoin = 'round'; shadow(ctx, 14, 4, 'rgb(0 0 0 / 0.35)'); ctx.fillStyle = deep; ctx.fill(full); ctx.restore(); ctx.strokeStyle = deep; ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.stroke(full);
-      write(ctx, text, x, y, { size: r * 0.98, color: '#ffffff', language: lang, weight: 700, max: r * 1.3 });
-    };
-    slab(-40, cut + 34, 500, 60, 24, t.dark ? '#2a3040' : '#c9ccd3');
-    ctx.save(); shadow(ctx, 16, 5, 'rgb(0 0 0 / 0.3)'); slab(-40, cut - 58, 580, 118, 46, main); ctx.restore();
-    diamond(92, cut + 1, 62, String((page.month.index % 12) + 1));
-    write(ctx, upper(page), 178, cut + 1, { size: 70, color: '#ffffff', language: lang, weight: 700, align: 'left', max: 370 });
-    const digits = lang === 'english' && page.month.year.length === 4 ? [...page.month.year] : null;
-    if (digits) digits.forEach((d, i) => diamond(WIDE - 74 - (3 - i) * 142, cut, 54, d)); else yearOn(ctx, page, cut - 72, 80);
-    const y = cut + 130;
-    let left = 48;
-    left += logo(ctx, page, 48, y + 2, 64, 200); if (left > 48) left += 16;
-    if (page.owner.name) write(ctx, page.owner.name, left, y, { size: 38, color: t.dark ? '#fff' : deep, weight: 700, align: 'left', max: 520 });
-    spans(ctx, page.month, WIDE - 48, y, ink, 27, 'right');
-    const foot = contact(page), bar = foot.length ? 84 : 0;
-    grid(ctx, page, { x: 48, y: cut + 178, w: WIDE - 96, h: h - cut - 178 - 34 - bar }, { ...ink, names: '#ffffff', rest: '#ffd9d4', band: main, slant: true });
-    if (bar) {
-      const w = (WIDE + 80) / foot.length;
-      foot.forEach((text, i) => { ctx.fillStyle = i % 2 ? deep : main; ctx.fillRect(-40 + w * i, h - bar + 8, w + 1, bar + 60); write(ctx, text, -40 + w * (i + 0.5), h - bar / 2 + 2, { size: 28, color: '#ffffff', weight: 600, max: w - 60 }); });
-    }
-  },
 };
 
 /** The dates on frosted glass, over a picture that fills the page. */
@@ -333,41 +348,7 @@ function mandala(ctx: Ctx, page: Page): void {
 const mandalas: Design = { id: 'mandala', name: 'Mandala', photo: false, draw: (ctx, page, t) => panel(ctx, page, t, () => mandala(ctx, page)) };
 
 /** A different join every month, in an order where neighbours never look alike. */
-const ORDER = ['straight', 'waves', 'letters', 'mist', 'slope', 'torn', 'glass', 'brush', 'seal', 'slats', 'hill', 'mosaic'];
+const ORDER = ['mist', 'layers', 'haze', 'torn', 'waves', 'soft', 'corner', 'tide', 'wash', 'silk', 'sheets', 'slope'];
 const mixed: Design = { id: 'mixed', name: 'All twelve', photo: true, draw: (ctx, page, t) => join(JOINS.find((j) => j.id === ORDER[page.month.index % 12])!, ctx, page, t) };
 
-/** Mostly boxes to write in. */
-const planner: Design = {
-  id: 'planner', name: 'Planner', photo: true,
-  draw(ctx, page, tone) {
-    const hue = accent(page, { ...tone, dark: false }), t = { main: hue, deep: tone.dark ? '#ffffff' : mix(hue, '#000000', 0.35), pale: tone.dark ? '#232a38' : mix(hue, '#ffffff', 0.88), extra: tone.dark ? '#4a5468' : mix(hue, '#ffffff', 0.6) }, ink = inks(tone);
-    const h = page.height, top = h * 0.225;
-    ctx.fillStyle = tone.paper; ctx.fillRect(-40, -40, WIDE + 80, h + 80);
-    picture(ctx, page, { x: 560, y: -40, w: 680, h: top + 40 });
-    ctx.fillStyle = t.main; ctx.fillRect(-40, -40, 600, top + 40);
-    write(ctx, named(page), 60, top * 0.43, { size: 96, color: '#fff', language: page.month.language, weight: 700, align: 'left', max: 460 });
-    write(ctx, page.month.year, 60, top * 0.72, { size: 60, color: '#fff', language: page.month.language, weight: 500, align: 'left' });
-    spans(ctx, page.month, 48, top + 40, ink, 27, 'left');
-    grid(ctx, page, { x: 48, y: top + 72, w: WIDE - 96, h: h - top - 260 }, { ...ink, rule: t.extra, band: t.pale, names: t.deep, corner: true });
-    ctx.strokeStyle = t.extra; ctx.lineWidth = 1.5; ctx.beginPath();
-    if (page.owner.name) write(ctx, [page.owner.name, ...contact(page)].join('   '), WIDE - 48, h - 154, { size: 22, color: ink.quiet, weight: 500, align: 'right', max: 900 });
-    write(ctx, 'Notes', 48, h - 154, { size: 26, color: tone.dark ? '#ffffff' : t.main, align: 'left' });
-    for (let y = h - 108; y < h - 30; y += 34) { ctx.moveTo(48, y); ctx.lineTo(WIDE - 48, y); }
-    ctx.stroke();
-  },
-};
-
-/** Only the month, as large as the paper allows. */
-const plain: Design = {
-  id: 'plain', name: 'Only dates', photo: false,
-  draw(ctx, page, t) {
-    const h = page.height, ink = inks(t);
-    ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, h + 80);
-    write(ctx, named(page), 48, 170, { size: 150, color: ink.ink, language: page.month.language, weight: 700, align: 'left', max: 860 });
-    write(ctx, page.month.year, WIDE - 48, 170, { size: 74, color: ink.ink, language: page.month.language, weight: 500, align: 'right', max: 220 });
-    spans(ctx, page.month, 48, 290, ink, 32, 'left');
-    grid(ctx, page, { x: 48, y: 350, w: WIDE - 96, h: h - 400 - signature(ctx, page, t, t.dark ? '#3b4456' : '#cfcfcf') }, { ...ink, rule: t.dark ? '#3b4456' : '#cfcfcf' });
-  },
-};
-
-export const DESIGNS: Design[] = [mixed, ...JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) })), banner, whole, mandalas, planner, plain];
+export const DESIGNS: Design[] = [mixed, ...JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) })), whole, mandalas];
