@@ -19,18 +19,20 @@ const FAMILIES = [
   { file: 'NotoSerifDevanagari', family: 'Noto Serif Devanagari', weights: { Regular: 400, Medium: 500, Bold: '600 700' }, range: 'U+0966-096F' },
   // From Google Fonts, in one weight; kept in scripts/fonts because Linux packages rarely carry it.
   { file: 'TiroDevanagariHindi', family: 'Tiro Devanagari Hindi', weights: { Regular: 400 }, from: resolve(ROOT, 'scripts/fonts'), range: 'U+0900-0965,U+0970-097F,U+A8E0-A8FF,U+1CD0-1CFF,U+200C-200D,U+25CC' },
+  // The same typeface's Latin letters, for the titles of printed calendars.
+  { file: 'TiroDevanagariHindi', as: 'TiroLatin', family: 'Print Serif', weights: { Regular: 400 }, from: resolve(ROOT, 'scripts/fonts'), range: 'U+0020-007E,U+00A0-024F,U+2010-2026' },
 ];
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const faces = [];
-for (const { file, family, weights, range, from = FROM } of FAMILIES) {
+for (const { file, as = file, family, weights, range, from = FROM } of FAMILIES) {
   for (const [style, weight] of Object.entries(weights)) {
-    const ttf = resolve(OUT, `${file}-${style}.ttf`);
+    const ttf = resolve(OUT, `${as}-${style}.ttf`);
     execFileSync('pyftsubset', [`${from}/${file}-${style}.ttf`, `--unicodes=${range}`, '--layout-features=*', `--output-file=${ttf}`]);
     execFileSync('woff2_compress', [ttf], { stdio: 'ignore' });
     rmSync(ttf);
-    faces.push(`@font-face {\n  font-family: '${family}';\n  font-weight: ${weight};\n  font-display: swap;\n  src: url(/fonts/${file}-${style}.woff2) format('woff2');\n  unicode-range: ${range};\n}`);
+    faces.push(`@font-face {\n  font-family: '${family}';\n  font-weight: ${weight};\n  font-display: swap;\n  src: url(/fonts/${as}-${style}.woff2) format('woff2');\n  unicode-range: ${range};\n}`);
   }
 }
 for (const f of ['OFL-noto.txt', 'OFL-tiro.txt', 'OFL-schibsted.txt']) copyFileSync(resolve(ROOT, 'scripts/fonts', f), resolve(OUT, f));

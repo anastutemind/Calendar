@@ -32,8 +32,9 @@ export const MoonIcon = memo(function MoonIcon({ phase, angle, style, size = 16,
   if (style !== 'realistic') {
     return (
       <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden className="shrink-0 block" style={turned}>
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--moon-rim)" strokeWidth={5} />
-        <path d={lit} transform={mirrored} fill="currentColor" />
+        <circle cx="50" cy="50" r={r} fill="var(--moon-dark)" />
+        <path d={lit} transform={mirrored} fill="var(--moon-lit)" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--moon-dark)" strokeWidth={6} />
       </svg>
     );
   }

@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from 'react';
 
 /** One choice out of a few, all in view. */
-export function ButtonGroup<T extends string>({ options, value, onChange, labels }: {
-  options: readonly T[]; value: T; onChange: (val: T) => void; labels?: Record<T, string>;
+export function ButtonGroup<T extends string>({ options, value, onChange, labels, off = [], label }: {
+  options: readonly T[]; value: T; onChange: (val: T) => void; labels?: Record<T, string>; /** Choices that cannot be made just now. */ off?: readonly T[]; label?: string;
 }) {
   return (
-    <div className="choices" role="radiogroup">
+    <div className="choices" role="radiogroup" aria-label={label}>
       {options.map((opt) => (
-        <button key={opt} type="button" role="radio" aria-checked={value === opt} onClick={() => onChange(opt)}>{labels?.[opt] ?? opt}</button>
+        <button key={opt} type="button" role="radio" aria-checked={value === opt} disabled={off.includes(opt)} onClick={() => onChange(opt)}>{labels?.[opt] ?? opt}</button>
       ))}
     </div>
   );
@@ -23,14 +23,26 @@ export function FormRow({ label, hint, children }: { label: string; hint?: strin
   );
 }
 
-export function ColorInput({ label, value, onChange }: { label: string; value: string | undefined; onChange: (val: string) => void }) {
+/** One choice out of a few, each shown as a picture of itself. */
+export function Choice<T extends string>({ options, value, onChange, label }: {
+  options: readonly { value: T; name: string; picture: ReactNode }[]; value: T; onChange: (val: T) => void; label: string;
+}) {
   return (
-    <div className="color-row">
-      <label>
-        <input type="color" value={value || '#8795aa'} onChange={(e) => onChange(e.target.value)} />
-        <span>{label}</span>
-      </label>
-      {value ? <button type="button" onClick={() => onChange('')}>Reset</button> : <small>Follows the theme</small>}
+    <div className="pictured" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}><span aria-hidden>{o.picture}</span>{o.name}</button>
+      ))}
+    </div>
+  );
+}
+
+/** A small whole number, one step at a time. */
+export function Stepped({ value, onChange, min, max, label, text }: { value: number; onChange: (val: number) => void; min: number; max: number; label: string; text: string }) {
+  return (
+    <div className="stepped" role="group" aria-label={label}>
+      <button type="button" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label="One day earlier">−</button>
+      <output aria-live="polite">{text}</output>
+      <button type="button" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="One day later">+</button>
     </div>
   );
 }
@@ -47,16 +59,6 @@ export function Toggle({ checked, onChange, label, description }: {
       <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <i aria-hidden />
     </label>
-  );
-}
-
-export function Select<T extends string>({ value, onChange, options, labels, label }: {
-  value: T; onChange: (val: T) => void; options: readonly T[]; labels?: Record<T, string>; label: string;
-}) {
-  return (
-    <select className="field" aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
-      {options.map((opt) => <option key={opt} value={opt}>{labels?.[opt] ?? opt}</option>)}
-    </select>
   );
 }
 

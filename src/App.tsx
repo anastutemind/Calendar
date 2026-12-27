@@ -54,9 +54,9 @@ function CalendarApp() {
           </aside>
         )}
         <div className="flex-1 min-w-0 overflow-y-auto p-5">
-          <div className="max-w-6xl mx-auto no-print wide-sky"><Sky date={date} settings={settings} short /></div>
-          <div className="max-w-6xl mx-auto" id="calendar-export-root">
-            <CalendarGrid onDaySelect={showDay} selectedDate={date} onCalendars={() => { setPanel('settings'); setPage('calendars'); }} />
+          <div className="max-w-6xl mx-auto no-print wide-sky"><Sky date={date} settings={settings} short legend={panel !== 'day'} /></div>
+          <div className="max-w-6xl mx-auto">
+            <CalendarGrid onDaySelect={showDay} selectedDate={date} onCalendars={() => { setPanel('settings'); setPage(null); }} />
           </div>
         </div>
       </main>

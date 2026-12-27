@@ -26,8 +26,8 @@ android {
         applicationId = "com.anaskhan.celestialcalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "3.3.0"
+        versionCode = 13
+        versionName = "3.4.0"
         resourceConfigurations += listOf("en")
     }
 
@@ -72,6 +72,12 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     androidResources {
         // The packaged web build is already minified; keep the fonts and assets intact.
         noCompress += listOf("woff2")
@@ -90,5 +96,7 @@ tasks.register<Delete>("cleanWebAssets") {
 }
 
 dependencies {
-    // Deliberately none: a plain Activity + WebView shell, no AndroidX needed.
+    // Deliberately none in the app: a plain Activity + WebView shell, no AndroidX needed.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

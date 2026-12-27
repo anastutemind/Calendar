@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEvents } from '../context/EventsContext';
 import { useSettings } from '../context/SettingsContext';
-import { alertStatus, isNativeApp, setAlerts, startDate } from '../native';
+import { alertStatus, isNativeApp, setAlerts, setWidgets, startDate } from '../native';
 import { dueAlerts } from '../utils/alerts';
 import { parseISODateString } from '../utils/monthView';
+import { widgetData } from '../utils/widgetData';
 
 /** Keeps the phone's list of alerts in step with the events and with how the calendars are set. */
 export function useAlertSync() {
@@ -14,6 +15,12 @@ export function useAlertSync() {
   useEffect(() => {
     if (!isNativeApp()) return;
     const wait = setTimeout(() => setAlerts(JSON.stringify(dueAlerts(events, new Date(), settings))), 250);
+    return () => clearTimeout(wait);
+  }, [events, settings, turn]);
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    // Two hundred days of sun and moon take a moment, so they wait until the page is at rest.
+    const wait = setTimeout(() => setWidgets(JSON.stringify(widgetData(new Date(), events, settings))), 1500);
     return () => clearTimeout(wait);
   }, [events, settings, turn]);
 }

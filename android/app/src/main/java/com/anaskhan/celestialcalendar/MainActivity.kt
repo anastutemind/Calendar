@@ -127,7 +127,9 @@ class MainActivity : Activity() {
                 fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = callback
                 return try {
-                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST)
+                    startActivityForResult(params.createIntent().apply {
+                        if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }, FILE_CHOOSER_REQUEST)
                     true
                 } catch (error: Exception) {
                     fileChooserCallback = null
@@ -312,6 +314,9 @@ class MainActivity : Activity() {
         fun setAlerts(json: String) = Alerts.replace(applicationContext, json)
 
         @JavascriptInterface
+        fun setWidgets(json: String) = Widgets.keep(applicationContext, json)
+
+        @JavascriptInterface
         fun alertStatus(): String = org.json.JSONObject()
             .put("notify", Alerts.allowed(this@MainActivity)).put("exact", Alerts.exact(this@MainActivity)).put("full", Alerts.canFill(this@MainActivity)).toString()
 
@@ -365,6 +370,47 @@ class MainActivity : Activity() {
                 notifyOnUi("Could not save $name")
                 "error: ${error.message}"
             }
+        }
+
+        private var openFile: java.io.OutputStream? = null
+        private var openUri: Uri? = null
+
+        /** A file too large to hand over at once: begun, added to piece by piece, then finished. */
+        @JavascriptInterface
+        fun beginFile(name: String, mimeType: String): Boolean = try {
+            dropFile()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                openUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                openFile = openUri?.let { contentResolver.openOutputStream(it) }?.buffered(1 shl 16)
+            } else {
+                openFile = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir, name).outputStream().buffered(1 shl 16)
+            }
+            openFile != null
+        } catch (error: Exception) { dropFile(); false }
+
+        @JavascriptInterface
+        fun addToFile(base64: String): Boolean = try { openFile!!.write(Base64.decode(base64, Base64.DEFAULT)); true } catch (error: Exception) { dropFile(); false }
+
+        @JavascriptInterface
+        fun finishFile(): Boolean = try {
+            openFile!!.close()
+            openUri?.let { contentResolver.update(it, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) }
+            openFile = null; openUri = null
+            true
+        } catch (error: Exception) { dropFile(); false }
+
+        /** Leaves nothing half-written behind. */
+        @JavascriptInterface
+        fun dropFile() {
+            runCatching { openFile?.close() }
+            openUri?.let { uri -> runCatching { contentResolver.delete(uri, null, null) } }
+            openFile = null; openUri = null
         }
 
         private fun notifyOnUi(message: String) {

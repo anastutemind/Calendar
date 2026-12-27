@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sky_widget">Today in your calendars, with the sun and moon where they are now</string>
+    <string name="month_widget">The whole month, with your events and holidays</string>
+    <string name="coming_widget">Your next events, holidays and festivals</string>
+    <string name="moon_widget">The moon as it looks tonight</string>
+    <string name="widget_empty">Open Celestial Calendar once to fill this widget</string>
+</resources>

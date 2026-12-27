@@ -4,7 +4,7 @@ import { useEvents } from '../../context/EventsContext';
 import { useSettings } from '../../context/SettingsContext';
 import { toISODateString } from '../../utils/monthView';
 import { ImageCropperModal } from '../ImageCropper';
-import { Toggle } from '../ui';
+import { ColorPicker, Toggle } from '../ui';
 import { AlertFields } from './AlertFields';
 import { LEADS } from '../../utils/alerts';
 
@@ -272,23 +272,9 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
 
           {/* Color */}
           <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Event Color
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                className="w-10 h-10 rounded cursor-pointer"
-              />
-              <div
-                className="event-preview"
-                style={{ '--own': color } as CSSProperties}
-              >
-                Preview: {title || 'Event Title'}
-              </div>
-            </div>
+            <p className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Colour</p>
+            <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
+            <div className="event-preview mt-2" style={{ '--own': color } as CSSProperties}>{emoji} {title || 'Event title'}</div>
           </div>
 
           {/* Recurring */}

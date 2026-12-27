@@ -1,0 +1,45 @@
+package com.anaskhan.celestialcalendar
+
+import android.graphics.Bitmap
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+
+/** The tables come from tests/widgetData.test.ts, so both halves are held to the same thing. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h731dp-xxhdpi")
+class WidgetTest {
+    private fun table(name: String) = WidgetTable(javaClass.getResource("/widgets/$name.json")!!.readText())
+    private val day = LocalDate.of(2026, 12, 27)
+    private fun save(name: String, b: Bitmap) = File("build/screenshots").apply { mkdirs() }.resolve("w-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+    @Test fun `days are found, and none is made up past the end`() {
+        val t = table("light"); val i = t.at(day)!!
+        assertEquals(day, t.days[i].date); assertNull(t.at(t.days.last().date.plusDays(1))); assertNull(t.at(t.days.first().date.minusDays(1)))
+    }
+
+    @Test fun `the Hijri date turns at sunset`() {
+        val d = table("light").let { it.days[it.at(day)!!] }; val h = d.reads.first { it.calendar == "hijri" }
+        assertEquals(h.at[0].number, h.now(d.sunset - 1).number); assertEquals(h.at[1].number, h.now(d.sunset).number)
+    }
+
+    @Test fun pictures() {
+        val app = RuntimeEnvironment.getApplication()
+        for (theme in listOf("light", "dark", "hijri")) {
+            val t = table(theme); val art = WidgetArt(app, t); val i = t.at(day)!!
+            for ((n, m) in listOf("dawn" to 425, "noon" to 740, "dusk" to 1060, "night" to 1290)) save("$theme-sky-$n", art.sky(340, 170, day.atStartOfDay().plusMinutes(m.toLong()), t.days[i], t.days[i + 1]))
+            save("$theme-month", art.month(340, 340, i)); save("$theme-month-small", art.month(260, 240, i))
+            save("$theme-coming", art.coming(340, 170, day.atTime(9, 0), i)); save("$theme-moon", art.moon(165, 170, day.atTime(21, 0), t.days[i]))
+            assertTrue(art.words(day.atTime(9, 0), i).startsWith("Sunday"))
+        }
+    }
+}

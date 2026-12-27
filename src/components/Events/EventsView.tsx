@@ -1,3 +1,4 @@
+import { clockText } from '../../utils/alerts';
 import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { CalendarEvent, Settings } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
@@ -94,7 +95,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
           <span className="min-w-0 flex-1">
             <small>Next up</small>
             <strong>{next.event?.emoji} {next.name}</strong>
-            <span>{next.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            <span>{next.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}{next.event?.time && ` at ${clockText(next.event.time)}`}</span>
           </span>
           <span className="next-moon"><Night date={next.date} settings={settings} size={60} /><b>{away(next.date)}</b></span>
         </button>
