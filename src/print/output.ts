@@ -46,7 +46,8 @@ export async function savePdf(job: Job): Promise<string> {
         const rows = Math.min(strip, height - top);
         paint(ctx, design, tone, page, width, height, top);
         const band = ctx.getImageData(0, 0, width, rows).data.buffer, done = answer(worker);
-        worker.postMessage({ band, rows }, [band]);
+        const k = Math.max(width / WIDE, height / page.height), dates = Math.max(0, Math.ceil((page.dates ?? 0) * k + (height - page.height * k) / 2) - top) * width * 4;
+        worker.postMessage({ band, rows, dates }, [band]);
         await done;
         job.step((i + (top + rows) / height) / job.pages.length);
       }

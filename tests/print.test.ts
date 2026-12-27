@@ -5,12 +5,21 @@ import { toInk } from '../src/print/ink';
 import { CmykJpeg } from '../src/print/jpeg';
 import { CmykPdf } from '../src/print/pdf';
 
-const ink = (...rgb: number[]) => [...toInk(Uint8ClampedArray.from([...rgb, 255]))];
+const ink = (...rgb: number[]) => [...toInk(Uint8ClampedArray.from([...rgb, 255]))], type = (v: number) => [...toInk(Uint8ClampedArray.from([v, v, v, 255]), 0)];
 
-test('greys and black text are black ink alone, and white is bare paper', () => {
+test('small grey and black type is black ink alone, and white is bare paper', () => {
   assert.deepEqual(ink(255, 255, 255), [0, 0, 0, 0]);
-  for (let v = 0; v < 255; v += 3) { const [c, m, y, k] = ink(v, v, v); assert.ok(c + m + y <= 6 && k > 0, `${v}: ${c} ${m} ${y} ${k}`); }
-  assert.ok(ink(0, 0, 0)[3] > 245);
+  for (let v = 0; v < 255; v += 3) { const [c, m, y, k] = type(v); assert.ok(c + m + y === 0 && k > 0, `${v}: ${c} ${m} ${y} ${k}`); }
+  assert.ok(type(0)[3] > 245);
+});
+
+test('shadows in photographs change smoothly, with no ink jumping between neighbours', () => {
+  for (const [r, g, b] of [[1, 1, 1], [1, 0.85, 0.7], [0.6, 1, 0.8], [0.6, 0.8, 1], [1, 0.7, 0.9]]) {
+    let was = ink(0, 0, 0);
+    for (let v = 1; v < 200; v++) { const now = ink(v * r, v * g, v * b); now.forEach((x, i) => assert.ok(Math.abs(x - was[i]) <= 9, `${v} of ${[r, g, b]}: ink ${i} went ${was[i]} to ${x}`)); was = now; }
+  }
+  // Black in a picture is all four inks: one ink alone looks brown and flat beside them.
+  assert.ok(ink(0, 0, 0).every((x) => x > 130));
 });
 
 test('no colour puts down more ink than coated paper can take', () => {
@@ -38,7 +47,7 @@ test('the PDF says its true size, its trim and where everything is', async () =>
   await pdf.end();
   const file = Buffer.concat(parts), text = file.toString('latin1');
   assert.match(text, /\/MediaBox \[0 0 612\.283 858\.898\]/); assert.match(text, /\/TrimBox \[8\.504 8\.504 603\.78 850\.394\]/);
-  assert.equal(text.match(/\/DeviceCMYK/g)?.length, 2);
+  assert.equal(text.match(/\/ColorSpace \[\/ICCBased 5 0 R\]/g)?.length, 2);
   const start = Number(/startxref\n(\d+)/.exec(text)![1]);
   assert.equal(text.slice(start, start + 4), 'xref');
   text.slice(start).match(/\d{10} 00000 n/g)!.forEach((line, i) => assert.ok(text.slice(Number(line.slice(0, 10))).startsWith(`${i + 1} 0 obj`), `object ${i + 1}`));
