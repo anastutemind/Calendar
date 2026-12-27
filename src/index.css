@@ -884,8 +884,8 @@
   .sky-air { position: relative; display: flex; flex-direction: column; overflow: hidden; padding-top: 12px; color: #fff; background: linear-gradient(var(--high) 38%, var(--low)); }
   .sky-stars { position: absolute; inset: 0; pointer-events: none; }
   .sky-stars i { position: absolute; border-radius: 50%; background: #fff; }
-  .sky-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
-  .sky-bar .view-switch { background: rgb(5 12 26 / 0.34); }
+  .sky-bar { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .sky-bar .view-switch { width: 132px; background: rgb(5 12 26 / 0.34); }
   .sky-bar .view-switch::before { background: #fff; }
   .sky-bar .view-switch button { color: #fff; }
   .sky-bar .view-switch [aria-checked='true'] { color: #131a28; }
@@ -939,7 +939,7 @@
   .month-page > .track { margin: 4px 0 0; padding: 0 8px; border-radius: 0; }
   .track-days { --row: 66px; }
   .track-days.week { --row: 84px; }
-  .track-days.tall { --row: max(calc(var(--least) + 14px), calc((100dvh - 490px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--rows))); }
+  .track-days.tall { --row: max(calc(var(--least) + 14px), calc((100dvh - 550px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--rows))); }
   .track-week { position: relative; height: calc(var(--row) + var(--caps) * 17px); padding-top: calc(var(--caps) * 17px); }
   .track-week.folded { padding-top: 0; }
   .opening { position: absolute; left: calc(var(--at) * 100% / 7 + 2px); font-size: 0.75rem; font-weight: 700; line-height: 17px; white-space: nowrap; }
@@ -947,24 +947,26 @@
   .opening.gregorian { color: var(--gregorian); }
   .opening.hijri { color: var(--hijri); }
   .opening.panchang { color: var(--panchang); }
+  .puck { padding: 7px 2px 5px; }
   .puck::before { border-radius: 8px; }
-  .phone-day { justify-content: flex-start; gap: 0; padding: 4px 0 0; border-radius: 0; }
-  .phone-day::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 0 solid transparent; pointer-events: none; }
-  .phone-day.in-gregorian::after { background: var(--gregorian-soft); }
-  .phone-day.in-hijri::after { background: var(--hijri-soft); }
-  .phone-day.in-panchang::after { background: var(--panchang-soft); }
-  .phone-day.l-panchang::after { border-left: 2px solid var(--panchang); }
-  .phone-day.t-panchang::after { border-top: 2px solid var(--panchang); }
-  .phone-day.l-gregorian::after { border-left: 2px solid var(--gregorian); }
-  .phone-day.t-gregorian::after { border-top: 2px solid var(--gregorian); }
-  .phone-day.l-hijri::after { border-left: 2px solid var(--hijri); }
-  .phone-day.t-hijri::after { border-top: 2px solid var(--hijri); }
+  .phone-day { justify-content: flex-start; gap: 0; padding: 6px 0 0; border-radius: 0; }
   .track-days .phone-moon { position: static; height: 19px; display: grid; place-items: center; transform: none; }
   .phone-moon > * { transform: scale(0.72); }
   .phone-moon.main > * { transform: none; }
   .phone-day.other-month { opacity: 0.42; }
-  .phone-day.today::before { inset: 2px 1px; border: 2px solid var(--sun); border-radius: 8px; }
+  /* Today is a plain tile with a fine edge in the calendar's own blue, set well inside the day so no month line meets it. */
+  .phone-day.today::before { z-index: -1; inset: 7px 2px 5px; background: var(--bg-surface); border: 1.5px solid var(--gold-primary); border-radius: 8px; }
+  .phone-day.today { isolation: isolate; }
+  .track-days:not(.tall) .phone-others { gap: 3px; }
+  .track-days:not(.tall) .phone-other { min-width: 0; padding: 0; }
+  /* Two calendars and the half-month letter need two lines to fit inside a day. */
+  .track-days.square { --row: 73px; }
+  .track-days.week:has(.phone-other + .phone-other) { --row: 96px; }
+  .track-days.week:has(.phone-half) { --row: 96px; }
+  .track-days.week:has(.phone-half):has(.phone-other + .phone-other) { --row: 116px; }
+  .track-days.week .phone-others:has(.phone-other + .phone-other) { flex-direction: column; gap: 0; }
   .phone-day.chosen .phone-main { color: var(--text-primary); }
+  .phone-day.today .phone-main, .phone-day.today.chosen .phone-main { font-weight: 700; color: var(--gold-primary) !important; }
   .track-days .phone-main { font-variant-numeric: tabular-nums; }
   .track-days .phone-dots { bottom: 3px; }
   .phone-other.opens { background: none; }
@@ -1036,20 +1038,10 @@
   .calendar-tag { background: none !important; font-weight: 600; }
   .day-grid { gap: 0; }
   .day-cell { width: 100%; border: 0; border-radius: 0; }
-  .day-cell::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 0 solid transparent; pointer-events: none; }
   .day-cell { isolation: isolate; }
-  .day-cell.in-gregorian::after { background: var(--gregorian-soft); }
-  .day-cell.in-hijri::after { background: var(--hijri-soft); }
-  .day-cell.in-panchang::after { background: var(--panchang-soft); }
-  .day-cell.l-panchang::after { border-left: 2px solid var(--panchang); }
-  .day-cell.t-panchang::after { border-top: 2px solid var(--panchang); }
-  .day-cell.l-gregorian::after { border-left: 2px solid var(--gregorian); }
-  .day-cell.t-gregorian::after { border-top: 2px solid var(--gregorian); }
-  .day-cell.l-hijri::after { border-left: 2px solid var(--hijri); }
-  .day-cell.t-hijri::after { border-top: 2px solid var(--hijri); }
-  .day-cell.today { box-shadow: inset 0 0 0 2px var(--sun); border-radius: 8px; }
-  .day-cell.selected { background: var(--face); border-radius: 8px; }
-  .day-cell.selected.today { box-shadow: inset 0 0 0 2px var(--sun); }
+  .day-cell.today::before { content: ''; position: absolute; z-index: -1; inset: 5px; background: var(--bg-surface); border: 1.5px solid var(--gold-primary); border-radius: 8px; }
+  .day-cell.today .day-main { color: var(--gold-primary) !important; }
+  .day-cell.selected { background: var(--face); background-clip: content-box; border-radius: 8px; }
   .day-cell.selected .day-main { color: var(--text-primary); }
   .other-date.opens { background: none; }
 
@@ -1093,8 +1085,78 @@
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
-/* Which events to show: words in a row, the chosen one underlined. */
-.filters { gap: 20px !important; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0 !important; margin-bottom: 16px !important; }
-.filters button, .filters button[aria-checked='true'] { min-height: 46px; padding: 0 0 1px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: var(--text-secondary); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; }
-.filters button[aria-checked='true'] { color: var(--text-primary); font-weight: 700; border-bottom-color: var(--accent-fill, var(--gold-primary)); }
-.filters button[aria-checked='true'] i { background: var(--gold-primary); }
+
+/* Where another calendar's month begins: one unbroken line, drawn behind the days */
+.track-weeks, .day-grid { position: relative; }
+.month-lines { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.month-lines .line { fill: none; stroke: var(--own); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.month-lines .shade { fill: var(--own-soft); }
+.month-lines .gregorian { --own: var(--gregorian); --own-soft: var(--gregorian-soft); }
+.month-lines .hijri { --own: var(--hijri); --own-soft: var(--hijri-soft); }
+.month-lines .panchang { --own: var(--panchang); --own-soft: var(--panchang-soft); }
+.day-cell { z-index: 1; }
+.track-week > .opening { left: calc(var(--at) * 100% / 7 + 12px); }
+.track-week > .opening.left { left: auto; right: calc((6 - var(--at)) * 100% / 7 + 4px); }
+
+/* The three calendars, one tap from being the main one */
+.calendar-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 16px 2px; }
+.calendar-switch > div { --own: var(--gregorian); display: flex; min-width: 0; height: 48px; overflow: hidden; border: 1.5px solid var(--border-subtle); border-radius: 10px; transition: background 180ms ease, border-color 180ms ease; }
+.calendar-switch > .hijri { --own: var(--hijri); }
+.calendar-switch > .panchang { --own: var(--panchang); }
+.calendar-switch > .on { border-color: color-mix(in srgb, var(--own) 55%, transparent); }
+.calendar-switch > .main { background: var(--accent-fill); border-color: var(--accent-fill); }
+.calendar-switch button { display: grid; place-content: center start; cursor: pointer; }
+.calendar-switch button:first-child { flex: 1; min-width: 0; padding: 0 0 0 9px; text-align: left; }
+.calendar-switch b { font-size: 0.875rem; font-weight: 700; line-height: 1.25; color: var(--text-secondary); }
+.calendar-switch small { font-size: 0.75rem; line-height: 1.25; color: var(--text-muted); }
+.calendar-switch .on b { color: var(--own); }
+.calendar-switch .main :is(b, small) { color: var(--on-accent); }
+.calendar-switch button + button { width: 34px; place-content: center; }
+.calendar-switch i { display: grid; place-items: center; width: 20px; height: 20px; color: var(--bg-surface); border: 1.5px solid var(--text-muted); border-radius: 5px; }
+.calendar-switch [aria-checked='true'] i { background: var(--own); border-color: var(--own); }
+
+/* Which events to show: every choice in view, and a tile that slides to the chosen one */
+.family-picker { position: relative; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); margin: 4px 0 18px; padding: 4px; background: var(--well); border-radius: 12px; }
+.family-picker::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--of)); background: var(--accent-fill); border-radius: 9px; transform: translateX(calc(var(--at) * 100%)); transition: transform 260ms cubic-bezier(0.2, 0, 0, 1); }
+.family-picker button { --own: var(--gold-primary); position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; color: var(--own); cursor: pointer; }
+.family-picker .hijri { --own: var(--hijri); }
+.family-picker .panchang { --own: var(--panchang); }
+.family-picker .gregorian { --own: var(--gregorian); }
+.family-picker .sky { --own: var(--sky); }
+.family-picker .all { --own: var(--text-secondary); }
+.family-picker span { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: var(--text-secondary); }
+.family-picker button, .family-picker span { transition: color 160ms ease; }
+.family-picker [aria-checked='true'], .family-picker [aria-checked='true'] span { color: var(--on-accent); }
+
+/* Rising and setting, shown happening */
+.rise-set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+/* What scrolls up passes behind the phone's own clock, never through it. */
+.under-clock { position: absolute; inset: 0 0 auto; height: var(--status-bar, 0px); z-index: 4; background: var(--bg-surface); opacity: 0; transition: opacity 160ms; pointer-events: none; }
+.under-clock.on { opacity: 1; }
+.details-card:has(> .rise-set), .glance { container-type: inline-size; }
+.rise-scene { --high: #1d3b74; --low: #f0a05c; --land: #18283c; position: relative; height: 92px; overflow: hidden; color: #fff; background: linear-gradient(var(--high) 18%, var(--low) 88%); border-radius: 10px; isolation: isolate; }
+.rise-scene.sun.down { --high: #3a2f63; --low: #e8764a; --land: #221c33; }
+.rise-scene.moon { --high: #0c1530; --low: #2f4a7c; --land: #0a1120; }
+.rise-scene.moon.down { --high: #101a36; --low: #4a5d86; --land: #0c1424; }
+.rise-glow { position: absolute; z-index: -1; inset: 0; background: linear-gradient(#4b8fd8, #ffd89a); opacity: 0; }
+.rise-scene.moon .rise-glow { background: linear-gradient(#182850, #5673ab); }
+.rise-text { position: absolute; top: 9px; left: 11px; display: grid; }
+.rise-text small { font-size: 0.8125rem; font-weight: 600; line-height: 1.3; }
+.rise-text b { font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.rise-land { position: absolute; bottom: 0; left: 0; width: 100%; height: 26px; fill: var(--land); }
+.rise-land path:first-child { opacity: 0.6; }
+.rise-disc { position: absolute; right: 18px; top: 22px; width: 34px; height: 34px; }
+.sun-disc { display: block; width: 100%; height: 100%; background: #ffe2a0; border-radius: 50%; }
+.rise-scene.up .rise-disc { animation: rise 8s cubic-bezier(0.25, 0.6, 0.3, 1) infinite both; }
+.rise-scene.up .rise-glow { animation: brighten 8s ease-out infinite both; }
+.rise-scene.down .rise-disc { animation: sink 8s cubic-bezier(0.6, 0, 0.75, 0.5) infinite both; }
+.rise-scene.down .rise-glow { animation: darken 8s ease-in infinite both; }
+.rise-scene.none .rise-disc { display: none; }
+.rise-scene.none .rise-glow { animation: none; }
+.rise-scene.none b { font-size: 0.9375rem; }
+@keyframes rise { 0% { transform: translate(-26px, 58px); } 52%, 88% { transform: none; opacity: 1; } 96%, 100% { transform: none; opacity: 0; } }
+@keyframes brighten { 0% { opacity: 0; } 52%, 88% { opacity: 0.55; } 100% { opacity: 0; } }
+@keyframes sink { 0% { transform: translate(-22px, -8px); opacity: 0; } 8%, 26% { transform: translate(-22px, -8px); opacity: 1; } 84%, 100% { transform: translate(6px, 60px); opacity: 1; } }
+@keyframes darken { 0%, 26% { opacity: 0.5; } 84%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rise-disc, .rise-glow { animation: none !important; } .rise-scene.down .rise-disc { transform: translateY(16px); } }
+@container (max-width: 300px) { .rise-scene .rise-disc { top: 42px; right: 12px; width: 28px; height: 28px; } .rise-scene.down .rise-disc { right: -12px; } .rise-disc svg { width: 28px; height: 28px; } .rise-scene.rise-scene b { font-size: 1rem; } }

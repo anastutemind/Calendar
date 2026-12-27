@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
-import { dayNumberOf, keyDays, landsOf, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
+import { dayNumberOf, keyDays, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { setStatusIcons } from '../native';
 import { weekdayNames } from '../utils/numberSystems';
@@ -9,6 +9,8 @@ import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
+import { CalendarSwitch } from '../components/Calendar/CalendarSwitch';
+import { MonthLines } from '../components/Calendar/MonthLines';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { useMonth } from '../components/Calendar/useMonth';
 import { DayDetails } from '../components/Day/DayDetails';
@@ -16,7 +18,7 @@ import { EventModal } from '../components/Events/EventModal';
 import { EventsView } from '../components/Events/EventsView';
 import { CalendarsPage, SettingsView } from '../components/Settings/SettingsView';
 import type { SettingsPage } from '../components/Settings/pages';
-import { Icon } from '../components/ui';
+import { Icon, ThemeButton } from '../components/ui';
 import { Sky } from '../components/Sky';
 import { DayGlance } from './DayGlance';
 
@@ -50,7 +52,6 @@ export function MobileCalendar() {
   const place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
   const week = settings.monthView === 'week';
-  const lands = landsOf(days, others, settings);
   // A week in which a month begins gets a line above it, with room for the name of that month.
   const openings = weeks.map((w) => others.flatMap((c) => w.flatMap((d, i) => (startsMonth(d, c, settings) ? [{ calendar: c, column: i, name: monthNameOf(d, c, settings[`${c}Settings`].language) }] : []))));
   const captions = openings.map((o) => (o.length > 1 && Math.abs(o[0].column - o[1].column) < 3 ? 2 : Math.min(1, o.length)));
@@ -106,12 +107,26 @@ export function MobileCalendar() {
   }, [event, picking, choosing, page, tab]);
 
   // The clock and icons at the top sit on the sky, or on the page.
-  useEffect(() => setStatusIcons(settings.theme === 'light' && tab !== 'month' && tab !== 'day'), [tab, settings.theme]);
+  // Once the sky has scrolled away, a plain strip keeps the page from running through them.
+  const [covered, setCovered] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const measure = useCallback((page: Element | null | undefined) => {
+    if (!page) return;
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--status-bar')) || 0;
+    const sky = page.querySelector('.sky-air');
+    setCovered(page.scrollTop > (sky ? sky.clientHeight - bar : 4));
+  }, []);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => measure(stage.current?.querySelector(tab === 'month' ? '.month-page' : '.phone-page')));
+    return () => cancelAnimationFrame(frame);
+  }, [measure, tab, page]);
+  useEffect(() => setStatusIcons(settings.theme === 'light' && (covered || (tab !== 'month' && tab !== 'day'))), [tab, settings.theme, covered]);
 
   const isToday = dayNumber(date) === dayNumber(today);
   return (
     <div className="phone-app">
-      <div className="phone-stage">
+      <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
+        <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${roomy ? 'roomy' : ''}`} inert={tab !== 'month'}>
           <header>
             <Sky key={skyKey} date={focus.date} settings={settings} short={roomy}>
@@ -122,9 +137,11 @@ export function MobileCalendar() {
                   ))}
                 </div>
                 <button type="button" onClick={goToday} className={`today-button ${hasToday ? 'here' : ''}`}>Today</button>
+                <ThemeButton />
                 <button type="button" className="round" onClick={() => setChoosing(true)} aria-label="Choose calendars"><Icon name="calendars" size={20} /></button>
               </div>
             </Sky>
+            <CalendarSwitch />
             <div className="month-line">
               <button type="button" onClick={() => turn(-1)} aria-label={week ? 'Previous week' : 'Previous month'}><Icon name="back" size={20} /></button>
               <button type="button" onClick={() => setPicking(true)} className={own.language} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}</button>
@@ -147,14 +164,15 @@ export function MobileCalendar() {
             </div>
             <div className={`track-days ${week ? 'week' : settings.cellShape}`}>
               <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, calc(${week ? 0 : row * 100}% + ${(week ? captions[row] : above) * 17}px))` }} />
-              <div key={first.getTime()} className={month.direction > 0 ? 'from-right' : 'from-left'}>
+              <div key={first.getTime()} className={`track-weeks ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
+                <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} />
                 {weeks.map((w, i) => (
                   <div key={toISODateString(w[0].date)} style={{ '--caps': captions[i] } as CSSProperties} className={`track-week ${week && i !== row ? 'folded' : ''}`} inert={week && i !== row}>
                     {openings[i].map((o, n) => (
                       <span key={o.calendar + o.column} className={`opening ${o.calendar} ${settings[`${o.calendar}Settings`].language} ${o.column > 3 ? 'left' : ''}`}
                         style={{ '--at': o.column, top: captions[i] === 2 ? n * 17 : 0 } as CSSProperties}>{o.name}</span>
                     ))}
-                    {w.map((day, j) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} land={lands[i * 7 + j]} />)}
+                    {w.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} />)}
                   </div>
                 ))}
               </div>
@@ -182,12 +200,13 @@ export function MobileCalendar() {
                     <button type="button" onClick={goToday} className={`today-button ${isToday ? 'here' : ''}`}>Today</button>
                     <button type="button" onClick={() => show(addDays(date, -1))} aria-label="Previous day" className="round"><Icon name="back" /></button>
                     <button type="button" onClick={() => show(addDays(date, 1))} aria-label="Next day" className="round"><Icon name="next" /></button>
+                    <ThemeButton />
                   </div>
                 </Sky>
                 <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
               </div>
             )}
-            {tab === 'events' && <EventsView today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
+            {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
             {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} />}
           </div>
         )}
@@ -215,14 +234,17 @@ export function MobileCalendar() {
   );
 }
 
+/** The weeks, for the lines behind the days. */
+const weeksIn = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.track-week')];
+
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The short forms printed panchangs use. */
 const pakshaMark = (paksha: 'shukla' | 'krishna', language: LanguageOption) =>
   language === 'hindi' ? (paksha === 'shukla' ? 'शु' : 'कृ') : paksha === 'shukla' ? 'S' : 'K';
 
-const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chosen, land }: {
-  land: string; chosen: boolean; day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
+const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chosen }: {
+  chosen: boolean; day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
 }) {
   const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
   const moon = getMoonPhase(day.date, place);
@@ -231,7 +253,7 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chose
   return (
     <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...holidays.map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
-      className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'} ${land}`}>
+      className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
       <span className={`phone-moon ${MAIN_PHASES.has(moon.phase) ? 'main' : ''}`}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={18} south={place.latitude < 0} /></span>
       <span className={`phone-main ${own.language}`} style={{ color }}>{dayNumberOf(day, main, own.language)}</span>
       {main === 'panchang' && <span className="phone-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</span>}

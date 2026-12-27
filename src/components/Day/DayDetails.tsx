@@ -9,6 +9,7 @@ import { rahuKaal, tithisBetween } from '../../utils/panchangCalculator';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
+import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -80,12 +81,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
 
       <section className="details-card">
         <h4>Rise and set</h4>
-        <div className="tiles mt-2">
-          <span><small>Sunrise</small>{time(sun.sunrise)}</span>
-          <span><small>Sunset</small>{time(sun.sunset)}</span>
-          <span><small>Moonrise</small>{time(sky.rise.rise)}</span>
-          <span><small>Moonset</small>{time(sky.rise.set)}</span>
-        </div>
+        <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />
       </section>
 
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}

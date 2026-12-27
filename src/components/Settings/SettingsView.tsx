@@ -5,7 +5,7 @@ import { CALENDAR_LABEL } from '../../utils/labels';
 import { DEFAULT_LOCATION, formatCoordinates, searchLocations, typedCoordinates } from '../../utils/locations';
 import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
-import { ButtonGroup, ColorInput, FormRow, Icon, NumberInput, Select, Toggle } from '../ui';
+import { ButtonGroup, ColorInput, FormRow, Icon, NumberInput, Select, ThemeButton, Toggle } from '../ui';
 import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
 import { SavePanel } from './SavePanel';
@@ -36,6 +36,7 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
         <div className="page-head">
           <button type="button" className="round" onClick={() => onPage(null)} aria-label="Back to settings"><Icon name="back" /></button>
           <h2>{PAGES[page].title}</h2>
+          {phone && <ThemeButton />}
         </div>
         <Page page={page} phone={phone} />
       </div>
@@ -60,7 +61,7 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   ];
   return (
     <div className="settings">
-      {phone && <div className="page-head"><h2>Settings</h2></div>}
+      {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
       <ButtonGroup options={['light', 'dark'] as const} value={settings.theme} onChange={(theme) => updateSettings({ theme })} labels={{ light: 'Light', dark: 'Dark' }} />
       {groups.map((g) => (
         <section key={g.name}>
