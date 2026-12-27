@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
-import { dayNumberOf, keyDays, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
+import { dayNumberOf, keyDays, landsOf, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
+import { setStatusIcons } from '../native';
 import { weekdayNames } from '../utils/numberSystems';
 import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
@@ -49,8 +50,7 @@ export function MobileCalendar() {
   const place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
   const week = settings.monthView === 'week';
-  // Every other calendar's month is a piece of land on this page: count which one each day lies in.
-  const lands = others.map((c) => { let n = 0; return days.map((d, i) => (n += i > 0 && startsMonth(d, c, settings) ? 1 : 0)); });
+  const lands = landsOf(days, others, settings);
   // A week in which a month begins gets a line above it, with room for the name of that month.
   const openings = weeks.map((w) => others.flatMap((c) => w.flatMap((d, i) => (startsMonth(d, c, settings) ? [{ calendar: c, column: i, name: monthNameOf(d, c, settings[`${c}Settings`].language) }] : []))));
   const captions = openings.map((o) => (o.length > 1 && Math.abs(o[0].column - o[1].column) < 3 ? 2 : Math.min(1, o.length)));
@@ -105,6 +105,9 @@ export function MobileCalendar() {
     return () => { delete host.__closeTopLayer; };
   }, [event, picking, choosing, page, tab]);
 
+  // The clock and icons at the top sit on the sky, or on the page.
+  useEffect(() => setStatusIcons(settings.theme === 'light' && tab !== 'month' && tab !== 'day'), [tab, settings.theme]);
+
   const isToday = dayNumber(date) === dayNumber(today);
   return (
     <div className="phone-app">
@@ -151,11 +154,7 @@ export function MobileCalendar() {
                       <span key={o.calendar + o.column} className={`opening ${o.calendar} ${settings[`${o.calendar}Settings`].language} ${o.column > 3 ? 'left' : ''}`}
                         style={{ '--at': o.column, top: captions[i] === 2 ? n * 17 : 0 } as CSSProperties}>{o.name}</span>
                     ))}
-                    {w.map((day, j) => {
-                      const k = i * 7 + j;
-                      const edges = others.map((c, n) => `${j > 0 && lands[n][k] !== lands[n][k - 1] ? `l-${c}` : ''} ${k > 6 && lands[n][k] !== lands[n][k - 7] ? `t-${c}` : ''}`).join(' ');
-                      return <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} land={`${edges} ${lands[0]?.[k] % 2 ? `in-${others[0]}` : ''}`} />;
-                    })}
+                    {w.map((day, j) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} land={lands[i * 7 + j]} />)}
                   </div>
                 ))}
               </div>
@@ -168,7 +167,7 @@ export function MobileCalendar() {
               <span>{planned[0]?.name ?? 'Nothing planned'}</span>
               {planned.length > 1 && <small>+{planned.length - 1} more</small>}
             </button>
-            <button type="button" className="planned-add" aria-label={`Add an event on ${focus.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`} onClick={() => { setDate(focus.date); setEvent('new'); }}><Icon name="add" /></button>
+            <button type="button" className="planned-add" aria-label={`Add an event on ${focus.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`} onClick={() => { setDate(focus.date); setEvent('new'); }}><Icon name="add" size={18} />Add event</button>
           </div>
 
           {!roomy && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={show} onAdd={() => { setDate(focus.date); setEvent('new'); }} onEdit={setEvent} />}

@@ -6,9 +6,11 @@ import { useToday } from './components/Calendar/useMonth';
 import { DayDetails } from './components/Day/DayDetails';
 import { EventModal } from './components/Events/EventModal';
 import { EventsView } from './components/Events/EventsView';
+import { Sky } from './components/Sky';
 import { SettingsView } from './components/Settings/SettingsView';
 import type { SettingsPage } from './components/Settings/pages';
 import { Icon } from './components/ui';
+import { setStatusIcons } from './native';
 import { MobileCalendar } from './mobile/MobileCalendar';
 import type { CalendarEvent } from './types';
 
@@ -23,6 +25,7 @@ function CalendarApp() {
   const [page, setPage] = useState<SettingsPage | null>(null);
   const [date, setDate] = useState(today);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
+  useEffect(() => setStatusIcons(settings.theme === 'light'), [settings.theme]);
   const showDay = (d: Date) => { setDate(new Date(d)); setPanel('day'); };
 
   return (
@@ -49,6 +52,7 @@ function CalendarApp() {
           </aside>
         )}
         <div className="flex-1 min-w-0 overflow-y-auto p-5">
+          <div className="max-w-6xl mx-auto no-print wide-sky"><Sky date={date} settings={settings} short /></div>
           <div className="max-w-6xl mx-auto" id="calendar-export-root">
             <CalendarGrid onDaySelect={showDay} selectedDate={date} onCalendars={() => { setPanel('settings'); setPage('calendars'); }} />
           </div>

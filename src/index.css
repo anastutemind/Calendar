@@ -969,7 +969,7 @@
   .main-button { color: var(--on-accent); background: var(--accent-fill); }
   .view-switch, .view-switch::before, .view-switch button { border-radius: 8px; }
   .view-switch::before, .view-switch button { border-radius: 5px; }
-  .planned-add { color: var(--on-accent); background: var(--accent-fill); border-radius: 8px; }
+  .planned-add { grid-auto-flow: column; gap: 6px; width: auto; padding: 0 16px 0 12px; font-size: 0.9375rem; font-weight: 600; color: var(--on-accent); background: var(--accent-fill); border-radius: 8px; }
   .choices { padding: 4px; background: var(--well); border-radius: 8px; }
   .choices button { border-radius: 5px; }
   .choices [aria-checked='true'] { color: var(--text-primary); background: var(--face); }
@@ -1002,6 +1002,52 @@
   .sun-chart, .stage { border-radius: 8px; }
   .stage .scene { border-radius: 5px; }
   .tab-bar [aria-current] span { background: var(--accent-soft); border-radius: 8px; }
+
+  /* The status bar lies over the sky; on other pages the heading keeps clear of it. */
+  .sky-air { padding-top: calc(12px + var(--status-bar, 0px)); }
+  .phone-page > :not(.day-page) .page-head { padding-top: calc(8px + var(--status-bar, 0px)); }
+  .top-bar { height: calc(64px + var(--status-bar, 0px)); padding-top: var(--status-bar, 0px); }
+  .modal-overlay { padding-top: calc(20px + var(--status-bar, 0px)); }
+
+  /* The next big day, on the evening sky it will have */
+  .next-up { padding: 18px; color: #fff; background: linear-gradient(#14224a, #3a4478 62%, #a8687a); border-radius: 12px; }
+  .next-up :is(small, strong) { color: #fff; }
+  .next-up strong { font-size: 1.5rem; }
+  .next-up small { opacity: 0.92; }
+  .next-moon { display: grid; justify-items: center; gap: 6px; flex-shrink: 0; }
+  .next-moon b { font-size: 0.875rem; font-weight: 700; }
+  .occasion .date-block { width: 40px; height: auto; background: none; }
+  .occasion .date-block b { font-size: 1.375rem; }
+
+  /* Large screens */
+  .wide-sky { margin-bottom: 20px; }
+  .wide-sky .sky-air { border-radius: 12px; }
+  .side-panel { border-right: 1px solid var(--border-subtle); }
+  .side-panel .day-details header { border-top: 0; padding-top: 0; }
+  .calendar-container { border-radius: 0; }
+  .month-header { padding: 8px 4px 16px; }
+  .month-title { letter-spacing: -0.02em; }
+  .month-well { margin: 0; padding: 0; }
+  .nav-button, .calendar-tag, .calendars-button { border-radius: 8px; }
+  .calendar-tag { background: none !important; font-weight: 600; }
+  .day-grid { gap: 0; }
+  .day-cell { width: 100%; border: 0; border-radius: 0; }
+  .day-cell::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 0 solid transparent; pointer-events: none; }
+  .day-cell { isolation: isolate; }
+  .day-cell.in-gregorian::after { background: var(--gregorian-soft); }
+  .day-cell.in-hijri::after { background: var(--hijri-soft); }
+  .day-cell.in-panchang::after { background: var(--panchang-soft); }
+  .day-cell.l-panchang::after { border-left: 2px solid var(--panchang); }
+  .day-cell.t-panchang::after { border-top: 2px solid var(--panchang); }
+  .day-cell.l-gregorian::after { border-left: 2px solid var(--gregorian); }
+  .day-cell.t-gregorian::after { border-top: 2px solid var(--gregorian); }
+  .day-cell.l-hijri::after { border-left: 2px solid var(--hijri); }
+  .day-cell.t-hijri::after { border-top: 2px solid var(--hijri); }
+  .day-cell.today { box-shadow: inset 0 0 0 2px var(--sun); border-radius: 8px; }
+  .day-cell.selected { background: var(--face); border-radius: 8px; }
+  .day-cell.selected.today { box-shadow: inset 0 0 0 2px var(--sun); }
+  .day-cell.selected .day-main { color: var(--text-primary); }
+  .other-date.opens { background: none; }
 
   /* ===== Animations ===== */
   .animate-fade-in {

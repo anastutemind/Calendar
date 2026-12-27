@@ -212,3 +212,15 @@ export function spanTitle(span: MonthSpan, calendar: CalendarType, language: Lan
 }
 
 export const sunTimes = (day: DayData, b: Basis) => riseSet(day.date, b.userLocation);
+
+/**
+ * Where the other calendars' months lie on a page: the edges a day's cell has to draw where one month
+ * meets the next, and whether it lies in every second month of the first of them, which is shaded.
+ */
+export function landsOf(days: DayData[], others: CalendarType[], b: Basis): string[] {
+  const lands = others.map((c) => { let n = 0; return days.map((d, i) => (n += i > 0 && startsMonth(d, c, b) ? 1 : 0)); });
+  return days.map((_, k) => [
+    ...others.flatMap((c, n) => [k % 7 > 0 && lands[n][k] !== lands[n][k - 1] && `l-${c}`, k > 6 && lands[n][k] !== lands[n][k - 7] && `t-${c}`]),
+    lands[0]?.[k] % 2 === 1 && `in-${others[0]}`,
+  ].filter(Boolean).join(' '));
+}
