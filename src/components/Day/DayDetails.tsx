@@ -9,6 +9,7 @@ import { rahuKaal, tithisBetween } from '../../utils/panchangCalculator';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
+import { clockText } from '../../utils/alerts';
 import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
 
@@ -73,7 +74,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />}
             <span className="min-w-0 flex-1">
               <span className="block truncate">{e.title}</span>
-              {(e.holiday || e.recurring !== 'none' || e.description) && <small className="block truncate">{[e.holiday && 'Holiday', e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(' · ')}</small>}
+              {(e.time || e.alerts || e.holiday || e.recurring !== 'none' || e.description) && <small className="block truncate">{[e.time && clockText(e.time), e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.holiday && 'Holiday', e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ')}</small>}
             </span>
           </button>
         ))}

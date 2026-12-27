@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var frame: FrameLayout
     @Volatile private var statusBar = 0f
+    /** The day of the notification that opened the app, until the page has asked for it. */
+    @Volatile private var startDate: String? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,6 +136,11 @@ class MainActivity : Activity() {
             }
         }
 
+        // Nothing on a page is for selecting. Fields that are typed in keep their own menu.
+        webView.isHapticFeedbackEnabled = false
+        webView.setOnLongClickListener { webView.hitTestResult.type != WebView.HitTestResult.EDIT_TEXT_TYPE }
+
+        startDate = intent.getStringExtra(Alerts.DATE)
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         if (savedInstanceState == null) {
@@ -208,9 +215,32 @@ class MainActivity : Activity() {
         webView.onPause()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        startDate = intent.getStringExtra(Alerts.DATE) ?: return
+        tellPage()
+    }
+
+    /** The page looks again at what is allowed, and at whether a notification asked for a day. */
+    private fun tellPage() = webView.evaluateJavascript("window.dispatchEvent(new Event('app-shown'))", null)
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_NOTIFY) return
+        // Refused for good: Android no longer asks, so only its settings can change it.
+        if (Build.VERSION.SDK_INT >= 33 && !Alerts.allowed(this) && !askedBefore && !shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
+        tellPage()
+    }
+
+    private var askedBefore = false
+    private fun openNotificationSettings() {
+        runCatching { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) }
+    }
+
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        tellPage()
     }
 
     // Newer Android is handled by the back callback registered in onCreate.
@@ -273,6 +303,40 @@ class MainActivity : Activity() {
             window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         }
 
+        /** A light tick as the sun or a date is passed while the sky is dragged. */
+        @JavascriptInterface
+        fun tick() = runOnUiThread { window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) }
+
+        /** Every alert still to come, soonest first. */
+        @JavascriptInterface
+        fun setAlerts(json: String) = Alerts.replace(applicationContext, json)
+
+        @JavascriptInterface
+        fun alertStatus(): String = org.json.JSONObject()
+            .put("notify", Alerts.allowed(this@MainActivity)).put("exact", Alerts.exact(this@MainActivity)).put("full", Alerts.canFill(this@MainActivity)).toString()
+
+        /** Asks Android for what alerts need: its own question where there is one, otherwise the right settings page. */
+        @JavascriptInterface
+        fun allowAlerts(what: String) = runOnUiThread {
+            val app = Uri.parse("package:$packageName")
+            when {
+                what == "notify" && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED -> {
+                    askedBefore = shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFY)
+                }
+                what == "notify" -> openNotificationSettings()
+                what == "exact" && Build.VERSION.SDK_INT >= 31 -> runCatching { startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app)) }
+                what == "full" && Build.VERSION.SDK_INT >= 34 -> runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, app)) }
+            }
+        }
+
+        @JavascriptInterface
+        fun tryAlert(json: String) = Alerts.later(applicationContext, org.json.JSONObject(json), 5_000)
+
+        /** The day a notification was tapped for, once. */
+        @JavascriptInterface
+        fun startDate(): String = startDate.orEmpty().also { startDate = null }
+
         @JavascriptInterface
         fun saveFile(name: String, mimeType: String, base64: String): String {
             return try {
@@ -314,6 +378,7 @@ class MainActivity : Activity() {
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711
+        private const val ASK_NOTIFY = 4712
         private const val BACK_SCRIPT =
             "(function(){try{return !!(window.__closeTopLayer && window.__closeTopLayer())}catch(e){return false}})()"
     }

@@ -11,6 +11,12 @@ interface AndroidBridgeShape {
   saveFile(name: string, mimeType: string, base64: string): string;
   setStatusIcons?(dark: boolean): void;
   holdFeedback?(): void;
+  tick?(): void;
+  setAlerts?(json: string): void;
+  alertStatus?(): string;
+  allowAlerts?(what: string): void;
+  tryAlert?(json: string): void;
+  startDate?(): string;
 }
 
 declare global {
@@ -28,6 +34,15 @@ export const setStatusIcons = (dark: boolean) => window.AndroidBridge?.setStatus
 
 /** The small tap felt when a finger is kept on something. */
 export const holdFeedback = () => window.AndroidBridge?.holdFeedback?.();
+
+/** A light tick, felt as something is passed while dragging. */
+export const tick = () => window.AndroidBridge?.tick?.();
+export const setAlerts = (json: string) => window.AndroidBridge?.setAlerts?.(json);
+export const alertStatus = () => window.AndroidBridge?.alertStatus?.();
+export const allowAlerts = (what: 'notify' | 'exact' | 'full') => window.AndroidBridge?.allowAlerts?.(what);
+export const tryAlert = (json: string) => window.AndroidBridge?.tryAlert?.(json);
+/** The day of a notification that was tapped, once. */
+export const startDate = () => window.AndroidBridge?.startDate?.() || null;
 
 /** Strips the `data:<mime>;base64,` prefix. */
 function payloadOf(dataUrl: string): string {

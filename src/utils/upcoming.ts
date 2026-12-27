@@ -2,6 +2,7 @@
 import type { CalendarEvent, CalendarType, Settings } from '../types';
 import { clock, dateAt, dayStart, eclipseAt, nextElongation, nextSunLongitude } from './astro';
 import { minorDays } from './civilDays';
+import { clockText } from './alerts';
 import { addDays, dayNumber } from './hijriCalendar';
 import { describeDay, keyDays, LUNAR_DAYS, startsMonth } from './monthView';
 
@@ -43,7 +44,7 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
   const asked: CalendarType[] = ['gregorian', ...shown.filter((c) => c !== 'gregorian')];
   for (let d = from; dayNumber(d) < dayNumber(to); d = addDays(d, 1)) {
     const day = describeDay(d, events, s);
-    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', color: e.color, event: e, regular: e.recurring === 'weekly', note: e.description });
+    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', color: e.color, event: e, regular: e.recurring === 'weekly', note: [e.time && clockText(e.time), e.description].filter(Boolean).join(', ') || undefined });
     for (const k of keyDays(day, asked, s)) {
       if (k.name === "New Year's Day" && day.events.some((e) => e.title.startsWith('New Year'))) continue;
       // A lunar day can hold two sunrises; once is enough here.

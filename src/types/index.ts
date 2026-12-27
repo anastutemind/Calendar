@@ -84,6 +84,8 @@ export interface Settings {
   primaryCalendar: CalendarType;
   /** The main calendar and whichever others are shown alongside it. */
   enabledCalendars: CalendarType[];
+  /** The calendars with a button on the month page. None at all hides the row. */
+  quickCalendars: CalendarType[];
   firstDayOfWeek: FirstDayOfWeek;
   /** Sunrise and sunset inside every day of the large month view. */
   showSunTimes: boolean;
@@ -134,6 +136,12 @@ export interface CalendarEvent {
   description?: string;
   /** A day off: its number is red on the grid. */
   holiday?: boolean;
+  /** HH:MM. Without it the event lasts all day. */
+  time?: string;
+  /** Minutes before the event at which to be told about it. */
+  alerts?: number[];
+  /** Rings until it is stopped, instead of a single notification. */
+  ring?: boolean;
 }
 
 export interface HijriDate {

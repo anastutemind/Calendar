@@ -1,10 +1,12 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
 import type { CalendarEvent, CalendarType } from '../../types';
 import { useEvents } from '../../context/EventsContext';
 import { useSettings } from '../../context/SettingsContext';
 import { toISODateString } from '../../utils/monthView';
 import { ImageCropperModal } from '../ImageCropper';
 import { Toggle } from '../ui';
+import { AlertFields } from './AlertFields';
+import { LEADS } from '../../utils/alerts';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -36,6 +38,9 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   const [title, setTitle] = useState(editEvent?.title ?? '');
   const [date, setDate] = useState(editEvent?.date ?? toISODateString(selectedDate ?? new Date()));
   const [holiday, setHoliday] = useState(editEvent?.holiday ?? false);
+  const [time, setTime] = useState(editEvent?.time ?? '');
+  const [alerts, setAlerts] = useState<number[]>(editEvent?.alerts ?? []);
+  const [ring, setRing] = useState(editEvent?.ring ?? false);
   const [emoji, setEmoji] = useState(editEvent?.emoji);
   const [imageUrl, setImageUrl] = useState(editEvent?.imageUrl);
   const [color, setColor] = useState(editEvent?.color || '#dcae58');
@@ -51,7 +56,12 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
 
     if (!title.trim() || !date) return;
 
+    // Short leads belong to a time; without one they are dropped.
+    const kept = alerts.filter((a) => time || LEADS.find((l) => l.minutes === a)?.allDay);
     const eventData = {
+      time: time || undefined,
+      alerts: kept.length ? kept : undefined,
+      ring: (kept.length > 0 && ring) || undefined,
       title: title.trim(),
       date,
       holiday: holiday || undefined,
@@ -165,6 +175,8 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
             />
           </div>
 
+          <AlertFields time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+
           <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
 
           {/* Emoji & Image */}
@@ -271,8 +283,8 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
                 className="w-10 h-10 rounded cursor-pointer"
               />
               <div
-                className="flex-1 p-2 rounded text-sm"
-                style={{ borderLeft: `4px solid ${color}`, background: 'var(--bg-elevated)' }}
+                className="event-preview"
+                style={{ '--own': color } as CSSProperties}
               >
                 Preview: {title || 'Event Title'}
               </div>
