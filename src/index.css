@@ -947,7 +947,7 @@
   .opening.gregorian { color: var(--gregorian); }
   .opening.hijri { color: var(--hijri); }
   .opening.panchang { color: var(--panchang); }
-  .puck { padding: 7px 6px 5px; }
+  .puck { padding: 7px 2px 5px; }
   .puck::before { border-radius: 8px; }
   .phone-day { justify-content: flex-start; gap: 0; padding: 6px 0 0; border-radius: 0; }
   .track-days .phone-moon { position: static; height: 19px; display: grid; place-items: center; transform: none; }
@@ -955,10 +955,16 @@
   .phone-moon.main > * { transform: none; }
   .phone-day.other-month { opacity: 0.42; }
   /* Today is a plain tile with a fine edge in the calendar's own blue, set well inside the day so no month line meets it. */
-  .phone-day.today::before { z-index: -1; inset: 7px 6px 5px; background: var(--bg-surface); border: 1.5px solid var(--gold-primary); border-radius: 8px; }
+  .phone-day.today::before { z-index: -1; inset: 7px 2px 5px; background: var(--bg-surface); border: 1.5px solid var(--gold-primary); border-radius: 8px; }
   .phone-day.today { isolation: isolate; }
-  .track-days.week .phone-others { gap: 1px; }
-  .track-days.week .phone-other { min-width: 0; padding: 0 1.5px; }
+  .track-days:not(.tall) .phone-others { gap: 3px; }
+  .track-days:not(.tall) .phone-other { min-width: 0; padding: 0; }
+  /* Two calendars and the half-month letter need two lines to fit inside a day. */
+  .track-days.square { --row: 73px; }
+  .track-days.week:has(.phone-other + .phone-other) { --row: 96px; }
+  .track-days.week:has(.phone-half) { --row: 96px; }
+  .track-days.week:has(.phone-half):has(.phone-other + .phone-other) { --row: 116px; }
+  .track-days.week .phone-others:has(.phone-other + .phone-other) { flex-direction: column; gap: 0; }
   .phone-day.chosen .phone-main { color: var(--text-primary); }
   .phone-day.today .phone-main, .phone-day.today.chosen .phone-main { font-weight: 700; color: var(--gold-primary) !important; }
   .track-days .phone-main { font-variant-numeric: tabular-nums; }
