@@ -73,7 +73,7 @@ const JOINS: Join[] = [
       for (let i = 0; i <= 12; i++) { const k = i / 12, a = k * k * (3 - 2 * k); g.addColorStop(k, t.paper + Math.round(a * 255).toString(16).padStart(2, '0')); }
       ctx.fillStyle = g; ctx.fillRect(-40, cut - 420, WIDE + 80, 462);
       write(ctx, named(page), 600, cut - 62, { size: 188, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, max: 1060 });
-      write(ctx, page.month.year, 600, cut + 72, { size: 56, color: hue, language: page.month.language, weight: 500 });
+      write(ctx, page.month.year, 600, cut + 77, { size: 56, color: hue, language: page.month.language, weight: 500 });
       beside(ctx, page, t, cut + 134);
       return cut + 158;
     },
@@ -181,7 +181,7 @@ const JOINS: Join[] = [
       photo(ctx, page, cut + 90);
       torn(ctx, page, t, (x) => cut - 208 + (x / WIDE) * 222, t.paper, 41);
       const wide = write(ctx, named(page), 60, cut - 22, { size: 128, color: hue, language: page.month.language, serif: true, align: 'left', max: 560 });
-      write(ctx, page.month.year, 64, cut + 90, { size: 58, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
+      write(ctx, page.month.year, 64, cut + 94, { size: 58, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
       beside(ctx, page, t, cut + 94, 'right', wide);
       return cut + 146;
     },
@@ -201,7 +201,7 @@ const JOINS: Join[] = [
       }
       const foot = ctx.createLinearGradient(0, cut - 110, 0, cut + 26); foot.addColorStop(0, clear(t.paper, 0)); foot.addColorStop(0.6, clear(t.paper, 0.75)); foot.addColorStop(1, t.paper); ctx.fillStyle = foot; ctx.fillRect(-40, cut - 110, WIDE + 80, 180); ctx.restore();
       write(ctx, named(page), 56, cut - 58, { size: 168, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, align: 'left', max: 880 });
-      const wide = write(ctx, page.month.year, 64, cut + 66, { size: 62, color: hue, language: page.month.language, weight: 500, align: 'left' });
+      const wide = write(ctx, page.month.year, 64, cut + 71, { size: 62, color: hue, language: page.month.language, weight: 500, align: 'left' });
       beside(ctx, page, t, cut + 72, 'right', wide);
       return cut + 122;
     },

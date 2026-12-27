@@ -91,16 +91,23 @@ const dayColor = (month: PrintMonth, tint: string, weekday: number, s: GridStyle
 /** What every day of a month keeps to, so its rows and columns stay straight whatever falls on a date. */
 interface Plan { big: number; half: number; other: number; name: number; time: number; number: number; others: number; names: number; foot: number }
 
+/** The largest dates that leave every name clear of the times below it. */
 function planOf(ctx: Ctx, page: Page, w: number, h: number): Plan {
+  let most = 70, plan = planAt(ctx, page, w, h, most);
+  while (plan.names + plan.name * 1.14 > plan.foot && most > 26) plan = planAt(ctx, page, w, h, (most = Math.min(most, plan.big) - 1));
+  return plan;
+}
+
+function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan {
   const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = inside.some((d) => d.marks.length);
   const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
-  const big = Math.min(70, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
+  const big = Math.min(most, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
   const other = Math.min(27, big * 0.42), name = Math.min(19, Math.max(13.5, big * 0.29)), time = Math.min(17, Math.max(12, big * 0.25));
   ctx.font = face(days[0].language, big, 700);
   const half = Math.min(w * 0.36, Math.max(...inside.map((d) => ctx.measureText(d.number).width)) / 2);
   const free = Math.max(0, room - big * 0.8 - (others ? other * 1.24 : 0) - (names ? name * 1.15 : 0) - rows * time * 1.12), top = 4 + free * 0.16;
   const number = top + big * 0.4, below = top + big * 0.8;
-  return { big, half, other, name, time, number, others: below + other * 0.66, names: below + (others ? other * 1.28 : 4), foot: h - 12 - rows * time * 1.12 };
+  return { big, half, other, name, time, number, others: below + other * 0.66, names: below + (others ? other * 1.36 : 4), foot: rows ? h - 12 - rows * time * 1.12 : h - 4 };
 }
 
 /** The dates, with whatever falls on them written under each. */
@@ -144,7 +151,7 @@ function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle, p: Plan): 
 /** The same day in the other calendars. The day a month begins carries its name on a filled label; its last day is ringed. */
 function otherDates(ctx: Ctx, d: PrintDay, mid: number, y: number, room: number, s: GridStyle, size: number): void {
   const parts = d.others.map((o) => {
-    const text = o.starts ? `${o.text} ${o.starts}` : o.text, small = o.starts ? size * 0.82 : size;
+    const text = o.starts ? `${o.text} ${o.starts}` : o.text, small = o.starts ? size * (o.language === 'urdu' ? 0.72 : 0.82) : size;
     ctx.font = face(o.language, small, 700);
     const wide = ctx.measureText(text).width;
     return { o, text, small, wide: o.starts ? wide + size * 0.7 : Math.max(wide, size * 1.1) };
