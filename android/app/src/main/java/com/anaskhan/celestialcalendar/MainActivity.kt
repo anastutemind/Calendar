@@ -230,12 +230,13 @@ class MainActivity : Activity() {
 
     private fun wasUpdated() = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
 
-    private fun showTheme(light: Boolean) {
+    /** [clock] is false once the page is up: from then on the page says what colour the clock is, since it may sit on the sky. */
+    private fun showTheme(light: Boolean, clock: Boolean = true) {
         val color = if (light) LIGHT else DARK
         window.setBackgroundDrawable(ColorDrawable(color))
         frame.setBackgroundColor(color)
         webView.setBackgroundColor(color)
-        val icons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val icons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR or (if (clock) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
             window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
@@ -251,7 +252,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setTheme(light: Boolean) = runOnUiThread {
             getPreferences(MODE_PRIVATE).edit().putBoolean("light", light).apply()
-            showTheme(light)
+            showTheme(light, clock = false)
         }
 
         /** Height of the status bar in page pixels. */
