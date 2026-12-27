@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react';
 import type { DayData } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { addDays, dayNumber } from '../../utils/hijriCalendar';
-import { landsOf, toISODateString } from '../../utils/monthView';
+import { toISODateString } from '../../utils/monthView';
+import { MonthLines } from './MonthLines';
 import { MonthHeader } from './MonthHeader';
 import { WeekdayHeader } from './WeekdayHeader';
 import { DayCell } from './DayCell';
@@ -53,9 +54,7 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
   const chosen = selectedDate ? dayNumber(selectedDate) : null;
   const inMonth = days.filter((d) => d.isCurrentMonth);
   const stop = (inMonth.find((d) => dayNumber(d.date) === chosen) ?? inMonth.find((d) => d.isToday) ?? inMonth[0]).date;
-  const others = settings.enabledCalendars.filter((c) => c !== settings.primaryCalendar), lands = landsOf(days, others, basis);
-  // Turned on its side, a day's left neighbour is above it and the other way round.
-  const land = (day: DayData) => { const l = lands[days.indexOf(day)]; return vertical ? l.replace(/\b([lt])-/g, (_, e) => (e === 'l' ? 't-' : 'l-')) : l; };
+  const others = settings.enabledCalendars.filter((c) => c !== settings.primaryCalendar);
   const cells = vertical ? Array.from({ length: days.length }, (_, i) => days[(i % weeks) * 7 + Math.floor(i / weeks)]) : days;
 
   return (
@@ -66,8 +65,13 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
         <WeekdayHeader firstDayOfWeek={settings.firstDayOfWeek} vertical={vertical} weekdayHeader={settings.weekdayHeader} language={settings.enabledCalendars.length === 1 ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
         <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>
+          <MonthLines days={days} others={others} basis={basis} vertical={vertical} firsts={(root) => {
+            // Weeks that run down are laid out a column at a time, so their first days come first.
+            const all = [...root.querySelectorAll<HTMLElement>(':scope > button')];
+            return vertical ? all.slice(0, weeks) : all.filter((_, i) => i % 7 === 0);
+          }} />
           {cells.map((day) => (
-            <DayCell key={toISODateString(day.date)} day={day} settings={settings} first={day === days[0]} land={land(day)}
+            <DayCell key={toISODateString(day.date)} day={day} settings={settings} first={day === days[0]}
               isSelected={dayNumber(day.date) === chosen} tabIndex={day.date === stop ? 0 : -1} onSelect={select} />
           ))}
         </div>

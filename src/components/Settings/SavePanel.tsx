@@ -52,7 +52,7 @@ async function renderCalendar(theme: ThemeMode): Promise<HTMLCanvasElement> {
       // The copy restarts every animation, so without this the days are caught fading in.
       onclone: (copy) => {
         const still = copy.createElement('style');
-        still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .other-word { text-overflow: clip !important; } .today-button, .nav-button, .calendars-button { visibility: hidden; } .export-title { display: block !important; } .puck { display: none !important; } .track-week { height: var(--row) !important; opacity: 1 !important; overflow: visible !important; } .track-days.week .phone-other small { display: none; }';
+        still.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .other-word { text-overflow: clip !important; } .today-button, .nav-button, .calendars-button { visibility: hidden; } .export-title { display: block !important; } .puck { display: none !important; } .track-week { height: calc(var(--row) + var(--caps) * 17px) !important; padding-top: calc(var(--caps) * 17px) !important; opacity: 1 !important; overflow: visible !important; } .track-days.week .phone-other small, .track-days.week .month-lines { display: none; }';
         copy.head.append(still);
       },
     });

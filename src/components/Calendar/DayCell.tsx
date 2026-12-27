@@ -35,13 +35,11 @@ interface DayCellProps {
   isSelected: boolean;
   /** First cell of the grid: spells out the month even when none begins here. */
   first: boolean;
-  /** Edges and shade of the other calendars' months. */
-  land: string;
   tabIndex: number;
   onSelect: (day: DayData) => void;
 }
 
-export const DayCell = memo(function DayCell({ day, settings, isSelected, first, land, tabIndex, onSelect }: DayCellProps) {
+export const DayCell = memo(function DayCell({ day, settings, isSelected, first, tabIndex, onSelect }: DayCellProps) {
   const { primaryCalendar: main, userLocation: place } = settings;
   const shown = settings.enabledCalendars;
   const mainSettings = settings[`${main}Settings`];
@@ -61,7 +59,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
       aria-label={[label, ...day.events.filter((e) => e.holiday).map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
       aria-current={day.isToday ? 'date' : undefined}
       aria-pressed={isSelected}
-      className={`day-cell ${day.isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${day.isCurrentMonth ? '' : 'other-month'} ${land}`}
+      className={`day-cell ${day.isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}
       style={tint && settings.weekdayColorMode === 'grid' ? { background: `color-mix(in srgb, ${tint} 16%, var(--bg-surface))` } : undefined}
     >
       <span className="day-top">

@@ -5,18 +5,20 @@ import { useEvents } from '../../context/EventsContext';
 import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { hijriOf, monthAround, panchangOf, parseISODateString, spanTitle, toISODateString, type MonthSpan } from '../../utils/monthView';
 import { convertNumber, numeralsOf } from '../../utils/numberSystems';
-import { CALENDAR_LABEL } from '../../utils/labels';
 import { getMoonPhase } from '../../utils/moonPhase';
+import { Icon, ThemeButton } from '../ui';
+import type { IconName } from '../ui/Icon';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
 import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
 const MONTHS = 12;
 const REPEATS = { none: 'Once', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
-const LABEL: Record<Family, string> = { yours: 'Yours', hijri: 'Islamic', panchang: 'Hindu', gregorian: 'General', sky: 'Moon and sky' };
+const SHORT: Record<Family | 'all', string> = { all: 'All', yours: 'Yours', hijri: 'Islamic', panchang: 'Hindu', gregorian: 'General', sky: 'Moon' };
+const GLYPH: Record<Family | 'all', IconName> = { all: 'all', yours: 'star', hijri: 'crescent', panchang: 'lamp', gregorian: 'month', sky: 'moon' };
 const colorOf = (o: Occasion) => o.color || (o.family === 'yours' ? 'var(--gold-primary)' : `var(--${o.family})`);
 
-interface EventsProps { today: Date; onDay: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onHolidays: () => void }
+interface EventsProps { today: Date; onDay: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onHolidays: () => void; phone?: boolean }
 
 /** Twelve months of the main calendar: the big days in full, the ones that come round every month in small. */
 export function EventsView(props: EventsProps) {
@@ -24,7 +26,7 @@ export function EventsView(props: EventsProps) {
   return <EventsList key={settings.primaryCalendar} {...props} />;
 }
 
-function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
+function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: EventsProps) {
   const { settings } = useSettings();
   const { events } = useEvents();
   const main = settings.primaryCalendar, { language } = settings[`${main}Settings`];
@@ -62,6 +64,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
   };
   const families: Family[] = ['yours', ...settings.enabledCalendars.filter((c) => c !== main), ...(settings.enabledCalendars.includes('gregorian') ? [] : ['gregorian' as const]), 'sky'];
   const picked = family === 'all' || family === 'main' || families.includes(family) ? family : 'main';
+  const choices = ['main', 'all', ...families] as const;
   const belongs = (o: Occasion) => {
     // Full and new moons already stand for these two in the mixed list.
     if (picked === 'all') return o.name !== 'Purnima' && o.name !== 'Amavasya';
@@ -74,13 +77,16 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
 
   return (
     <div className="events">
-      <div className="page-head"><h2>Events</h2><button type="button" className="main-button" onClick={onAdd}>Add event</button></div>
-      <div className="filters" role="radiogroup" aria-label="Show">
-        {(['main', 'all', ...families] as const).map((f) => (
-          <button key={f} type="button" role="radio" aria-checked={picked === f} onClick={() => setFamily(f)}>
-            {f !== 'all' && <i style={{ background: f === 'yours' ? 'var(--gold-primary)' : `var(--${f === 'main' ? main : f})` }} />}{f === 'all' ? 'All' : f === 'main' ? CALENDAR_LABEL[main] : LABEL[f]}
-          </button>
-        ))}
+      <div className="page-head"><h2>Events</h2><button type="button" className="main-button" onClick={onAdd}>Add event</button>{phone && <ThemeButton />}</div>
+      <div className="family-picker" role="radiogroup" aria-label="Show" style={{ '--of': choices.length, '--at': choices.indexOf(picked) } as CSSProperties}>
+        {choices.map((f) => {
+          const kind = f === 'main' ? main : f;
+          return (
+            <button key={f} type="button" role="radio" aria-checked={picked === f} aria-label={f === 'all' ? 'All events' : kind === 'sky' ? 'Moon and sky' : SHORT[kind]} className={kind} onClick={() => setFamily(f)}>
+              <Icon name={GLYPH[kind]} size={22} /><span>{SHORT[kind]}</span>
+            </button>
+          );
+        })}
       </div>
 
       {next && (

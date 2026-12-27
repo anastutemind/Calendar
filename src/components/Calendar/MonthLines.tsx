@@ -1,0 +1,57 @@
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CalendarType, DayData } from '../../types';
+import { borderOf, rounded, shadeOf, type Rows } from '../../utils/monthLines';
+import { startsMonth, type Basis } from '../../utils/monthView';
+
+const RADIUS = 12;
+
+/**
+ * Where the other calendars' months begin: one unbroken, rounded line for each, drawn behind the days.
+ * `firsts` finds each week, or the first day in it, which is all that has to be measured.
+ */
+export function MonthLines({ days, others, basis, firsts, vertical = false }: {
+  days: DayData[]; others: CalendarType[]; basis: Basis; firsts: (root: HTMLElement) => HTMLElement[]; vertical?: boolean;
+}) {
+  const svg = useRef<SVGSVGElement>(null), find = useRef(firsts);
+  const [rows, setRows] = useState<Rows | null>(null);
+
+  useLayoutEffect(() => {
+    const root = svg.current?.parentElement;
+    if (!root) return;
+    const cells = find.current(root);
+    const measure = () => {
+      const box = root.getBoundingClientRect();
+      const [width, height] = vertical ? [box.height, box.width] : [box.width, box.height];
+      const tops: number[] = [], bottoms: number[] = [];
+      for (const cell of cells) {
+        // A whole week keeps room above its days for the name of a month that begins in it.
+        const c = cell.getBoundingClientRect(), room = cell.tagName === 'BUTTON' ? 0 : parseFloat(getComputedStyle(cell).paddingTop);
+        tops.push(vertical ? c.left - box.left : c.top - box.top + room);
+        bottoms.push(vertical ? c.right - box.left : c.bottom - box.top);
+      }
+      setRows((old) => (old && old.width === width && old.height === height && old.tops.every((t, i) => t === tops[i]) && old.bottoms.every((t, i) => t === bottoms[i]) ? old : { width, height, tops, bottoms }));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(root);
+    cells.forEach((c) => watch.observe(c));
+    return () => watch.disconnect();
+  }, [days, vertical]);
+
+  const starts = useMemo(() => others.map((c) => ({ calendar: c, at: days.flatMap((d, i) => (i > 0 && startsMonth(d, c, basis) ? [i] : [])) })), [days, others, basis]);
+  return (
+    <svg ref={svg} className="month-lines" aria-hidden viewBox={rows ? (vertical ? `0 0 ${rows.height} ${rows.width}` : `0 0 ${rows.width} ${rows.height}`) : undefined} preserveAspectRatio="none">
+      {rows && rows.tops.length * 7 === days.length && (
+        <g transform={vertical ? 'matrix(0 1 1 0 0 0)' : undefined}>
+          {starts.map(({ calendar, at }, n) => (
+            <g key={calendar} className={calendar}>
+              {n === 0 && <path className="shade" d={shadeOf(at, rows, RADIUS)} />}
+              {/* Two calendars can begin in the same week: the second line runs just inside the first. */}
+              {at.filter((k) => rows.bottoms[Math.floor(k / 7)] - rows.tops[Math.floor(k / 7)] > 8).map((k) => <path key={k} className="line" d={rounded(borderOf(k, rows, n * 4), RADIUS)} />)}
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
+  );
+}

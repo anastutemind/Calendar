@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 import type { CalendarEvent, CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
-import { clock, moonRiseSet, sunDay } from '../utils/astro';
+import { moonRiseSet, sunDay } from '../utils/astro';
 import { getMoonPhase, phaseAt } from '../utils/moonPhase';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays, toISODateString } from '../utils/monthView';
+import { RiseSet } from '../components/Day/RiseSet';
 import { DayTimeline } from '../components/Day/DayTimeline';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Trackers } from '../components/Trackers';
@@ -56,12 +57,7 @@ export function DayGlance({ today, date, days, calendars, onOpen, onPick, onAdd,
         <span className="glance-more">Full day <Icon name="next" size={16} /></span>
       </button>
 
-      <div className="glance-facts">
-        <span><small>Sunrise</small>{clock(sun.sunrise, place)}</span>
-        <span><small>Sunset</small>{clock(sun.sunset, place)}</span>
-        <span><small>Moonrise</small>{clock(moonTimes.rise, place)}</span>
-        <span><small>Moonset</small>{clock(moonTimes.set, place)}</span>
-      </div>
+      <RiseSet sun={sun} moon={moon} moonTimes={moonTimes} settings={settings} />
 
       {sighting && <p className={`sighting ${sighting.band}`}>{CRESCENT_TEXT[sighting.band].long}</p>}
       <div className="glance-list">
