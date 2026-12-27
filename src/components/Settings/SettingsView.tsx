@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { CalendarType, HeaderDateFormat, HijriAdjustment, LanguageOption, MoonIconStyle, PanchangAdjustment, WeekdayColors } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
-import { DEFAULT_LOCATION, formatCoordinates, searchLocations, typedCoordinates } from '../../utils/locations';
+import { formatCoordinates } from '../../utils/locations';
+import { PlaceChooser } from '../PlaceChooser';
 import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { MoonIcon } from '../Calendar/MoonIcon';
@@ -226,27 +227,12 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
 }
 
 function PlacePage() {
-  const { settings, updateLocation } = useSettings();
-  const [typed, setTyped] = useState('');
-  const found = typed.trim().length >= 2 ? [typedCoordinates(typed) ?? [], searchLocations(typed)].flat() : [];
-  const { name, latitude, longitude } = settings.userLocation;
+  const { name, latitude, longitude } = useSettings().settings.userLocation;
   return (
     <div className="settings-card">
       <p className="form-label">{name}</p>
-      <p className="form-hint">{formatCoordinates(latitude, longitude)}. Sun, moon, Hijri and Panchang are all worked out for here.</p>
-      <input className="field mt-3" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Find your city or town" aria-label="Find your city or town" />
-      {typed.trim().length >= 2 && found.length === 0 && <p className="form-hint mt-3">No place by that name. Try the nearest town, or type its latitude and longitude, such as 15.49, 73.83.</p>}
-      {found.length > 0 && (
-        <div className="settings-list mt-3">
-          {found.map((l) => (
-            <button key={l.id} type="button" onClick={() => {
-              updateLocation({ name: l.name, latitude: l.latitude, longitude: l.longitude, timezone: l.timezone, timezoneOffset: l.timezoneOffset });
-              setTyped('');
-            }}><span className="flex-1">{l.name}</span><small>{l.country}</small></button>
-          ))}
-        </div>
-      )}
-      {name !== DEFAULT_LOCATION.name && !typed && <button type="button" className="plain-button !px-0" onClick={() => updateLocation(DEFAULT_LOCATION)}>Back to New Delhi</button>}
+      <p className="form-hint mb-3">{formatCoordinates(latitude, longitude)}. Sun, moon, Hijri and Panchang are all worked out for here.</p>
+      <PlaceChooser />
       <p className="form-hint mt-3">2,500 Indian towns and the main cities of every country, all kept in the app. Indian places from GeoNames, CC BY 4.0.</p>
     </div>
   );

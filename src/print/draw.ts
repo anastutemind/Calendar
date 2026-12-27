@@ -1,5 +1,6 @@
 import type { LanguageOption } from '../types';
 import type { PrintDay, PrintMonth } from './pages';
+import { softColor } from '../utils/softColor';
 import { circle, round, type Box, type Ctx } from './shapes';
 
 /** A picture for one page, with the part of it that shows. */
@@ -8,12 +9,12 @@ export interface Photo { image: CanvasImageSource & { width: number; height: num
 /** Whose calendar it is, for pages given to customers or family. */
 export interface Owner { name: string; phone: string; address: string; web: string; logo: ImageBitmap | null }
 
-export interface Page { owner: Owner; month: PrintMonth; photo: Photo; /** The page is 1200 wide in its own units, whatever is printed. */ height: number; moonFace: HTMLImageElement; showMoon: boolean; pictures: Map<string, HTMLImageElement> }
+export interface Page { owner: Owner; month: PrintMonth; photo: Photo; /** The page is 1200 wide in its own units, whatever is printed. */ height: number; moonFace: HTMLImageElement; showMoon: boolean; /** Where the dates begin, once drawn. */ dates?: number; pictures: Map<string, HTMLImageElement> }
 
 export const WIDE = 1200;
 const SANS = "'Schibsted Grotesk', 'Noto Color Emoji', sans-serif", SERIF = "'Print Serif', Georgia, serif";
 export const face = (language: LanguageOption, size: number, weight = 600, serif = false) =>
-  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.86}px 'Noto Nastaliq Urdu', serif`
+  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.92}px 'Noto Nastaliq Urdu', 'Schibsted Grotesk', serif`
     : language === 'arabic' ? `${weight >= 600 ? 700 : 400} ${size}px 'Noto Sans Arabic', sans-serif`
       : language === 'hindi' ? `400 ${size}px 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif`
         : serif ? `400 ${size}px ${SERIF}` : `${weight} ${size}px ${SANS}`;
@@ -22,9 +23,9 @@ interface Written { size: number; color: string; language?: LanguageOption; weig
 
 /** Writes a line around its middle, smaller if it would not fit, and says how wide it came out. */
 export function write(ctx: Ctx, text: string, x: number, y: number, { size, color, language = 'english', weight = 600, serif = false, align = 'center', max = Infinity }: Written): number {
-  ctx.font = face(language, size, weight, serif);
+  ctx.font = face(language, size, weight, serif); ctx.wordSpacing = language === 'urdu' ? `${size * 0.16}px` : '0px';
   ctx.direction = language === 'urdu' || language === 'arabic' ? 'rtl' : 'ltr';
-  ctx.textAlign = align; ctx.fillStyle = color;
+  ctx.textAlign = align; ctx.fillStyle = color; 
   const wide = ctx.measureText(text).width, k = Math.min(1, max / wide);
   if (k < 1) ctx.font = face(language, size * k, weight, serif);
   ctx.textBaseline = 'alphabetic';
@@ -81,75 +82,112 @@ export function moon(ctx: Ctx, page: Page, x: number, y: number, r: number, angl
   ctx.restore();
 }
 
-export interface GridStyle {
-  ink: string; quiet: string; saturday: string; sunday: string; holiday: string; event: string; hijri: string; panchang: string; gregorian: string;
-  /** Colour of the lines between days, for designs that have them. */ rule?: string; serif?: boolean; upper?: boolean; names?: string; /** The end of the week, on a coloured bar. */ rest?: string; band?: string; slant?: boolean;
-  /** Room to write: the number goes to the corner. */ corner?: boolean;
+export interface GridStyle { ink: string; quiet: string; paper: string; saturday: string; sunday: string; holiday: string; event: string; hijri: string; panchang: string; gregorian: string }
+
+/** A weekday in the colour chosen in the app, made to read on this paper. Without any chosen, Sunday is red. */
+const dayColor = (month: PrintMonth, tint: string, weekday: number, s: GridStyle) =>
+  month.tinted ? (tint ? softColor(tint, s.paper === '#ffffff' ? 'light' : 'dark') : s.ink) : weekday === 0 ? s.sunday : weekday === 6 ? s.saturday : s.ink;
+
+/** What every day of a month keeps to, so its rows and columns stay straight whatever falls on a date. */
+interface Plan { big: number; half: number; other: number; name: number; time: number; number: number; others: number; names: number; foot: number }
+
+/** The largest dates that leave every name clear of the times below it. */
+function planOf(ctx: Ctx, page: Page, w: number, h: number): Plan {
+  // With the whole page to themselves and nothing at their sides, the dates may be larger.
+  let most = h > 200 && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70, plan = planAt(ctx, page, w, h, most);
+  while (plan.names + plan.name * 1.14 > plan.foot && most > 26) plan = planAt(ctx, page, w, h, (most = Math.min(most, plan.big) - 1));
+  return plan;
 }
 
-const colorOf = (d: PrintDay, s: GridStyle) => (d.holiday ? s.holiday : d.weekday === 0 ? s.sunday : d.weekday === 6 ? s.saturday : s.ink);
+function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan {
+  const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = inside.some((d) => d.marks.length);
+  const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
+  const big = Math.min(most, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
+  const other = Math.min(27, big * 0.42), tall = h > 200 ? 1.2 : 1, name = Math.min(19 * tall, Math.max(13.5, big * 0.29)), time = Math.min(17 * tall, Math.max(12, big * 0.25));
+  ctx.font = face(days[0].language, big, 700);
+  const half = Math.min(w * 0.36, Math.max(...inside.map((d) => ctx.measureText(d.number).width)) / 2);
+  const free = Math.max(0, room - big * 0.8 - (others ? other * 1.24 : 0) - (names ? name * 1.15 : 0) - rows * time * 1.12), top = 4 + free * 0.16;
+  const number = top + big * 0.4, below = top + big * 0.8;
+  return { big, half, other, name, time, number, others: below + other * 0.66, names: below + (others ? other * 1.36 : 4), foot: rows ? h - 12 - rows * time * 1.12 : h - 4 };
+}
 
 /** The dates, with whatever falls on them written under each. */
 export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle): void {
   const { month } = page, head = 54, cw = b.w / 7, rh = (b.h - head) / month.rows;
-  if (s.band) {
-    ctx.fillStyle = s.band;
-    if (!s.slant) ctx.fill(round({ x: b.x, y: b.y, w: b.w, h: head - 8 }, 8));
-    else { ctx.beginPath(); ctx.moveTo(b.x - 10, b.y - 4); ctx.lineTo(b.x + b.w + 2, b.y - 4); ctx.lineTo(b.x + b.w + 26, b.y + head - 4); ctx.lineTo(b.x - 10, b.y + head - 4); ctx.closePath(); ctx.fill(); }
-  }
-  month.weekdays.forEach((w, i) => write(ctx, s.upper === false ? w.name : w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4,
-    { size: 27, weight: 700, color: (w.day === 0 ? s.rest : undefined) ?? s.names ?? (w.day === 0 ? s.sunday : w.day === 6 ? s.saturday : s.ink) }));
-  if (s.rule) {
-    ctx.strokeStyle = s.rule; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let r = 0; r <= month.rows; r++) { ctx.moveTo(b.x, b.y + head + r * rh); ctx.lineTo(b.x + b.w, b.y + head + r * rh); }
-    if (s.corner) for (let c = 0; c <= 7; c++) { ctx.moveTo(b.x + c * cw, b.y + head); ctx.lineTo(b.x + c * cw, b.y + b.h); }
-    ctx.stroke();
-  }
+  month.weekdays.forEach((w, i) => write(ctx, w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4, { size: 27, weight: 700, color: dayColor(month, w.tint, w.day, s) }));
+  const plan = planOf(ctx, page, cw, rh);
   month.days.forEach((d, i) => {
-    const cell = { x: b.x + (i % 7) * cw, y: b.y + head + Math.floor(i / 7) * rh, w: cw, h: rh };
+    if (!d.inside && !page.showMoon) return;
     ctx.save();
-    if (!d.inside) { if (!s.corner && !page.showMoon) { ctx.restore(); return; } ctx.globalAlpha = 0.3; }
-    day(ctx, page, d.inside ? d : { ...d, marks: [], holiday: false }, cell, s);
+    if (!d.inside) ctx.globalAlpha = 0.3;
+    day(ctx, page, d.inside ? d : { ...d, marks: [], holiday: false, others: d.others.map((o) => ({ ...o, starts: undefined, ends: false })) }, { x: b.x + (i % 7) * cw, y: b.y + head + Math.floor(i / 7) * rh, w: cw, h: rh }, s, plan);
     ctx.restore();
   });
 }
 
-function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle): void {
-  const color = colorOf(d, s), names = d.marks.slice(0, s.corner ? 3 : 2), icon = d.marks.find((m) => m.icon || m.image);
-  const named = names.length > 0, tall = c.h, big = Math.min(s.corner ? 58 : 74, tall * (named || d.others.length ? 0.44 : 0.52));
-  const mid = c.x + c.w / 2;
-  // Number first, then the other calendars, then names: each takes its height from what is there.
-  const y = c.y + (s.corner ? big * 0.62 + 10 : named ? tall * 0.27 : d.others.length ? tall * 0.36 : tall * 0.48);
-  ctx.font = face(d.language, big, 700, s.serif);
-  const room0 = c.w - ctx.measureText(d.number).width - (s.corner ? 34 : 14), want = (icon ? big * 0.8 + 8 : 0) + (page.showMoon ? big * 0.62 + 8 : 0), fit = Math.min(1, room0 / Math.max(want, 1));
-  const pic = big * 0.8 * fit, lune = big * 0.31 * fit, beside = want * fit, left = s.corner ? c.x + 16 : mid - beside / 2;
-  const wide = write(ctx, d.number, left, y, { size: big, color, language: d.language, weight: 700, serif: s.serif, align: s.corner ? 'left' : 'center' });
-  let x = (s.corner ? left + wide : left + wide / 2) + 8;
-  if (s.corner) x = c.x + c.w - 12 - beside + 8;
+function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle, p: Plan): void {
+  const mid = c.x + c.w / 2, y = c.y + p.number, icon = d.marks.find((m) => m.icon || m.image), side = c.w / 2 - p.half - 15;
+  write(ctx, d.number, mid, y, { size: p.big, color: d.holiday ? s.holiday : dayColor(page.month, d.tint, d.weekday, s), language: d.language, weight: 700 });
+  // The picture stands to the right of the number and the moon to the left. The number itself never moves.
   if (icon) {
-    const img = icon.image && page.pictures.get(icon.image);
-    if (img) { ctx.save(); ctx.clip(circle(x + pic / 2, y, pic / 2)); ctx.drawImage(img, x, y - pic / 2, pic, pic); ctx.restore(); }
-    else if (icon.icon) { ctx.font = `${pic * 0.86}px 'Noto Color Emoji', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.direction = 'ltr'; ctx.fillText(icon.icon, x + pic / 2, y + pic * 0.05); }
-    x += pic + 8;
+    const size = Math.min(p.big * 0.5, side), x = mid + p.half + 7 + size / 2, up = y - p.big * 0.1, img = icon.image && page.pictures.get(icon.image);
+    if (img) { ctx.save(); ctx.clip(circle(x, up, size / 2)); ctx.drawImage(img, x - size / 2, up - size / 2, size, size); ctx.restore(); }
+    else if (icon.icon) { ctx.font = `${size * 0.88}px 'Noto Color Emoji', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.direction = 'ltr'; ctx.fillText(icon.icon, x, up + size * 0.05); }
   }
-  if (page.showMoon) moon(ctx, page, x + lune, y, lune, d.angle);
-  let down = y + big * 0.5 + 7;
-  if (d.others.length) {
-    const size = Math.min(30, tall * 0.19), gap = Math.min(52, c.w * 0.3), start = s.corner ? c.x + 16 + size * 0.5 : mid - ((d.others.length - 1) * gap) / 2;
-    d.others.forEach((o, i) => write(ctx, o.text, start + i * gap, down + size * 0.45, { size, color: s[o.calendar], language: o.language, weight: 700 }));
-    down += size + 8;
+  if (page.showMoon) { const r = Math.min(p.big * 0.16, side / 2); moon(ctx, page, mid - p.half - 7 - r, y - p.big * 0.1, r, d.angle); }
+  if (d.others.length) otherDates(ctx, d, mid, c.y + p.others, c.w - 8, s, p.other);
+  const rows = [d.sun, d.lunar].filter(Boolean).length, most = Math.max(1, Math.floor((p.foot - p.names) / (p.name * 1.12)));
+  const names = d.marks.slice(0, Math.min(c.h > 200 ? 4 : 2, most)), each = names.length > 1 ? (most >= names.length * 2 ? 2 : 1) : Math.min(most, 2);
+  let down = c.y + p.names;
+  for (const m of names) {
+    ctx.font = face('english', p.name, 600);
+    for (const l of lines(ctx, m.name, c.w - 8, each)) { write(ctx, l, mid, down + p.name * 0.5, { size: p.name, color: m.kind === 'holiday' ? s.holiday : m.kind === 'event' ? s.event : s.quiet }); down += p.name * 1.12; ctx.font = face('english', p.name, 600); }
   }
-  if (!named) return;
-  const size = Math.min(21, tall * 0.135), room = c.y + tall - down - 3, most = Math.max(1, Math.floor(room / (size * 1.12)));
-  ctx.font = face('english', size, 600);
-  const each = names.length > 1 ? Math.max(1, Math.floor(most / names.length)) : Math.min(most, 3);
-  names.slice(0, most).forEach((m) => {
-    for (const l of lines(ctx, m.name, c.w - (s.corner ? 24 : 10), each)) {
-      write(ctx, l, s.corner ? c.x + 14 : mid, down + size * 0.5, { size, color: m.kind === 'holiday' ? s.holiday : m.kind === 'event' ? s.event : s.quiet, align: s.corner ? 'left' : 'center' });
-      down += size * 1.12;
-      ctx.font = face('english', size, 600);
-    }
+  if (!rows) return;
+  let foot = c.y + p.foot + p.time * 0.56;
+  if (d.sun) { times(ctx, d.sun, mid, foot, p.time, s, true, c.w - 6); foot += p.time * 1.12; }
+  if (d.lunar) times(ctx, d.lunar, mid, foot, p.time, s, false, c.w - 6);
+}
+
+/** The same day in the other calendars. The day a month begins carries its name on a filled label; its last day is ringed. */
+function otherDates(ctx: Ctx, d: PrintDay, mid: number, y: number, room: number, s: GridStyle, size: number): void {
+  const parts = d.others.map((o) => {
+    const text = o.starts ? `${o.text} ${o.starts}` : o.text, small = o.starts ? size * (o.language === 'urdu' ? 0.72 : 0.82) : size;
+    ctx.font = face(o.language, small, 700);
+    const wide = ctx.measureText(text).width;
+    return { o, text, small, wide: o.starts ? wide + size * 0.7 : Math.max(wide, size * 1.1) };
   });
+  const gap = parts.some((q) => q.o.starts) ? 8 : Math.min(26, room * 0.16), all = parts.reduce((a, q) => a + q.wide, 0) + gap * (parts.length - 1), k = Math.min(1, room / all);
+  let x = mid - (all * k) / 2;
+  for (const { o, text, small, wide } of parts) {
+    const w = wide * k, at = x + w / 2, tall = size * 1.22;
+    if (o.starts) { ctx.fillStyle = s[o.calendar]; ctx.fill(round({ x, y: y - tall / 2, w, h: tall }, tall / 2)); }
+    else if (o.ends) { ctx.strokeStyle = s[o.calendar]; ctx.lineWidth = 1.6; const r = Math.max(w, tall); ctx.stroke(round({ x: at - r / 2, y: y - tall / 2, w: r, h: tall }, tall / 2)); }
+    write(ctx, text, at, y, { size: small, color: o.starts ? s.paper : s[o.calendar], language: o.language, weight: 700, max: o.starts ? w - size * 0.6 * k : w });
+    x += w + gap * k;
+  }
+}
+
+/** A small sun or moon, then when it rises and sets. */
+function times(ctx: Ctx, [rise, set]: [string, string], mid: number, y: number, size: number, s: GridStyle, sun: boolean, room: number): void {
+  ctx.font = face('english', size, 600); ctx.direction = 'ltr';
+  const mark = size * 0.95, arrow = size * 0.62, gap = size * 0.42, a = ctx.measureText(rise).width, b = ctx.measureText(set).width, all = mark + gap + arrow + a + gap + arrow + b, k = Math.min(1, room / all);
+  ctx.save(); ctx.translate(mid - (all * k) / 2, y); ctx.scale(k, k);
+  const r = size * 0.27, color = sun ? (s.paper === '#ffffff' ? '#a86a00' : '#ffce6b') : s.quiet;
+  ctx.fillStyle = ctx.strokeStyle = color; ctx.lineWidth = size * 0.1; ctx.lineCap = 'round';
+  if (sun) {
+    ctx.fill(circle(mark / 2, 0, r)); ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const q = (i * Math.PI) / 4; ctx.moveTo(mark / 2 + Math.cos(q) * r * 1.45, Math.sin(q) * r * 1.45); ctx.lineTo(mark / 2 + Math.cos(q) * r * 1.85, Math.sin(q) * r * 1.85); }
+    ctx.stroke();
+  } else ctx.fill(new Path2D(`M${mark / 2 + r * 0.5} ${-r * 1.35}A${r * 1.45} ${r * 1.45} 0 1 0 ${mark / 2 + r * 0.5} ${r * 1.35}A${r * 1.15} ${r * 1.35} 0 0 1 ${mark / 2 + r * 0.5} ${-r * 1.35}Z`));
+  let x = mark + gap;
+  const one = (text: string, wide: number, up: boolean) => {
+    const h = size * 0.27, m = x + arrow * 0.36, d = up ? -1 : 1;
+    ctx.beginPath(); ctx.moveTo(m, -h * d); ctx.lineTo(m, h * d); ctx.moveTo(m - h * 0.7, h * 0.35 * d); ctx.lineTo(m, h * d); ctx.lineTo(m + h * 0.7, h * 0.35 * d); ctx.stroke();
+    write(ctx, text, x + arrow, 0, { size, color: s.quiet, align: 'left' }); x += arrow + wide + gap;
+  };
+  one(rise, a, true); one(set, b, false);
+  ctx.restore();
 }
 
 /** The months of the other calendars, side by side. */

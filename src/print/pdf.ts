@@ -1,3 +1,5 @@
+import { PROFILE } from './inks';
+
 /** Where the finished file goes, piece by piece. */
 export interface Sink { write(bytes: Uint8Array): void | Promise<void> }
 export interface Size { /** Millimetres. */ width: number; height: number; bleed: number }
@@ -30,11 +32,16 @@ export class CmykPdf {
   }
   private fixed: number[] = [];
 
-  async begin(): Promise<void> { await this.write('%PDF-1.6\n%\xe2\xe3\xcf\xd3\n'); }
+  private profile = 0;
+  async begin(): Promise<void> {
+    await this.write('%PDF-1.6\n%\xe2\xe3\xcf\xd3\n');
+    const icc = Uint8Array.from(atob(PROFILE), (c) => c.charCodeAt(0));
+    this.profile = await this.object(`<< /N 4 /Alternate /DeviceCMYK /Length ${icc.length} >>`, [icc]);
+  }
 
   async page(jpeg: Uint8Array[], width: number, height: number): Promise<void> {
     const { bleed } = this.size, w = (this.size.width + bleed * 2) * POINT, h = (this.size.height + bleed * 2) * POINT, length = jpeg.reduce((a, b) => a + b.length, 0);
-    const image = await this.object(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceCMYK /BitsPerComponent 8 /Filter /DCTDecode /DecodeParms << /ColorTransform 0 >> /Length ${length} >>`, jpeg);
+    const image = await this.object(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace [/ICCBased ${this.profile} 0 R] /BitsPerComponent 8 /Filter /DCTDecode /DecodeParms << /ColorTransform 0 >> /Length ${length} >>`, jpeg);
     const draw = Uint8Array.from(`q ${n(w)} 0 0 ${n(h)} 0 0 cm /P Do Q`, (c) => c.charCodeAt(0));
     const content = await this.object(`<< /Length ${draw.length} >>`, [draw]);
     const all = `[0 0 ${n(w)} ${n(h)}]`, trim = `[${n(bleed * POINT)} ${n(bleed * POINT)} ${n(w - bleed * POINT)} ${n(h - bleed * POINT)}]`;

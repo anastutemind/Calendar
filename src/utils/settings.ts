@@ -31,6 +31,7 @@ export const defaultSettings: Settings = {
   panchangAdjustment: 0,
   moonIconStyle: 'realistic',
   userLocation: DEFAULT_LOCATION,
+  placeAsked: '',
   englishOnly: false,
   glance: 'day',
 };

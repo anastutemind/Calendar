@@ -1,7 +1,7 @@
-import { INKS, PROOF, STEPS } from './inks';
+import { INKS, PROOF, STEPS, TYPE } from './inks';
 
 const table = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-let inks: Uint8Array | undefined, proof: Uint8Array | undefined;
+let inks: Uint8Array | undefined, type: Uint8Array | undefined, proof: Uint8Array | undefined;
 
 /** Looks every pixel up in a cube of known colours, between its eight nearest neighbours. */
 function look(from: Uint8ClampedArray | Uint8Array, to: Uint8ClampedArray | Uint8Array, cube: Uint8Array, wide: number, step: number): void {
@@ -25,10 +25,13 @@ function look(from: Uint8ClampedArray | Uint8Array, to: Uint8ClampedArray | Uint
   }
 }
 
-/** Screen pixels to C, M, Y, K, where 255 is solid ink. */
-export function toInk(pixels: Uint8ClampedArray): Uint8Array {
+/** Screen pixels to C, M, Y, K, where 255 is solid ink. From byte `dates` on, greys are black ink alone: small type
+ *  prints sharp that way. Photographs keep the full mix, or their shadows would turn flat. */
+export function toInk(pixels: Uint8ClampedArray, dates = Infinity): Uint8Array {
   const out = new Uint8Array(pixels.length);
   look(pixels, out, inks ??= table(INKS), 4, 4);
+  type ??= table(TYPE);
+  for (let i = Math.max(0, dates); i < pixels.length; i += 4) if (pixels[i] === pixels[i + 1] && pixels[i] === pixels[i + 2]) { out[i] = out[i + 1] = out[i + 2] = 0; out[i + 3] = type[pixels[i]]; }
   return out;
 }
 

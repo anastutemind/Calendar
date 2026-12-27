@@ -22,6 +22,7 @@ interface AndroidBridgeShape {
   allowAlerts?(what: string): void;
   tryAlert?(json: string): void;
   startDate?(): string;
+  locate?(): void;
 }
 
 declare global {
@@ -50,6 +51,21 @@ export const allowAlerts = (what: 'notify' | 'exact' | 'full') => window.Android
 export const tryAlert = (json: string) => window.AndroidBridge?.tryAlert?.(json);
 /** The day of a notification that was tapped, once. */
 export const startDate = () => window.AndroidBridge?.startDate?.() || null;
+
+/** Where this device is, asked once. The app reads it from the phone itself; a browser asks in its own way. */
+export function whereAmI(): Promise<{ latitude: number; longitude: number }> {
+  return new Promise((done, fail) => {
+    const app = window.AndroidBridge;
+    if (app?.locate) {
+      window.addEventListener('app-place', (e) => {
+        const { lat, lon, why } = (e as CustomEvent<{ lat?: number; lon?: number; why?: string }>).detail;
+        if (lat !== undefined && lon !== undefined) done({ latitude: lat, longitude: lon }); else fail(new Error(why ?? 'none'));
+      }, { once: true });
+      app.locate();
+    } else if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => done(p.coords), (e) => fail(new Error(e.code === 1 ? 'refused' : 'none')), { timeout: 20_000, maximumAge: 1_800_000 });
+    else fail(new Error('none'));
+  });
+}
 
 /** Strips the `data:<mime>;base64,` prefix. */
 function payloadOf(dataUrl: string): string {

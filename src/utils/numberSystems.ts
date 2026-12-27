@@ -172,11 +172,15 @@ export function isRTLSystem(system: NumberSystem): boolean {
   return system === 'arabic' || system === 'urdu';
 }
 
+/** Nastaliq packs letters that do not join their neighbour tightly against it. A sliver of space after them keeps small words readable. */
+export const airy = (text: string) => text.replace(/([رزڑژ])(?=[\u0621-\u06d3])/g, '$1\u2009').replace(/([اآدذڈو])(?=[\u0621-\u06d3])/g, '$1\u200a');
+
 /** Month name of a calendar in the chosen language, falling back to English where there is none. */
 export function monthName(calendar: CalendarType, month: number, language: LanguageOption): string {
   const table: Record<string, string[] | undefined> =
     calendar === 'hijri' ? hijriMonthNames : calendar === 'panchang' ? hinduMonthNames : monthNames;
-  return (table[language] ?? table.english!)[month - 1];
+  const name = (table[language] ?? table.english!)[month - 1];
+  return language === 'urdu' ? airy(name) : name;
 }
 
 export const numeralsOf = (language: LanguageOption): NumberSystem => (language === 'english' ? 'western' : language);

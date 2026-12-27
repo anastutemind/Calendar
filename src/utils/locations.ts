@@ -351,7 +351,7 @@ Ponda|Goa|15.403|74.015
 Bicholim|Goa|15.589|73.947
 Canacona|Goa|15.01|74.05
 Curchorem|Goa|15.263|74.109`;
-const EXTRA_WORLD = 'Medina|Saudi Arabia|24.469|39.611|Asia/Riyadh\nJeddah|Saudi Arabia|21.543|39.173|Asia/Riyadh\nAbu Dhabi|United Arab Emirates|24.454|54.377|Asia/Dubai\nSharjah|United Arab Emirates|25.346|55.421|Asia/Dubai\nBirmingham|Britain (UK)|52.486|-1.89|Europe/London\nManchester|Britain (UK)|53.481|-2.242|Europe/London\nSan Francisco|United States|37.775|-122.419|America/Los_Angeles\nHouston|United States|29.76|-95.37|America/Chicago\nWashington|United States|38.907|-77.037|America/New_York';
+const EXTRA_WORLD = 'Dammam|Saudi Arabia|26.42|50.089|Asia/Riyadh\nRawalpindi|Pakistan|33.566|73.016|Asia/Karachi\nFaisalabad|Pakistan|31.45|73.135|Asia/Karachi\nMultan|Pakistan|30.157|71.525|Asia/Karachi\nPeshawar|Pakistan|34.015|71.525|Asia/Karachi\nQuetta|Pakistan|30.18|66.975|Asia/Karachi\nHyderabad|Pakistan|25.396|68.358|Asia/Karachi\nChittagong|Bangladesh|22.357|91.783|Asia/Dhaka\nSylhet|Bangladesh|24.895|91.869|Asia/Dhaka\nDoha|Qatar|25.285|51.531|Asia/Qatar\nAnkara|Turkey|39.933|32.86|Europe/Istanbul\nAlexandria|Egypt|31.2|29.919|Africa/Cairo\nMedina|Saudi Arabia|24.469|39.611|Asia/Riyadh\nJeddah|Saudi Arabia|21.543|39.173|Asia/Riyadh\nAbu Dhabi|United Arab Emirates|24.454|54.377|Asia/Dubai\nSharjah|United Arab Emirates|25.346|55.421|Asia/Dubai\nBirmingham|Britain (UK)|52.486|-1.89|Europe/London\nManchester|Britain (UK)|53.481|-2.242|Europe/London\nSan Francisco|United States|37.775|-122.419|America/Los_Angeles\nHouston|United States|29.76|-95.37|America/Chicago\nWashington|United States|38.907|-77.037|America/New_York';
 
 /** Small letters without accents or punctuation, so "sao paulo" finds São Paulo. */
 const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -385,6 +385,19 @@ function places(): Found[] {
 }
 
 /** Cities by name, state or country. Names that start with what was typed come first, larger places before smaller. */
+/** The place a phone reports, named after the nearest town the app knows. Kept to about a kilometre: the sun asks for no more. */
+export function placeAt(latitude: number, longitude: number, timezone: string, timezoneOffset: number): UserLocation {
+  const lat = Math.round(latitude * 100) / 100, lon = Math.round(longitude * 100) / 100, east = Math.cos((lat * Math.PI) / 180);
+  let best: PresetLocation | undefined, near = Infinity;
+  for (const { place: l } of places()) {
+    let across = Math.abs(l.longitude - lon); if (across > 180) across = 360 - across;
+    const km = Math.hypot(l.latitude - lat, across * east) * 111.2;
+    if (km < near) { near = km; best = l; }
+  }
+  const name = best && near < 12 ? best.name : best && near < 80 ? `Near ${best.name}` : `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon)}° ${lon < 0 ? 'W' : 'E'}`;
+  return { name, latitude: lat, longitude: lon, timezone, timezoneOffset };
+}
+
 export function searchLocations(query: string, limit = 12): PresetLocation[] {
   const typed = plain(query);
   if (!typed) return [];

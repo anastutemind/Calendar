@@ -14,7 +14,9 @@ const ARABIC = 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF';
 const FAMILIES = [
   { file: 'SchibstedGrotesk', family: 'Schibsted Grotesk', weights: { Regular: 400, Medium: 500, SemiBold: 600, Bold: 700 }, from: resolve(ROOT, 'scripts/fonts'), range: 'U+0020-024F,U+02B0-02FF,U+2000-206F,U+20A0-20BF,U+2122,U+2190-2193' },
   { file: 'NotoSansArabic', family: 'Noto Sans Arabic', weights: SANS, range: ARABIC },
-  { file: 'NotoNastaliqUrdu', family: 'Noto Nastaliq Urdu', weights: { Regular: 400, Bold: '600 700' }, range: ARABIC },
+  // Bold strokes close the small gaps of Nastaliq, so its words are always the regular weight. Only digits get bolder.
+  { file: 'NotoNastaliqUrdu', family: 'Noto Nastaliq Urdu', weights: { Regular: '400 700' }, range: 'U+0600-065F,U+066A-06EF,U+06FA-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF' },
+  { file: 'NotoNastaliqUrdu', as: 'UrduDigits', family: 'Noto Nastaliq Urdu', weights: { Regular: 400, Bold: '600 700' }, range: 'U+0660-0669,U+06F0-06F9' },
   // Digits only: Tiro's old-style 9 is easily taken for a 6.
   { file: 'NotoSerifDevanagari', family: 'Noto Serif Devanagari', weights: { Regular: 400, Medium: 500, Bold: '600 700' }, range: 'U+0966-096F' },
   // From Google Fonts, in one weight; kept in scripts/fonts because Linux packages rarely carry it.

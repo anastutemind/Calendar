@@ -6,8 +6,8 @@ export interface Tone { name: string; paper: string; dark: boolean }
 export interface Design { id: string; name: string; photo: boolean; draw(ctx: Ctx, page: Page, tone: Tone): void }
 export const TONES: Tone[] = [{ name: 'White', paper: '#ffffff', dark: false }, { name: 'Cream', paper: '#fbf6ea', dark: false }, { name: 'Night', paper: '#12161f', dark: true }];
 
-const PRINT: GridStyle = { hijri: '#0b6b4f', panchang: '#7a3a9a', gregorian: '#1b5aa0', event: '#1f3f73', holiday: '#c21f2c', saturday: '#1a1a1a', sunday: '#c21f2c', ink: '#1a1a1a', quiet: '#555555' };
-const ON_DARK: GridStyle = { hijri: '#7fd8b4', panchang: '#dcb0f2', gregorian: '#a9cdf5', event: '#ffe0a3', holiday: '#ff9c94', saturday: '#ffffff', sunday: '#ff9c94', ink: '#ffffff', quiet: '#c5cede' };
+const PRINT: GridStyle = { hijri: '#0b6b4f', panchang: '#7a3a9a', gregorian: '#1b5aa0', event: '#1f3f73', holiday: '#c21f2c', paper: '#ffffff', saturday: '#1a1a1a', sunday: '#c21f2c', ink: '#1a1a1a', quiet: '#555555' };
+const ON_DARK: GridStyle = { hijri: '#7fd8b4', panchang: '#dcb0f2', gregorian: '#a9cdf5', event: '#ffe0a3', holiday: '#ff9c94', paper: '#12161f', saturday: '#ffffff', sunday: '#ff9c94', ink: '#ffffff', quiet: '#c5cede' };
 const inks = (t: Tone) => (t.dark ? ON_DARK : PRINT);
 
 const mix = (a: string, b: string, k: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -73,7 +73,7 @@ const JOINS: Join[] = [
       for (let i = 0; i <= 12; i++) { const k = i / 12, a = k * k * (3 - 2 * k); g.addColorStop(k, t.paper + Math.round(a * 255).toString(16).padStart(2, '0')); }
       ctx.fillStyle = g; ctx.fillRect(-40, cut - 420, WIDE + 80, 462);
       write(ctx, named(page), 600, cut - 62, { size: 188, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, max: 1060 });
-      write(ctx, page.month.year, 600, cut + 72, { size: 56, color: hue, language: page.month.language, weight: 500 });
+      write(ctx, page.month.year, 600, cut + 77, { size: 56, color: hue, language: page.month.language, weight: 500 });
       beside(ctx, page, t, cut + 134);
       return cut + 158;
     },
@@ -181,7 +181,7 @@ const JOINS: Join[] = [
       photo(ctx, page, cut + 90);
       torn(ctx, page, t, (x) => cut - 208 + (x / WIDE) * 222, t.paper, 41);
       const wide = write(ctx, named(page), 60, cut - 22, { size: 128, color: hue, language: page.month.language, serif: true, align: 'left', max: 560 });
-      write(ctx, page.month.year, 64, cut + 90, { size: 58, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
+      write(ctx, page.month.year, 64, cut + 94, { size: 58, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
       beside(ctx, page, t, cut + 94, 'right', wide);
       return cut + 146;
     },
@@ -201,7 +201,7 @@ const JOINS: Join[] = [
       }
       const foot = ctx.createLinearGradient(0, cut - 110, 0, cut + 26); foot.addColorStop(0, clear(t.paper, 0)); foot.addColorStop(0.6, clear(t.paper, 0.75)); foot.addColorStop(1, t.paper); ctx.fillStyle = foot; ctx.fillRect(-40, cut - 110, WIDE + 80, 180); ctx.restore();
       write(ctx, named(page), 56, cut - 58, { size: 168, color: t.dark ? '#fff' : mix(hue, '#141414', 0.35), language: page.month.language, serif: true, align: 'left', max: 880 });
-      const wide = write(ctx, page.month.year, 64, cut + 66, { size: 62, color: hue, language: page.month.language, weight: 500, align: 'left' });
+      const wide = write(ctx, page.month.year, 64, cut + 71, { size: 62, color: hue, language: page.month.language, weight: 500, align: 'left' });
       beside(ctx, page, t, cut + 72, 'right', wide);
       return cut + 122;
     },
@@ -246,14 +246,35 @@ function signature(ctx: Ctx, page: Page, t: Tone, hue: string): number {
   return 64;
 }
 
+/** The photograph gives up a little height when every day has more to say. */
+const more = (page: Page) => (page.month.days.some((d) => d.sun) ? 0.03 : 0) + (page.month.days.some((d) => d.lunar) ? 0.03 : 0) + (page.month.rows > 5 ? 0.02 : 0);
+
 const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
   ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
-  const hue = accent(page, t), from = j.draw(ctx, page, t, page.height * j.at, hue), foot = signature(ctx, page, t, hue);
+  const hue = accent(page, t), from = j.draw(ctx, page, t, page.height * (j.at - more(page)), hue), foot = signature(ctx, page, t, hue);
+  page.dates = from;
   grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: page.height - from - 34 - foot }, inks(t));
 };
 
-/** A different join every month, in an order where neighbours never look alike. */
-const ORDER = ['mist', 'layers', 'haze', 'torn', 'waves', 'soft', 'corner', 'tide', 'wash', 'silk', 'sheets', 'straight'];
-const mixed: Design = { id: 'mixed', name: 'All twelve', photo: true, draw: (ctx, page, t) => join(JOINS.find((j) => j.id === ORDER[page.month.index % 12])!, ctx, page, t) };
+export const DESIGNS: Design[] = JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }));
 
-export const DESIGNS: Design[] = [mixed, ...JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }))];
+/** Dates alone, with no photograph: the grid has the whole page. */
+export const PLAIN: Design = { id: 'plain', name: 'No picture', photo: false, draw(ctx, page, t) {
+  ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
+  const ink = inks(t), hue = accent(page, t), foot = signature(ctx, page, t, hue), wide = write(ctx, page.month.year, WIDE - 56, 122, { size: 84, color: ink.quiet, language: page.month.language, weight: 500, align: 'right', max: 320 });
+  write(ctx, named(page), 56, 122, { size: 136, color: hue, language: page.month.language, weight: 700, align: 'left', max: WIDE - 170 - wide });
+  if (page.month.spans.length) spans(ctx, page.month, 56, 232, ink, 30, 'left');
+  const top = page.month.spans.length ? 284 : 226, b = { x: 48, y: top, w: WIDE - 96, h: page.height - top - 34 - foot }, row = (b.h - 54) / page.month.rows;
+  page.dates = top;
+  ctx.fillStyle = clear(ink.quiet, 0.3); for (let i = 0; i < page.month.rows; i++) ctx.fillRect(b.x, b.y + 50 + i * row, b.w, 1.4);
+  grid(ctx, page, b, ink);
+} };
+
+/** One design for each of twelve months, in an order that `seed` decides and every page agrees on. */
+export function shuffled(seed: number): string[] {
+  const out = JOINS.map((j) => j.id);
+  for (let i = out.length - 1; i > 0; i--) { const k = Math.floor(hash(seed * 13.7 + i * 3.3) * (i + 1)); [out[i], out[k]] = [out[k], out[i]]; }
+  return out;
+}
+/** Draws every page with the design its month was given. */
+export const perMonth = (ids: string[]): Design => ({ id: 'each', name: 'Each month its own', photo: true, draw: (ctx, page, t) => (DESIGNS.find((d) => d.id === ids[page.month.index % ids.length]) ?? DESIGNS[0]).draw(ctx, page, t) });
