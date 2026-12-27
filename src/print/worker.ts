@@ -1,14 +1,13 @@
 import { toInk } from './ink';
 import { CmykJpeg } from './jpeg';
 
-type Ask = { start: { width: number; height: number; quality: number } } | { band: ArrayBuffer; rows: number; dates: number } | { end: true };
-let jpeg: CmykJpeg | null = null;
+/** One part of a page: its pixels, and whether it holds a photograph or type. */
+export interface Ask { pixels: ArrayBuffer; width: number; height: number; quality: number; photo: boolean }
 
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
-  if ('start' in data) jpeg = new CmykJpeg(data.start.width, data.start.height, data.start.quality);
-  else if ('band' in data) { jpeg!.band(toInk(new Uint8ClampedArray(data.band), data.dates), data.rows); self.postMessage({ rows: data.rows }); }
-  else {
-    const parts = jpeg!.finish(); jpeg = null;
-    (self as unknown as Worker).postMessage({ parts }, parts.map((p) => p.buffer));
-  }
+  const { width, height, photo } = data, jpeg = new CmykJpeg(width, height, data.quality, photo), pixels = new Uint8ClampedArray(data.pixels);
+  // A band at a time, so the inks of a whole wall calendar are never held at once.
+  for (let y = 0; y < height; y += 128) { const rows = Math.min(128, height - y); jpeg.band(toInk(pixels.subarray(y * width * 4, (y + rows) * width * 4), photo ? Infinity : 0), rows); }
+  const parts = jpeg.finish();
+  (self as unknown as Worker).postMessage({ parts }, parts.map((p) => p.buffer));
 };

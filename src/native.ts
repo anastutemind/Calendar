@@ -13,6 +13,7 @@ interface AndroidBridgeShape {
   addToFile?(base64: string): boolean;
   finishFile?(): boolean;
   dropFile?(): void;
+  openSaved?(): boolean;
   setStatusIcons?(dark: boolean): void;
   holdFeedback?(): void;
   tick?(): void;
@@ -101,6 +102,9 @@ function toBase64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(text);
 }
+
+/** Shows the file saved last in whichever app the phone opens it with. Not offered in a browser, which shows its own. */
+export const openSaved = typeof window !== 'undefined' && window.AndroidBridge?.openSaved ? () => window.AndroidBridge!.openSaved!() : undefined;
 
 export interface OpenFile { write(bytes: Uint8Array): void; finish(): string; drop(): void }
 

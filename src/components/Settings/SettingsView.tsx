@@ -151,6 +151,7 @@ function LookPage({ phone }: { phone: boolean }) {
       <FormRow label="Shape of each day" hint={phone ? 'Tall days give the other calendars more room.' : undefined}>
         <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
           options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />
+        <Toggle checked={settings.fadePast} onChange={(fadePast) => updateSettings({ fadePast })} label="Grey out past dates" description="Days that are over fade back" />
       </FormRow>
       <FormRow label="Week starts on">
         <ButtonGroup options={['6', '0', '1'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />

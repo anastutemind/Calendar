@@ -2,6 +2,8 @@ import { PROFILE } from './inks';
 
 /** Where the finished file goes, piece by piece. */
 export interface Sink { write(bytes: Uint8Array): void | Promise<void> }
+/** A picture on a page, `top` and `height` as parts of the page from its upper edge. */
+export interface Laid { jpeg: Uint8Array[]; photo: boolean; width: number; height: number; top: number; tall: number }
 export interface Size { /** Millimetres. */ width: number; height: number; bleed: number }
 
 const POINT = 72 / 25.4, n = (v: number) => (Math.round(v * 1000) / 1000).toString();
@@ -39,13 +41,13 @@ export class CmykPdf {
     this.profile = await this.object(`<< /N 4 /Alternate /DeviceCMYK /Length ${icc.length} >>`, [icc]);
   }
 
-  async page(jpeg: Uint8Array[], width: number, height: number): Promise<void> {
-    const { bleed } = this.size, w = (this.size.width + bleed * 2) * POINT, h = (this.size.height + bleed * 2) * POINT, length = jpeg.reduce((a, b) => a + b.length, 0);
-    const image = await this.object(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace [/ICCBased ${this.profile} 0 R] /BitsPerComponent 8 /Filter /DCTDecode /DecodeParms << /ColorTransform 0 >> /Length ${length} >>`, jpeg);
-    const draw = Uint8Array.from(`q ${n(w)} 0 0 ${n(h)} 0 0 cm /P Do Q`, (c) => c.charCodeAt(0));
+  async page(laid: Laid[]): Promise<void> {
+    const { bleed } = this.size, w = (this.size.width + bleed * 2) * POINT, h = (this.size.height + bleed * 2) * POINT, images: number[] = [];
+    for (const { jpeg, photo, width, height } of laid) images.push(await this.object(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace [/ICCBased ${this.profile} 0 R] /BitsPerComponent 8 /Filter /DCTDecode /DecodeParms << /ColorTransform ${photo ? 1 : 0} >> /Length ${jpeg.reduce((a, b) => a + b.length, 0)} >>`, jpeg));
+    const draw = Uint8Array.from(laid.map((l, i) => `q ${n(w)} 0 0 ${n(h * l.tall)} 0 ${n(h * (1 - l.top - l.tall))} cm /P${i} Do Q`).join('\n'), (c) => c.charCodeAt(0));
     const content = await this.object(`<< /Length ${draw.length} >>`, [draw]);
     const all = `[0 0 ${n(w)} ${n(h)}]`, trim = `[${n(bleed * POINT)} ${n(bleed * POINT)} ${n(w - bleed * POINT)} ${n(h - bleed * POINT)}]`;
-    this.pages.push(await this.object(`<< /Type /Page /Parent 2 0 R /MediaBox ${all} /BleedBox ${all} /TrimBox ${trim} /Resources << /XObject << /P ${image} 0 R >> >> /Contents ${content} 0 R >>`));
+    this.pages.push(await this.object(`<< /Type /Page /Parent 2 0 R /MediaBox ${all} /BleedBox ${all} /TrimBox ${trim} /Resources << /XObject << ${images.map((o, i) => `/P${i} ${o} 0 R`).join(' ')} >> >> /Contents ${content} 0 R >>`));
   }
 
   async end(): Promise<void> {

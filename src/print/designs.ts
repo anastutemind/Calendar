@@ -28,7 +28,7 @@ function below(edge: (x: number) => number, bottom: number, step = 12): Path2D {
   return p;
 }
 
-interface Join { id: string; name: string; /** Where the photograph gives way, as a part of the page. */ at: number; draw(ctx: Ctx, page: Page, t: Tone, cut: number, hue: string): number }
+interface Join { id: string; name: string; draw(ctx: Ctx, page: Page, t: Tone, cut: number, hue: string): number }
 const named = (page: Page) => page.month.title, upper = (page: Page) => page.month.title.toUpperCase();
 const photo = (ctx: Ctx, page: Page, to: number) => picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: to + 40 });
 /** The year in white on the photograph, with only as much shade behind it as it needs. */
@@ -56,7 +56,7 @@ function torn(ctx: Ctx, page: Page, t: Tone, at: (x: number) => number, face: st
 /** Ways for a photograph to become a page. Each returns where the dates may begin. */
 const JOINS: Join[] = [
   {
-    id: 'straight', name: 'Clean edge', at: 0.56,
+    id: 'straight', name: 'Clean edge',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut); yearOn(ctx, page, cut - 72, 96);
       write(ctx, upper(page), 600, cut + 82, { size: 100, color: t.dark ? '#fff' : mix(hue, '#1a1a1a', 0.55), language: page.month.language, weight: 500, max: 1000 });
@@ -65,7 +65,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'mist', name: 'Mist', at: 0.58,
+    id: 'mist', name: 'Mist',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 30);
       const g = ctx.createLinearGradient(0, cut - 420, 0, cut + 10);
@@ -79,7 +79,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'waves', name: 'Waves', at: 0.56,
+    id: 'waves', name: 'Waves',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       const wave = (lift: number, tall: number, turn: number) => below((x) => cut + 28 - lift + tall * Math.sin((x / WIDE) * 4.4 + turn) + tall * 0.3 * Math.sin((x / WIDE) * 9 + turn * 2), page.height + 80);
@@ -92,7 +92,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'torn', name: 'Torn paper', at: 0.56,
+    id: 'torn', name: 'Torn paper',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       const tear = (seed: number, lift: number, deep: number) => below((x) => cut + 20 - lift + (rough(x / 95 + seed) - 0.5) * deep + (hash(Math.round(x / 3) + seed * 9) - 0.5) * 7, page.height + 80, 3);
@@ -106,7 +106,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'soft', name: 'Soft wave', at: 0.57,
+    id: 'soft', name: 'Soft wave',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       // A wave with no edge: many thin veils, each a little lower, that add up to the paper.
@@ -120,7 +120,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'wash', name: 'Watercolour', at: 0.57,
+    id: 'wash', name: 'Watercolour',
     draw(ctx, page, t, cut, hue) {
       // The picture laid on wet paper: each wash dries a little further out than the last, and paler.
       const flow = (n: number) => (x: number) => cut - 112 + n * 30 + (drift(x / 210 + n * 1.3) - 0.5) * 150 + (drift(x / 74 + n * 9) - 0.5) * 58 + (drift(x / 23 + n * 5) - 0.5) * 13;
@@ -135,7 +135,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'layers', name: 'Paper hills', at: 0.56,
+    id: 'layers', name: 'Paper hills',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       // Sheets cut in curves and stacked, each paler than the one behind.
@@ -149,7 +149,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'tide', name: 'Tide', at: 0.56,
+    id: 'tide', name: 'Tide',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       const shore = (up: number, seed: number) => (x: number) => cut + 10 - up + 34 * Math.sin((x / WIDE) * 5 + seed) + (rough(x / 120 + seed * 3) - 0.5) * 84;
@@ -166,7 +166,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'sheets', name: 'Two torn sheets', at: 0.565,
+    id: 'sheets', name: 'Two torn sheets',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       torn(ctx, page, t, (x) => cut - 78 + 20 * Math.sin((x / WIDE) * 3.4 + 0.5), mix(hue, t.paper, t.dark ? 0.35 : 0.5), 11);
@@ -176,7 +176,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'corner', name: 'Torn slope', at: 0.57,
+    id: 'corner', name: 'Torn slope',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 90);
       torn(ctx, page, t, (x) => cut - 208 + (x / WIDE) * 222, t.paper, 41);
@@ -187,7 +187,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'haze', name: 'Drifting mist', at: 0.58,
+    id: 'haze', name: 'Drifting mist',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 40);
       // Mist lying across the picture, deep on the left and clearing to the right.
@@ -207,7 +207,7 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'silk', name: 'Silk', at: 0.56,
+    id: 'silk', name: 'Silk',
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
       // Two edges of a ribbon and the fine threads that run between them, crossing as it twists.
@@ -246,14 +246,19 @@ function signature(ctx: Ctx, page: Page, t: Tone, hue: string): number {
   return 64;
 }
 
-/** The photograph gives up a little height when every day has more to say. */
-const more = (page: Page) => (page.month.days.some((d) => d.sun) ? 0.03 : 0) + (page.month.days.some((d) => d.lunar) ? 0.03 : 0) + (page.month.rows > 5 ? 0.02 : 0);
+/** How tall a week is: the same in every month, so the dates of a whole year are one size. The photograph takes what is left,
+ *  more of it above four weeks than above six. */
+export const weekHeight = (page: Page) => page.height * 0.0715 + (page.month.days.some((d) => d.sun) ? 19 : 0) + (page.month.days.some((d) => d.lunar) ? 19 : 0);
+/** Between the end of the photograph and the dates: the month's name and whatever stands beside it. */
+export const NAMED: Record<string, number> = { straight: 184, mist: 158, waves: 176, torn: 231, soft: 233, wash: 237, layers: 182, tide: 190, sheets: 239, corner: 146, haze: 122, silk: 198 };
+const HEAD = 54;
 
 const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
   ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
-  const hue = accent(page, t), from = j.draw(ctx, page, t, page.height * (j.at - more(page)), hue), foot = signature(ctx, page, t, hue);
+  const hue = accent(page, t), foot = signed(page) ? 64 : 0, tall = HEAD + weekHeight(page) * page.month.rows, from = j.draw(ctx, page, t, page.height - 34 - foot - tall - NAMED[j.id], hue);
+  signature(ctx, page, t, hue);
   page.dates = from;
-  grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: page.height - from - 34 - foot }, inks(t));
+  grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: tall }, inks(t));
 };
 
 export const DESIGNS: Design[] = JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }));
@@ -267,7 +272,7 @@ export const PLAIN: Design = { id: 'plain', name: 'No picture', photo: false, dr
   const top = page.month.spans.length ? 284 : 226, b = { x: 48, y: top, w: WIDE - 96, h: page.height - top - 34 - foot }, row = (b.h - 54) / page.month.rows;
   page.dates = top;
   ctx.fillStyle = clear(ink.quiet, 0.3); for (let i = 0; i < page.month.rows; i++) ctx.fillRect(b.x, b.y + 50 + i * row, b.w, 1.4);
-  grid(ctx, page, b, ink);
+  grid(ctx, page, b, ink, (b.h - HEAD) / 6);
 } };
 
 /** One design for each of twelve months, in an order that `seed` decides and every page agrees on. */

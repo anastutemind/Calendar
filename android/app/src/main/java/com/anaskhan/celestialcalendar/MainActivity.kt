@@ -405,7 +405,8 @@ class MainActivity : Activity() {
         }
 
         private var openFile: java.io.OutputStream? = null
-        private var openUri: Uri? = null
+        private var saved: Pair<Uri, String?>? = null
+    private var openUri: Uri? = null
 
         /** A file too large to hand over at once: begun, added to piece by piece, then finished. */
         @JavascriptInterface
@@ -433,9 +434,18 @@ class MainActivity : Activity() {
         fun finishFile(): Boolean = try {
             openFile!!.close()
             openUri?.let { contentResolver.update(it, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) }
+            saved = openUri?.let { it to contentResolver.getType(it) }
             openFile = null; openUri = null
             true
         } catch (error: Exception) { dropFile(); false }
+
+        /** Opens the file saved last in the app the phone uses for it. */
+        @JavascriptInterface
+        fun openSaved(): Boolean {
+            val (uri, type) = saved ?: return false
+            val show = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type ?: "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            return runCatching { startActivity(show) }.onFailure { notifyOnUi("No app on this phone can open it") }.isSuccess
+        }
 
         /** Leaves nothing half-written behind. */
         @JavascriptInterface

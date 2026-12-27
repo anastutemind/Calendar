@@ -111,6 +111,8 @@ export interface Settings {
 
   /** Every calendar in English words and 0-9, whatever language each one is set to. */
   englishOnly: boolean;
+  /** Days that are over fade back in the month, so today and what is ahead stand out. */
+  fadePast: boolean;
   /** What the space under a square grid shows. */
   glance: 'day' | 'trackers';
 }
@@ -233,6 +235,7 @@ export interface DayData {
   panchang: PanchangData;
   events: CalendarEvent[];
   isToday: boolean;
+  isPast: boolean;
   isCurrentMonth: boolean;
   dayOfWeek: number;
 }

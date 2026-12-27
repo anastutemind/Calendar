@@ -23,7 +23,7 @@ export interface PrintDay {
 export interface PrintMonth {
   title: string; year: string; language: LanguageOption; index: number;
   spans: { text: string; calendar: CalendarType; language: LanguageOption }[];
-  weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; south: boolean; key: string;
+  weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; /** Whether names may fall on dates, in this month or any other of the year. */ named: boolean; south: boolean; key: string;
 }
 
 /** The app's settings, as this print wants them. */
@@ -59,7 +59,7 @@ export function printMonth(anchor: Date, index: number, app: Settings, events: C
     // With no colours at all every day is plain ink; otherwise Sunday is red unless the app says more.
     tinted: shown.colors === 'none' || [0, 1, 5, 6].some((n) => tint(n)),
     days: days.map((d) => printDay(d, settings, others, shown, tint(d.dayOfWeek))),
-    rows: days.length / 7, south: settings.userLocation.latitude < 0,
+    rows: days.length / 7, named: shown.events || shown.holidays || shown.festivals.length > 0, south: settings.userLocation.latitude < 0,
     key: `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`,
   };
 }

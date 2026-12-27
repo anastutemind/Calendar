@@ -1456,3 +1456,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .print-progress progress { appearance: none; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg-elevated, var(--border-subtle)); }
 .print-progress progress::-webkit-progress-bar { background: var(--border-subtle); }
 .print-progress progress::-webkit-progress-value { background: var(--gold-primary); }
+
+/* Days that are over: one quiet grey, whatever colour the weekday has, still readable and still to be opened. */
+.phone-day.past:not(.chosen) > *, .day-cell.past:not(.selected) > * { filter: grayscale(1); }
+.phone-day.past:not(.other-month, .chosen) > *, .day-cell.past:not(.other-month, .selected) > * { opacity: 0.62; }
+.phone-day.past:not(.chosen) *, .day-cell.past:not(.selected) * { color: var(--text-secondary) !important; }

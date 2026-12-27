@@ -33,6 +33,7 @@ export const defaultSettings: Settings = {
   userLocation: DEFAULT_LOCATION,
   placeAsked: '',
   englishOnly: false,
+  fadePast: false,
   glance: 'day',
 };
 
