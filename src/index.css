@@ -1430,4 +1430,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .track-days.least .phone-moon { height: 11px; margin-bottom: 1px; }
 .track-days.least .phone-moon > * { transform: scale(0.46); }
 .track-days.least .phone-moon.main > * { transform: scale(0.56); }
-.track-week > .opening.urdu { top: -6px !important; }
+/* Nastaliq rises far above its line. The box is made tall enough to hold all of it, or phones cut the tops off. */
+.track-week > .opening.urdu { top: -16px !important; line-height: 34px; padding-inline: 4px; }
+.track-days:not(.week) .track-week { overflow: visible; }
