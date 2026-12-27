@@ -1,10 +1,11 @@
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type TouchEvent } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import type { CalendarEvent, CalendarType, DayData, LanguageOption, Settings } from '../types';
 import { dayNumberOf, keyDays, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from '../utils/monthView';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
-import { setStatusIcons } from '../native';
+import { setStatusIcons, holdFeedback } from '../native';
 import { weekdayNames } from '../utils/numberSystems';
+import { fitMonth, LEAST_WEEK } from '../utils/fitMonth';
 import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
@@ -16,10 +17,11 @@ import { useMonth } from '../components/Calendar/useMonth';
 import { DayDetails } from '../components/Day/DayDetails';
 import { EventModal } from '../components/Events/EventModal';
 import { EventsView } from '../components/Events/EventsView';
-import { CalendarsPage, SettingsView } from '../components/Settings/SettingsView';
+import { SettingsView } from '../components/Settings/SettingsView';
 import type { SettingsPage } from '../components/Settings/pages';
 import { Icon, ThemeButton } from '../components/ui';
 import { Sky } from '../components/Sky';
+import { DayCard } from './DayCard';
 import { DayGlance } from './DayGlance';
 
 type Tab = 'month' | 'day' | 'events' | 'settings';
@@ -37,7 +39,7 @@ export function MobileCalendar() {
   const [page, setPage] = useState<SettingsPage | null>(null);
   const [date, setDate] = useState(today);
   const [picking, setPicking] = useState(false);
-  const [choosing, setChoosing] = useState(false);
+  const [held, setHeld] = useState<Date | null>(null);
   // Today also brings the sky back to this moment.
   const [skyKey, setSkyKey] = useState(0);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
@@ -59,6 +61,29 @@ export function MobileCalendar() {
   // Tall days fill the screen with the month; otherwise the chosen day's details follow below.
   const roomy = !week && settings.cellShape === 'tall';
 
+  // The whole month is in view when the app opens: what the rest of the page leaves is shared out.
+  const sheet = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ week: 66, arc: 60 });
+  const [tight, setTight] = useState(false);
+  const names = captions.reduce((a, b) => a + b, 0) * 17;
+  useLayoutEffect(() => {
+    const page = sheet.current;
+    if (!page) return;
+    const share = () => {
+      const tall = (s: string) => page.querySelector<HTMLElement>(s)?.offsetHeight ?? 0;
+      const used = tall('header') - tall('.sky-arc') + tall('.track-names') + (roomy ? tall('.planned') + 12 : 0) + names + 10;
+      setTight(page.clientHeight < 413 + 55 * weeks.length);
+      const next = fitMonth(page.clientHeight - used, weeks.length, roomy);
+      setFit((old) => (old.week === next.week && old.arc === next.arc ? old : next));
+    };
+    share();
+    const watch = new ResizeObserver(share);
+    [page, ...page.querySelectorAll('header, .planned')].forEach((e) => watch.observe(e));
+    return () => watch.disconnect();
+  }, [roomy, names, weeks.length]);
+  // Dates of other calendars go under each other when there is room for that, and side by side when not.
+  const shape = roomy && fit.week >= 58 + 21 * others.length + (main === 'panchang' ? 16 : 0) ? 'tall' : 'square';
+
   /** Shows a day, turning the month to it only when it is not already in view. */
   const show = useCallback((d: Date) => {
     setDate(d);
@@ -71,6 +96,8 @@ export function MobileCalendar() {
   const chosen = useRef(0);
   useEffect(() => { chosen.current = dayNumber(focus.date); }, [focus]);
   const tap = useCallback((d: Date) => { if (roomy || dayNumber(d) === chosen.current) { show(d); setTab('day'); } else show(d); }, [show, roomy]);
+  const hold = useCallback((d: Date) => { holdFeedback(); setHeld(d); }, []);
+  const letGo = useCallback(() => setHeld(null), []);
   const planned = [
     ...focus.events.map((e) => ({ name: `${e.emoji ? `${e.emoji} ` : ''}${e.title}`, color: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' })),
     ...keyDays(focus, [main, ...others], settings).map((n) => ({ name: n.name, color: `var(--${n.calendar})` })),
@@ -95,8 +122,8 @@ export function MobileCalendar() {
       // A form inside the page, such as a tracker, marks its own close button.
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
       if (event) setEvent(null);
+      else if (held) setHeld(null);
       else if (picking) setPicking(false);
-      else if (choosing) setChoosing(false);
       else if (openForm) openForm.click();
       else if (tab === 'settings' && page) setPage(null);
       else if (tab !== 'month') setTab('month');
@@ -104,7 +131,7 @@ export function MobileCalendar() {
       return true;
     };
     return () => { delete host.__closeTopLayer; };
-  }, [event, picking, choosing, page, tab]);
+  }, [event, held, picking, page, tab]);
 
   // The clock and icons at the top sit on the sky, or on the page.
   // Once the sky has scrolled away, a plain strip keeps the page from running through them.
@@ -127,9 +154,9 @@ export function MobileCalendar() {
     <div className="phone-app">
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
-        <div className={`month-page ${roomy ? 'roomy' : ''}`} inert={tab !== 'month'}>
+        <div ref={sheet} className={`month-page ${roomy ? 'roomy' : ''} ${tight && !week ? 'tight' : ''}`} inert={tab !== 'month'}>
           <header>
-            <Sky key={skyKey} date={focus.date} settings={settings} short={roomy}>
+            <Sky key={skyKey} date={focus.date} settings={settings} arc={week ? 96 : fit.arc}>
               <div className="sky-bar">
                 <div className={`view-switch ${week ? '' : 'second'}`} role="radiogroup" aria-label="Show">
                   {(['week', 'month'] as const).map((v) => (
@@ -138,7 +165,6 @@ export function MobileCalendar() {
                 </div>
                 <button type="button" onClick={goToday} className={`today-button ${hasToday ? 'here' : ''}`}>Today</button>
                 <ThemeButton />
-                <button type="button" className="round" onClick={() => setChoosing(true)} aria-label="Choose calendars"><Icon name="calendars" size={20} /></button>
               </div>
             </Sky>
             <CalendarSwitch />
@@ -157,12 +183,12 @@ export function MobileCalendar() {
             )}
           </header>
 
-          <main className="track" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)} style={{ '--rows': weeks.length, '--least': `${46 + 21 * others.length}px` } as CSSProperties} {...swipe(turn)}>
+          <main className="track" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)} style={{ '--fit': `${fit.week}px` } as CSSProperties} {...swipe(turn)}>
             <h2 className={`export-title ${own.language}`}>{title.months} {title.year}</h2>
             <div className="track-names">
               {weekOrder(settings.firstDayOfWeek).map((i) => <span key={i}>{weekdayNames.english.short[i]}</span>)}
             </div>
-            <div className={`track-days ${week ? 'week' : settings.cellShape}`}>
+            <div className={`track-days ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 12 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
               <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, calc(${week ? 0 : row * 100}% + ${(week ? captions[row] : above) * 17}px))` }} />
               <div key={first.getTime()} className={`track-weeks ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
                 <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} />
@@ -172,7 +198,7 @@ export function MobileCalendar() {
                       <span key={o.calendar + o.column} className={`opening ${o.calendar} ${settings[`${o.calendar}Settings`].language} ${o.column > 3 ? 'left' : ''}`}
                         style={{ '--at': o.column, top: captions[i] === 2 ? n * 17 : 0 } as CSSProperties}>{o.name}</span>
                     ))}
-                    {w.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} chosen={day === focus} />)}
+                    {w.map((day) => <PhoneDay key={toISODateString(day.date)} day={day} settings={settings} others={others} onSelect={tap} onHold={hold} chosen={day === focus} />)}
                   </div>
                 ))}
               </div>
@@ -220,14 +246,8 @@ export function MobileCalendar() {
         ))}
       </nav>
 
-      {choosing && (
-        <div className="modal-overlay sheet-overlay" onClick={() => setChoosing(false)}>
-          <div className="sheet" role="dialog" aria-label="Choose calendars" onClick={(e) => e.stopPropagation()}>
-            <div className="picker-head"><h3>Calendars</h3><button type="button" className="round" onClick={() => setChoosing(false)} aria-label="Close"><Icon name="close" size={20} /></button></div>
-            <CalendarsPage />
-          </div>
-        </div>
-      )}
+      {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
+        onAdd={() => { setHeld(null); setDate(held); setEvent('new'); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
       {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
@@ -243,15 +263,32 @@ const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 const pakshaMark = (paksha: 'shukla' | 'krishna', language: LanguageOption) =>
   language === 'hindi' ? (paksha === 'shukla' ? 'शु' : 'कृ') : paksha === 'shukla' ? 'S' : 'K';
 
-const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, chosen }: {
-  chosen: boolean; day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void;
+/** A tap does one thing; keeping the finger still for a moment does another. A right click or the menu key counts as holding. */
+function useHold(onTap: () => void, onHold: () => void) {
+  const from = useRef<{ x: number; y: number; timer: number } | null>(null), done = useRef(false);
+  const stop = () => { if (from.current) clearTimeout(from.current.timer); from.current = null; };
+  const fire = () => { stop(); if (!done.current) { done.current = true; onHold(); } };
+  useEffect(() => stop, []);
+  return {
+    onPointerDown: (e: PointerEvent) => { stop(); done.current = false; if (e.button === 0) from.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(fire, 420) }; },
+    onPointerMove: (e: PointerEvent) => { if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 10) stop(); },
+    onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
+    onContextMenu: (e: MouseEvent) => { e.preventDefault(); fire(); },
+    // The click that follows letting go of a held day is not a tap.
+    onClick: () => { stop(); if (done.current) done.current = false; else onTap(); },
+  };
+}
+
+const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, onHold, chosen }: {
+  chosen: boolean; day: DayData; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void; onHold: (d: Date) => void;
 }) {
   const main = settings.primaryCalendar, own = settings[`${main}Settings`], place = settings.userLocation;
   const moon = getMoonPhase(day.date, place);
+  const press = useHold(() => onSelect(day.date), () => onHold(day.date));
   const notes = keyDays(day, [main, ...others], settings), holidays = day.events.filter((e) => e.holiday);
   const color = holidays.length ? 'var(--holiday)' : softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor, settings.theme) || undefined;
   return (
-    <button onClick={() => onSelect(day.date)} aria-current={day.isToday ? 'date' : undefined}
+    <button {...press} aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...holidays.map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
       className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}>
       <span className={`phone-moon ${MAIN_PHASES.has(moon.phase) ? 'main' : ''}`}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={18} south={place.latitude < 0} /></span>

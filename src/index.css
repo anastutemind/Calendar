@@ -737,7 +737,6 @@
   .track-days { --row: 56px; position: relative; }
   .track-days.week { --row: 78px; }
   /* What is left of the screen, shared between the weeks. */
-  .track-days.tall { --row: max(var(--least), calc((100dvh - 430px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--rows))); }
   .track-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--row); overflow: hidden; transition: height 250ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease; }
   .track-week.folded { height: 0; opacity: 0; }
   .puck { position: absolute; z-index: 0; top: 0; left: 0; width: calc(100% / 7); height: var(--row); padding: 3px 2px; transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), height 250ms cubic-bezier(0.2, 0, 0, 1); }
@@ -939,7 +938,7 @@
   .month-page > .track { margin: 4px 0 0; padding: 0 8px; border-radius: 0; }
   .track-days { --row: 66px; }
   .track-days.week { --row: 84px; }
-  .track-days.tall { --row: max(calc(var(--least) + 14px), calc((100dvh - 550px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--rows))); }
+  .track-days.tall { --row: var(--fit); }
   .track-week { position: relative; height: calc(var(--row) + var(--caps) * 17px); padding-top: calc(var(--caps) * 17px); }
   .track-week.folded { padding-top: 0; }
   .opening { position: absolute; left: calc(var(--at) * 100% / 7 + 2px); font-size: 0.75rem; font-weight: 700; line-height: 17px; white-space: nowrap; }
@@ -960,7 +959,7 @@
   .track-days:not(.tall) .phone-others { gap: 3px; }
   .track-days:not(.tall) .phone-other { min-width: 0; padding: 0; }
   /* Two calendars and the half-month letter need two lines to fit inside a day. */
-  .track-days.square { --row: 73px; }
+  .track-days.square { --row: var(--fit); }
   .track-days.week:has(.phone-other + .phone-other) { --row: 96px; }
   .track-days.week:has(.phone-half) { --row: 96px; }
   .track-days.week:has(.phone-half):has(.phone-other + .phone-other) { --row: 116px; }
@@ -1160,3 +1159,98 @@
 @keyframes darken { 0%, 26% { opacity: 0.5; } 84%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rise-disc, .rise-glow { animation: none !important; } .rise-scene.down .rise-disc { transform: translateY(16px); } }
 @container (max-width: 300px) { .rise-scene .rise-disc { top: 42px; right: 12px; width: 28px; height: 28px; } .rise-scene.down .rise-disc { right: -12px; } .rise-disc svg { width: 28px; height: 28px; } .rise-scene.rise-scene b { font-size: 1rem; } }
+
+/* On the month page the sky gives way, so that the whole month is in view when the app opens. */
+.sky.trim .sky-date { min-height: 0; padding: 8px 18px 0; gap: 12px; }
+.sky.trim .sky-day { font-size: 3.25rem; }
+.sky.trim .sky-day:is(.urdu, .hindi, .arabic) { font-size: 2.75rem; line-height: 1.15; }
+.sky.trim .sky-reads { font-size: 0.875rem; line-height: 1.35; }
+.sky.trim .sky-reads strong { font-size: 1rem; }
+.sky.trim .sky-reads .urdu { line-height: 1.55; }
+.sky.trim .sky-arc { margin-top: 26px; }
+.sky.trim .sky-arc::before { inset: -26px 0 0; }
+.sky.trim .sky-marks { height: 38px; }
+.sky.trim .sky-marks > span { top: 2px; line-height: 1.3; }
+.sky.trim .sky-marks > span i { top: 1px; }
+.sky.trim .sky-marks b.urdu { margin-top: -3px; line-height: 1.5; }
+.month-page .calendar-switch { padding: 4px 16px 0; }
+.month-page .calendar-switch > div { height: 44px; }
+.month-page .month-line button { min-height: 44px; }
+.month-page .month-line .urdu { line-height: 1.6; }
+.month-page .month-spans { margin-top: -9px; font-size: 0.8125rem; line-height: 1.4; }
+.month-page .month-spans .urdu { line-height: 1.55; }
+.month-page > .track { margin-top: 0; }
+.month-page .track-names { line-height: 20px; }
+/* Small phones, and months that run over six weeks */
+.track-days.snug .phone-day { padding-top: 5px; }
+.track-days.snug .phone-moon { height: 15px; }
+.track-days.snug .phone-moon > * { transform: scale(0.62); }
+.track-days.snug .phone-moon.main > * { transform: scale(0.8); }
+.track-days.snug .phone-main { font-size: 1.0625rem; line-height: 1.1; }
+.track-days.snug .phone-main.urdu { font-size: 1.1875rem; }
+.track-days.snug .phone-other { font-size: 0.6875rem; line-height: 14px; }
+.track-days.snug .phone-other.urdu { font-size: 0.75rem; }
+.track-days.snug .phone-day.today::before { inset: 3px 2px 2px; }
+.track-days.snug .puck { padding: 3px 2px 2px; }
+/* No room under the dates: the marks stand beside the moon. */
+.track-days.snug .phone-dots { inset: 8px 5px auto auto; display: grid; gap: 2px; }
+.track-week > .opening.urdu { top: -3px; }
+@media (max-width: 380px) {
+  .calendar-switch { gap: 5px; }
+  .calendar-switch b { font-size: 0.8125rem; }
+  .calendar-switch button:first-child { padding-left: 7px; }
+  .calendar-switch button + button { width: 27px; }
+  .calendar-switch i { width: 18px; height: 18px; }
+}
+/* The shortest phones */
+.month-page.tight .sky-bar > *, .month-page.tight .sky-bar button { min-height: 40px; }
+.month-page.tight .sky-reads { grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.month-page.tight .sky-reads strong { font-size: 0.9375rem; }
+.month-page.tight .sky.trim .sky-date { padding-top: 5px; }
+.month-page.tight .sky.trim .sky-arc { margin-top: 24px; }
+.month-page.tight .calendar-switch { padding-top: 2px; }
+.month-page.tight .calendar-switch > div { height: 40px; }
+.month-page.tight .month-line button { min-height: 40px; }
+.month-page.tight .track-names { line-height: 17px; }
+.track-days.snug .phone-day { padding-top: 4px; }
+
+/* A day held under the finger */
+.phone-day { -webkit-touch-callout: none; user-select: none; }
+.day-card-overlay { animation: card-dim 160ms ease both; }
+.day-card { width: min(100%, 380px); max-height: calc(100dvh - 48px - var(--status-bar, 0px)); overflow-y: auto; background: var(--bg-surface); border-radius: 16px; outline: 0; box-shadow: 0 18px 50px rgb(5 10 24 / 0.38); animation: card-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+.day-card-sky { position: relative; display: grid; align-content: end; min-height: 142px; padding: 18px 116px 16px 18px; color: #fff; background: linear-gradient(#0a1229, #2b4373); }
+.day-card-sky h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
+.day-card-dates { display: grid; margin: 4px 0; font-size: 0.9375rem; font-weight: 500; line-height: 1.45; }
+.day-card-dates .urdu { line-height: 1.8; }
+.day-card-sky small { font-size: 0.8125rem; color: rgb(255 255 255 / 0.78); }
+.day-card-moon { position: absolute; right: 22px; bottom: 18px; }
+.day-card-sky > button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; cursor: pointer; }
+.day-card-body { container-type: inline-size; padding: 2px 14px 14px; }
+.day-card-list { margin: 0 2px 12px; }
+.day-card-list li + li { border-top: 1px solid var(--border-subtle); }
+.day-card-list li, .day-card-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; color: var(--text-primary); }
+.day-card-list button { cursor: pointer; }
+.day-card-list i { width: 9px; height: 9px; flex-shrink: 0; background: var(--own); border-radius: 50%; }
+.day-card-list b { flex: 1; min-width: 0; padding: 6px 0; font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.day-card-list small { font-size: 0.8125rem; color: var(--own); }
+.day-card-list svg { flex-shrink: 0; color: var(--text-muted); }
+.day-card-do { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.day-card-do button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.day-card-full { padding: 0 18px; color: var(--text-primary); border: 1.5px solid var(--border-accent); border-radius: 8px; }
+@keyframes card-dim { from { opacity: 0; } }
+@keyframes card-in { from { opacity: 0; transform: scale(0.94); } }
+.track-days.least .phone-day { padding-top: 3px; }
+.track-days.least .phone-moon { height: 12px; }
+.track-days.least .phone-moon > * { transform: scale(0.54); }
+.track-days.least .phone-moon.main > * { transform: scale(0.68); }
+.track-days.least .phone-main { line-height: 1; }
+.track-days.least .phone-other { line-height: 13px; }
+.track-days.least .phone-dots { top: 6px; }
+/* The setting sun and moon keep clear of the time beside them. */
+.day-card .rise-scene.down .rise-disc { right: -4px; }
+/* Today's tile never meets a month line, however short the week. */
+.track-days.snug .phone-day.today::before { inset: 5px 2px 3px; }
+.track-days.snug .puck { padding: 5px 2px 3px; }
+.track-days.least .phone-day.today::before { inset: 4px 2px 2px; }
+.month-page.tight .sky.trim .sky-date { padding-top: 2px; }
+.month-page.tight .track-names { line-height: 15px; }

@@ -10,6 +10,7 @@
 interface AndroidBridgeShape {
   saveFile(name: string, mimeType: string, base64: string): string;
   setStatusIcons?(dark: boolean): void;
+  holdFeedback?(): void;
 }
 
 declare global {
@@ -24,6 +25,9 @@ export function isNativeApp(): boolean {
 
 /** Dark status-bar icons over a light page, white ones over the sky. */
 export const setStatusIcons = (dark: boolean) => window.AndroidBridge?.setStatusIcons?.(dark);
+
+/** The small tap felt when a finger is kept on something. */
+export const holdFeedback = () => window.AndroidBridge?.holdFeedback?.();
 
 /** Strips the `data:<mime>;base64,` prefix. */
 function payloadOf(dataUrl: string): string {
