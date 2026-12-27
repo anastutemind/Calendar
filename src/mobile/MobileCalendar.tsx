@@ -166,23 +166,17 @@ export function MobileCalendar() {
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div ref={sheet} className={`month-page ${roomy ? 'roomy' : ''} ${tight && !week ? 'tight' : ''}`} inert={tab !== 'month'}>
           <header>
-            <Sky key={skyKey} date={focus.date} settings={settings} arc={week ? 96 : fit.arc}>
-              <div className="sky-bar">
-                <div className={`view-switch ${week ? '' : 'second'}`} role="radiogroup" aria-label="Show">
-                  {(['week', 'month'] as const).map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={settings.monthView === v} onClick={() => { setDate(focus.date); updateSettings({ monthView: v }); }}>{v === 'week' ? 'Week' : 'Month'}</button>
-                  ))}
-                </div>
-                <button type="button" onClick={goToday} className={`today-button ${hasToday ? 'here' : ''}`}>Today</button>
-                <ThemeButton />
-              </div>
-            </Sky>
+            <Sky key={skyKey} date={focus.date} settings={settings} arc={week ? 96 : fit.arc} corner={<ThemeButton />} />
             <CalendarSwitch />
-            <div className="month-line">
-              <button type="button" onClick={() => turn(-1)} aria-label={week ? 'Previous week' : 'Previous month'}><Icon name="back" size={20} /></button>
-              <button type="button" onClick={() => setPicking(true)} className={own.language} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}</button>
-              <button type="button" onClick={() => turn(1)} aria-label={week ? 'Next week' : 'Next month'}><Icon name="next" size={20} /></button>
+            <div className="page-tools">
+              <div className={`view-switch ${week ? '' : 'second'}`} role="radiogroup" aria-label="Show">
+                {(['week', 'month'] as const).map((v) => (
+                  <button key={v} type="button" role="radio" aria-checked={settings.monthView === v} onClick={() => { setDate(focus.date); updateSettings({ monthView: v }); }}>{v === 'week' ? 'Week' : 'Month'}</button>
+                ))}
+              </div>
+              <Stepper of={week ? 'week' : 'month'} here={hasToday && focus.isToday} onStep={turn} onToday={goToday} />
             </div>
+            <button type="button" onClick={() => setPicking(true)} className={`month-title ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}<Icon name="open" size={18} /></button>
             {others.length > 0 && (
               <p className="month-spans">
                 {others.map((c) => {
@@ -230,21 +224,18 @@ export function MobileCalendar() {
             <button type="button" className="planned-add" aria-label={`Add an event on ${focus.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`} onClick={() => { setDate(focus.date); setEvent('new'); }}><Icon name="add" size={18} />Add event</button>
           </div>
 
-          {!roomy && <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={show} onAdd={() => { setDate(focus.date); setEvent('new'); }} onEdit={setEvent} />}
+          <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onOpen={() => openDay(focus.date)} onPick={show} onEdit={setEvent} />
         </div>
 
         {tab !== 'month' && (
           <div key={tab === 'settings' ? `settings-${page}` : tab} className="phone-page">
             {tab === 'day' && (
               <div {...swipe((by) => show(addDays(date, by)))} className="day-page min-h-full">
-                <Sky key={skyKey} date={date} settings={settings}>
-                  <div className="sky-bar">
-                    <button type="button" onClick={goToday} className={`today-button ${isToday ? 'here' : ''}`}>Today</button>
-                    <button type="button" onClick={() => show(addDays(date, -1))} aria-label="Previous day" className="round"><Icon name="back" /></button>
-                    <button type="button" onClick={() => show(addDays(date, 1))} aria-label="Next day" className="round"><Icon name="next" /></button>
-                    <ThemeButton />
-                  </div>
-                </Sky>
+                <Sky key={skyKey} date={date} settings={settings} legend={false} corner={<ThemeButton />} />
+                <div className="page-tools">
+                  <button type="button" className="place-button" onClick={() => { setPage('place'); setTab('settings'); }}><Icon name="place" size={18} /><span>{settings.userLocation.name}</span></button>
+                  <Stepper of="day" here={isToday} onStep={(by) => show(addDays(date, by))} onToday={goToday} />
+                </div>
                 <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
               </div>
             )}
@@ -266,6 +257,17 @@ export function MobileCalendar() {
         onAdd={() => { setHeld(null); setDate(held); setEvent('new'); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
       {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
+    </div>
+  );
+}
+
+/** Back and forward, with Today between them, beside whatever they turn. */
+function Stepper({ of, here, onStep, onToday }: { of: 'day' | 'week' | 'month'; here: boolean; onStep: (by: 1 | -1) => void; onToday: () => void }) {
+  return (
+    <div className="stepper">
+      <button type="button" onClick={() => onStep(-1)} aria-label={`Previous ${of}`}><Icon name="back" size={18} /></button>
+      <button type="button" onClick={onToday} className={here ? 'here' : ''}>Today</button>
+      <button type="button" onClick={() => onStep(1)} aria-label={`Next ${of}`}><Icon name="next" size={18} /></button>
     </div>
   );
 }
