@@ -211,5 +211,5 @@ function Small({ design, tone, make, month }: { design: string; tone: number; ma
     }));
     return () => { on = false; };
   }, [design, tone, make, month]);
-  return <canvas ref={ref} />;
+  return <canvas ref={ref} width={200} height={300} />;
 }
