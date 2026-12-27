@@ -38,6 +38,7 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var frame: FrameLayout
+    @Volatile private var statusBar = 0f
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,17 +51,23 @@ class MainActivity : Activity() {
             )
         }
 
-        // targetSdk 35+ draws edge to edge. The page is kept clear of the bars and the
-        // keyboard by padding a frame around it: padding a WebView itself does not move
-        // the page inside.
+        // targetSdk 35+ draws edge to edge. The page is kept clear of the sides, the bottom bar and
+        // the keyboard by padding a frame around it: padding a WebView itself does not move the page
+        // inside. Its sky runs up behind the status bar, so the page is told how tall that is.
         frame = FrameLayout(this).apply {
             addView(webView)
             setOnApplyWindowInsetsListener { view, insets ->
                 @Suppress("DEPRECATION")
                 view.setPadding(
-                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetLeft, 0,
                     insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
                 )
+                @Suppress("DEPRECATION")
+                val top = insets.systemWindowInsetTop / resources.displayMetrics.density
+                if (top != statusBar) {
+                    statusBar = top
+                    webView.evaluateJavascript("document.documentElement.style.setProperty('--status-bar','${top}px')", null)
+                }
                 insets
             }
         }
@@ -223,12 +230,13 @@ class MainActivity : Activity() {
 
     private fun wasUpdated() = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
 
-    private fun showTheme(light: Boolean) {
+    /** [clock] is false once the page is up: from then on the page says what colour the clock is, since it may sit on the sky. */
+    private fun showTheme(light: Boolean, clock: Boolean = true) {
         val color = if (light) LIGHT else DARK
         window.setBackgroundDrawable(ColorDrawable(color))
         frame.setBackgroundColor(color)
         webView.setBackgroundColor(color)
-        val icons = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val icons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR or (if (clock) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
             window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
@@ -244,7 +252,19 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setTheme(light: Boolean) = runOnUiThread {
             getPreferences(MODE_PRIVATE).edit().putBoolean("light", light).apply()
-            showTheme(light)
+            showTheme(light, clock = false)
+        }
+
+        /** Height of the status bar in page pixels. */
+        @JavascriptInterface
+        fun statusBar(): Float = statusBar
+
+        /** White clock and icons over the sky, dark ones over a light page. */
+        @JavascriptInterface
+        fun setStatusIcons(dark: Boolean) = runOnUiThread {
+            val flag = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility.let { if (dark) it or flag else it and flag.inv() }
         }
 
         @JavascriptInterface
@@ -283,8 +303,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val DARK = 0xFF22262E.toInt()
-        private const val LIGHT = 0xFFE3E7EE.toInt()
+        private const val DARK = 0xFF10141C.toInt()
+        private const val LIGHT = 0xFFFAFBFC.toInt()
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711

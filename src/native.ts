@@ -9,6 +9,7 @@
 
 interface AndroidBridgeShape {
   saveFile(name: string, mimeType: string, base64: string): string;
+  setStatusIcons?(dark: boolean): void;
 }
 
 declare global {
@@ -20,6 +21,9 @@ declare global {
 export function isNativeApp(): boolean {
   return typeof window !== 'undefined' && !!window.AndroidBridge;
 }
+
+/** Dark status-bar icons over a light page, white ones over the sky. */
+export const setStatusIcons = (dark: boolean) => window.AndroidBridge?.setStatusIcons?.(dark);
 
 /** Strips the `data:<mime>;base64,` prefix. */
 function payloadOf(dataUrl: string): string {

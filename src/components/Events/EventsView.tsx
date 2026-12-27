@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { CalendarEvent, Settings } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
@@ -6,6 +6,8 @@ import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { hijriOf, monthAround, panchangOf, parseISODateString, spanTitle, toISODateString, type MonthSpan } from '../../utils/monthView';
 import { convertNumber, numeralsOf } from '../../utils/numberSystems';
 import { CALENDAR_LABEL } from '../../utils/labels';
+import { getMoonPhase } from '../../utils/moonPhase';
+import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
 import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
@@ -88,7 +90,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
             <strong>{next.event?.emoji} {next.name}</strong>
             <span>{next.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           </span>
-          <b>{away(next.date)}</b>
+          <span className="next-moon"><Night date={next.date} settings={settings} size={60} /><b>{away(next.date)}</b></span>
         </button>
       )}
 
@@ -105,6 +107,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
                   return (
                     <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${dayNumber(o.date) < dayNumber(today) ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
                       <span className="date-block">{block(o.date)}</span>
+                      <Night date={o.date} settings={settings} size={26} />
                       <span className="min-w-0 flex-1"><span>{o.event?.emoji} {o.name}</span>{detail && <small>{detail}</small>}</span>
                       <small className="away">{away(o.date)}</small>
                     </button>
@@ -113,12 +116,21 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
               </div>
             )}
             {regular.length > 0 && (
-              <div className="regulars">
-                {regular.map((o) => (
-                  <button key={`${toISODateString(o.date)}${o.event?.id ?? o.name}`} type="button" onClick={() => onDay(o.date)}>
-                    <i style={{ background: colorOf(o) }} /><b>{o.date.toLocaleDateString('en-US', { day: 'numeric', month: main === 'gregorian' ? undefined : 'short' })}</b> {o.name}
-                  </button>
-                ))}
+              <div className="lesser-days">
+                {big.length > 0 && <h4>Also this month</h4>}
+                <ul>
+                  {regular.map((o) => {
+                    const n = dayNumber(o.date) - dayNumber(today);
+                    return (
+                      <li key={`${toISODateString(o.date)}${o.event?.id ?? o.name}`}>
+                        <button type="button" className={n < 0 ? 'past' : ''} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
+                          <b>{o.date.toLocaleDateString('en-US', { day: 'numeric', month: main === 'gregorian' ? undefined : 'short' })}</b>
+                          <span>{o.name.replace('–', '\u2060–\u2060')}{n === 0 && <em>Today</em>}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
           </section>
@@ -149,6 +161,12 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
     </div>
   );
 }
+
+/** The moon on the evening of a date. */
+const Night = memo(function Night({ date, settings, size }: { date: Date; settings: Settings; size: number }) {
+  const moon = getMoonPhase(date, settings.userLocation);
+  return <span title={`${moon.name}, ${moon.illumination}% lit`}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={size} south={settings.userLocation.latitude < 0} /></span>;
+});
 
 function MonthTitle({ span, settings }: { span: MonthSpan; settings: Settings }) {
   const main = settings.primaryCalendar, { language } = settings[`${main}Settings`], title = spanTitle(span, main, language, 'full', settings);

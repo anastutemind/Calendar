@@ -249,7 +249,7 @@ export function nextElongation(ms: number, target: number): number {
   return refinePhase(ms + (gap / 360) * SYNODIC * DAY, target);
 }
 
-const moonAltitude = (ms: number, place: UserLocation) => seenFrom(moonEq(ms), ms, place).alt;
+export const moonAltitude = (ms: number, place: UserLocation) => seenFrom(moonEq(ms), ms, place).alt;
 
 /** Moonrise and moonset inside one window; either can be missing on a given day. */
 export function moonRiseSet(from: number, place: UserLocation, hours = 24): { rise: number | null; set: number | null } {

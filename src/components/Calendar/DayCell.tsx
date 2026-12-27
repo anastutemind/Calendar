@@ -35,11 +35,13 @@ interface DayCellProps {
   isSelected: boolean;
   /** First cell of the grid: spells out the month even when none begins here. */
   first: boolean;
+  /** Edges and shade of the other calendars' months. */
+  land: string;
   tabIndex: number;
   onSelect: (day: DayData) => void;
 }
 
-export const DayCell = memo(function DayCell({ day, settings, isSelected, first, tabIndex, onSelect }: DayCellProps) {
+export const DayCell = memo(function DayCell({ day, settings, isSelected, first, land, tabIndex, onSelect }: DayCellProps) {
   const { primaryCalendar: main, userLocation: place } = settings;
   const shown = settings.enabledCalendars;
   const mainSettings = settings[`${main}Settings`];
@@ -59,7 +61,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
       aria-label={[label, ...day.events.filter((e) => e.holiday).map((e) => e.title), ...notes.map((n) => n.name)].join(', ')}
       aria-current={day.isToday ? 'date' : undefined}
       aria-pressed={isSelected}
-      className={`day-cell ${day.isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${day.isCurrentMonth ? '' : 'other-month'}`}
+      className={`day-cell ${day.isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${day.isCurrentMonth ? '' : 'other-month'} ${land}`}
       style={tint && settings.weekdayColorMode === 'grid' ? { background: `color-mix(in srgb, ${tint} 16%, var(--bg-surface))` } : undefined}
     >
       <span className="day-top">
@@ -81,7 +83,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
           <span className={`sighting ${crescent.band}`} title={CRESCENT_TEXT[crescent.band].long}>{CRESCENT_TEXT[crescent.band].short}</span>
         )}
         {day.events.slice(0, 2).map((e) => (
-          <span key={e.id} className={`event-badge ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
+          <span key={e.id} className={`event-badge ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>
             {e.emoji && <span>{e.emoji}</span>}
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-3 h-3 rounded-full object-cover" />}
             <span className="truncate">{e.title}</span>

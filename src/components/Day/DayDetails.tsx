@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useMemo, type ReactNode } from 'react';
 import type { CalendarEvent } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
@@ -66,7 +67,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
           <button onClick={onAddEvent} className="add-event">+ Add</button>
         </div>
         {day.events.length === 0 ? <p className="quiet">Nothing planned</p> : day.events.map((e) => (
-          <button key={e.id} onClick={() => onEditEvent(e)} className={`event-row ${e.holiday ? 'holiday' : ''}`} style={{ borderLeftColor: e.color || 'var(--gold-primary)' }}>
+          <button key={e.id} onClick={() => onEditEvent(e)} className={`event-row ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>
             {e.emoji && <span className="text-lg">{e.emoji}</span>}
             {e.imageUrl && <img src={e.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />}
             <span className="min-w-0 flex-1">

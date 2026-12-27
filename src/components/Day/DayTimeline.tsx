@@ -85,7 +85,7 @@ export function DayTimeline({ day, settings, basis, calendars }: { day: DayData;
                 <p>
                   <b>{CALENDAR_LABEL[row.calendar]}</b> <span className={language}>{monthNameOf(day, row.calendar, language)}{row.calendar === 'panchang' && ` ${pakshaName(day.panchang.tithi.paksha, language)}`}</span>
                 </p>
-                <p className="turn-when"><span className={language}>{row.was}</span>{row.will && <> → <span className={language}>{row.will}</span></>} at {clock(row.next, place)}, {dated(row.next)}</p>
+                <p className="turn-when"><span className={language}>{row.was}</span>{row.will &&  <> to <span className={language}>{row.will}</span></>} at {clock(row.next, place)}, {dated(row.next)}</p>
                 {row.turns[1] !== undefined && <p className="turn-when">and again at {clock(row.turns[1], place)}, {dated(row.turns[1])}</p>}
                 <small>{WHY[row.calendar]}</small>
               </li>

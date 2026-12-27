@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react';
 import type { DayData } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { addDays, dayNumber } from '../../utils/hijriCalendar';
-import { toISODateString } from '../../utils/monthView';
+import { landsOf, toISODateString } from '../../utils/monthView';
 import { MonthHeader } from './MonthHeader';
 import { WeekdayHeader } from './WeekdayHeader';
 import { DayCell } from './DayCell';
@@ -53,6 +53,9 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
   const chosen = selectedDate ? dayNumber(selectedDate) : null;
   const inMonth = days.filter((d) => d.isCurrentMonth);
   const stop = (inMonth.find((d) => dayNumber(d.date) === chosen) ?? inMonth.find((d) => d.isToday) ?? inMonth[0]).date;
+  const others = settings.enabledCalendars.filter((c) => c !== settings.primaryCalendar), lands = landsOf(days, others, basis);
+  // Turned on its side, a day's left neighbour is above it and the other way round.
+  const land = (day: DayData) => { const l = lands[days.indexOf(day)]; return vertical ? l.replace(/\b([lt])-/g, (_, e) => (e === 'l' ? 't-' : 'l-')) : l; };
   const cells = vertical ? Array.from({ length: days.length }, (_, i) => days[(i % weeks) * 7 + Math.floor(i / weeks)]) : days;
 
   return (
@@ -64,7 +67,7 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
         <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>
           {cells.map((day) => (
-            <DayCell key={toISODateString(day.date)} day={day} settings={settings} first={day === days[0]}
+            <DayCell key={toISODateString(day.date)} day={day} settings={settings} first={day === days[0]} land={land(day)}
               isSelected={dayNumber(day.date) === chosen} tabIndex={day.date === stop ? 0 : -1} onSelect={select} />
           ))}
         </div>
