@@ -410,7 +410,7 @@
   .filters { display: flex; gap: 8px; margin: 0 -14px; padding: 2px 14px 12px; overflow-x: auto; scrollbar-width: none; }
   .filters::-webkit-scrollbar { display: none; }
   .filters button { display: flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 38px; padding: 0 14px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 999px; cursor: pointer; }
-  .filters i, .regulars i { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
+  .filters i { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
   .filters [aria-checked='true'] { color: var(--gold-primary); background: var(--accent-soft); border-color: var(--gold-primary); }
   .side-panel .filters { flex-wrap: wrap; margin: 0; padding: 2px 0 12px; }
   .next-up { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px; text-align: left; color: var(--text-secondary); font-size: 0.875rem; background: var(--hero); border: 1px solid color-mix(in srgb, var(--own) 34%, transparent); border-radius: 24px; box-shadow: var(--shadow-card); cursor: pointer; }
@@ -421,9 +421,15 @@
   .settings-list > .occasion { min-height: 64px; font-weight: 600; }
   .occasion small { font-weight: 400; line-height: 1.4; }
   .occasion .away { flex-shrink: 0; font-weight: 500; }
-  .regulars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .regulars button { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; font-size: 0.8125rem; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-radius: 999px; cursor: pointer; }
-  .regulars b { font-weight: 700; color: var(--text-primary); }
+  /* The lesser days read like the foot of a printed calendar page: dates in line, names beside them. */
+  .lesser-days { margin-top: 18px; }
+  .lesser-days h4 { margin-bottom: 4px; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); }
+  .lesser-days ul { columns: 2 150px; column-gap: 22px; }
+  .lesser-days li { break-inside: avoid; }
+  .lesser-days button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 0; text-align: left; font-size: 0.9375rem; line-height: 1.35; color: var(--text-primary); border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+  .lesser-days b { flex-shrink: 0; min-width: 1.5em; font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--own); }
+  .lesser-days em { margin-left: 6px; font-style: normal; font-size: 0.8125rem; font-weight: 600; color: var(--gold-primary); }
+  .lesser-days .past { opacity: 0.62; }
   .mark { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
   .settings-card { margin-bottom: 12px; padding: 18px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 20px; box-shadow: var(--shadow-card); }
   .form-row { margin-top: 20px; }
@@ -812,7 +818,6 @@
   .filters { gap: 12px; padding-block: 8px 18px; }
   .filters button { border: 0; background: var(--face); box-shadow: var(--raise-sm); }
   .filters [aria-checked='true'] { background: var(--bg-surface); box-shadow: var(--press-sm); }
-  .regulars button { background: none; box-shadow: var(--press-sm); }
   .event-row, .glance-event { background: var(--bg-elevated); }
 
   .month-picker, .sheet { border: 0; background: var(--bg-surface); }
@@ -984,7 +989,6 @@
   .settings h3 { margin-inline: 2px; }
   .next-up { padding: 16px; background: var(--well); border-radius: 12px; }
   .next-up > b { border-radius: 8px; }
-  .filters button, .regulars button { background: var(--well); border-radius: 8px; }
   .filters [aria-checked='true'] { color: var(--on-accent); background: var(--accent-fill); }
   .filters [aria-checked='true'] i { background: currentColor !important; }
   .date-block { border-radius: 8px; }
@@ -1088,3 +1092,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* Which events to show: words in a row, the chosen one underlined. */
+.filters { gap: 20px !important; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0 !important; margin-bottom: 16px !important; }
+.filters button, .filters button[aria-checked='true'] { min-height: 46px; padding: 0 0 1px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: var(--text-secondary); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; }
+.filters button[aria-checked='true'] { color: var(--text-primary); font-weight: 700; border-bottom-color: var(--accent-fill, var(--gold-primary)); }
+.filters button[aria-checked='true'] i { background: var(--gold-primary); }

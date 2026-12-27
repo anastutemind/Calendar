@@ -116,12 +116,21 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays }: EventsProps) {
               </div>
             )}
             {regular.length > 0 && (
-              <div className="regulars">
-                {regular.map((o) => (
-                  <button key={`${toISODateString(o.date)}${o.event?.id ?? o.name}`} type="button" onClick={() => onDay(o.date)}>
-                    <i style={{ background: colorOf(o) }} /><b>{o.date.toLocaleDateString('en-US', { day: 'numeric', month: main === 'gregorian' ? undefined : 'short' })}</b> {o.name}
-                  </button>
-                ))}
+              <div className="lesser-days">
+                {big.length > 0 && <h4>Also this month</h4>}
+                <ul>
+                  {regular.map((o) => {
+                    const n = dayNumber(o.date) - dayNumber(today);
+                    return (
+                      <li key={`${toISODateString(o.date)}${o.event?.id ?? o.name}`}>
+                        <button type="button" className={n < 0 ? 'past' : ''} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
+                          <b>{o.date.toLocaleDateString('en-US', { day: 'numeric', month: main === 'gregorian' ? undefined : 'short' })}</b>
+                          <span>{o.name.replace('–', '\u2060–\u2060')}{n === 0 && <em>Today</em>}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
           </section>
