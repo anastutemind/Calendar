@@ -1,0 +1,84 @@
+package com.anaskhan.celestialcalendar
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.widget.RemoteViews
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.concurrent.Executors
+
+/** Keeps what the page worked out for the coming days, and redraws every widget from it. */
+object Widgets {
+    const val TURN = "com.anaskhan.celestialcalendar.TURN"
+    private val worker = Executors.newSingleThreadExecutor()
+    private val kinds = listOf(SkyWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, MoonWidget::class.java)
+    private fun file(c: Context) = File(c.filesDir, "widgets.json")
+    private fun ids(c: Context, m: AppWidgetManager, k: Class<out PictureWidget>) = m.getAppWidgetIds(ComponentName(c, k))
+
+    fun later(done: () -> Unit = {}, work: () -> Unit) = worker.execute { try { runCatching(work) } finally { done() } }
+
+    fun keep(c: Context, json: String) = later {
+        // Written beside and moved over, so a widget never reads half a table.
+        val next = File(c.filesDir, "widgets.new"); next.writeText(json); next.renameTo(file(c)); drawAll(c)
+    }
+
+    fun table(c: Context): WidgetTable? = runCatching { WidgetTable(file(c).readText()) }.getOrNull()
+
+    fun drawAll(c: Context) {
+        val m = AppWidgetManager.getInstance(c) ?: return
+        val shown = kinds.map { it to ids(c, m, it) }.filter { it.second.isNotEmpty() }
+        if (shown.isEmpty()) return
+        val t = table(c)
+        for ((kind, all) in shown) kind.getDeclaredConstructor().newInstance().show(c, m, all, t)
+        turnLater(c, t)
+    }
+
+    /** Redraws just after the next moment a date turns or the sun or moon crosses the horizon. */
+    private fun turnLater(c: Context, t: WidgetTable?) {
+        val now = LocalDateTime.now(); val minute = now.hour * 60 + now.minute; val d = t?.at(now.toLocalDate())?.let { t.days[it] }
+        val next = (listOf(1440) + (d?.let { listOf(it.sunrise, it.sunset, it.moonrise, it.moonset) + it.reads.flatMap { r -> r.at.map { a -> a.from } } + it.events.map { e -> e.at + 1 } } ?: emptyList())).filter { it > minute }.min()
+        val at = LocalDate.now().atStartOfDay().plusMinutes(next.toLong()).plusSeconds(5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val pi = PendingIntent.getBroadcast(c, 7, Intent(c, SkyWidget::class.java).setAction(TURN), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        // Not worth waking the phone for: it is done when the screen is next on.
+        c.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, at, pi)
+    }
+}
+
+abstract class PictureWidget : AppWidgetProvider() {
+    /** Null when the table does not reach today any more. */
+    protected abstract fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int): Bitmap
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Widgets.TURN) wait { Widgets.drawAll(context.applicationContext) } else super.onReceive(context, intent)
+    }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = wait { Widgets.drawAll(context.applicationContext) }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        wait { show(context.applicationContext, manager, intArrayOf(id), Widgets.table(context)) }
+
+    private fun wait(work: () -> Unit) { val p = goAsync(); Widgets.later({ p?.finish() }, work) }
+
+    fun show(c: Context, m: AppWidgetManager, ids: IntArray, t: WidgetTable?) {
+        val at = LocalDateTime.now(); val today = t?.at(at.toLocalDate())
+        for (id in ids) runCatching {
+            val o = m.getAppWidgetOptions(id); val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 320; val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
+            val v = if (t == null || today == null) RemoteViews(c.packageName, R.layout.widget_empty)
+            else RemoteViews(c.packageName, R.layout.widget).apply { setImageViewBitmap(R.id.widget_art, picture(c, t, w, h, at, today)); setContentDescription(R.id.widget_art, WidgetArt(c, t).words(at, today)) }
+            v.setOnClickPendingIntent(R.id.widget_art, PendingIntent.getActivity(c, 8, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            m.updateAppWidget(id, v)
+        }
+    }
+}
+
+class SkyWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).sky(w, h, at, t.days[today], t.days.getOrNull(today + 1)) }
+class MonthWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).month(w, h, today) }
+class ComingWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).coming(w, h, at, today) }
+class MoonWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).moon(w, h, at, t.days[today]) }

@@ -314,6 +314,9 @@ class MainActivity : Activity() {
         fun setAlerts(json: String) = Alerts.replace(applicationContext, json)
 
         @JavascriptInterface
+        fun setWidgets(json: String) = Widgets.keep(applicationContext, json)
+
+        @JavascriptInterface
         fun alertStatus(): String = org.json.JSONObject()
             .put("notify", Alerts.allowed(this@MainActivity)).put("exact", Alerts.exact(this@MainActivity)).put("full", Alerts.canFill(this@MainActivity)).toString()
 

@@ -48,6 +48,54 @@
             android:turnScreenOn="true" />
 
         <receiver
+            android:name=".SkyWidget"
+            android:exported="false"
+            android:label="Today and the sky">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sky_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".MonthWidget"
+            android:exported="false"
+            android:label="This month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/month_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ComingWidget"
+            android:exported="false"
+            android:label="Coming up">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/coming_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".MoonWidget"
+            android:exported="false"
+            android:label="Tonight's moon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/moon_widget" />
+        </receiver>
+
+        <receiver
             android:name=".AlertReceiver"
             android:exported="false">
             <intent-filter>

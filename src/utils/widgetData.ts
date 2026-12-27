@@ -1,0 +1,65 @@
+/** Everything the phone's home-screen widgets show, worked out ahead, so they agree with the app and need nothing but this. */
+import type { CalendarEvent, CalendarType, LanguageOption, Settings } from '../types';
+import { moonAltitude, moonRiseSet, sunAltitude, sunDay } from './astro';
+import { addDays } from './hijriCalendar';
+import { getMoonPhase } from './moonPhase';
+import { dayNumberOf, describeDay, keyDays, LUNAR_DAYS, monthAround, monthNameOf, pakshaName, spanTitle, startsMonth, toISODateString } from './monthView';
+import { convertNumber, numeralsOf } from './numberSystems';
+import { tithisBetween } from './panchangCalculator';
+import { skyAround } from './skyColor';
+import { softColor } from './softColor';
+import { weekdayColor } from './weekdays';
+
+/** "rgb(1,2,3)" as "#010203", which Android reads too. */
+const hex = (rgb: string) => `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+const HOUR = 3_600_000, DAY = 24 * HOUR;
+/** How far ahead the widgets can go before the app has to be opened again. */
+export const WIDGET_DAYS = 200;
+
+export interface Reading { from: number; number: string; month: string }
+export interface WidgetDay {
+  date: string; weekday: number;
+  /** What each calendar reads, and from which minute of the day. The main calendar comes first. */
+  reads: { calendar: CalendarType; language: LanguageOption; at: Reading[] }[];
+  /** Starts a month of the main calendar. */ first: boolean; title: string; year: string;
+  /** Minutes of the day; -1 when it does not happen. */ sunrise: number; sunset: number; moonrise: number; moonset: number;
+  /** Heights of sun and moon in degrees, every hour from midnight to midnight. */ sun: number[]; moon: number[]; angle: number;
+  color: string; events: { title: string; at: number; color: string; holiday: boolean; mine: boolean; icon: string }[];
+}
+export interface WidgetData { light: boolean; south: boolean; place: string; week: number; sky: [string, string][]; days: WidgetDay[] }
+
+export function widgetData(from: Date, events: CalendarEvent[], s: Settings, length = WIDGET_DAYS): WidgetData {
+  const main = s.primaryCalendar, place = s.userLocation, order = [main, ...s.enabledCalendars.filter((c) => c !== main)];
+  const first = addDays(monthAround(from, main, s).first, -6), light = s.theme === 'light';
+  const about = Array.from({ length: length + 8 }, (_, i) => describeDay(addDays(first, i), events, s));
+  let title = { months: '', year: '' };
+  const days = about.slice(0, -1).map((d, i): WidgetDay => {
+    const next = about[i + 1], sun = sunDay(d.date, place), moon = moonRiseSet(sun.start, place), minute = (t: number | null | undefined) => (t == null ? -1 : Math.round((t - sun.start) / 60_000));
+    const starts = startsMonth(d, main, s);
+    if (starts || !i) title = spanTitle(monthAround(d.date, main, s), main, s[`${main}Settings`].language, 'full', s);
+    const reads = order.map((calendar) => {
+      const { language } = s[`${calendar}Settings`], plain = (x: typeof d, at: number): Reading => ({ from: at, number: dayNumberOf(x, calendar, language), month: monthNameOf(x, calendar, language) });
+      if (calendar === 'hijri') return { calendar, language, at: [plain(d, 0), plain(next, sun.sunset === null ? 1440 : minute(sun.sunset))] };
+      if (calendar === 'panchang' && s.panchangAdjustment === 0) {
+        return { calendar, language, at: tithisBetween(sun.start, sun.start + DAY).map((t) => {
+          const day = t.name === next.panchang.tithi.name && t.paksha === next.panchang.tithi.paksha ? next : d;
+          return { from: Math.max(0, minute(t.from)), number: convertNumber(t.number, numeralsOf(language)), month: `${pakshaName(t.paksha, language)} ${monthNameOf(day, calendar, language)}` };
+        }) };
+      }
+      return { calendar, language, at: [plain(d, 0)] };
+    });
+    const mine = d.events.map((e) => ({ title: e.title, at: e.time ? Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) : -1, color: e.color ? softColor(e.color, s.theme) : '', holiday: !!e.holiday, mine: true, icon: e.emoji ?? '' }));
+    const known = keyDays(d, order, s).filter((k) => !LUNAR_DAYS.has(k.name)).map((k) => ({ title: k.name, at: -1, color: '', holiday: false, mine: false, icon: '' }));
+    const tint = s.weekdayColorMode === 'text' ? softColor(weekdayColor(d.dayOfWeek, s.weekdayColors), s.theme) : '';
+    const hourly = (height: (t: number) => number) => Array.from({ length: 25 }, (_, h) => Math.round(height(sun.start + h * HOUR) * 10) / 10);
+    return {
+      date: toISODateString(d.date), weekday: d.dayOfWeek, reads, first: starts, title: title.months, year: title.year,
+      sunrise: minute(sun.sunrise), sunset: minute(sun.sunset), moonrise: minute(moon.rise), moonset: minute(moon.set),
+      sun: hourly((t) => sunAltitude(t, place)), moon: hourly((t) => moonAltitude(t, place)), angle: Math.round(getMoonPhase(d.date, place).angle),
+      color: tint ?? '', events: [...mine, ...known],
+    };
+  });
+  // The colours of the sky by the height of the sun, from -20 to 70 in steps of two degrees.
+  const sky = Array.from({ length: 46 }, (_, i) => skyAround(-20 + i * 2).map(hex) as [string, string]);
+  return { light, south: place.latitude < 0, place: place.name, week: s.firstDayOfWeek, sky, days };
+}

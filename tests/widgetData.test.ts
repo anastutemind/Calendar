@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { defaultSettings } from '../src/utils/settings';
+import { widgetData } from '../src/utils/widgetData';
+import type { CalendarEvent } from '../src/types';
+
+const today = new Date(2026, 11, 27);
+const event = (o: Partial<CalendarEvent>): CalendarEvent => ({ id: String(o.title), title: '', date: '2026-12-27', calendarType: 'gregorian', recurrence: 'none', color: '#17589a', ...o } as CalendarEvent);
+const events = [event({ title: 'Dentist', date: '2026-12-27', time: '18:30' }), event({ title: "Sara's birthday", date: '2027-01-14', emoji: '🎂', color: '#b0418a' }), event({ title: 'Goa holiday', date: '2026-12-30', holiday: true })];
+const settings = { ...defaultSettings, enabledCalendars: ['gregorian', 'hijri', 'panchang'] } as typeof defaultSettings;
+
+test('the widgets are given every day from before the month to half a year ahead', () => {
+  const t0 = performance.now(), data = widgetData(today, events, settings), took = performance.now() - t0;
+  assert.ok(data.days[0].date < '2026-12-01' && data.days.at(-1)!.date > '2027-05-01');
+  data.days.forEach((d, i) => { if (i) assert.equal(new Date(d.date).getTime() - new Date(data.days[i - 1].date).getTime(), 86_400_000); });
+  assert.ok(took < 5000, `${took} ms`);
+  assert.equal(data.sky.length, 46);
+  assert.ok(data.sky.flat().every((c) => /^#[0-9a-f]{6}$/.test(c)));
+});
+
+test('each date turns when its calendar turns', () => {
+  for (const d of widgetData(today, events, settings, 60).days) {
+    assert.equal(d.reads.length, 3);
+    const [g, h, p] = d.reads;
+    assert.equal(g.at.length, 1);
+    assert.deepEqual(h.at.map((r) => r.from), [0, d.sunset]);
+    assert.notEqual(h.at[0].number, h.at[1].number);
+    assert.equal(p.at[0].from, 0);
+    p.at.forEach((r, i) => assert.ok(!i || (r.from > p.at[i - 1].from && r.from <= 1440)));
+    assert.ok(d.sunrise > 240 && d.sunrise < 500 && d.sunset > 960 && d.sunset < 1200, `${d.date} ${d.sunrise} ${d.sunset}`);
+    assert.equal(d.sun.length, 25);
+    assert.ok(d.sun[12] > 20 && d.sun[0] < -30);
+  }
+});
+
+test('events and holidays reach the widgets', () => {
+  const at = (date: string) => widgetData(today, events, settings, 60).days.find((d) => d.date === date)!;
+  assert.deepEqual(at('2026-12-27').events.filter((e) => e.mine).map((e) => [e.title, e.at]), [['Dentist', 1110]]);
+  assert.ok(at('2026-12-30').events.some((e) => e.title === 'Goa holiday' && e.holiday));
+  assert.equal(at('2027-01-14').events[0].icon, '🎂');
+  // What the drawing test on Android reads.
+  if (process.env.WIDGET_TABLES) {
+    mkdirSync(process.env.WIDGET_TABLES, { recursive: true });
+    for (const theme of ['light', 'dark'] as const) writeFileSync(`${process.env.WIDGET_TABLES}/${theme}.json`, JSON.stringify(widgetData(today, events, { ...settings, theme })));
+    writeFileSync(`${process.env.WIDGET_TABLES}/hijri.json`, JSON.stringify(widgetData(today, events, { ...settings, primaryCalendar: 'hijri', theme: 'light' })));
+  }
+});
