@@ -1,0 +1,126 @@
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import type { CalendarType, Settings } from '../types';
+import { addDays, dayNumber } from '../utils/hijriCalendar';
+import { clock, moonAltitude, moonRiseSet, sunAltitude, sunDay } from '../utils/astro';
+import { phaseAt } from '../utils/moonPhase';
+import { dayNumberOf, describeDay, monthNameOf, pakshaName } from '../utils/monthView';
+import { convertNumber, numeralsOf } from '../utils/numberSystems';
+import { tithisBetween } from '../utils/panchangCalculator';
+import { CALENDAR_LABEL } from '../utils/labels';
+import { skyAround, stageAt, STAGES } from '../utils/skyColor';
+import { MoonIcon } from './Calendar/MoonIcon';
+
+const HOUR = 3_600_000, DAY = 24 * HOUR;
+const lift = (altitude: number) => Math.sin((altitude * Math.PI) / 180);
+
+/** Fixed places for the stars, scattered but the same every time. */
+const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8 + 7) % 100, y: ((i * 37.7 + 11) % 83), r: i % 7 === 0 ? 2 : i % 3 === 0 ? 1.5 : 1 }));
+
+/** Hours into the day that are being looked at. The same hour is kept from one day to the next. */
+const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+
+/**
+ * The sky over the chosen place, for one moment of the chosen day. Sliding a finger across it moves
+ * the sun and moon along their real paths, and each calendar's date turns when its own day ends.
+ */
+export function Sky({ date, settings, short = false, children }: { date: Date; settings: Settings; short?: boolean; children?: ReactNode }) {
+  const reach = short ? 60 : 108;
+  const place = settings.userLocation, main = settings.primaryCalendar;
+  const [hour, setHour] = useState<number | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  const { sun, moonUp, sunPath, moonPath, top } = useMemo(() => {
+    const sun = sunDay(date, place);
+    const times = Array.from({ length: 97 }, (_, i) => sun.start + (i * DAY) / 96);
+    const s = times.map((t) => lift(sunAltitude(t, place))), m = times.map((t) => lift(moonAltitude(t, place)));
+    const top = Math.max(0.2, ...s, ...m);
+    const path = (h: number[]) => h.map((v, i) => `${i ? 'L' : 'M'}${((i / 96) * 100).toFixed(2)} ${((1 - v / top) * reach).toFixed(1)}`).join('');
+    return { sun, moonUp: moonRiseSet(sun.start, place), sunPath: path(s), moonPath: path(m), top };
+  }, [date, place, reach]);
+
+  const today = describeDay(date, [], settings), next = useMemo(() => describeDay(addDays(date, 1), [], settings), [date, settings]);
+  const tithis = useMemo(() => tithisBetween(sun.start, sun.start + DAY), [sun]);
+  const dusk = sun.sunset ?? sun.start + DAY;
+
+  const h = hour ?? hourNow(), at = sun.start + h * HOUR, x = (h / 24) * 100;
+  const sunHigh = sunAltitude(at, place), moonHigh = moonAltitude(at, place);
+  const y = (altitude: number) => (1 - lift(altitude) / top) * reach;
+  const [high, low] = skyAround(sunHigh), dark = Math.min(1, Math.max(0, (-sunHigh - 3) / 11)), moon = phaseAt(at);
+
+  /** What a calendar reads at this very moment. */
+  const reads = (c: CalendarType): { number: string; month: string } => {
+    const { language } = settings[`${c}Settings`];
+    if (c === 'panchang' && settings.panchangAdjustment === 0) {
+      const t = tithis.find((t) => at >= t.from && at < t.to) ?? tithis[0], day = t.name === next.panchang.tithi.name && t.paksha === next.panchang.tithi.paksha ? next : today;
+      return { number: convertNumber(t.number, numeralsOf(language)), month: `${pakshaName(t.paksha, language)} ${monthNameOf(day, c, language)}` };
+    }
+    const day = c === 'hijri' && at >= dusk ? next : today;
+    return { number: dayNumberOf(day, c, language), month: `${c === 'panchang' ? `${pakshaName(day.panchang.tithi.paksha, language)} ` : ''}${monthNameOf(day, c, language)}` };
+  };
+  const order = [main, ...settings.enabledCalendars.filter((c) => c !== main)], own = settings[`${main}Settings`].language;
+
+  // Along the horizon: sunrise, sunset, and every moment a date turns.
+  const marks: { ms: number; calendar?: CalendarType; text?: string; language?: string }[] = [
+    ...(sun.sunrise ? [{ ms: sun.sunrise }] : []),
+    ...(sun.sunset ? [settings.enabledCalendars.includes('hijri')
+      ? { ms: sun.sunset, calendar: 'hijri' as const, text: `${dayNumberOf(next, 'hijri', settings.hijriSettings.language)} ${monthNameOf(next, 'hijri', settings.hijriSettings.language)}`, language: settings.hijriSettings.language }
+      : { ms: sun.sunset }] : []),
+    ...(settings.enabledCalendars.includes('panchang') && settings.panchangAdjustment === 0 ? tithis.slice(1).filter((t) => t.from < sun.start + DAY).map((t) => ({
+      ms: t.from, calendar: 'panchang' as const, language: settings.panchangSettings.language,
+      text: `${pakshaName(t.paksha, settings.panchangSettings.language)} ${convertNumber(t.number, numeralsOf(settings.panchangSettings.language))}`,
+    })) : []),
+  ].sort((a, b) => a.ms - b.ms);
+  const GAP = 21, spots = marks.map((m) => Math.min(89, Math.max(11, ((m.ms - sun.start) / DAY) * 100)));
+  for (let i = 1; i < spots.length; i++) spots[i] = Math.max(spots[i], spots[i - 1] + GAP);
+  for (let i = spots.length - 1; i >= 0; i--) spots[i] = Math.min(spots[i], 89 - GAP * (spots.length - 1 - i));
+
+  const slide = (e: PointerEvent) => {
+    const box = stage.current!.getBoundingClientRect();
+    setHour(Math.min(23.98, Math.max(0, ((e.clientX - box.left) / box.width) * 24)));
+  };
+  const keys = (e: KeyboardEvent) => {
+    const by = { ArrowLeft: -0.25, ArrowRight: 0.25, PageDown: -1, PageUp: 1 }[e.key];
+    if (by) { e.preventDefault(); setHour(Math.min(23.98, Math.max(0, h + by))); }
+  };
+  const isToday = dayNumber(date) === dayNumber(new Date());
+
+  return (
+    <div className="sky">
+      <div className="sky-air" style={{ '--high': high, '--low': low } as CSSProperties}>
+        <div className="sky-stars" aria-hidden style={{ opacity: dark }}>{STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r }} />)}</div>
+        {children}
+        <div className="sky-date" aria-live="polite">
+          <span className={`sky-day ${own}`}>{reads(main).number}</span>
+          <div className="sky-reads">
+            <strong>{date.toLocaleDateString('en-US', { weekday: 'long' })}</strong>
+            {order.map((c, i) => {
+              const r = reads(c), { language } = settings[`${c}Settings`];
+              return <span key={c} className={language}>{i > 0 && `${r.number} `}{r.month}{i === 0 && ` ${c === 'gregorian' ? date.getFullYear() : ''}`}</span>;
+            })}
+          </div>
+        </div>
+        <div ref={stage} className="sky-arc" style={{ height: reach }} role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(h * 4) / 4}
+          aria-valuetext={`${clock(at, place)}, ${STAGES[stageAt(sunHigh)].name}. ${order.map((c) => `${CALENDAR_LABEL[c]} ${reads(c).number} ${reads(c).month}`).join(', ')}`}
+          onKeyDown={keys} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); slide(e); }} onPointerMove={(e) => e.buttons > 0 && slide(e)}>
+          <svg viewBox={`0 0 100 ${reach}`} preserveAspectRatio="none" aria-hidden>
+            <path d={moonPath} className="moon-path" /><path d={sunPath} />
+          </svg>
+          <i className="sky-now" style={{ left: `${x}%` }} />
+          <span className="sky-moon" style={{ left: `${x}%`, top: y(moonHigh), opacity: 0.55 + dark * 0.45 }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={40} south={place.latitude < 0} /></span>
+          <span className="sky-sun" style={{ left: `${x}%`, top: y(sunHigh), background: sunHigh < 7 ? '#ffd08a' : '#fff6da' }} />
+          <b className="sky-time" style={{ left: `${Math.min(88, Math.max(12, x))}%` }}>{hour === null && isToday ? 'Now ' : ''}{clock(at, place)}</b>
+        </div>
+      </div>
+      <div className="sky-marks">
+        {marks.map((m, i) => (
+          <span key={m.ms} className={m.calendar} style={{ left: `${spots[i]}%` }}>
+            <i className={m.ms === sun.sunrise ? 'up' : m.ms === sun.sunset ? 'down' : 'turn'} />{clock(m.ms, place)}
+            {m.text && <b className={m.language}>{m.text}</b>}
+          </span>
+        ))}
+      </div>
+      <p className="sr-only">Moonrise {clock(moonUp.rise, place)}, moonset {clock(moonUp.set, place)}.</p>
+    </div>
+  );
+}

@@ -24,3 +24,16 @@ export const STAGES: Record<StageName, { name: string; looks: string; scene: [st
 
 export const stageAt = (altitude: number): StageName =>
   altitude >= 6 ? 'day' : altitude >= -0.833 ? 'golden' : altitude >= -6 ? 'civil' : altitude >= -12 ? 'nautical' : altitude >= -18 ? 'astronomical' : 'night';
+
+/** Overhead and at the horizon, by the height of the sun. Overhead stays deep enough for white text. */
+const AROUND: [altitude: number, high: number[], low: number[]][] = [
+  [-18, [6, 11, 25], [17, 27, 54]], [-12, [11, 20, 46], [38, 52, 98]], [-6, [27, 42, 88], [142, 96, 124]], [-1, [44, 70, 124], [226, 140, 92]],
+  [4, [48, 90, 148], [243, 190, 128]], [12, [38, 98, 164], [176, 208, 228]], [40, [26, 92, 164], [132, 182, 222]],
+];
+
+export function skyAround(altitude: number): [string, string] {
+  const last = AROUND[AROUND.length - 1], a = Math.min(last[0], Math.max(AROUND[0][0], altitude));
+  const i = Math.max(1, AROUND.findIndex((s) => s[0] >= a)), p = AROUND[i - 1], q = AROUND[i], k = (a - p[0]) / (q[0] - p[0]);
+  const mix = (u: number[], v: number[]) => `rgb(${u.map((n, j) => Math.round(n + (v[j] - n) * k)).join(',')})`;
+  return [mix(p[1], q[1]), mix(p[2], q[2])];
+}
