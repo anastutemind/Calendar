@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { toInk } from '../src/print/ink';
 import { CmykJpeg } from '../src/print/jpeg';
+import { printMonth, settingsFor } from '../src/print/pages';
+import { defaultSettings } from '../src/utils/settings';
 import { shuffled } from '../src/print/designs';
 import { placeAt, searchLocations } from '../src/utils/locations';
 import { monthName } from '../src/utils/numberSystems';
@@ -74,4 +76,17 @@ test('shuffling gives each of twelve months its own style, the same every time',
 
 test('the places of pilgrimage and large cities abroad are found by either name', () => {
   for (const [typed, zone] of [['makkah', 'Asia/Riyadh'], ['madinah', 'Asia/Riyadh'], ['lahore', 'Asia/Karachi'], ['doha', 'Asia/Qatar']]) assert.equal(searchLocations(typed)[0]?.timezone, zone, typed);
+});
+
+test('a page carries exactly what was chosen for it', () => {
+  const none = { main: 'gregorian', beside: [], events: false, holidays: false, festivals: [], icons: false, starts: false, spans: false, colors: 'none', english: false, moon: false, sunTimes: false, moonTimes: false } as const;
+  const events = [{ id: '1', title: 'Dinner', date: '2027-01-26', recurring: 'none', calendarType: 'gregorian' }, { id: '2', title: 'Office closed', date: '2027-01-27', holiday: true, recurring: 'none', calendarType: 'gregorian' }] as never;
+  const page = (more: object) => printMonth(new Date(2027, 0, 1), 0, defaultSettings, events, { ...none, ...more } as never), said = (m: ReturnType<typeof page>) => m.days.filter((d) => d.inside).flatMap((d) => d.marks.map((x) => x.name));
+  const bare = page({});
+  assert.ok(bare.days.every((d) => !d.others.length && !d.marks.length && !d.sun && !d.lunar && !d.tint)); assert.equal(bare.spans.length, 0);
+  assert.deepEqual(said(page({ events: true })), ['Dinner']); assert.deepEqual(said(page({ holidays: true })), ['Office closed']);
+  assert.ok(said(page({ festivals: ['gregorian'] })).includes('Republic Day')); assert.ok(!said(page({ festivals: ['hijri'] })).includes('Republic Day'));
+  const both = page({ beside: ['panchang', 'hijri'], starts: true, spans: true });
+  assert.ok(both.days.every((d) => d.others.length === 2)); assert.equal(both.spans.length, 2); assert.ok(both.days.some((d) => d.others.some((o) => o.starts)));
+  assert.equal(settingsFor(defaultSettings, { main: 'hijri', beside: ['hijri'], english: true }).enabledCalendars.length, 1);
 });

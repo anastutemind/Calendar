@@ -1,19 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Finger } from 'react';
 import { useEvents } from '../../context/EventsContext';
 import { useSettings } from '../../context/SettingsContext';
-import { DESIGNS, perMonth, shuffled, TONES } from '../../print/designs';
+import { DESIGNS, perMonth, PLAIN, shuffled, TONES } from '../../print/designs';
 import { face, type Page } from '../../print/draw';
 import { showAsPrinted } from '../../print/ink';
 import { pageHeight, paint, PAPERS, savePdf, savePictures, Stopped } from '../../print/output';
-import { monthsOfYear, printMonth, yearToPrint, type Shown } from '../../print/pages';
+import { monthsOfYear, printMonth, settingsFor, yearToPrint, type Shown } from '../../print/pages';
 import { dropPhoto, keepPhoto, keptPhotos, openPhoto, readyLogo, readyPhoto, seasonal, type Kept, type Open } from '../../print/photos';
+import type { CalendarType } from '../../types';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { monthName } from '../../utils/numberSystems';
 import moonPhoto from '../../assets/moon-large.webp';
 import { ButtonGroup, FormRow, Icon, Toggle } from '../ui';
 
-interface Plan extends Shown { paper: string; /** The same design on every page, or one drawn by lot for each. */ style: 'same' | 'each'; design: string; seed: number; /** Designs picked by hand for single months. */ picks: Record<number, string>; tone: number; bleed: boolean; name: string; phone: string; address: string; web: string }
-const PLAN: Plan = { paper: 'wall', style: 'each', design: 'mist', seed: 1, picks: {}, tone: 0, bleed: false, mine: true, known: true, others: true, moon: false, sunTimes: false, moonTimes: false, name: '', phone: '', address: '', web: '' };
+interface Plan extends Shown { paper: string; /** The same design on every page, or one drawn by lot for each. */ style: 'same' | 'each'; design: string; seed: number; /** Designs picked by hand for single months. */ picks: Record<number, string>; tone: number; /** The photograph; without it the dates have the page. */ photo: boolean; bleed: boolean; name: string; phone: string; address: string; web: string }
+const PLAN: Plan = { paper: 'wall', style: 'each', design: 'mist', seed: 1, picks: {}, tone: 0, photo: true, bleed: false, main: 'gregorian', beside: [], festivals: [], events: true, holidays: true, icons: true, starts: true, spans: true, colors: 'app', english: false, moon: false, sunTimes: false, moonTimes: false, name: '', phone: '', address: '', web: '' };
+
+const CALENDARS: CalendarType[] = ['gregorian', 'hijri', 'panchang'], NAMES: Record<CalendarType, string> = { gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' };
+type Saved = Partial<Plan> & { mine?: boolean; known?: boolean; others?: boolean };
+/** What was chosen before, over what the app itself shows. */
+function planFrom(saved: Saved, app: { primaryCalendar: CalendarType; enabledCalendars: CalendarType[] }): Plan {
+  const { mine = true, known = true, others = true, ...rest } = saved, main = rest.main ?? app.primaryCalendar, shown = CALENDARS.filter((c) => c === app.primaryCalendar || app.enabledCalendars.includes(c));
+  return {
+    ...PLAN, events: mine, holidays: mine, festivals: known ? shown : [], beside: others ? shown.filter((c) => c !== main) : [],
+    ...(rest.design && rest.design !== 'mixed' && !rest.style ? { style: 'same' as const } : null), ...rest, main,
+  };
+}
 
 /** Where a logo is kept, beside the pictures of the months. */
 const LOGO = 100;
@@ -25,8 +37,9 @@ const fonts = () => Promise.all([
 ]);
 
 export function PrintPage() {
-  const { settings } = useSettings(), { events } = useEvents();
-  const [saved, setPlan] = useLocalStorage<Plan>('calendar-print-v2', PLAN), plan = useMemo<Plan>(() => ({ ...PLAN, ...(saved.design && saved.design !== 'mixed' && !saved.style ? { style: 'same' as const } : null), ...saved }), [saved]);
+  const { settings: app } = useSettings(), { events } = useEvents();
+  const [saved, setPlan] = useLocalStorage<Saved>('calendar-print-v2', {}), plan = useMemo(() => planFrom(saved, app), [saved, app]);
+  const { main, beside, english } = plan, settings = useMemo(() => settingsFor(app, { main, beside, english }), [app, main, beside, english]);
   const [all, setAll] = useState<'one' | 'all'>('all');
   const [year, setYear] = useState(() => yearToPrint(settings, new Date()));
   const [at, setAt] = useState(0);
@@ -36,14 +49,15 @@ export function PrintPage() {
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
   const stop = useRef(false), sheet = useRef<HTMLCanvasElement>(null), badge = useRef<HTMLInputElement>(null), chosen = useRef<HTMLInputElement>(null), drag = useRef<{ x: number; y: number; from: Kept } | null>(null);
   const change = (part: Partial<Plan>) => { setSaid(null); setPlan({ ...plan, ...part }); };
+  const toggled = (list: CalendarType[], c: CalendarType, on: boolean) => CALENDARS.filter((x) => (x === c ? on : list.includes(x)));
 
   const paper = PAPERS.find((p) => p.id === plan.paper) ?? PAPERS[1], tone = TONES[plan.tone] ?? TONES[0];
-  const { mine, known, others, moon, sunTimes, moonTimes, name, phone, address, web } = plan;
+  const { moon, name, phone, address, web } = plan;
   const months = useMemo(() => monthsOfYear(settings, year), [settings, year]), index = Math.min(at, months.length - 1);
-  const month = useMemo(() => printMonth(months[index], index, settings, events, { mine, known, others, moon, sunTimes, moonTimes }), [months, index, settings, events, mine, known, others, moon, sunTimes, moonTimes]);
+  const month = useMemo(() => printMonth(months[index], index, app, events, plan), [months, index, app, events, plan]);
   const { style, picks, seed } = plan, one = DESIGNS.some((d) => d.id === plan.design) ? plan.design : 'mist';
   const ids = useMemo(() => (style === 'same' ? [one] : shuffled(seed).concat(shuffled(seed)[0]).map((id, i) => picks[i] ?? id)), [style, one, seed, picks]);
-  const design = useMemo(() => perMonth(ids), [ids]), now = ids[index % ids.length];
+  const design = useMemo(() => (plan.photo ? perMonth(ids) : PLAIN), [ids, plan.photo]), now = ids[index % ids.length];
 
   useEffect(() => {
     let on = true;
@@ -117,7 +131,7 @@ export function PrintPage() {
     try {
       const where = await (kind === 'pdf' ? savePdf : savePictures)({
         name: file, title: `Calendar ${label}`, paper, bleed: plan.bleed, design, tone, step: setProgress, stopped: () => stop.current,
-        pages: list.map((i) => () => pageOf(printMonth(months[i], i, settings, events, { mine, known, others, moon, sunTimes, moonTimes }))),
+        pages: list.map((i) => () => pageOf(printMonth(months[i], i, app, events, plan))),
       });
       setSaid({ ok: true, text: kind === 'pdf' ? `${file} saved to ${where}` : `${list.length === 1 ? 'The picture was' : `${list.length} pictures were`} saved to ${where}` });
     } catch (error) {
@@ -126,11 +140,17 @@ export function PrintPage() {
     setProgress(null);
   };
 
-  const main = settings.primaryCalendar, { language } = settings[`${main}Settings`], busy = progress !== null;
+  const { language } = settings[`${main}Settings`], busy = progress !== null;
   return (
     <div className="settings-card print-page">
+      <FormRow label="Calendar"><ButtonGroup label="Calendar the pages follow" options={CALENDARS} value={main} labels={NAMES} onChange={(c) => { change({ main: c, beside: CALENDARS.filter((x) => x !== c && (x === main ? beside.length > 0 : beside.includes(x))) }); setYear(yearToPrint({ ...settings, primaryCalendar: c }, new Date())); setAt(0); }} /></FormRow>
+      <FormRow label="Dates beside it">
+        <div className="pick-row">{CALENDARS.filter((c) => c !== main).map((c) => <button key={c} type="button" aria-pressed={beside.includes(c)} onClick={() => change({ beside: toggled(beside, c, !beside.includes(c)) })}><Tick />{NAMES[c]}</button>)}</div>
+        <p className="form-hint">{beside.length ? `Printed small under every ${NAMES[main]} date.` : `Only ${NAMES[main]} dates are printed.`}</p>
+      </FormRow>
       <FormRow label="Paper"><ButtonGroup options={PAPERS.map((p) => p.id)} value={paper.id} onChange={(id) => change({ paper: id })} labels={Object.fromEntries(PAPERS.map((p) => [p.id, `${p.name}, ${p.note}`]))} /></FormRow>
-      <FormRow label="Style">
+      <Toggle label="Picture" description="Without it, the dates fill the whole page" checked={plan.photo} onChange={(v) => change({ photo: v })} />
+      {plan.photo && <><FormRow label="Style">
         <ButtonGroup options={['same', 'each'] as const} value={style} onChange={(v) => change({ style: v, design: v === 'same' ? now : plan.design })} labels={{ same: 'Same every month', each: 'Random each month' }} />
       </FormRow>
       {style === 'each' && <div className="photo-tools"><button type="button" className="soft-button" disabled={busy} onClick={() => change({ seed: Math.floor(Math.random() * 9999) + 1, picks: {} })}>Shuffle styles</button><p className="form-hint">Tap a style to use it for {month.title} only.</p></div>}
@@ -141,7 +161,7 @@ export function PrintPage() {
             <span>{d.name}</span>
           </button>
         ))}
-      </div>
+      </div></>}
       <div className="tone-row" role="radiogroup" aria-label="Paper colour">
         {TONES.map((t, i) => <button key={t.name} type="button" role="radio" aria-checked={t === tone} onClick={() => change({ tone: i })}><i style={{ background: t.paper }} />{t.name}</button>)}
       </div>
@@ -171,12 +191,20 @@ export function PrintPage() {
       <FormRow label="Year">
         <div className="stepped"><button type="button" aria-label="Year before" onClick={() => setYear(year - 1)}>−</button><output>{year}</output><button type="button" aria-label="Next year" onClick={() => setYear(year + 1)}>+</button></div>
       </FormRow>
-      <Toggle label="My events and holidays" checked={mine} onChange={(v) => change({ mine: v })} />
-      <Toggle label="Festivals and public days" checked={known} onChange={(v) => change({ known: v })} />
-      <Toggle label="Dates of my other calendars" checked={others} onChange={(v) => change({ others: v })} />
+      <h3 className="print-head">On every page</h3>
+      <Toggle label="My events" checked={plan.events} onChange={(v) => change({ events: v })} />
+      <Toggle label="My holidays" description="Their dates are printed in red" checked={plan.holidays} onChange={(v) => change({ holidays: v })} />
+      <FormRow label="Festivals and public days">
+        <div className="pick-row">{CALENDARS.map((c) => <button key={c} type="button" aria-pressed={plan.festivals.includes(c)} onClick={() => change({ festivals: toggled(plan.festivals, c, !plan.festivals.includes(c)) })}><Tick />{NAMES[c]}</button>)}</div>
+      </FormRow>
+      <Toggle label="Small pictures beside dates" checked={plan.icons} onChange={(v) => change({ icons: v })} />
+      {beside.length > 0 && <Toggle label="Mark where other months begin" checked={plan.starts} onChange={(v) => change({ starts: v })} />}
+      {beside.length > 0 && <Toggle label="Names of the other months" description="Under the title" checked={plan.spans} onChange={(v) => change({ spans: v })} />}
       <Toggle label="Moon on every date" checked={moon} onChange={(v) => change({ moon: v })} />
-      <Toggle label="Sunrise and sunset" description={`Small, under every date, for ${settings.userLocation.name}`} checked={sunTimes} onChange={(v) => change({ sunTimes: v })} />
-      <Toggle label="Moonrise and moonset" checked={moonTimes} onChange={(v) => change({ moonTimes: v })} />
+      <Toggle label="Sunrise and sunset" description={`Small, under every date, for ${settings.userLocation.name}`} checked={plan.sunTimes} onChange={(v) => change({ sunTimes: v })} />
+      <Toggle label="Moonrise and moonset" checked={plan.moonTimes} onChange={(v) => change({ moonTimes: v })} />
+      <FormRow label="Colour of the days"><ButtonGroup options={['app', 'sunday', 'none'] as const} value={plan.colors} onChange={(v) => change({ colors: v })} labels={{ app: 'As in the app', sunday: 'Sunday red', none: 'None' }} /></FormRow>
+      {[main, ...beside].some((c) => app[`${c}Settings`].language !== 'english') && <Toggle label="Everything in English" description="Names and numbers, on paper only" checked={english} onChange={(v) => change({ english: v })} />}
       <Toggle label="3 mm extra edge for the print shop" description="They trim it off, so colour reaches the edge" checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
 
       <details className="owner" open={signed}>
@@ -206,6 +234,8 @@ export function PrintPage() {
     </div>
   );
 }
+
+const Tick = () => <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" strokeWidth="1.4" /><path d="M4.4 8.3l2.5 2.5 4.7-5.3" /></svg>;
 
 /** A design at thumbnail size, with this very month in it. */
 function Small({ design, tone, make, month }: { design: string; tone: number; make(m: ReturnType<typeof printMonth>): Promise<Page>; month: ReturnType<typeof printMonth> }) {

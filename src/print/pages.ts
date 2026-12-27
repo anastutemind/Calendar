@@ -7,7 +7,11 @@ import { dayNumberOf, describeDay, findMonth, keyDays, LUNAR_DAYS, monthGrid, mo
 import { weekdayNames } from '../utils/numberSystems';
 
 /** What a printed month may carry besides its dates. */
-export interface Shown { mine: boolean; known: boolean; others: boolean; moon: boolean; /** Rising and setting times. */ sunTimes: boolean; moonTimes: boolean }
+export interface Shown {
+  /** The calendar the pages follow, and those written small beside it. */ main: CalendarType; beside: CalendarType[];
+  events: boolean; holidays: boolean; /** Whose festivals and public days are named. */ festivals: CalendarType[]; /** Small pictures beside the dates. */ icons: boolean;
+  /** A label where another calendar's month begins. */ starts: boolean; /** The other calendars' months under the title. */ spans: boolean;
+  colors: 'app' | 'sunday' | 'none'; /** English names and digits, whatever the app uses. */ english: boolean; moon: boolean; /** Rising and setting times. */ sunTimes: boolean; moonTimes: boolean }
 
 export interface Mark { name: string; icon?: string; image?: string; kind: 'holiday' | 'event' | 'known'; color?: string }
 export interface PrintDay {
@@ -22,6 +26,13 @@ export interface PrintMonth {
   weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; south: boolean; key: string;
 }
 
+/** The app's settings, as this print wants them. */
+export function settingsFor(settings: Settings, p: Pick<Shown, 'main' | 'beside' | 'english'>): Settings {
+  const out: Settings = { ...settings, primaryCalendar: p.main, enabledCalendars: [p.main, ...p.beside.filter((c) => c !== p.main)] };
+  if (p.english) { out.gregorianSettings = { ...out.gregorianSettings, language: 'english' }; out.hijriSettings = { ...out.hijriSettings, language: 'english' }; out.panchangSettings = { ...out.panchangSettings, language: 'english' }; }
+  return out;
+}
+
 /** A small picture for the days most people know. The first that fits is used. */
 const PICTURES: [RegExp, string][] = [
   [/new year/i, '🎉'], [/republic|independence|liberation|statehood/i, '🇮🇳'], [/diwali|deepavali|dhanteras/i, '🪔'], [/holi\b|holika/i, '🎨'], [/raksha/i, '🎀'],
@@ -33,37 +44,40 @@ const PICTURES: [RegExp, string][] = [
 export const pictureFor = (name: string) => PICTURES.find(([r]) => r.test(name))?.[1];
 
 /** One month, with everything on it already put into words. */
-export function printMonth(anchor: Date, index: number, settings: Settings, events: CalendarEvent[], shown: Shown): PrintMonth {
-  const main = settings.primaryCalendar, own = settings[`${main}Settings`], basis: Basis = settings;
-  const others = shown.others ? settings.enabledCalendars.filter((c) => c !== main) : [];
-  const { first, last, days } = monthGrid(anchor, main, settings.firstDayOfWeek, shown.mine ? events : [], basis);
+export function printMonth(anchor: Date, index: number, app: Settings, events: CalendarEvent[], shown: Shown): PrintMonth {
+  const settings = settingsFor(app, shown), main = shown.main, own = settings[`${main}Settings`], basis: Basis = settings;
+  const others = settings.enabledCalendars.filter((c) => c !== main), tint = (day: number) => (shown.colors === 'app' ? weekdayColor(day, settings.weekdayColors) : '');
+  const { first, last, days } = monthGrid(anchor, main, settings.firstDayOfWeek, events.filter((e) => (e.holiday ? shown.holidays : shown.events)), basis);
   const title = spanTitle({ first, last }, main, own.language, 'full', basis);
   return {
     title: title.months, year: title.year, language: own.language, index,
-    spans: others.map((calendar) => {
+    spans: (shown.spans ? others : []).map((calendar) => {
       const { language } = settings[`${calendar}Settings`], t = spanTitle({ first, last }, calendar, language, 'full', basis);
       return { text: `${t.months} ${t.year}`, calendar, language };
     }),
-    weekdays: days.slice(0, 7).map((d) => ({ name: weekdayNames.english.short[d.dayOfWeek], day: d.dayOfWeek, tint: weekdayColor(d.dayOfWeek, settings.weekdayColors) })),
-    tinted: [0, 1, 5, 6].some((n) => weekdayColor(n, settings.weekdayColors)),
-    days: days.map((d) => printDay(d, settings, others, shown)),
+    weekdays: days.slice(0, 7).map((d) => ({ name: weekdayNames.english.short[d.dayOfWeek], day: d.dayOfWeek, tint: tint(d.dayOfWeek) })),
+    // With no colours at all every day is plain ink; otherwise Sunday is red unless the app says more.
+    tinted: shown.colors === 'none' || [0, 1, 5, 6].some((n) => tint(n)),
+    days: days.map((d) => printDay(d, settings, others, shown, tint(d.dayOfWeek))),
     rows: days.length / 7, south: settings.userLocation.latitude < 0,
     key: `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`,
   };
 }
 
-function printDay(d: DayData, settings: Settings, others: CalendarType[], shown: Shown): PrintDay {
+function printDay(d: DayData, settings: Settings, others: CalendarType[], shown: Shown, tint: string): PrintDay {
   const main = settings.primaryCalendar, { language } = settings[`${main}Settings`];
   const mine: Mark[] = d.events.map((e) => ({ name: e.title, icon: e.emoji ?? (e.imageUrl ? undefined : pictureFor(e.title)), image: e.imageUrl, kind: e.holiday ? 'holiday' : 'event', color: e.color }));
-  const said = new Set(mine.map((m) => m.name.toLowerCase()));
+  // "New Year" and "New Year's Day" are one day, named once.
+  const plain = (name: string) => name.toLowerCase().replace(/[’']s\b| day$/g, '').trim(), said = new Set(mine.map((m) => plain(m.name)));
   // The lunar days of every month would crowd out the festivals.
-  const known: Mark[] = shown.known ? keyDays(d, [main, ...settings.enabledCalendars.filter((c) => c !== main)], settings)
-    .filter((k) => !LUNAR_DAYS.has(k.name) && !said.has(k.name.toLowerCase())).map((k) => ({ name: k.name.replace(/ \(.*\)$/, ''), icon: pictureFor(k.name), kind: 'known' })) : [];
+  const known: Mark[] = shown.festivals.length ? keyDays(d, shown.festivals, settings)
+    .filter((k) => !LUNAR_DAYS.has(k.name) && !said.has(plain(k.name))).map((k) => ({ name: k.name.replace(/ \(.*\)$/, ''), icon: pictureFor(k.name), kind: 'known' })) : [];
+  if (!shown.icons) for (const m of [...mine, ...known]) m.icon = m.image = undefined;
   known.sort((a, b) => Number(!a.icon) - Number(!b.icon));
   return {
     inside: d.isCurrentMonth, weekday: d.dayOfWeek, number: dayNumberOf(d, main, language), language,
-    others: others.map((calendar) => { const s = settings[`${calendar}Settings`]; return { text: dayNumberOf(d, calendar, s.language), calendar, language: s.language, starts: startsMonth(d, calendar, settings) ? monthNameOf(d, calendar, s.language) : undefined, ends: startsMonth(describeDay(addDays(d.date, 1), [], settings), calendar, settings) }; }),
-    tint: weekdayColor(d.dayOfWeek, settings.weekdayColors), ...times(d, settings, shown),
+    others: others.map((calendar) => { const s = settings[`${calendar}Settings`]; return { text: dayNumberOf(d, calendar, s.language), calendar, language: s.language, starts: shown.starts && startsMonth(d, calendar, settings) ? monthNameOf(d, calendar, s.language) : undefined, ends: startsMonth(describeDay(addDays(d.date, 1), [], settings), calendar, settings) }; }),
+    tint, ...times(d, settings, shown),
     marks: [...mine.sort((a, b) => Number(a.kind === 'event') - Number(b.kind === 'event')), ...known],
     holiday: mine.some((m) => m.kind === 'holiday'), angle: getMoonPhase(d.date, settings.userLocation).angle,
   };

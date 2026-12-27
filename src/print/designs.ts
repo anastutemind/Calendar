@@ -258,6 +258,18 @@ const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
 
 export const DESIGNS: Design[] = JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }));
 
+/** Dates alone, with no photograph: the grid has the whole page. */
+export const PLAIN: Design = { id: 'plain', name: 'No picture', photo: false, draw(ctx, page, t) {
+  ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
+  const ink = inks(t), hue = accent(page, t), foot = signature(ctx, page, t, hue), wide = write(ctx, page.month.year, WIDE - 56, 122, { size: 84, color: ink.quiet, language: page.month.language, weight: 500, align: 'right', max: 320 });
+  write(ctx, named(page), 56, 122, { size: 136, color: hue, language: page.month.language, weight: 700, align: 'left', max: WIDE - 170 - wide });
+  if (page.month.spans.length) spans(ctx, page.month, 56, 232, ink, 30, 'left');
+  const top = page.month.spans.length ? 284 : 226, b = { x: 48, y: top, w: WIDE - 96, h: page.height - top - 34 - foot }, row = (b.h - 54) / page.month.rows;
+  page.dates = top;
+  ctx.fillStyle = clear(ink.quiet, 0.3); for (let i = 0; i < page.month.rows; i++) ctx.fillRect(b.x, b.y + 50 + i * row, b.w, 1.4);
+  grid(ctx, page, b, ink);
+} };
+
 /** One design for each of twelve months, in an order that `seed` decides and every page agrees on. */
 export function shuffled(seed: number): string[] {
   const out = JOINS.map((j) => j.id);

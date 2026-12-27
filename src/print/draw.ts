@@ -102,7 +102,7 @@ function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan 
   const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = inside.some((d) => d.marks.length);
   const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
   const big = Math.min(most, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
-  const other = Math.min(27, big * 0.42), name = Math.min(19, Math.max(13.5, big * 0.29)), time = Math.min(17, Math.max(12, big * 0.25));
+  const other = Math.min(27, big * 0.42), tall = h > 200 ? 1.2 : 1, name = Math.min(19 * tall, Math.max(13.5, big * 0.29)), time = Math.min(17 * tall, Math.max(12, big * 0.25));
   ctx.font = face(days[0].language, big, 700);
   const half = Math.min(w * 0.36, Math.max(...inside.map((d) => ctx.measureText(d.number).width)) / 2);
   const free = Math.max(0, room - big * 0.8 - (others ? other * 1.24 : 0) - (names ? name * 1.15 : 0) - rows * time * 1.12), top = 4 + free * 0.16;
@@ -125,18 +125,18 @@ export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle): void {
 }
 
 function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle, p: Plan): void {
-  const mid = c.x + c.w / 2, y = c.y + p.number, icon = d.marks.find((m) => m.icon || m.image), side = c.w / 2 - p.half - 8;
+  const mid = c.x + c.w / 2, y = c.y + p.number, icon = d.marks.find((m) => m.icon || m.image), side = c.w / 2 - p.half - 15;
   write(ctx, d.number, mid, y, { size: p.big, color: d.holiday ? s.holiday : dayColor(page.month, d.tint, d.weekday, s), language: d.language, weight: 700 });
   // The picture stands to the right of the number and the moon to the left. The number itself never moves.
   if (icon) {
-    const size = Math.min(p.big * 0.52, side), x = mid + p.half + 6 + size / 2, up = y - p.big * 0.1, img = icon.image && page.pictures.get(icon.image);
+    const size = Math.min(p.big * 0.5, side), x = mid + p.half + 7 + size / 2, up = y - p.big * 0.1, img = icon.image && page.pictures.get(icon.image);
     if (img) { ctx.save(); ctx.clip(circle(x, up, size / 2)); ctx.drawImage(img, x - size / 2, up - size / 2, size, size); ctx.restore(); }
     else if (icon.icon) { ctx.font = `${size * 0.88}px 'Noto Color Emoji', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.direction = 'ltr'; ctx.fillText(icon.icon, x, up + size * 0.05); }
   }
-  if (page.showMoon) { const r = Math.min(p.big * 0.17, side / 2); moon(ctx, page, mid - p.half - 8 - r, y - p.big * 0.1, r, d.angle); }
+  if (page.showMoon) { const r = Math.min(p.big * 0.16, side / 2); moon(ctx, page, mid - p.half - 7 - r, y - p.big * 0.1, r, d.angle); }
   if (d.others.length) otherDates(ctx, d, mid, c.y + p.others, c.w - 8, s, p.other);
   const rows = [d.sun, d.lunar].filter(Boolean).length, most = Math.max(1, Math.floor((p.foot - p.names) / (p.name * 1.12)));
-  const names = d.marks.slice(0, Math.min(2, most)), each = names.length > 1 ? 1 : Math.min(most, 2);
+  const names = d.marks.slice(0, Math.min(c.h > 200 ? 4 : 2, most)), each = names.length > 1 ? (most >= names.length * 2 ? 2 : 1) : Math.min(most, 2);
   let down = c.y + p.names;
   for (const m of names) {
     ctx.font = face('english', p.name, 600);

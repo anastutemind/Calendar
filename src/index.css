@@ -1433,3 +1433,13 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* Nastaliq rises far above its line. The box is made tall enough to hold all of it, or phones cut the tops off. */
 .track-week > .opening.urdu { top: -16px !important; line-height: 34px; padding-inline: 4px; }
 .track-days:not(.week) .track-week { overflow: visible; }
+
+/* Any number of these may be on at once. */
+.pick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-row button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--border-accent); border-radius: 12px; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.pick-row button svg path { visibility: hidden; }
+.pick-row + .form-hint { margin-top: 8px; }
+.pick-row button[aria-pressed='true'] { border-color: var(--gold-primary); color: var(--text-primary); }
+.pick-row button[aria-pressed='true'] svg { color: var(--gold-primary); }
+.pick-row button[aria-pressed='true'] svg path { visibility: visible; color: var(--gold-primary); }
+.print-head { margin: 28px 0 4px; font-size: 1.0625rem; font-weight: 700; }
