@@ -20,8 +20,6 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
-    "html2canvas-pro": "^2.6.3",
-    "jspdf": "^4.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-easy-crop": "^5.5.6"

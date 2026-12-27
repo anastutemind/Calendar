@@ -58,7 +58,7 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
   const cells = vertical ? Array.from({ length: days.length }, (_, i) => days[(i % weeks) * 7 + Math.floor(i / weeks)]) : days;
 
   return (
-    <div className="calendar-container" data-export-name={exportName(first, last)}>
+    <div className="calendar-container">
       <PictureHeader pictureHeader={settings.pictureHeader} />
       <MonthHeader settings={settings} basis={basis} span={{ first, last }} hasToday={month.hasToday} onGo={go} onJump={jump} onToday={() => { const now = new Date(); onDaySelect(now); jump(now); }} onLead={month.lead} onCalendars={onCalendars} />
       <div className={`month-well ${vertical ? 'flex gap-1' : ''}`}>
@@ -80,8 +80,4 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
   );
 }
 
-function exportName(first: Date, last: Date): string {
-  const whole = first.getDate() === 1 && last.getMonth() === first.getMonth();
-  return whole ? toISODateString(first).slice(0, 7) : `${toISODateString(first)}-to-${toISODateString(last)}`;
-}
 

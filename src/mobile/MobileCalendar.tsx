@@ -187,8 +187,7 @@ export function MobileCalendar() {
             )}
           </header>
 
-          <main className="track" id="calendar-export-root" data-export-name={toISODateString(first).slice(0, 7)} style={{ '--fit': `${fit.week}px` } as CSSProperties} {...swipe(turn)}>
-            <h2 className={`export-title ${own.language}`}>{title.months} {title.year}</h2>
+          <main className="track" style={{ '--fit': `${fit.week}px` } as CSSProperties} {...swipe(turn)}>
             <div className="track-names">
               {weekOrder(settings.firstDayOfWeek).map((i) => <span key={i}>{weekdayNames.english.short[i]}</span>)}
             </div>
