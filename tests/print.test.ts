@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { toInk } from '../src/print/ink';
 import { CmykJpeg } from '../src/print/jpeg';
+import { shuffled } from '../src/print/designs';
+import { placeAt } from '../src/utils/locations';
+import { monthName } from '../src/utils/numberSystems';
 import { CmykPdf } from '../src/print/pdf';
 
 const ink = (...rgb: number[]) => [...toInk(Uint8ClampedArray.from([...rgb, 255]))], type = (v: number) => [...toInk(Uint8ClampedArray.from([v, v, v, 255]), 0)];
@@ -52,4 +55,19 @@ test('the PDF says its true size, its trim and where everything is', async () =>
   assert.equal(text.slice(start, start + 4), 'xref');
   text.slice(start).match(/\d{10} 00000 n/g)!.forEach((line, i) => assert.ok(text.slice(Number(line.slice(0, 10))).startsWith(`${i + 1} 0 obj`), `object ${i + 1}`));
   if (process.env.PRINT_OUT) { mkdirSync(process.env.PRINT_OUT, { recursive: true }); writeFileSync(`${process.env.PRINT_OUT}/tiny.pdf`, file); }
+});
+
+test('a phone in or near a town is named after it, and one far from any gets its coordinates', () => {
+  assert.equal(placeAt(23.2599, 77.4126, 'Asia/Kolkata', 5.5).name, 'Bhopal');
+  assert.match(placeAt(0, -140, 'Etc/GMT+9', -9).name, /^0° N, 140° W$/);
+  const p = placeAt(15.4912345, 73.8278, 'Asia/Kolkata', 5.5); assert.equal(p.latitude, 15.49);
+});
+
+test('Urdu names keep every letter when spaced out', () => {
+  assert.equal(monthName('hijri', 7, 'urdu').replace(/[\u2009\u200a]/g, ''), 'رجب'); assert.notEqual(monthName('hijri', 7, 'urdu'), 'رجب');
+});
+
+test('shuffling gives each of twelve months its own style, the same every time', () => {
+  for (const seed of [1, 7, 4821]) { assert.equal(new Set(shuffled(seed)).size, 12); assert.deepEqual(shuffled(seed), shuffled(seed)); }
+  assert.notDeepEqual(shuffled(1), shuffled(2));
 });

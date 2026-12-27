@@ -14,7 +14,7 @@ export interface Page { owner: Owner; month: PrintMonth; photo: Photo; /** The p
 export const WIDE = 1200;
 const SANS = "'Schibsted Grotesk', 'Noto Color Emoji', sans-serif", SERIF = "'Print Serif', Georgia, serif";
 export const face = (language: LanguageOption, size: number, weight = 600, serif = false) =>
-  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.86}px 'Noto Nastaliq Urdu', serif`
+  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.92}px 'Noto Nastaliq Urdu', 'Schibsted Grotesk', serif`
     : language === 'arabic' ? `${weight >= 600 ? 700 : 400} ${size}px 'Noto Sans Arabic', sans-serif`
       : language === 'hindi' ? `400 ${size}px 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif`
         : serif ? `400 ${size}px ${SERIF}` : `${weight} ${size}px ${SANS}`;
@@ -23,9 +23,9 @@ interface Written { size: number; color: string; language?: LanguageOption; weig
 
 /** Writes a line around its middle, smaller if it would not fit, and says how wide it came out. */
 export function write(ctx: Ctx, text: string, x: number, y: number, { size, color, language = 'english', weight = 600, serif = false, align = 'center', max = Infinity }: Written): number {
-  ctx.font = face(language, size, weight, serif);
+  ctx.font = face(language, size, weight, serif); ctx.wordSpacing = language === 'urdu' ? `${size * 0.16}px` : '0px';
   ctx.direction = language === 'urdu' || language === 'arabic' ? 'rtl' : 'ltr';
-  ctx.textAlign = align; ctx.fillStyle = color;
+  ctx.textAlign = align; ctx.fillStyle = color; 
   const wide = ctx.measureText(text).width, k = Math.min(1, max / wide);
   if (k < 1) ctx.font = face(language, size * k, weight, serif);
   ctx.textBaseline = 'alphabetic';
@@ -93,14 +93,14 @@ interface Plan { big: number; half: number; other: number; name: number; time: n
 
 function planOf(ctx: Ctx, page: Page, w: number, h: number): Plan {
   const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = inside.some((d) => d.marks.length);
-  const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 8;
+  const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
   const big = Math.min(70, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
   const other = Math.min(27, big * 0.42), name = Math.min(19, Math.max(13.5, big * 0.29)), time = Math.min(17, Math.max(12, big * 0.25));
   ctx.font = face(days[0].language, big, 700);
   const half = Math.min(w * 0.36, Math.max(...inside.map((d) => ctx.measureText(d.number).width)) / 2);
   const free = Math.max(0, room - big * 0.8 - (others ? other * 1.24 : 0) - (names ? name * 1.15 : 0) - rows * time * 1.12), top = 4 + free * 0.16;
   const number = top + big * 0.4, below = top + big * 0.8;
-  return { big, half, other, name, time, number, others: below + other * 0.66, names: below + (others ? other * 1.28 : 4), foot: h - 4 - rows * time * 1.12 };
+  return { big, half, other, name, time, number, others: below + other * 0.66, names: below + (others ? other * 1.28 : 4), foot: h - 12 - rows * time * 1.12 };
 }
 
 /** The dates, with whatever falls on them written under each. */

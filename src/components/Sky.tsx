@@ -1,3 +1,4 @@
+import { PlaceName } from './PlaceChooser';
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { tick } from '../native';
 import type { CalendarType, Settings } from '../types';
@@ -26,7 +27,7 @@ const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes
  * moving sideways moves the time, and with it the sun and moon along their real paths, and each
  * calendar's date turns when its own day ends.
  */
-export function Sky({ date, settings, short = false, arc, legend = true, corner }: { date: Date; settings: Settings; short?: boolean; /** The times of sun and moon below. Off where the page shows them larger. */ legend?: boolean; corner?: ReactNode; /** Height left for the path of the sun, on a page the whole month has to fit. */ arc?: number; }) {
+export function Sky({ date, settings, short = false, arc, legend = true, corner, onPlace }: { /** Shows the place, and opens it. */ onPlace?: () => void; date: Date; settings: Settings; short?: boolean; /** The times of sun and moon below. Off where the page shows them larger. */ legend?: boolean; corner?: ReactNode; /** Height left for the path of the sun, on a page the whole month has to fit. */ arc?: number; }) {
   const reach = arc ?? (short ? 60 : 108), body = reach < 70 ? 26 : 40;
   const place = settings.userLocation, main = settings.primaryCalendar;
   const [hour, setHour] = useState<number | null>(null);
@@ -124,6 +125,7 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner 
               const r = reads(c), { language } = settings[`${c}Settings`];
               return <span key={c} className={language}>{i > 0 && `${r.number} `}{r.month}{i === 0 && ` ${c === 'gregorian' ? date.getFullYear() : ''}`}</span>;
             })}
+            {onPlace && !legend && <PlaceName onOpen={onPlace} />}
           </div>
           <div className="sky-when">
             <b>{clock(at, place)}</b>
@@ -154,7 +156,7 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner 
             </button>
           ))}
         </div>
-        {turns.length > 0 && <p className="sky-turns">{turns.map((t) => <span key={t.ms} className={t.calendar}><b className={t.language}>{t.text}</b> from {clock(t.ms, place)}</span>)}</p>}
+        {(onPlace || turns.length > 0) && <p className="sky-turns">{onPlace && <PlaceName onOpen={onPlace} />}{turns.map((t) => <span key={t.ms} className={t.calendar}><b className={t.language}>{t.text}</b> from {clock(t.ms, place)}</span>)}</p>}
       </>) : <div className="sky-foot" />}
     </div>
   );

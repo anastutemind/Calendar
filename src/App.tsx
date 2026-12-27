@@ -7,6 +7,7 @@ import { DayDetails } from './components/Day/DayDetails';
 import { EventModal } from './components/Events/EventModal';
 import { EventsView } from './components/Events/EventsView';
 import { Sky } from './components/Sky';
+import { PlaceQuestion } from './components/PlaceChooser';
 import { SettingsView } from './components/Settings/SettingsView';
 import type { SettingsPage } from './components/Settings/pages';
 import { Icon } from './components/ui';
@@ -45,6 +46,7 @@ function CalendarApp() {
           <Icon name={settings.theme === 'dark' ? 'light' : 'dark'} size={20} />
         </button>
       </header>
+      <PlaceQuestion />
       <main className="flex flex-1 min-h-0">
         {panel && (
           <aside className="side-panel no-print" aria-label={PANELS[panel]}>
@@ -54,7 +56,7 @@ function CalendarApp() {
           </aside>
         )}
         <div className="flex-1 min-w-0 overflow-y-auto p-5">
-          <div className="max-w-6xl mx-auto no-print wide-sky"><Sky date={date} settings={settings} short legend={panel !== 'day'} /></div>
+          <div className="max-w-6xl mx-auto no-print wide-sky"><Sky date={date} settings={settings} onPlace={() => { setPanel('settings'); setPage('place'); }} short legend={panel !== 'day'} /></div>
           <div className="max-w-6xl mx-auto">
             <CalendarGrid onDaySelect={showDay} selectedDate={date} onCalendars={() => { setPanel('settings'); setPage(null); }} />
           </div>

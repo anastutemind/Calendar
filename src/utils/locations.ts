@@ -385,6 +385,19 @@ function places(): Found[] {
 }
 
 /** Cities by name, state or country. Names that start with what was typed come first, larger places before smaller. */
+/** The place a phone reports, named after the nearest town the app knows. Kept to about a kilometre: the sun asks for no more. */
+export function placeAt(latitude: number, longitude: number, timezone: string, timezoneOffset: number): UserLocation {
+  const lat = Math.round(latitude * 100) / 100, lon = Math.round(longitude * 100) / 100, east = Math.cos((lat * Math.PI) / 180);
+  let best: PresetLocation | undefined, near = Infinity;
+  for (const { place: l } of places()) {
+    let across = Math.abs(l.longitude - lon); if (across > 180) across = 360 - across;
+    const km = Math.hypot(l.latitude - lat, across * east) * 111.2;
+    if (km < near) { near = km; best = l; }
+  }
+  const name = best && near < 12 ? best.name : best && near < 80 ? `Near ${best.name}` : `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon)}° ${lon < 0 ? 'W' : 'E'}`;
+  return { name, latitude: lat, longitude: lon, timezone, timezoneOffset };
+}
+
 export function searchLocations(query: string, limit = 12): PresetLocation[] {
   const typed = plain(query);
   if (!typed) return [];

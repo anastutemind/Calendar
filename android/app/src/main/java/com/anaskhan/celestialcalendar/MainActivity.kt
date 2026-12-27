@@ -228,10 +228,38 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == ASK_PLACE) { if (mayLocate()) findPlace() else sayPlace("why:'refused'"); return }
         if (requestCode != ASK_NOTIFY) return
         // Refused for good: Android no longer asks, so only its settings can change it.
         if (Build.VERSION.SDK_INT >= 33 && !Alerts.allowed(this) && !askedBefore && !shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
         tellPage()
+    }
+
+    private fun mayLocate() = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    private fun sayPlace(detail: String) = webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-place',{detail:{$detail}}))", null)
+
+    /** One rough fix: a recent one if the phone has it, otherwise a new one within twenty seconds. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun findPlace() {
+        val manager = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
+        val sources = runCatching { manager.getProviders(true) }.getOrDefault(emptyList())
+        val last = sources.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+        var told = false
+        fun tell(l: android.location.Location?) {
+            if (told) return
+            told = true
+            sayPlace(if (l == null) "why:'none'" else "lat:${l.latitude},lon:${l.longitude}")
+        }
+        if (last != null && System.currentTimeMillis() - last.time < 30 * 60_000) return tell(last)
+        val listener = object : android.location.LocationListener {
+            override fun onLocationChanged(location: android.location.Location) { runCatching { manager.removeUpdates(this) }; tell(location) }
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) = Unit
+            @Deprecated("Called before Android 10") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+        }
+        val asked = sources.filter { it != android.location.LocationManager.PASSIVE_PROVIDER }.count { runCatching { manager.requestLocationUpdates(it, 0L, 0f, listener, mainLooper) }.isSuccess }
+        if (asked == 0) return tell(last)
+        webView.postDelayed({ runCatching { manager.removeUpdates(listener) }; tell(last) }, 20_000)
     }
 
     private var askedBefore = false
@@ -335,6 +363,10 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Where the phone roughly is. The answer comes back as an app-place event. */
+        @JavascriptInterface
+        fun locate() = runOnUiThread { if (mayLocate()) findPlace() else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), ASK_PLACE) }
+
         @JavascriptInterface
         fun tryAlert(json: String) = Alerts.later(applicationContext, org.json.JSONObject(json), 5_000)
 
@@ -425,6 +457,7 @@ class MainActivity : Activity() {
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711
         private const val ASK_NOTIFY = 4712
+        private const val ASK_PLACE = 4713
         private const val BACK_SCRIPT =
             "(function(){try{return !!(window.__closeTopLayer && window.__closeTopLayer())}catch(e){return false}})()"
     }

@@ -212,7 +212,7 @@
 
   /* Room for taller scripts. Urdu shapes some letters and digits its own way. */
   .urdu, .arabic, .hindi { letter-spacing: 0; }
-  .urdu { font-language-override: 'URD'; font-family: var(--font-urdu); line-height: 2.1; }
+  .urdu { font-language-override: 'URD'; font-family: var(--font-urdu); line-height: 2.1; word-spacing: 0.18em; }
   /* Nastaliq digits are drawn small in their line, so dates are set larger and closer. */
   .phone-main.urdu { font-size: clamp(1.25rem, 6.4vw, 1.625rem); line-height: 1.25; }
   .phone-other.urdu { font-size: 1.125rem; line-height: 21px; }
@@ -1379,7 +1379,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .day-page .sky-day { font-size: 4rem; }
 .day-page .sky-day:is(.urdu, .hindi, .arabic) { font-size: 3.5rem; }
 /* On a small phone the month comes first: the turns of the date stay on the Day page. */
-.month-page.tight .sky-turns { display: none; }
+.month-page.tight .sky-turns > span { display: none; }
 .month-page.tight .calendar-switch > div { height: 38px; }
 .month-page.tight .sky-times button { min-height: 30px; }
 /* Print page */
@@ -1409,3 +1409,25 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .owner summary::after { content: ''; width: 8px; height: 8px; margin-right: 6px; border: solid var(--text-muted); border-width: 0 2px 2px 0; rotate: 45deg; }
 .owner[open] summary::after { rotate: 225deg; }
 .owner .field { margin-bottom: 8px; }
+
+/* ---------- the place everything is worked out for ---------- */
+.sky-place { display: inline-flex; align-items: center; justify-self: start; gap: 4px; max-width: 100%; min-height: 26px; margin-left: -2px; font-size: 0.8125rem; font-weight: 600; color: inherit; cursor: pointer; }
+.sky-place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.sky-turns { align-items: center; }
+.sky-turns .sky-place { min-height: 22px; font-size: 0.75rem; color: var(--gold-primary); }
+.sky-place svg { flex: none; }
+.place-chooser { display: grid; gap: 12px; }
+.place-chooser .main-button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.place-chooser .settings-list { max-height: 34vh; overflow-y: auto; }
+.place-question { display: grid; gap: 14px; padding: 24px 20px calc(16px + env(safe-area-inset-bottom)); }
+.place-question h3 { font-size: 1.375rem; font-weight: 700; color: var(--text-primary); }
+.place-question > p { color: var(--text-secondary); }
+
+/* The moon sits clear above its date, and a month's name clear above its line. */
+.track-days.snug .phone-moon { height: 14px; margin-bottom: 1px; }
+.track-days.snug .phone-moon > * { transform: scale(0.56); }
+.track-days.snug .phone-moon.main > * { transform: scale(0.7); }
+.track-days.least .phone-moon { height: 11px; margin-bottom: 1px; }
+.track-days.least .phone-moon > * { transform: scale(0.46); }
+.track-days.least .phone-moon.main > * { transform: scale(0.56); }
+.track-week > .opening.urdu { top: -6px !important; }

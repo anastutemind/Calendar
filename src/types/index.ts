@@ -106,6 +106,8 @@ export interface Settings {
   panchangAdjustment: PanchangAdjustment;
   moonIconStyle: MoonIconStyle;
   userLocation: UserLocation;
+  /** Whether a place was ever chosen, or the question about it put aside. */
+  placeAsked: '' | 'chosen' | 'later';
 
   /** Every calendar in English words and 0-9, whatever language each one is set to. */
   englishOnly: boolean;

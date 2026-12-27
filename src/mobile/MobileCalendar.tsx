@@ -22,6 +22,7 @@ import { SettingsView } from '../components/Settings/SettingsView';
 import type { SettingsPage } from '../components/Settings/pages';
 import { Icon, ThemeButton } from '../components/ui';
 import { Sky } from '../components/Sky';
+import { PlaceQuestion } from '../components/PlaceChooser';
 import { nextEvent, clockText, inDays } from '../utils/alerts';
 import { useAskedDay } from '../components/useAlerts';
 import { useEvents } from '../context/EventsContext';
@@ -98,6 +99,7 @@ export function MobileCalendar() {
   }, [first, last, jump]);
   const openDay = (d: Date) => { show(d); setTab('day'); };
   useAskedDay(openDay);
+  const openPlace = () => { setPage('place'); setTab('settings'); };
   const goToday = () => { show(new Date()); setSkyKey((k) => k + 1); };
   const turn = (by: 1 | -1) => (week ? show(addDays(focus.date, 7 * by)) : go(by));
   // Tall days open at once, as their details are not on this page. Square ones are chosen first; a second tap opens them.
@@ -166,7 +168,7 @@ export function MobileCalendar() {
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div ref={sheet} className={`month-page ${roomy ? 'roomy' : ''} ${tight && !week ? 'tight' : ''}`} inert={tab !== 'month'}>
           <header>
-            <Sky key={skyKey} date={focus.date} settings={settings} arc={week ? 96 : fit.arc} corner={<ThemeButton />} />
+            <Sky key={skyKey} date={focus.date} settings={settings} arc={week ? 96 : fit.arc} onPlace={openPlace} corner={<ThemeButton />} />
             <CalendarSwitch />
             <div className="page-tools">
               <div className={`view-switch ${week ? '' : 'second'}`} role="radiogroup" aria-label="Show">
@@ -230,9 +232,8 @@ export function MobileCalendar() {
           <div key={tab === 'settings' ? `settings-${page}` : tab} className="phone-page">
             {tab === 'day' && (
               <div {...swipe((by) => show(addDays(date, by)))} className="day-page min-h-full">
-                <Sky key={skyKey} date={date} settings={settings} legend={false} corner={<ThemeButton />} />
+                <Sky key={skyKey} date={date} settings={settings} legend={false} onPlace={openPlace} corner={<ThemeButton />} />
                 <div className="page-tools">
-                  <button type="button" className="place-button" onClick={() => { setPage('place'); setTab('settings'); }}><Icon name="place" size={18} /><span>{settings.userLocation.name}</span></button>
                   <Stepper of="day" here={isToday} onStep={(by) => show(addDays(date, by))} onToday={goToday} />
                 </div>
                 <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
@@ -254,6 +255,7 @@ export function MobileCalendar() {
 
       {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
         onAdd={() => { setHeld(null); setDate(held); setEvent('new'); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
+      <PlaceQuestion />
       {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
