@@ -93,7 +93,8 @@ interface Plan { big: number; half: number; other: number; name: number; time: n
 
 /** The largest dates that leave every name clear of the times below it. */
 function planOf(ctx: Ctx, page: Page, w: number, h: number): Plan {
-  let most = 70, plan = planAt(ctx, page, w, h, most);
+  // With the whole page to themselves and nothing at their sides, the dates may be larger.
+  let most = h > 200 && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70, plan = planAt(ctx, page, w, h, most);
   while (plan.names + plan.name * 1.14 > plan.foot && most > 26) plan = planAt(ctx, page, w, h, (most = Math.min(most, plan.big) - 1));
   return plan;
 }

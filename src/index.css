@@ -1431,7 +1431,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .track-days.least .phone-moon > * { transform: scale(0.46); }
 .track-days.least .phone-moon.main > * { transform: scale(0.56); }
 /* Nastaliq rises far above its line. The box is made tall enough to hold all of it, or phones cut the tops off. */
-.track-week > .opening.urdu { top: -16px !important; line-height: 34px; padding-inline: 4px; }
+.track-week > .opening.urdu { top: -11.5px !important; line-height: 34px; padding-inline: 4px; }
 .track-days:not(.week) .track-week { overflow: visible; }
 
 /* Any number of these may be on at once. */
@@ -1443,3 +1443,16 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pick-row button[aria-pressed='true'] svg { color: var(--gold-primary); }
 .pick-row button[aria-pressed='true'] svg path { visibility: visible; color: var(--gold-primary); }
 .print-head { margin: 28px 0 4px; font-size: 1.0625rem; font-weight: 700; }
+/* The day's picture and its moon stand side by side, however narrow the phone. */
+.phone-day .phone-icon { right: 5px; font-size: 0.625rem; }
+.track-days .phone-icon { top: 6px; right: 7px; }
+.phone-day .phone-icon img { width: 12px; height: 12px; }
+.phone-day.other-month .phone-icon { opacity: 0.45; }
+.phone-day:has(.phone-icon) .phone-moon { translate: -4px 0; }
+.track-days .phone-day.marked .phone-dots { left: 7px; }
+/* The bar of an event stays under the small dates. */
+.track-days .phone-bars { height: 3px; }
+.track-days .phone-day.marked .phone-others { translate: 0 -2px; }
+.print-progress progress { appearance: none; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg-elevated, var(--border-subtle)); }
+.print-progress progress::-webkit-progress-bar { background: var(--border-subtle); }
+.print-progress progress::-webkit-progress-value { background: var(--gold-primary); }
