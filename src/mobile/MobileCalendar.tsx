@@ -310,7 +310,7 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, onHol
   return (
     <button {...press} aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
-      className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'} ${marked.length ? 'marked' : ''}`}
+      className={`phone-day ${chosen ? 'chosen' : ''} ${day.isToday ? 'today' : ''} ${day.isCurrentMonth ? '' : 'other-month'} ${settings.fadePast && day.isPast ? 'past' : ''} ${marked.length ? 'marked' : ''}`}
       style={marked.length ? { '--own': marked[0].holiday ? 'var(--holiday)' : marked[0].color || 'var(--gold-primary)' } as CSSProperties : undefined}>
       {marked.length > 0 && <span className="phone-bars" aria-hidden>{marked.map((e) => <i key={e.id} style={{ background: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' }} />)}</span>}
       {icon && <span className="phone-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}

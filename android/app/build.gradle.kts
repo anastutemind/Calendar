@@ -26,8 +26,8 @@ android {
         applicationId = "com.anaskhan.celestialcalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "3.5.0"
+        versionCode = 15
+        versionName = "3.6.0"
         resourceConfigurations += listOf("en")
     }
 

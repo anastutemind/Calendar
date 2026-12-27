@@ -46,7 +46,7 @@ export function PrintPage() {
   const [photos, setPhotos] = useState<Map<number, Kept>>(new Map());
   const [ready, setReady] = useState<{ moon: HTMLImageElement; pictures: Map<string, HTMLImageElement> } | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
-  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
+  const [said, setSaid] = useState<{ ok: boolean; text: string; open?: () => void } | null>(null);
   const stop = useRef(false), sheet = useRef<HTMLCanvasElement>(null), badge = useRef<HTMLInputElement>(null), chosen = useRef<HTMLInputElement>(null), drag = useRef<{ x: number; y: number; from: Kept } | null>(null);
   const change = (part: Partial<Plan>) => { setSaid(null); setPlan({ ...plan, ...part }); };
   const toggled = (list: CalendarType[], c: CalendarType, on: boolean) => CALENDARS.filter((x) => (x === c ? on : list.includes(x)));
@@ -129,11 +129,11 @@ export function PrintPage() {
     const list = all === 'all' ? months.map((_, i) => i) : [index];
     const label = all === 'all' ? `${year}` : month.key, file = `calendar-${label}-${paper.id === 'a4' ? 'A4' : '12x18'}.pdf`;
     try {
-      const where = await (kind === 'pdf' ? savePdf : savePictures)({
+      const { where, open } = await (kind === 'pdf' ? savePdf : savePictures)({
         name: file, title: `Calendar ${label}`, paper, bleed: plan.bleed, design, tone, step: setProgress, stopped: () => stop.current,
         pages: list.map((i) => () => pageOf(printMonth(months[i], i, app, events, plan))),
       });
-      setSaid({ ok: true, text: kind === 'pdf' ? `${file} saved to ${where}` : `${list.length === 1 ? 'The picture was' : `${list.length} pictures were`} saved to ${where}` });
+      setSaid({ ok: true, open, text: kind === 'pdf' ? `${file} saved to ${where}` : `${list.length === 1 ? 'The picture was' : `${list.length} pictures were`} saved to ${where}` });
     } catch (error) {
       if (!(error instanceof Stopped)) setSaid({ ok: false, text: `Nothing was saved: ${(error as Error).message}` });
     }
@@ -227,10 +227,10 @@ export function PrintPage() {
         <>
           <button type="button" className="main-button w-full" disabled={!ready} onClick={() => save('pdf')}>Save PDF for printing</button>
           <button type="button" className="soft-button w-full" disabled={!ready} onClick={() => save('pictures')}>Save as {all === 'all' ? 'pictures' : 'a picture'}</button>
-          <p className="form-hint">The PDF is full size at 300 dpi, in CMYK colours for a printing press.</p>
+          <p className="form-hint">The PDF is full size, in CMYK colours for a printing press.</p>
         </>
       )}
-      <div role="status">{said && <p className={`save-result ${said.ok ? '' : 'failed'}`}>{said.text}</p>}</div>
+      <div role="status">{said && <p className={`save-result ${said.ok ? '' : 'failed'}`}>{said.text}</p>}{said?.open && <button type="button" className="main-button w-full" onClick={said.open}>Open</button>}</div>
     </div>
   );
 }

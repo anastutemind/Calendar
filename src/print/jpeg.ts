@@ -18,62 +18,104 @@ function codes(count: number[], value: number[]): { code: Uint16Array; size: Uin
 const DC = codes(DC_COUNT, DC_VALUE), AC = codes(AC_COUNT, AC_VALUE);
 const SCALE = [1, 1.387039845, 1.306562965, 1.175875602, 1, 0.785694958, 0.541196100, 0.275899379];
 
+const CHROMA = [17, 18, 24, 47, 99, 99, 99, 99, 18, 21, 26, 66, 99, 99, 99, 99, 24, 26, 56, 99, 99, 99, 99, 99, 47, 66, 99, 99, 99, 99, 99, 99, ...Array<number>(32).fill(99)];
+
+/**
+ * `photo` keeps light apart from colour and stores the colour at half the detail, as cameras do: about half the size, and
+ * nothing the eye can see. Without it every ink is kept whole, which small type needs.
+ */
 export class CmykJpeg {
   private parts: Uint8Array[] = [];
-  private out = new Uint8Array(1 << 20);
+  private out: Uint8Array;
   private at = 0;
   private bits = 0;
   private held = 0;
   private last = [0, 0, 0, 0];
-  private divide = new Float32Array(64);
+  private divide: Float32Array[];
   private block = new Float32Array(64);
   private coded = new Int32Array(64);
+  private planes: Float32Array[] = [];
   private width: number;
+  private photo: boolean;
 
-  constructor(width: number, height: number, quality: number) {
-    this.width = width;
-    const s = quality < 50 ? 5000 / quality : 200 - quality * 2, table = LUMA.map((v) => Math.min(255, Math.max(1, Math.floor((v * s + 50) / 100))));
-    for (let i = 0; i < 64; i++) this.divide[i] = 1 / (table[i] * SCALE[i >> 3] * SCALE[i & 7] * 8);
-    const huff = (kind: number, count: number[], value: number[]) => [0xff, 0xc4, 0, 19 + value.length, kind, ...count, ...value];
-    const head = [0xff, 0xd8, 0xff, 0xee, 0, 14, 65, 100, 111, 98, 101, 0, 100, 0, 0, 0, 0, 0,
-      0xff, 0xdb, 0, 67, 0, ...ZIGZAG.map((z) => table[z]),
-      0xff, 0xc0, 0, 20, 8, height >> 8, height & 255, width >> 8, width & 255, 4, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0, 4, 0x11, 0,
+  constructor(width: number, height: number, quality: number, photo = false) {
+    this.width = width; this.photo = photo; this.out = new Uint8Array(width * 80 + 400_000);
+    const s = quality < 50 ? 5000 / quality : 200 - quality * 2, scaled = (t: number[]) => t.map((v) => Math.min(255, Math.max(1, Math.floor((v * s + 50) / 100))));
+    const tables = [scaled(LUMA), scaled(CHROMA)];
+    this.divide = tables.map((t) => Float32Array.from(t, (v, i) => 1 / (v * SCALE[i >> 3] * SCALE[i & 7] * 8)));
+    const huff = (kind: number, count: number[], value: number[]) => [0xff, 0xc4, 0, 19 + value.length, kind, ...count, ...value], full = photo ? 0x22 : 0x11, tint = photo ? 1 : 0;
+    const head = [0xff, 0xd8, 0xff, 0xee, 0, 14, 65, 100, 111, 98, 101, 0, 100, 0, 0, 0, 0, photo ? 2 : 0,
+      0xff, 0xdb, 0, 67, 0, ...ZIGZAG.map((z) => tables[0][z]), 0xff, 0xdb, 0, 67, 1, ...ZIGZAG.map((z) => tables[1][z]),
+      0xff, 0xc0, 0, 20, 8, height >> 8, height & 255, width >> 8, width & 255, 4, 1, full, 0, 2, 0x11, tint, 3, 0x11, tint, 4, full, 0,
       ...huff(0, DC_COUNT, DC_VALUE), ...huff(0x10, AC_COUNT, AC_VALUE), 0xff, 0xda, 0, 14, 4, 1, 0, 2, 0, 3, 0, 4, 0, 0, 63, 0];
-    head.forEach((b) => { this.out[this.at++] = b; });
+    this.out.set(head); this.at = head.length;
   }
 
-  /** `rows` lines of interleaved C, M, Y, K. Every band but the last must be a multiple of eight lines. */
-  band(ink: Uint8Array, rows: number): void {
-    const { width, block } = this, line = width * 4;
+  /** `rows` lines of interleaved C, M, Y, K. Every band but the last must be a multiple of sixteen lines. */
+  band(ink: Uint8Array, rows: number): void { if (this.photo) this.picture(ink, rows); else this.type(ink, rows); }
+
+  private type(ink: Uint8Array, rows: number): void {
+    const { width, block } = this, line = width * 4, whole = new Uint32Array(ink.buffer, ink.byteOffset, ink.byteLength >> 2);
     for (let y = 0; y < rows; y += 8) {
       for (let x = 0; x < width; x += 8) {
+        // Most of a page of dates is bare paper: a block of one colour needs no transform.
+        let flat = y + 8 <= rows && x + 8 <= width;
+        const first = whole[y * width + x];
+        for (let v = 0; flat && v < 8; v++) { const row = (y + v) * width + x; for (let u = 0; u < 8; u++) if (whole[row + u] !== first) { flat = false; break; } }
         for (let c = 0; c < 4; c++) {
+          if (flat) { this.even(c, ink[y * line + x * 4 + c] - 128, 0); continue; }
           for (let v = 0, i = 0; v < 8; v++) {
             const row = Math.min(y + v, rows - 1) * line + c;
             for (let u = 0; u < 8; u++, i++) block[i] = ink[row + Math.min(x + u, width - 1) * 4] - 128;
           }
-          this.encode(c);
+          this.encode(c, 0);
         }
       }
-      if (this.at > this.out.length - 200_000) this.flush();
+      this.make();
+    }
+  }
+
+  private picture(ink: Uint8Array, rows: number): void {
+    const { width, block } = this, wide = Math.ceil(width / 16) * 16;
+    if (!this.planes.length) this.planes = [0, 1, 2, 3].map((c) => new Float32Array(c === 1 || c === 2 ? wide * 4 : wide * 16));
+    const [light, blue, red, black] = this.planes;
+    for (let y = 0; y < rows; y += 16) {
+      blue.fill(0); red.fill(0);
+      for (let v = 0; v < 16; v++) {
+        const row = Math.min(y + v, rows - 1) * width;
+        for (let x = 0; x < wide; x++) {
+          const i = (row + (x < width ? x : width - 1)) * 4, r = 255 - ink[i], g = 255 - ink[i + 1], b = 255 - ink[i + 2], o = v * wide + x, h = (v >> 1) * (wide >> 1) + (x >> 1);
+          light[o] = 0.299 * r + 0.587 * g + 0.114 * b - 128; black[o] = ink[i + 3] - 128;
+          blue[h] += (-0.168736 * r - 0.331264 * g + 0.5 * b) * 0.25; red[h] += (0.5 * r - 0.418688 * g - 0.081312 * b) * 0.25;
+        }
+      }
+      for (let x = 0; x < wide; x += 16) {
+        for (let c = 0; c < 4; c++) {
+          const half = c === 1 || c === 2, plane = this.planes[c], line = half ? wide >> 1 : wide;
+          for (let n = 0; n < (half ? 1 : 4); n++) {
+            const from = half ? x >> 1 : (n >> 1) * 8 * line + x + (n & 1) * 8;
+            for (let v = 0, i = 0; v < 8; v++) for (let u = 0, at = from + v * line; u < 8; u++) block[i++] = plane[at++];
+            this.encode(c, half ? 1 : 0);
+          }
+        }
+      }
+      this.make();
     }
   }
 
   finish(): Uint8Array[] {
     if (this.held) this.put(0x7f, 7);
     this.out[this.at++] = 0xff; this.out[this.at++] = 0xd9;
-    this.flush();
+    this.parts.push(this.out.slice(0, this.at)); this.at = 0;
     return this.parts;
   }
 
-  private flush(): void {
-    this.parts.push(this.out.slice(0, this.at)); this.at = 0;
-    if (this.out.length < this.width * 40 + 400_000) this.out = new Uint8Array(this.width * 40 + 400_000);
-  }
+  /** Room for the next line of blocks, whatever is in it. */
+  private make(): void { if (this.at > this.out.length - this.width * 40 - 200_000) { this.parts.push(this.out.slice(0, this.at)); this.at = 0; } }
 
   private put(code: number, size: number): void {
-    let { bits, held } = this;
-    bits = (bits << size) | (code & ((1 << size) - 1)); held += size;
+    let { held } = this;
+    const bits = (this.bits << size) | (code & ((1 << size) - 1)); held += size;
     while (held >= 8) {
       const b = (bits >> (held - 8)) & 255;
       this.out[this.at++] = b;
@@ -83,18 +125,23 @@ export class CmykJpeg {
     this.bits = bits & ((1 << held) - 1); this.held = held;
   }
 
-  private encode(component: number): void {
-    const { block, coded, divide } = this;
-    for (let i = 0; i < 64; i += 8) dct(block, i, 1);
-    for (let i = 0; i < 8; i++) dct(block, i, 8);
-    for (let i = 0; i < 64; i++) { const z = ZIGZAG[i]; coded[i] = Math.round(block[z] * divide[z]); }
-    const step = coded[0] - this.last[component];
-    this.last[component] = coded[0];
-    const n = 32 - Math.clz32(Math.abs(step));
+  private step(component: number, now: number): void {
+    const step = now - this.last[component], n = 32 - Math.clz32(Math.abs(step));
+    this.last[component] = now;
     this.put(DC.code[n], DC.size[n]);
     if (n) this.put(step < 0 ? step - 1 : step, n);
-    let end = 63;
-    while (end > 0 && coded[end] === 0) end--;
+  }
+
+  /** A block that is one value throughout. */
+  private even(component: number, value: number, table: number): void { this.step(component, Math.round(value * 64 * this.divide[table][0])); this.put(AC.code[0], AC.size[0]); }
+
+  private encode(component: number, table: number): void {
+    const { block, coded } = this, divide = this.divide[table];
+    for (let i = 0; i < 64; i += 8) dct(block, i, 1);
+    for (let i = 0; i < 8; i++) dct(block, i, 8);
+    let end = 0;
+    for (let i = 0; i < 64; i++) { const z = ZIGZAG[i], v = Math.round(block[z] * divide[z]); coded[i] = v; if (v) end = i; }
+    this.step(component, coded[0]);
     let run = 0;
     for (let i = 1; i <= end; i++) {
       const v = coded[i];

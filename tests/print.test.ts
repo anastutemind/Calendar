@@ -5,7 +5,7 @@ import { toInk } from '../src/print/ink';
 import { CmykJpeg } from '../src/print/jpeg';
 import { printMonth, settingsFor } from '../src/print/pages';
 import { defaultSettings } from '../src/utils/settings';
-import { shuffled } from '../src/print/designs';
+import { shuffled, weekHeight } from '../src/print/designs';
 import { placeAt, searchLocations } from '../src/utils/locations';
 import { monthName } from '../src/utils/numberSystems';
 import { CmykPdf } from '../src/print/pdf';
@@ -45,9 +45,9 @@ test('the PDF says its true size, its trim and where everything is', async () =>
   const parts: Uint8Array[] = [], pdf = new CmykPdf({ write: (b) => { parts.push(b.slice()); } }, { width: 210, height: 297, bleed: 3 }, 'Calendar 2027');
   await pdf.begin();
   for (let p = 0; p < 2; p++) {
-    const jpeg = new CmykJpeg(64, 48, 93), px = new Uint8ClampedArray(64 * 48 * 4);
+    const jpeg = new CmykJpeg(64, 48, 90, p === 0), px = new Uint8ClampedArray(64 * 48 * 4);
     for (let i = 0; i < px.length; i += 4) px.set([(i / 48) % 256, 90, 160, 255], i);
-    jpeg.band(toInk(px), 48); await pdf.page(jpeg.finish(), 64, 48);
+    jpeg.band(toInk(px), 48); await pdf.page([{ jpeg: jpeg.finish(), photo: p === 0, width: 64, height: 48, top: 0, tall: 1 }]);
   }
   await pdf.end();
   const file = Buffer.concat(parts), text = file.toString('latin1');
@@ -89,4 +89,10 @@ test('a page carries exactly what was chosen for it', () => {
   const both = page({ beside: ['panchang', 'hijri'], starts: true, spans: true });
   assert.ok(both.days.every((d) => d.others.length === 2)); assert.equal(both.spans.length, 2); assert.ok(both.days.some((d) => d.others.some((o) => o.starts)));
   assert.equal(settingsFor(defaultSettings, { main: 'hijri', beside: ['hijri'], english: true }).enabledCalendars.length, 1);
+});
+
+test('a week is as tall in every month of the year, so all its dates are one size', () => {
+  const shown = { main: 'gregorian', beside: ['hijri'], events: true, holidays: true, festivals: ['gregorian'], icons: true, starts: true, spans: true, colors: 'none', english: false, moon: false, sunTimes: true, moonTimes: false } as const;
+  const months = Array.from({ length: 12 }, (_, i) => printMonth(new Date(2027, i, 1), i, defaultSettings, [], shown as never));
+  assert.ok(new Set(months.map((m) => m.rows)).size > 1); assert.equal(new Set(months.map((month) => weekHeight({ month, height: 1800 } as never))).size, 1); assert.ok(months.every((m) => m.named));
 });

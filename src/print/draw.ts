@@ -91,16 +91,19 @@ const dayColor = (month: PrintMonth, tint: string, weekday: number, s: GridStyle
 /** What every day of a month keeps to, so its rows and columns stay straight whatever falls on a date. */
 interface Plan { big: number; half: number; other: number; name: number; time: number; number: number; others: number; names: number; foot: number }
 
-/** The largest dates that leave every name clear of the times below it. */
-function planOf(ctx: Ctx, page: Page, w: number, h: number): Plan {
+/** The largest dates that leave every name clear of the times below it. `least` is the row a six-week month would have,
+ *  so that every month of a year is printed at one size. */
+function planOf(ctx: Ctx, page: Page, w: number, h: number, least = h): Plan {
   // With the whole page to themselves and nothing at their sides, the dates may be larger.
-  let most = h > 200 && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70, plan = planAt(ctx, page, w, h, most);
+  let most = least > 200 && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70;
+  if (least < h) most = Math.min(most, planOf(ctx, page, w, least).big);
+  let plan = planAt(ctx, page, w, h, most);
   while (plan.names + plan.name * 1.14 > plan.foot && most > 26) plan = planAt(ctx, page, w, h, (most = Math.min(most, plan.big) - 1));
   return plan;
 }
 
 function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan {
-  const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = inside.some((d) => d.marks.length);
+  const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = page.month.named;
   const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
   const big = Math.min(most, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
   const other = Math.min(27, big * 0.42), tall = h > 200 ? 1.2 : 1, name = Math.min(19 * tall, Math.max(13.5, big * 0.29)), time = Math.min(17 * tall, Math.max(12, big * 0.25));
@@ -112,10 +115,10 @@ function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan 
 }
 
 /** The dates, with whatever falls on them written under each. */
-export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle): void {
+export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle, least?: number): void {
   const { month } = page, head = 54, cw = b.w / 7, rh = (b.h - head) / month.rows;
   month.weekdays.forEach((w, i) => write(ctx, w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4, { size: 27, weight: 700, color: dayColor(month, w.tint, w.day, s) }));
-  const plan = planOf(ctx, page, cw, rh);
+  const plan = planOf(ctx, page, cw, rh, least);
   month.days.forEach((d, i) => {
     if (!d.inside && !page.showMoon) return;
     ctx.save();
