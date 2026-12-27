@@ -9,6 +9,10 @@
 
 interface AndroidBridgeShape {
   saveFile(name: string, mimeType: string, base64: string): string;
+  beginFile?(name: string, mimeType: string): boolean;
+  addToFile?(base64: string): boolean;
+  finishFile?(): boolean;
+  dropFile?(): void;
   setStatusIcons?(dark: boolean): void;
   holdFeedback?(): void;
   tick?(): void;
@@ -71,4 +75,37 @@ export function saveDataUrl(name: string, mimeType: string, dataUrl: string): st
 /** Saves raw base64 bytes (no data-URL prefix). */
 export function saveBase64(name: string, mimeType: string, base64: string): string {
   return saveDataUrl(name, mimeType, `data:${mimeType};base64,${base64}`);
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+}
+
+export interface OpenFile { write(bytes: Uint8Array): void; finish(): string; drop(): void }
+
+/** A file written as it is made, for ones too large to hold. */
+export function openFile(name: string, mimeType: string): OpenFile {
+  const app = window.AndroidBridge;
+  if (app?.beginFile) {
+    const must = (ok: boolean) => { if (!ok) throw new Error('there may not be enough space on the phone'); };
+    must(app.beginFile(name, mimeType));
+    return {
+      write: (bytes) => { for (let i = 0; i < bytes.length; i += 786_432) must(app.addToFile!(toBase64(bytes.subarray(i, i + 786_432)))); },
+      finish: () => { must(app.finishFile!()); return 'Downloads'; },
+      drop: () => app.dropFile!(),
+    };
+  }
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  return {
+    write: (bytes) => { parts.push(new Uint8Array(bytes)); },
+    finish: () => {
+      const url = URL.createObjectURL(new Blob(parts, { type: mimeType })), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return 'your downloads folder';
+    },
+    drop: () => { parts.length = 0; },
+  };
 }

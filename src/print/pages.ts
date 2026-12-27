@@ -54,7 +54,7 @@ function printDay(d: DayData, settings: Settings, others: CalendarType[], shown:
   const said = new Set(mine.map((m) => m.name.toLowerCase()));
   // The lunar days of every month would crowd out the festivals.
   const known: Mark[] = shown.known ? keyDays(d, [main, ...settings.enabledCalendars.filter((c) => c !== main)], settings)
-    .filter((k) => !LUNAR_DAYS.has(k.name) && !said.has(k.name.toLowerCase())).map((k) => ({ name: k.name, icon: pictureFor(k.name), kind: 'known' })) : [];
+    .filter((k) => !LUNAR_DAYS.has(k.name) && !said.has(k.name.toLowerCase())).map((k) => ({ name: k.name.replace(/ \(.*\)$/, ''), icon: pictureFor(k.name), kind: 'known' })) : [];
   known.sort((a, b) => Number(!a.icon) - Number(!b.icon));
   return {
     inside: d.isCurrentMonth, weekday: d.dayOfWeek, number: dayNumberOf(d, main, language), language,

@@ -15,7 +15,7 @@ import { ButtonGroup, Choice, ColorPicker, FormRow, Icon, NumberInput, Stepped, 
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
-import { SavePanel } from './SavePanel';
+import { PrintPage } from './PrintPage';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
 const WEIGHT_LABEL = { light: 'Light', normal: 'Regular', semibold: 'Semi-bold', bold: 'Bold' };
@@ -100,7 +100,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
     case 'alerts': return <AlertsPage />;
     case 'holidays': return <HolidaysPage />;
     case 'picture': return <PicturePage />;
-    case 'save': return <SavePanel />;
+    case 'save': return <PrintPage />;
   }
 }
 

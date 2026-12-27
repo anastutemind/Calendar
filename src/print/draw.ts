@@ -3,9 +3,12 @@ import type { PrintDay, PrintMonth } from './pages';
 import { circle, round, type Box, type Ctx } from './shapes';
 
 /** A picture for one page, with the part of it that shows. */
-export interface Photo { image: CanvasImageSource & { width: number; height: number }; zoom: number; x: number; y: number }
+export interface Photo { image: CanvasImageSource & { width: number; height: number }; /** The same picture, only its light and colour. */ soft: HTMLCanvasElement; /** Its strongest colour, dark enough for type on white. */ accent: string; zoom: number; x: number; y: number }
 
-export interface Page { month: PrintMonth; photo: Photo | null; /** The page is 1200 wide in its own units, whatever is printed. */ height: number; moonFace: HTMLImageElement; showMoon: boolean; pictures: Map<string, HTMLImageElement> }
+/** Whose calendar it is, for pages given to customers or family. */
+export interface Owner { name: string; phone: string; address: string; web: string; logo: ImageBitmap | null }
+
+export interface Page { owner: Owner; month: PrintMonth; photo: Photo; /** The page is 1200 wide in its own units, whatever is printed. */ height: number; moonFace: HTMLImageElement; showMoon: boolean; pictures: Map<string, HTMLImageElement> }
 
 export const WIDE = 1200;
 const SANS = "'Schibsted Grotesk', 'Noto Color Emoji', sans-serif", SERIF = "'Print Serif', Georgia, serif";
@@ -42,35 +45,24 @@ function lines(ctx: Ctx, text: string, max: number, most: number): string[] {
   return out.slice(0, most).map((l, i) => cut(l, i === most - 1 && out.length > most));
 }
 
-/** The picture of the page inside a shape, or a drawn landscape of the season where none was chosen. */
-export function picture(ctx: Ctx, page: Page, b: Box, shape?: Path2D): void {
+const place = (ctx: Ctx, p: Photo, image: CanvasImageSource, b: Box) => {
+  const k = Math.max(b.w / p.image.width, b.h / p.image.height) * p.zoom, w = p.image.width * k, h = p.image.height * k;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, b.x - (w - b.w) * p.x, b.y - (h - b.h) * p.y, w, h);
+};
+
+/** The picture of the page, whole or inside a shape. */
+export function picture(ctx: Ctx, page: Page, b: Box, shape?: Path2D, photo = page.photo): void {
   ctx.save();
   if (shape) ctx.clip(shape); else { ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
-  if (page.photo) {
-    const { image, zoom, x, y } = page.photo, k = Math.max(b.w / image.width, b.h / image.height) * zoom, w = image.width * k, h = image.height * k;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, b.x - (w - b.w) * x, b.y - (h - b.h) * y, w, h);
-  } else landscape(ctx, page, b);
+  place(ctx, photo, photo.image, b);
   ctx.restore();
 }
 
-// Sky above and below, then three ranges of hills from far to near, for every two months.
-const SEASONS = [
-  ['#27406b', '#e9b9a0', '#8d9dbb', '#5b7295', '#2b3f5c'], ['#5a86b8', '#f6dfc0', '#b9c7a6', '#7f9f6d', '#45693f'], ['#3f8fc4', '#fbe7b2', '#d8b873', '#b28a45', '#6f5528'],
-  ['#4a6a80', '#c9d8d2', '#8fb29b', '#4f8468', '#214f3c'], ['#6b7fb4', '#f4c9a0', '#c48f6e', '#8f5a48', '#4d2f33'], ['#1f2f58', '#c98f94', '#6f7ea3', '#43547c', '#1d2a48'],
-];
-function landscape(ctx: Ctx, page: Page, b: Box): void {
-  const [high, low, ...hills] = SEASONS[Math.floor((page.month.index % 12) / 2)], sky = ctx.createLinearGradient(0, b.y, 0, b.y + b.h * 0.8);
-  sky.addColorStop(0, high); sky.addColorStop(1, low);
-  ctx.fillStyle = sky; ctx.fillRect(b.x, b.y, b.w, b.h);
-  const r = Math.min(b.w, b.h) * 0.13;
-  moon(ctx, page, b.x + b.w * (0.3 + ((page.month.index * 7) % 12) / 28), b.y + b.h * 0.33, r, 180);
-  hills.forEach((color, i) => {
-    const base = b.y + b.h * (0.6 + i * 0.13), tall = b.h * (0.13 - i * 0.025), turn = page.month.index * 1.7 + i * 2.3;
-    ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h);
-    for (let s = 0; s <= 60; s++) { const u = s / 60; ctx.lineTo(b.x + u * b.w, base - tall * (0.55 * Math.sin(u * 5.1 + turn) + 0.3 * Math.sin(u * 11.3 + turn * 2) + 0.15 * Math.sin(u * 23 + turn))); }
-    ctx.lineTo(b.x + b.w, b.y + b.h); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
-  });
+/** Whatever is filled next casts a soft shadow. Shadows ignore the page's scale, so it is added here. */
+export function shadow(ctx: Ctx, blur: number, down: number, color = 'rgb(0 0 0 / 0.45)'): void {
+  const k = ctx.getTransform().a;
+  ctx.shadowBlur = blur * k; ctx.shadowOffsetY = down * k; ctx.shadowColor = color;
 }
 
 /** The moon as photographed, lit the way it is that night. */
@@ -91,7 +83,7 @@ export function moon(ctx: Ctx, page: Page, x: number, y: number, r: number, angl
 
 export interface GridStyle {
   ink: string; quiet: string; saturday: string; sunday: string; holiday: string; event: string; hijri: string; panchang: string; gregorian: string;
-  /** Colour of the lines between days, for designs that have them. */ rule?: string; serif?: boolean; upper?: boolean; names?: string; band?: string;
+  /** Colour of the lines between days, for designs that have them. */ rule?: string; serif?: boolean; upper?: boolean; names?: string; /** The end of the week, on a coloured bar. */ rest?: string; band?: string; slant?: boolean;
   /** Room to write: the number goes to the corner. */ corner?: boolean;
 }
 
@@ -100,9 +92,13 @@ const colorOf = (d: PrintDay, s: GridStyle) => (d.holiday ? s.holiday : d.weekda
 /** The dates, with whatever falls on them written under each. */
 export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle): void {
   const { month } = page, head = 54, cw = b.w / 7, rh = (b.h - head) / month.rows;
-  if (s.band) { ctx.fillStyle = s.band; ctx.fill(round({ x: b.x, y: b.y, w: b.w, h: head - 8 }, 8)); }
+  if (s.band) {
+    ctx.fillStyle = s.band;
+    if (!s.slant) ctx.fill(round({ x: b.x, y: b.y, w: b.w, h: head - 8 }, 8));
+    else { ctx.beginPath(); ctx.moveTo(b.x - 10, b.y - 4); ctx.lineTo(b.x + b.w + 2, b.y - 4); ctx.lineTo(b.x + b.w + 26, b.y + head - 4); ctx.lineTo(b.x - 10, b.y + head - 4); ctx.closePath(); ctx.fill(); }
+  }
   month.weekdays.forEach((w, i) => write(ctx, s.upper === false ? w.name : w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4,
-    { size: 27, weight: 700, color: s.names ?? (w.day === 0 ? s.sunday : w.day === 6 ? s.saturday : s.ink) }));
+    { size: 27, weight: 700, color: (w.day === 0 ? s.rest : undefined) ?? s.names ?? (w.day === 0 ? s.sunday : w.day === 6 ? s.saturday : s.ink) }));
   if (s.rule) {
     ctx.strokeStyle = s.rule; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let r = 0; r <= month.rows; r++) { ctx.moveTo(b.x, b.y + head + r * rh); ctx.lineTo(b.x + b.w, b.y + head + r * rh); }
@@ -120,11 +116,13 @@ export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle): void {
 
 function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle): void {
   const color = colorOf(d, s), names = d.marks.slice(0, s.corner ? 3 : 2), icon = d.marks.find((m) => m.icon || m.image);
-  const named = names.length > 0, tall = c.h, big = Math.min(s.corner ? 58 : 70, tall * (named || d.others.length ? 0.43 : 0.52));
-  const mid = c.x + c.w / 2, pic = big * 0.8;
+  const named = names.length > 0, tall = c.h, big = Math.min(s.corner ? 58 : 74, tall * (named || d.others.length ? 0.44 : 0.52));
+  const mid = c.x + c.w / 2;
   // Number first, then the other calendars, then names: each takes its height from what is there.
   const y = c.y + (s.corner ? big * 0.62 + 10 : named ? tall * 0.27 : d.others.length ? tall * 0.36 : tall * 0.48);
-  const beside = (icon ? pic + 8 : 0) + (page.showMoon ? big * 0.62 + 8 : 0), left = s.corner ? c.x + 16 : mid - beside / 2;
+  ctx.font = face(d.language, big, 700, s.serif);
+  const room0 = c.w - ctx.measureText(d.number).width - (s.corner ? 34 : 14), want = (icon ? big * 0.8 + 8 : 0) + (page.showMoon ? big * 0.62 + 8 : 0), fit = Math.min(1, room0 / Math.max(want, 1));
+  const pic = big * 0.8 * fit, lune = big * 0.31 * fit, beside = want * fit, left = s.corner ? c.x + 16 : mid - beside / 2;
   const wide = write(ctx, d.number, left, y, { size: big, color, language: d.language, weight: 700, serif: s.serif, align: s.corner ? 'left' : 'center' });
   let x = (s.corner ? left + wide : left + wide / 2) + 8;
   if (s.corner) x = c.x + c.w - 12 - beside + 8;
@@ -134,15 +132,15 @@ function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle): void {
     else if (icon.icon) { ctx.font = `${pic * 0.86}px 'Noto Color Emoji', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.direction = 'ltr'; ctx.fillText(icon.icon, x + pic / 2, y + pic * 0.05); }
     x += pic + 8;
   }
-  if (page.showMoon) moon(ctx, page, x + big * 0.31, y, big * 0.31, d.angle);
+  if (page.showMoon) moon(ctx, page, x + lune, y, lune, d.angle);
   let down = y + big * 0.5 + 7;
   if (d.others.length) {
-    const size = Math.min(27, tall * 0.17), gap = Math.min(52, c.w * 0.3), start = s.corner ? c.x + 16 + size * 0.5 : mid - ((d.others.length - 1) * gap) / 2;
+    const size = Math.min(30, tall * 0.19), gap = Math.min(52, c.w * 0.3), start = s.corner ? c.x + 16 + size * 0.5 : mid - ((d.others.length - 1) * gap) / 2;
     d.others.forEach((o, i) => write(ctx, o.text, start + i * gap, down + size * 0.45, { size, color: s[o.calendar], language: o.language, weight: 700 }));
     down += size + 8;
   }
   if (!named) return;
-  const size = Math.min(19, tall * 0.13), room = c.y + tall - down - 3, most = Math.max(1, Math.floor(room / (size * 1.12)));
+  const size = Math.min(21, tall * 0.135), room = c.y + tall - down - 3, most = Math.max(1, Math.floor(room / (size * 1.12)));
   ctx.font = face('english', size, 600);
   const each = names.length > 1 ? Math.max(1, Math.floor(most / names.length)) : Math.min(most, 3);
   names.slice(0, most).forEach((m) => {
