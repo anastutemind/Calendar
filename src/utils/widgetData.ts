@@ -20,7 +20,7 @@ export interface Reading { from: number; number: string; month: string }
 export interface WidgetDay {
   date: string; weekday: number;
   /** What each calendar reads, and from which minute of the day. The main calendar comes first. */
-  reads: { calendar: CalendarType; language: LanguageOption; at: Reading[] }[];
+  reads: { calendar: CalendarType; language: LanguageOption; /** The date a month page gives the whole day. */ day: string; at: Reading[] }[];
   /** Starts a month of the main calendar. */ first: boolean; title: string; year: string;
   /** Minutes of the day; -1 when it does not happen. */ sunrise: number; sunset: number; moonrise: number; moonset: number;
   /** Heights of sun and moon in degrees, every hour from midnight to midnight. */ sun: number[]; moon: number[]; angle: number;
@@ -59,7 +59,7 @@ export function widgetData(from: Date, events: CalendarEvent[], s: Settings, len
     const next = about[i + 1], sun = sunDay(d.date, place), moon = moonRiseSet(sun.start, place), minute = minuteOf(sun);
     const starts = startsMonth(d, main, s);
     if (starts || !i) title = spanTitle(monthAround(d.date, main, s), main, s[`${main}Settings`].language, 'full', s);
-    const reads = order.map((calendar) => ({ calendar, language: s[`${calendar}Settings`].language, at: readings(d, next, sun, calendar, s) }));
+    const reads = order.map((calendar) => ({ calendar, language: s[`${calendar}Settings`].language, day: dayNumberOf(d, calendar, s[`${calendar}Settings`].language), at: readings(d, next, sun, calendar, s) }));
     const mine = d.events.map((e) => ({ title: e.title, at: e.time ? Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) : -1, color: e.color ? softColor(e.color, s.theme) : '', holiday: !!e.holiday, mine: true, icon: e.emoji ?? '' }));
     const known = keyDays(d, order, s).filter((k) => !LUNAR_DAYS.has(k.name)).map((k) => ({ title: k.name, at: -1, color: '', holiday: false, mine: false, icon: '' }));
     const tint = s.weekdayColorMode === 'text' ? softColor(weekdayColor(d.dayOfWeek, s.weekdayColors), s.theme) : '';

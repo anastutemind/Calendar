@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { defaultSettings } from '../src/utils/settings';
 import { readsAt, widgetData } from '../src/utils/widgetData';
+import { dayNumberOf, describeDay } from '../src/utils/monthView';
 import type { CalendarEvent } from '../src/types';
 
 const today = new Date(2026, 11, 27);
@@ -32,6 +33,17 @@ test('each date turns when its calendar turns', () => {
     assert.equal(d.sun.length, 25);
     assert.ok(d.sun[12] > 20 && d.sun[0] < -30);
   }
+});
+
+test('a month on the home screen gives every day the date the app gives it', () => {
+  const days = widgetData(today, events, settings).days; let turned = 0;
+  for (const d of days) for (const r of d.reads) {
+    const [y, m, n] = d.date.split('-').map(Number), shown = dayNumberOf(describeDay(new Date(y, m - 1, n), events, settings), r.calendar, r.language);
+    assert.equal(r.day, shown, `${d.date} ${r.calendar}`);
+    if (r.day !== r.at[0].number) turned++;
+  }
+  // A lunar day often turns between midnight and sunrise, which is why the two are kept apart.
+  assert.ok(turned > 20, String(turned));
 });
 
 test('events and holidays reach the widgets', () => {

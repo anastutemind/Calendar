@@ -38,13 +38,13 @@ class WidgetTable(json: String) {
     fun at(date: LocalDate): Int? = ChronoUnit.DAYS.between(first, date).toInt().takeIf { it in days.indices }
 
     class Reading(val from: Int, val number: String, val month: String)
-    class Reads(val calendar: String, val language: String, val at: List<Reading>) { fun now(minute: Int) = at.lastOrNull { it.from <= minute } ?: at.first() }
+    class Reads(val calendar: String, val language: String, val day: String, val at: List<Reading>) { fun now(minute: Int) = at.lastOrNull { it.from <= minute } ?: at.first() }
     class Event(val title: String, val at: Int, val color: Int?, val holiday: Boolean, val mine: Boolean, val icon: String)
     class Day(o: JSONObject) {
         val date: LocalDate = LocalDate.parse(o.getString("date")); val weekday = o.getInt("weekday"); val first = o.getBoolean("first"); val title: String = o.getString("title"); val year: String = o.getString("year")
         val sunrise = o.getInt("sunrise"); val sunset = o.getInt("sunset"); val moonrise = o.getInt("moonrise"); val moonset = o.getInt("moonset"); val angle = o.getInt("angle"); val color = parse(o.getString("color"))
         val sun = o.getJSONArray("sun").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }; val moon = o.getJSONArray("moon").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }
-        val reads = o.getJSONArray("reads").let { r -> List(r.length()) { i -> r.getJSONObject(i).let { x -> Reads(x.getString("calendar"), x.getString("language"), x.getJSONArray("at").let { a -> List(a.length()) { k -> a.getJSONObject(k).let { Reading(it.getInt("from"), it.getString("number"), it.getString("month")) } } }) } } }
+        val reads = o.getJSONArray("reads").let { r -> List(r.length()) { i -> r.getJSONObject(i).let { x -> Reads(x.getString("calendar"), x.getString("language"), x.optString("day").ifEmpty { x.getJSONArray("at").getJSONObject(0).getString("number") }, x.getJSONArray("at").let { a -> List(a.length()) { k -> a.getJSONObject(k).let { Reading(it.getInt("from"), it.getString("number"), it.getString("month")) } } }) } } }
         val events = o.getJSONArray("events").let { e -> List(e.length()) { i -> e.getJSONObject(i).let { Event(it.getString("title"), it.getInt("at"), parse(it.optString("color")), it.optBoolean("holiday"), it.optBoolean("mine"), it.optString("icon")) } } }
         private fun parse(c: String) = runCatching { Color.parseColor(c) }.getOrNull()
     }
@@ -72,6 +72,8 @@ class WidgetArt(private val c: Context, private val t: WidgetTable) {
 
     private fun pen(size: Float, color: Int, strong: Boolean, language: String, align: Paint.Align) = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         typeface = own[language] ?: if (strong) bold else medium; textSize = if (language == "urdu") size * 0.86f else size; this.color = color; textAlign = align
+        // The digits as they are written in Hindi today, the way the app shows them.
+        if (language == "hindi") fontFeatureSettings = "ss04"
     }
     /** One line, smaller if it would not fit; says how wide it came out. */
     private fun Canvas.say(text: String, x: Float, y: Float, size: Float, color: Int, strong: Boolean = false, language: String = "english", align: Paint.Align = Paint.Align.LEFT, max: Float = 9999f, shade: Boolean = false): Float {
@@ -178,8 +180,8 @@ class WidgetArt(private val c: Context, private val t: WidgetTable) {
             else if (planned != null) { p.color = (if (holiday != null) red else planned.color ?: blue) and 0x00FFFFFF or 0x2B000000; drawRoundRect(box, 8f, 8f, p) }
             val on = i == today; val fill = if (on) (if (t.light) Color.WHITE else 0xFF0D1B2C.toInt()) else if (holiday != null) red else d.color ?: ink
             val r = d.reads.first(); val base = y + if (others) rh * 0.46f else rh / 2 + number * 0.36f
-            say(r.at.first().number, x, base, number, fill, true, r.language, Paint.Align.CENTER, cw - 6)
-            if (others) { val rest = d.reads.drop(1).take(2); rest.forEachIndexed { k, o -> say(o.at.first().number, x + (k - (rest.size - 1) / 2f) * cw * 0.4f, y + rh * 0.8f, min(11f, rh * 0.26f), if (on) fill else tone(o.calendar), true, o.language, Paint.Align.CENTER) } }
+            say(r.day, x, base, number, fill, true, r.language, Paint.Align.CENTER, cw - 6)
+            if (others) { val rest = d.reads.drop(1).take(2); rest.forEachIndexed { k, o -> say(o.day, x + (k - (rest.size - 1) / 2f) * cw * 0.4f, y + rh * 0.8f, min(11f, rh * 0.26f), if (on) fill else tone(o.calendar), true, o.language, Paint.Align.CENTER) } }
             // Festivals and public days: a dot beside the number.
             if (planned == null && d.events.isNotEmpty()) { p.color = if (on) fill else soft; drawCircle(box.right - 5, box.top + 5.5f, 1.7f, p) }
         }
