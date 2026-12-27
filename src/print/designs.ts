@@ -1,5 +1,5 @@
-import { circle, type Box, type Ctx } from './shapes';
-import { grid, moon, picture, shadow, spans, WIDE, write, type GridStyle, type Page } from './draw';
+import { type Ctx } from './shapes';
+import { grid, picture, shadow, spans, WIDE, write, type GridStyle, type Page } from './draw';
 
 /** What everything but the photograph is printed on. */
 export interface Tone { name: string; paper: string; dark: boolean }
@@ -92,20 +92,6 @@ const JOINS: Join[] = [
     },
   },
   {
-    id: 'slope', name: 'Slope', at: 0.57,
-    draw(ctx, page, t, cut, hue) {
-      photo(ctx, page, cut + 60);
-      const slope = (lift: number) => below((x) => cut - 262 + (x / WIDE) * 290 - lift, page.height + 80, 400);
-      ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fill(slope(44)); ctx.restore();
-      ctx.fillStyle = hue; ctx.fill(slope(30));
-      ctx.save(); shadow(ctx, 26, -4, 'rgb(0 0 0 / 0.35)'); ctx.fillStyle = t.paper; ctx.fill(slope(0)); ctx.restore();
-      const wide = write(ctx, upper(page), 60, cut - 30, { size: 122, color: hue, language: page.month.language, weight: 700, align: 'left', max: 600 });
-      write(ctx, page.month.year, 62, cut + 68, { size: 64, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
-      beside(ctx, page, t, cut + 74, 'right', wide);
-      return cut + 126;
-    },
-  },
-  {
     id: 'torn', name: 'Torn paper', at: 0.56,
     draw(ctx, page, t, cut, hue) {
       photo(ctx, page, cut + 60);
@@ -117,28 +103,6 @@ const JOINS: Join[] = [
       write(ctx, named(page), 600, cut + 98, { size: 124, color: mix(hue, t.dark ? '#ffffff' : '#141414', 0.2), language: page.month.language, serif: true, max: 1000 });
       beside(ctx, page, t, cut + 208);
       return cut + 231;
-    },
-  },
-  {
-    id: 'brush', name: 'Brush', at: 0.57,
-    draw(ctx, page, t, cut, hue) {
-      // Five sweeps of a wide brush, each starting and lifting somewhere else, with the bristles showing at both ends.
-      const strokes = new Path2D(); strokes.rect(-40, -40, WIDE + 80, cut - 150);
-      [[-60, 1260, 0], [-60, 1130, 46], [70, 1260, 92], [-60, 940, 138], [210, 1075, 180]].forEach(([from, to, down], n) => {
-        for (let i = 0; i < 17; i++) {
-          const y = cut - 192 + down + i * 4, out = (k: number) => (rough(i / 3.1 + n * 31 + k) - 0.35) * 150 + (hash(i * 3 + n * 17 + k) - 0.5) * 34;
-          const a = from < 0 ? -40 : from + out(0), z = to > WIDE ? RIGHT : to + out(60);
-          strokes.rect(a, y, z - a, 4.8);
-          // Where the paint ran thin the bristle skips.
-          if (to <= WIDE && hash(i + n * 40) > 0.45) strokes.rect(z + 8 + hash(i + n) * 26, y, 14 + hash(i * 5 + n) * 60, 2.6);
-          if (from >= 0 && hash(i + n * 53) > 0.45) strokes.rect(a - 76 + hash(i + n * 3) * 20, y, 20 + hash(i * 7 + n) * 34, 2.6);
-        }
-      });
-      picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: cut + 130 }, strokes);
-      yearOn(ctx, page, cut - 236, 92);
-      const wide = write(ctx, named(page), 60, cut + 122, { size: 128, color: hue, language: page.month.language, weight: 700, align: 'left', max: 740 });
-      beside(ctx, page, t, cut + 124, 'right', wide);
-      return cut + 188;
     },
   },
   {
@@ -288,67 +252,8 @@ const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
   grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: page.height - from - 34 - foot }, inks(t));
 };
 
-/** The dates on frosted glass, over a picture that fills the page. */
-function panel(ctx: Ctx, page: Page, t: Tone, behind: () => void): void {
-  const h = page.height, ink = inks(t), top = h * 0.585, glass = t.dark ? 'rgb(12 16 26 / 0.80)' : t.name === 'Cream' ? 'rgb(253 248 236 / 0.90)' : 'rgb(255 255 255 / 0.90)';
-  behind();
-  const box: Box = { x: 44, y: top, w: WIDE - 88, h: h - top - 44 }, tab: Box = { x: 240, y: -40, w: 720, h: 208 };
-  for (const b of [box, tab]) { ctx.save(); shadow(ctx, 40, 8, 'rgb(0 0 0 / 0.28)'); ctx.beginPath(); ctx.rect(-40, -40, WIDE + 80, h + 80); ctx.rect(b.x + b.w, b.y, -b.w, b.h); ctx.clip('evenodd'); ctx.fillStyle = '#000'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); ctx.fillStyle = glass; ctx.fillRect(b.x, b.y, b.w, b.h); }
-  write(ctx, `${upper(page)}${page.month.language === 'english' ? '  ' : ' '}${page.month.year}`, 600, 78, { size: 84, color: ink.ink, language: page.month.language, weight: 700, max: 660 });
-  spans(ctx, page.month, 600, 138, ink, 25);
-  let foot = 0;
-  if (signed(page)) { foot = 56; const w = logo(ctx, page, box.x + 28, h - 78, 44, 140); write(ctx, [page.owner.name, ...contact(page)].filter(Boolean).join('   '), w ? box.x + 44 + w : 600, h - 78, { size: 25, color: ink.ink, weight: 600, align: w ? 'left' : 'center', max: box.w - 60 - w }); }
-  grid(ctx, page, { x: box.x + 18, y: box.y + 20, w: box.w - 36, h: box.h - 34 - foot }, ink);
-}
-const whole: Design = { id: 'whole', name: 'Full page', photo: true, draw: (ctx, page, t) => panel(ctx, page, t, () => picture(ctx, page, { x: -40, y: -40, w: WIDE + 80, h: page.height + 80 })) };
-
-const PALETTES = [
-  ['#1f3a5f', '#7fb2d9', '#f3efe4', '#d9735b', '#a9d2cf'], ['#5a2a4f', '#e79ab0', '#fbeee6', '#f2c14e', '#a3c6a4'], ['#3b5b3a', '#f2a7b5', '#fff6e8', '#8fc1a0', '#f5cf6b'], ['#7a3b1f', '#f0b35a', '#fdf1dc', '#5da39b', '#d9694a'],
-  ['#0f5a66', '#59c3c3', '#fff3dd', '#f68e5f', '#f9d56e'], ['#2c3e66', '#6c8ed0', '#eaf2ee', '#58b09c', '#c7d36f'], ['#23523d', '#7dbb6e', '#f5f3dc', '#e8a94c', '#4f9d94'], ['#5b2b2b', '#e0694f', '#fdeedd', '#f3bf5a', '#6ba89a'],
-  ['#4a3275', '#b18be0', '#f7eef7', '#f09bb0', '#8ed0c0'], ['#4b2e1b', '#6278c9', '#ecd9b0', '#e49b83', '#8bc0b8'], ['#4b3a63', '#a79ad8', '#ecdccb', '#c7de8a', '#cda293'], ['#7a1f2b', '#2f7a58', '#fbf0e0', '#d8a93f', '#c9485b'],
-];
-/** A mandala of its own for every month: rings of petals, leaves, beads and scallops, each ring a size smaller than the last. */
-function mandala(ctx: Ctx, page: Page): void {
-  const m = page.month.index % 12, [line, a, light, b, c] = PALETTES[m], h = page.height, cx = 600, cy = h * 0.35, folds = [24, 20, 28, 18, 24, 32, 20, 26, 22, 30, 24, 28][m];
-  ctx.fillStyle = a; ctx.fillRect(-40, -40, WIDE + 80, h + 80);
-  ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round'; ctx.strokeStyle = line;
-  const around = (n: number, turn: number, draw: () => void) => { for (let i = 0; i < n; i++) { ctx.save(); ctx.rotate(((i + turn) / n) * Math.PI * 2); draw(); ctx.restore(); } };
-  const shape = (color: string, w: number, make: (p: Path2D) => void) => { const p = new Path2D(); make(p); ctx.fillStyle = color; ctx.fill(p); ctx.lineWidth = w; ctx.stroke(p); };
-  const petal = (r: number, tall: number, half: number, point: number) => (p: Path2D) => { p.moveTo(-half * 0.45, -r); p.bezierCurveTo(-half * 1.25, -r - tall * 0.45, -half * point, -r - tall * 0.8, 0, -r - tall); p.bezierCurveTo(half * point, -r - tall * 0.8, half * 1.25, -r - tall * 0.45, half * 0.45, -r); p.closePath(); };
-  // From the corners inwards, so every ring lies over the feet of the one outside it.
-  for (let ring = 0, r = 1240; r > 190; ring++, r *= 0.765) {
-    const kind = (ring + m) % 4, w = Math.max(1.4, r / 260), tall = r * 0.3, half = (Math.PI * r) / folds, fill = [a, c, b, light][(ring + m) % 4], next = [b, light, c, a][(ring + m) % 4];
-    ctx.fillStyle = next; ctx.lineWidth = w; const disc = circle(0, 0, r); ctx.fill(disc); ctx.stroke(disc);
-    if (kind === 0) {
-      around(folds, 0.5, () => shape(line, w, petal(r * 0.74, tall * 0.92, half * 0.7, 0.5)));
-      around(folds, 0, () => { shape(fill, w, petal(r * 0.72, tall, half * 0.82, 0.55)); shape(light, w, petal(r * 0.75, tall * 0.66, half * 0.5, 0.5)); shape(b, w * 0.8, (p) => p.arc(0, -r * 0.83, half * 0.2, 0, 7)); });
-    } else if (kind === 1) {
-      around(folds, 0, () => {
-        shape(fill, w, petal(r * 0.73, tall * 0.94, half * 0.72, 0.8));
-        const p = new Path2D(); p.moveTo(0, -r * 0.75); p.lineTo(0, -r * 0.98);
-        for (let k = 0; k < 5; k++) { const y = -r * (0.79 + k * 0.036), x = half * (0.52 - k * 0.075); p.moveTo(-x, y - half * 0.22); p.lineTo(0, y); p.lineTo(x, y - half * 0.22); }
-        ctx.lineWidth = w * 0.8; ctx.stroke(p);
-      });
-      around(folds, 0.5, () => { shape(light, w, (p) => p.arc(0, -r * 0.93, half * 0.27, 0, 7)); shape(next, w, (p) => p.arc(0, -r * 0.93, half * 0.12, 0, 7)); });
-    } else if (kind === 2) {
-      around(folds, 0, () => { shape(fill, w, (p) => p.ellipse(0, -r * 0.88, half * 0.98, r * 0.1, 0, Math.PI, 0)); shape(light, w, (p) => p.ellipse(0, -r * 0.88, half * 0.66, r * 0.066, 0, Math.PI, 0)); shape(line, w, (p) => p.ellipse(0, -r * 0.88, half * 0.3, r * 0.03, 0, Math.PI, 0)); });
-      ctx.lineWidth = w; ctx.fillStyle = c; const band = circle(0, 0, r * 0.88); ctx.fill(band); ctx.stroke(band);
-      around(folds * 2, 0.5, () => shape(light, w * 0.8, (p) => p.arc(0, -r * 0.82, half * 0.3, 0, 7)));
-    } else {
-      around(folds, 0, () => shape(fill, w, (p) => { p.moveTo(-half * 0.8, -r * 0.74); p.lineTo(-half * 0.55, -r * 0.88); p.lineTo(-half * 0.2, -r * 0.90); p.lineTo(0, -r * 0.985); p.lineTo(half * 0.2, -r * 0.90); p.lineTo(half * 0.55, -r * 0.88); p.lineTo(half * 0.8, -r * 0.74); p.closePath(); }));
-      around(folds, 0, () => shape(light, w, petal(r * 0.75, tall * 0.4, half * 0.34, 0.5)));
-      around(folds, 0.5, () => shape(b, w, petal(r * 0.8, tall * 0.56, half * 0.3, 0.7)));
-    }
-  }
-  ctx.lineWidth = 3; ctx.fillStyle = light; const heart = circle(0, 0, 176); ctx.fill(heart); ctx.stroke(heart);
-  around(folds, 0, () => shape(b, 1.6, (p) => p.arc(0, -152, 7, 0, 7)));
-  ctx.restore();
-  moon(ctx, page, cx, cy, 124, 180);
-}
-const mandalas: Design = { id: 'mandala', name: 'Mandala', photo: false, draw: (ctx, page, t) => panel(ctx, page, t, () => mandala(ctx, page)) };
-
 /** A different join every month, in an order where neighbours never look alike. */
-const ORDER = ['mist', 'layers', 'haze', 'torn', 'waves', 'soft', 'corner', 'tide', 'wash', 'silk', 'sheets', 'slope'];
+const ORDER = ['mist', 'layers', 'haze', 'torn', 'waves', 'soft', 'corner', 'tide', 'wash', 'silk', 'sheets', 'straight'];
 const mixed: Design = { id: 'mixed', name: 'All twelve', photo: true, draw: (ctx, page, t) => join(JOINS.find((j) => j.id === ORDER[page.month.index % 12])!, ctx, page, t) };
 
-export const DESIGNS: Design[] = [mixed, ...JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) })), whole, mandalas];
+export const DESIGNS: Design[] = [mixed, ...JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }))];
