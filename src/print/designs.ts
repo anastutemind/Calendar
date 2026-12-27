@@ -217,9 +217,9 @@ const JOINS: Join[] = [
       photo(ctx, page, cut + 90);
       torn(ctx, page, t, (x) => cut - 208 + (x / WIDE) * 222, t.paper, 41);
       const wide = write(ctx, named(page), 60, cut - 22, { size: 128, color: hue, language: page.month.language, serif: true, align: 'left', max: 560 });
-      write(ctx, page.month.year, 64, cut + 78, { size: 62, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
-      beside(ctx, page, t, cut + 88, 'right', wide);
-      return cut + 138;
+      write(ctx, page.month.year, 64, cut + 90, { size: 58, color: inks(t).ink, language: page.month.language, weight: 500, align: 'left' });
+      beside(ctx, page, t, cut + 94, 'right', wide);
+      return cut + 146;
     },
   },
   {
