@@ -1129,7 +1129,10 @@
 .family-picker [aria-checked='true'], .family-picker [aria-checked='true'] span { color: var(--on-accent); }
 
 /* Rising and setting, shown happening */
-.rise-set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.rise-set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+/* What scrolls up passes behind the phone's own clock, never through it. */
+.under-clock { position: absolute; inset: 0 0 auto; height: var(--status-bar, 0px); z-index: 4; background: var(--bg-surface); opacity: 0; transition: opacity 160ms; pointer-events: none; }
+.under-clock.on { opacity: 1; }
 .details-card:has(> .rise-set), .glance { container-type: inline-size; }
 .rise-scene { --high: #1d3b74; --low: #f0a05c; --land: #18283c; position: relative; height: 92px; overflow: hidden; color: #fff; background: linear-gradient(var(--high) 18%, var(--low) 88%); border-radius: 10px; isolation: isolate; }
 .rise-scene.sun.down { --high: #3a2f63; --low: #e8764a; --land: #221c33; }

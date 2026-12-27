@@ -107,12 +107,26 @@ export function MobileCalendar() {
   }, [event, picking, choosing, page, tab]);
 
   // The clock and icons at the top sit on the sky, or on the page.
-  useEffect(() => setStatusIcons(settings.theme === 'light' && tab !== 'month' && tab !== 'day'), [tab, settings.theme]);
+  // Once the sky has scrolled away, a plain strip keeps the page from running through them.
+  const [covered, setCovered] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const measure = useCallback((page: Element | null | undefined) => {
+    if (!page) return;
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--status-bar')) || 0;
+    const sky = page.querySelector('.sky-air');
+    setCovered(page.scrollTop > (sky ? sky.clientHeight - bar : 4));
+  }, []);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => measure(stage.current?.querySelector(tab === 'month' ? '.month-page' : '.phone-page')));
+    return () => cancelAnimationFrame(frame);
+  }, [measure, tab, page]);
+  useEffect(() => setStatusIcons(settings.theme === 'light' && (covered || (tab !== 'month' && tab !== 'day'))), [tab, settings.theme, covered]);
 
   const isToday = dayNumber(date) === dayNumber(today);
   return (
     <div className="phone-app">
-      <div className="phone-stage">
+      <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
+        <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${roomy ? 'roomy' : ''}`} inert={tab !== 'month'}>
           <header>
             <Sky key={skyKey} date={focus.date} settings={settings} short={roomy}>
