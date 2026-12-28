@@ -37,6 +37,7 @@ test('a pasted holiday list is read however the dates are written', () => {
 });
 
 const GOA = readFileSync('tests/goa-holidays-2027.csv', 'utf8');
+const GOA_PUBLIC = readFileSync('tests/goa-public-holidays-2027.csv', 'utf8');
 const saved = (lines: ReturnType<typeof readHolidays>['found'], list?: string): CalendarEvent[] => lines.map((h, i) => ({ ...h, id: `${i}`, list, holiday: true, recurring: 'none', calendarType: 'gregorian' }));
 
 test('a holiday CSV is read whole, names and kinds apart', () => {
@@ -48,6 +49,15 @@ test('a holiday CSV is read whole, names and kinds apart', () => {
   const events = saved(found, 'Goa holidays');
   for (const h of found) assert.ok(describeDay(new Date(`${h.date}T12:00`), events, defaultSettings).events.some((e) => e.holiday && e.title === h.title), h.title);
   assert.equal(describeDay(new Date(2027, 3, 14), events, defaultSettings).events.length, 2);
+});
+
+test('the public holidays alone make a list of 18, and pasting them again adds nothing', () => {
+  const { found, missed } = readHolidays(GOA_PUBLIC, 2026), events = saved(found, 'Goa holidays');
+  assert.deepEqual([found.length, missed], [18, []]);
+  assert.ok(found.every((h) => h.description?.startsWith('Public holiday')));
+  for (const h of found) assert.ok(describeDay(new Date(`${h.date}T12:00`), events, defaultSettings).events.some((e) => e.holiday && e.title === h.title), h.title);
+  const again = planImport(found, events, 'Goa holidays');
+  assert.deepEqual([again.fresh.length, again.join.length, again.same], [0, 0, 18]);
 });
 
 test('odd CSV lines are reported and the rest still read', () => {
