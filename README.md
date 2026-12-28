@@ -17,6 +17,8 @@ theme. Ships as a web app and as an Android app that runs entirely offline.
   all, on the evenings that decide a Hijri month.
 - **Events** on any day, repeating weekly, monthly or yearly by whichever calendar
   they belong to, so an Eid or a Purnima moves as it should.
+- **Your own holidays**: paste a CSV (`date,name,type,note`) or a plain list in Settings, My
+  holidays. They go into a named list, such as Goa holidays, and their dates turn red.
 - **One or more calendars beside the main one**, chosen in Settings.
 - **Number and colour control**: per-calendar number system (Western,
   Arabic, Urdu, Hindi), font size, weight, colour, weekday colours, picture headers.
