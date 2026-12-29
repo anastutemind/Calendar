@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { defaultSettings } from '../src/utils/settings';
-import { clock } from '../src/utils/astro';
+import { clock, sunDay } from '../src/utils/astro';
 import { comingPhases } from '../src/utils/moonPhase';
-import { daylight, hoursAndMinutes, howFar, nextInSky, placeInYear, skyTimes } from '../src/utils/dayFacts';
+import { dawnsAndDusks, daylight, hoursAndMinutes, howFar, nextInSky, placeInYear, skyTimes } from '../src/utils/dayFacts';
 
 const panaji = { ...defaultSettings.userLocation, name: 'Panaji', latitude: 15.4909, longitude: 73.8278, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 };
 
@@ -51,4 +51,13 @@ test('the moons shown are the next four phases, in turn, never one already past'
     assert.ok(next[0].date >= from, `${from.toDateString()} shows ${next[0].date.toDateString()}`);
     next.slice(1).forEach((p, k) => assert.equal(order.indexOf(p.moon.phase), (order.indexOf(next[k].moon.phase) + 1) % 4, from.toDateString()));
   }
+});
+
+test('every dawn and dusk is named, in order, and one that never comes says so', () => {
+  const say = (d: Date, place: typeof panaji) => dawnsAndDusks(sunDay(d, place), place).map((r) => `${r.name} ${r.dawn} ${r.dusk}`);
+  assert.deepEqual(say(new Date(2026, 11, 29), panaji), [
+    'Astronomical 5:43 AM 7:30 PM', 'Nautical 6:10 AM 7:03 PM', 'Civil 6:37 AM 6:37 PM', 'Sunrise and sunset 7:00 AM 6:13 PM',
+  ]);
+  const london = { ...panaji, name: 'London', latitude: 51.5074, longitude: -0.1278, timezone: 'Europe/London', timezoneOffset: 0 };
+  assert.equal(say(new Date(2027, 5, 21), london)[0], 'Astronomical — —');
 });

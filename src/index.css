@@ -1602,3 +1602,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   .picker-year { margin-bottom: 8px; }
   .month-choice span.urdu { line-height: 1.75; }
 }
+
+/* Dawn and dusk by name, above the kinds of light they divide */
+.dawns { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
+.dawns .stage { grid-template-columns: minmax(0, 1fr) 76px 76px; padding-block: 6px; }
+.dawns .stage > span { font-weight: 600; color: var(--text-primary); }

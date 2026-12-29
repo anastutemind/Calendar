@@ -1,6 +1,6 @@
 /** Small facts about one day: where it stands in the year, its light, and what the sky does next. */
 import type { UserLocation } from '../types';
-import { clock, dateAt, moonRiseSet, riseSet, sunDay } from './astro';
+import { clock, dateAt, moonRiseSet, riseSet, sunDay, type SunDay } from './astro';
 import { addDays, dayNumber } from './hijriCalendar';
 
 export function placeInYear(d: Date): { day: number; of: number; week: number } {
@@ -52,5 +52,16 @@ export function skyTimes(d: Date, place: UserLocation): SkyTime[] {
   return [
     { name: 'Sunrise', body: 'sun', up: true, text: say(sun.sunrise) }, { name: 'Sunset', body: 'sun', up: false, text: say(sun.sunset) },
     { name: 'Moonrise', body: 'moon', up: true, text: say(moon.rise) }, { name: 'Moonset', body: 'moon', up: false, text: say(moon.set) },
+  ];
+}
+
+/** Every dawn with its dusk, from the first trace of light to the sun itself. Far north or south, some never come. */
+export function dawnsAndDusks(sun: SunDay, place: UserLocation): { name: string; means: string; dawn: string; dusk: string }[] {
+  const row = (name: string, means: string, pair: readonly [number | null, number | null]) => ({ name, means, dawn: clock(pair[0], place), dusk: clock(pair[1], place) });
+  return [
+    row('Astronomical', 'First and last trace of light', sun.astronomical),
+    row('Nautical', 'The horizon can be made out', sun.nautical),
+    row('Civil', 'Light enough to see outside', sun.civil),
+    row('Sunrise and sunset', 'The sun meets the horizon', [sun.sunrise, sun.sunset]),
   ];
 }
