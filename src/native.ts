@@ -23,6 +23,7 @@ interface AndroidBridgeShape {
   allowAlerts?(what: string): void;
   tryAlert?(json: string): void;
   startDate?(): string;
+  startPage?(): string;
   locate?(): void;
 }
 
@@ -52,6 +53,8 @@ export const allowAlerts = (what: 'notify' | 'exact' | 'full') => window.Android
 export const tryAlert = (json: string) => window.AndroidBridge?.tryAlert?.(json);
 /** The day of a notification that was tapped, once. */
 export const startDate = () => window.AndroidBridge?.startDate?.() || null;
+/** What was chosen by a long press on the app's icon, once. */
+export const startPage = () => window.AndroidBridge?.startPage?.() || null;
 
 /** Where this device is, asked once. The app reads it from the phone itself; a browser asks in its own way. */
 export function whereAmI(): Promise<{ latitude: number; longitude: number }> {

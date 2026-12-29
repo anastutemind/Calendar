@@ -27,7 +27,7 @@ import { Icon, ThemeButton } from '../components/ui';
 import { Sky } from '../components/Sky';
 import { PlaceQuestion } from '../components/PlaceChooser';
 import { nextEvent, clockText, inDays } from '../utils/alerts';
-import { useAskedDay } from '../components/useAlerts';
+import { useAskedDay, useAskedPage } from '../components/useAlerts';
 import { useEvents } from '../context/EventsContext';
 import { DayCard } from './DayCard';
 import { DayGlance } from './DayGlance';
@@ -102,6 +102,11 @@ export function MobileCalendar() {
   }, [first, last, jump]);
   const openDay = (d: Date) => { show(d); setTab('day'); };
   useAskedDay(openDay);
+  useAskedPage((asked) => {
+    if (asked === 'event') setEvent('new');
+    else if (asked === 'today') { setDate(new Date()); setTab('day'); }
+    else if (asked === 'holidays') { setPage('holidays'); setTab('settings'); }
+  });
   const openPlace = () => { setPage('place'); setTab('settings'); };
   const goToday = () => { show(new Date()); setSkyKey((k) => k + 1); };
   const turn = (by: 1 | -1) => (week ? show(addDays(focus.date, 7 * by)) : go(by));
