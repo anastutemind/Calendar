@@ -155,6 +155,17 @@ test('picking a month by name lands inside it', () => {
   }
 });
 
+test('months of far-off years are found too', () => {
+  for (const year of [1250, 1366, 1600]) for (const m of [1, 9, 12]) {
+    const h = gregorianToHijri(findMonth('hijri', year, m, basis), { place: delhi });
+    assert.deepEqual([h.year, h.month, h.day], [year, m, 1]);
+  }
+  for (const year of [1890, 2004, 2250]) for (const m of [2, 7, 10]) {
+    const p = calculatePanchang(findMonth('panchang', year, m, basis), 'purnimanta', delhi);
+    assert.deepEqual([p.samvat, p.masa.month], [year, m]);
+  }
+});
+
 test('titles name every month in view', () => {
   const span = monthAround(day(2026, 12, 25), 'gregorian', basis);
   assert.deepEqual(spanTitle(span, 'hijri', 'english', 'full', basis), { months: 'Jumada al-Thani – Rajab', year: '1448' });

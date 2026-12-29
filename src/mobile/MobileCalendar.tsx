@@ -11,6 +11,7 @@ import { fitMonth, LEAST_WEEK } from '../utils/fitMonth';
 import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { CALENDAR_LABEL } from '../utils/labels';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { CalendarSwitch } from '../components/Calendar/CalendarSwitch';
 import { MonthLines } from '../components/Calendar/MonthLines';
@@ -45,7 +46,7 @@ export function MobileCalendar() {
   const [tab, setTab] = useState<Tab>('month');
   const [page, setPage] = useState<SettingsPage | null>(null);
   const [date, setDate] = useState(today);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<CalendarType | null>(null);
   const [held, setHeld] = useState<Date | null>(null);
   // Today also brings the sky back to this moment.
   const [skyKey, setSkyKey] = useState(0);
@@ -137,7 +138,7 @@ export function MobileCalendar() {
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
       if (event) setEvent(null);
       else if (held) setHeld(null);
-      else if (picking) setPicking(false);
+      else if (picking) setPicking(null);
       else if (openForm) openForm.click();
       else if (tab === 'settings' && page) setPage(null);
       else if (tab !== 'month') setTab('month');
@@ -180,12 +181,12 @@ export function MobileCalendar() {
               </div>
               <Stepper of={week ? 'week' : 'month'} here={hasToday && focus.isToday} onStep={turn} onToday={goToday} />
             </div>
-            <button type="button" onClick={() => setPicking(true)} className={`month-title ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}<Icon name="open" size={18} /></button>
+            <button type="button" onClick={() => setPicking(main)} className={`month-title ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}<Icon name="open" size={18} /></button>
             {others.length > 0 && (
               <p className="month-spans">
                 {others.map((c) => {
                   const s = settings[`${c}Settings`], t = spanTitle({ first, last }, c, s.language, s.headerFormat, basis);
-                  return <span key={c} className={`${c} ${s.language}`}>{t.months} {t.year}</span>;
+                  return <button key={c} type="button" onClick={() => setPicking(c)} aria-label={`${CALENDAR_LABEL[c]}: ${t.months} ${t.year}, choose a month`} className={`${c} ${s.language}`}>{t.months} {t.year}</button>;
                 })}
               </p>
             )}
@@ -259,7 +260,7 @@ export function MobileCalendar() {
       {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
         onAdd={() => { setHeld(null); setDate(held); setEvent('new'); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
       <PlaceQuestion />
-      {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
+      {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} start={picking} onPick={(d, c) => (c === main ? jump : show)(d)} onClose={() => setPicking(null)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
   );
