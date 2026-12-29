@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEvents } from '../context/EventsContext';
 import { useSettings } from '../context/SettingsContext';
-import { alertStatus, isNativeApp, setAlerts, setWidgets, startDate } from '../native';
+import { alertStatus, isNativeApp, setAlerts, setWidgets, startDate, startPage } from '../native';
 import { dueAlerts } from '../utils/alerts';
 import { parseISODateString } from '../utils/monthView';
 import { widgetData } from '../utils/widgetData';
@@ -34,14 +34,19 @@ export function useAlertStatus(): { notify: boolean; exact: boolean; full: boole
   return isNativeApp() ? JSON.parse(text) : null;
 }
 
-/** Opens the day of a notification that was tapped, whether it started the app or found it open. */
-export function useAskedDay(open: (d: Date) => void) {
+/** Runs for what the phone asked the app to open, whether that started the app or found it open. */
+function useAsked(read: () => string | null, open: (what: string) => void) {
   const latest = useRef(open);
   useEffect(() => { latest.current = open; });
   useEffect(() => {
-    const look = () => { const day = startDate(); if (day) latest.current(parseISODateString(day)); };
+    const look = () => { const what = read(); if (what) latest.current(what); };
     look();
     window.addEventListener('app-shown', look);
     return () => window.removeEventListener('app-shown', look);
-  }, []);
+  }, [read]);
 }
+
+/** The day of a notification that was tapped. */
+export const useAskedDay = (open: (d: Date) => void) => useAsked(startDate, (day) => open(parseISODateString(day)));
+/** An action chosen by a long press on the app's icon. */
+export const useAskedPage = (open: (page: string) => void) => useAsked(startPage, open);

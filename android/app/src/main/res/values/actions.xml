@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="action_paper">#E6EFF9</color>
+    <string name="action_event">New event</string>
+    <string name="action_event_long">Add a new event</string>
+    <string name="action_today">Today</string>
+    <string name="action_today_long">Today in detail</string>
+    <string name="action_holidays">My holidays</string>
+    <string name="action_holidays_long">My holidays</string>
+    <string name="action_widget">Add widget</string>
+    <string name="action_widget_long">Add a widget to the home screen</string>
+</resources>

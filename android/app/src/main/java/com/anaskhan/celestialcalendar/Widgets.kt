@@ -20,7 +20,7 @@ import java.util.concurrent.Executors
 object Widgets {
     const val TURN = "com.anaskhan.celestialcalendar.TURN"
     private val worker = Executors.newSingleThreadExecutor()
-    private val kinds = listOf(SkyWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, MoonWidget::class.java)
+    private val kinds = listOf(SkyWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, MoonWidget::class.java, WeekWidget::class.java, HolidayWidget::class.java, TimesWidget::class.java, DatesWidget::class.java)
     private fun file(c: Context) = File(c.filesDir, "widgets.json")
     private fun ids(c: Context, m: AppWidgetManager, k: Class<out PictureWidget>) = m.getAppWidgetIds(ComponentName(c, k))
 
@@ -82,3 +82,7 @@ class SkyWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTa
 class MonthWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).month(w, h, today) }
 class ComingWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).coming(w, h, at, today) }
 class MoonWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).moon(w, h, at, t.days[today]) }
+class WeekWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).week(w, h, today) }
+class HolidayWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).holiday(w, h, today) }
+class TimesWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).times(w, h, at, t.days[today]) }
+class DatesWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).dates(w, h, at, t.days[today]) }

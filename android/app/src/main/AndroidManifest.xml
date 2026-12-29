@@ -38,6 +38,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
         <activity
@@ -97,6 +98,54 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/moon_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".WeekWidget"
+            android:exported="false"
+            android:label="This week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/week_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".HolidayWidget"
+            android:exported="false"
+            android:label="Next holiday">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/holiday_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".TimesWidget"
+            android:exported="false"
+            android:label="Sun and moon times">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/times_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".DatesWidget"
+            android:exported="false"
+            android:label="Today\'s dates">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dates_widget" />
         </receiver>
 
         <receiver

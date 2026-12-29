@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useEvents } from '../../context/EventsContext';
 import { parseISODateString, toISODateString } from '../../utils/monthView';
-import { planImport, readHolidays, type HolidayLine } from '../../utils/holidays';
-import { Icon, Toggle } from '../ui';
+import { dayNumber } from '../../utils/hijriCalendar';
+import { holidayMonths, nextHoliday, planImport, readHolidays, type HolidayLine } from '../../utils/holidays';
+import { ButtonGroup, Icon, Toggle } from '../ui';
 
 /** Your own days off, such as a state government's list. Their numbers are red on the grid. */
 export function HolidaysPage() {
@@ -14,6 +15,8 @@ export function HolidaysPage() {
   const mine = events.filter((e) => e.holiday).sort((a, b) => a.date.localeCompare(b.date));
   const { found, missed } = readHolidays(text, year);
   const [list, setList] = useLocalStorage('calendar-holiday-list', 'Goa holidays');
+  const [opened, setOpened] = useLocalStorage<string[]>('calendar-holiday-open', []);
+  const turn = (name: string) => setOpened(opened.includes(name) ? opened.filter((n) => n !== name) : [...opened, name]);
   // Holidays without a list come last, under no name.
   const names = [...new Set(mine.map((e) => e.list ?? ''))].sort((a, b) => (a && b ? a.localeCompare(b) : a ? -1 : 1));
   const save = (lines: HolidayLine[], more: { list?: string; recurring: 'yearly' | 'none' }) => {
@@ -25,16 +28,23 @@ export function HolidaysPage() {
   const one = (e: FormEvent) => { e.preventDefault(); if (!title.trim() || !date) return; save([{ title: title.trim(), date }], { recurring: yearly ? 'yearly' : 'none' }); setTitle(''); };
   // Pasted dates belong to one year, so they never repeat: Eid and Diwali move.
   const paste = () => { save(found, { list: list.trim() || undefined, recurring: 'none' }); setText(''); };
+  const today = toISODateString(now), next = nextHoliday(mine, today), shown = Number((next?.date ?? today).slice(0, 4));
+  const [adding, setAdding] = useState(false), [way, setWay] = useState<'list' | 'one'>('list');
   return (<>
-    <form className="settings-card holiday-form" onSubmit={one}>
-      <p className="form-label">Add one holiday</p>
+    {mine.length > 0 && <Ahead next={next && { title: next.event.title, date: next.date, note: next.event.description }} today={today} year={shown} months={holidayMonths(mine, shown)} />}
+    <div className="holiday-bar">
+      <h3>{mine.length > 0 ? 'Your lists' : 'Add your holidays'}</h3>
+      {mine.length > 0 && <button type="button" className="soft-button" aria-expanded={adding} onClick={() => { setAdding(!adding); setSaid(''); }}><Icon name={adding ? 'close' : 'add'} size={18} />{adding ? 'Close' : 'Add holidays'}</button>}
+    </div>
+    {(adding || mine.length === 0 || said) && <div className="holiday-add">
+      <ButtonGroup options={['list', 'one'] as const} value={way} onChange={(w) => { setWay(w); setSaid(''); }} labels={{ list: 'Paste a list', one: 'Add one' }} label="How to add holidays" />
+      {way === 'one' ? <form className="holiday-form" onSubmit={one}>
       <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goa Liberation Day" aria-label="Name of the holiday" maxLength={80} />
       <input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date of the holiday" />
       <Toggle checked={yearly} onChange={setYearly} label="Same date every year" description="Leave off for Eid, Diwali and others that move" />
       <button type="submit" className="main-button" disabled={!title.trim() || !date}>Add holiday</button>
-    </form>
-    <div className="settings-card holiday-form">
-      <p className="form-label">Paste a whole list</p>
+      {said && <p className="form-hint" role="status">{said}</p>}
+    </form> : <div className="holiday-form">
       <p className="form-hint">Paste a CSV with the columns date, name, type and note, or write one holiday to a line, such as “26 Jan Republic Day”.</p>
       <textarea className="field" rows={5} value={text} onChange={(e) => { setText(e.target.value); setSaid(''); }} aria-label="List of holidays" placeholder={'date,name,type,note\n2027-12-19,Goa Liberation Day,Public,'} />
       <label className="grid gap-1"><span className="form-hint">Put them in the list</span>
@@ -45,23 +55,56 @@ export function HolidaysPage() {
       {missed.length > 0 && <p className="form-hint">No date and name found in: {missed.join('; ')}</p>}
       <button type="button" className="main-button" disabled={!found.length} onClick={paste}>{found.length ? `Add ${found.length} holiday${found.length === 1 ? '' : 's'}` : 'Add holidays'}</button>
       {said && <p className="form-hint" role="status">{said}</p>}
-    </div>
+    </div>}
+    </div>}
     {names.map((name) => {
-      const held = mine.filter((e) => (e.list ?? '') === name);
+      const held = mine.filter((e) => (e.list ?? '') === name), open = opened.includes(name), id = `holidays-${names.indexOf(name)}`;
+      const called = name || (names.length > 1 ? 'Other holidays' : 'Your holidays');
+      const years = [...new Set(held.map((e) => e.date.slice(0, 4)))];
       return (
-        <section key={name}>
-          {(name || names.length > 1) && <div className="card-head"><h3>{name || 'Other holidays'}, {held.length}</h3>
-            {name && <button type="button" className="add-event" onClick={() => { if (window.confirm(`Remove all ${held.length} holidays in ${name}?`)) deleteEvents(held.map((e) => e.id)); }}>Remove list</button>}</div>}
-          <div className="settings-list">
+        <section key={name} className="holiday-list">
+          <div className="holiday-list-head">
+            <h3><button type="button" aria-expanded={open} aria-controls={id} onClick={() => turn(name)}>
+              <Icon name="open" size={18} />
+              <span><b>{called}</b><small>{held.length} holiday{held.length === 1 ? '' : 's'}, {years.length > 1 ? `${years[0]} to ${years[years.length - 1]}` : years[0]}</small></span>
+            </button></h3>
+            {name && <button type="button" className="add-event" aria-label={`Remove the list ${name}`} onClick={() => { if (window.confirm(`Remove all ${held.length} holidays in ${name}?`)) deleteEvents(held.map((e) => e.id)); }}>Remove list</button>}
+          </div>
+          {open && <div className="settings-list" id={id}>
             {held.map((e) => (
-              <div key={e.id} className="holiday-row">
-                <span className="min-w-0 flex-1"><b>{e.title}</b><small>{parseISODateString(e.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}{e.recurring === 'yearly' && ', every year'}{e.description && `. ${e.description}`}</small></span>
+              <div key={e.id} className={`holiday-row ${e.recurring === 'none' && e.date < today ? 'gone' : ''}`}>
+                <DateTile date={e.date} />
+                <span className="min-w-0 flex-1"><b>{e.title}</b><small>{parseISODateString(e.date).toLocaleDateString('en-US', { weekday: 'long' })}, {e.date.slice(0, 4)}{e.recurring === 'yearly' && ', every year'}{e.description && `. ${e.description}`}</small></span>
                 <button type="button" className="round" aria-label={`Remove ${e.title}`} onClick={() => { if (window.confirm(`Remove ${e.title}?`)) deleteEvent(e.id); }}><Icon name="close" size={18} /></button>
               </div>
             ))}
-          </div>
+          </div>}
         </section>
       );
     })}
   </>);
+}
+
+/** A date as a leaf of a wall calendar. */
+function DateTile({ date }: { date: string }) {
+  const d = parseISODateString(date);
+  return <span className="holiday-date"><small>{d.toLocaleDateString('en-US', { month: 'short' })}</small><b>{d.getDate()}</b></span>;
+}
+
+/** The next day off, and how the year's days off are spread over its months. */
+function Ahead({ next, today, year, months }: { next: { title: string; date: string; note?: string } | null; today: string; year: number; months: number[] }) {
+  const left = next ? dayNumber(parseISODateString(next.date)) - dayNumber(parseISODateString(today)) : 0;
+  const total = months.reduce((a, b) => a + b, 0), month = (m: number, how: 'narrow' | 'long') => new Date(year, m, 1).toLocaleDateString('en-US', { month: how });
+  return (
+    <section className="holiday-ahead">
+      {next ? <div className="holiday-next">
+        <DateTile date={next.date} />
+        <p><small>Next holiday</small><b>{next.title}</b><span>{parseISODateString(next.date).toLocaleDateString('en-US', { weekday: 'long' })}, {left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}{next.note && `. ${next.note}`}</span></p>
+      </div> : <p className="holiday-none"><b>No holidays ahead</b><span>Add the list for the coming year.</span></p>}
+      <div className="holiday-year" role="img" aria-label={`${year}: ${months.map((n, m) => (n ? `${month(m, 'long')} ${n}` : '')).filter(Boolean).join(', ') || 'no days off'}`}>
+        <p><b>{year}</b><span>{total} day{total === 1 ? '' : 's'} off</span></p>
+        <ol>{months.map((n, m) => <li key={m} className={n ? 'has' : ''}><i>{Array.from({ length: Math.min(n, 6) }, (_, i) => <u key={i} />)}</i>{month(m, 'narrow')}</li>)}</ol>
+      </div>
+    </section>
+  );
 }

@@ -14,6 +14,25 @@ const DPI = 300;
 /** How tall the page is in the units designs are drawn in. */
 export const pageHeight = (p: Paper) => (WIDE * p.height) / p.width;
 
+/** What a print shop trims off every side, in millimetres. */
+export const EDGE = 3;
+
+/** The size of the sheet in the file: the paper, and the edge round it when there is one. */
+export function sheetOf(p: Paper, edge: boolean): { width: number; height: number; note: string } {
+  const more = edge ? EDGE * 2 : 0, width = p.width + more, height = p.height + more, cm = (mm: number) => Number((mm / 10).toFixed(1));
+  return { width, height, note: `${cm(width)} × ${cm(height)} cm` };
+}
+
+/** Shows on a preview what will be trimmed: a red veil over the edge, and a dashed line to cut along. */
+export function markEdge(ctx: CanvasRenderingContext2D, sheetWidth: number, width: number, height: number, line: number): void {
+  const d = (EDGE / sheetWidth) * width;
+  ctx.save();
+  ctx.fillStyle = 'rgba(214, 36, 60, 0.3)'; ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.rect(d, d, width - d * 2, height - d * 2); ctx.fill('evenodd');
+  ctx.lineWidth = line; ctx.strokeStyle = '#fff'; ctx.strokeRect(d, d, width - d * 2, height - d * 2);
+  ctx.setLineDash([line * 5, line * 4]); ctx.strokeStyle = '#b8202f'; ctx.strokeRect(d, d, width - d * 2, height - d * 2);
+  ctx.restore();
+}
+
 /** Draws a page over `width` pixels, from line `top` down. The whole page grows a hair to reach into the bleed. */
 export function paint(ctx: CanvasRenderingContext2D, design: Design, tone: Tone, page: Page, width: number, height: number, top = 0): void {
   const k = Math.max(width / WIDE, height / page.height);
@@ -52,7 +71,7 @@ const PHOTO_DPI = 240;
  * dates at 300 dots an inch. Each is drawn once, and several are prepared at the same time.
  */
 export async function savePdf(job: Job): Promise<Saved> {
-  const { paper, design, tone } = job, bleed = job.bleed ? 3 : 0, inch = (mm: number) => (mm + bleed * 2) / 25.4;
+  const { paper, design, tone } = job, bleed = job.bleed ? EDGE : 0, inch = (mm: number) => (mm + bleed * 2) / 25.4;
   const file = openFile(job.name, 'application/pdf'), team = new Team(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)));
   let done = 0, parts = 0;
   try {
@@ -91,7 +110,7 @@ export async function savePdf(job: Job): Promise<Saved> {
 function whereDatesBegin(job: Job, page: Page): number {
   if (!job.design.photo) return 0;
   const c = document.createElement('canvas'); c.width = 48; c.height = 72;
-  const bleed = job.bleed ? 3 : 0, width = job.paper.width + bleed * 2, height = job.paper.height + bleed * 2;
+  const { width, height } = sheetOf(job.paper, job.bleed);
   paint(c.getContext('2d')!, job.design, job.tone, page, 48, (48 * height) / width);
   const k = Math.max(width / WIDE, height / page.height);
   return ((page.dates ?? 0) * k + (height - page.height * k) / 2) / height;

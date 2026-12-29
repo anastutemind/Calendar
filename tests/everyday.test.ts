@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchLocations, typedCoordinates, DEFAULT_LOCATION } from '../src/utils/locations';
 import { readFileSync } from 'node:fs';
-import { planImport, readHolidays, repairOldPaste } from '../src/utils/holidays';
+import { holidayIn, holidayMonths, nextHoliday, planImport, readHolidays, repairOldPaste } from '../src/utils/holidays';
 import { readTracker, span } from '../src/utils/trackers';
 import { defaultSettings, inEffect, readSettings } from '../src/utils/settings';
 import { occasions } from '../src/utils/upcoming';
@@ -121,4 +121,20 @@ test('an own holiday is on its day, and smaller days are in the events list', ()
   assert.ok(describeDay(new Date(2027, 11, 19), [e], defaultSettings).events[0].holiday);
   const names = occasions(new Date(2027, 4, 1), new Date(2027, 5, 1), [e], defaultSettings).map((o) => o.name);
   assert.ok(names.includes("Mother's Day"));
+});
+
+test('the next holiday and the days off in each month', () => {
+  const h = (date: string, recurring: 'none' | 'yearly' = 'none') => ({ date, recurring });
+  const mine = [h('2027-01-26'), h('2027-01-26'), h('2027-03-10'), h('2025-01-15', 'yearly'), h('2024-02-29', 'yearly'), h('2026-12-25')];
+  assert.equal(nextHoliday(mine, '2026-12-29')?.date, '2027-01-15');
+  assert.equal(nextHoliday(mine, '2027-01-26')?.date, '2027-01-26');
+  assert.equal(nextHoliday([h('2024-02-29', 'yearly')], '2026-12-29')?.date, '2028-02-29');
+  assert.equal(nextHoliday([h('2026-12-25')], '2026-12-29'), null);
+  assert.deepEqual(holidayMonths(mine, 2027), [2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(holidayIn(h('2030-05-01', 'yearly'), 2027), null);
+});
+
+test('a CSV pasted without its heading reads the same as with it', () => {
+  for (const csv of [GOA, GOA_PUBLIC]) assert.deepEqual(readHolidays(csv.split('\n').slice(1).join('\n'), 2026), readHolidays(csv, 2026));
+  assert.deepEqual(readHolidays('26 Jan, Republic Day, Delhi', 2027).found, [{ title: 'Republic Day Delhi', date: '2027-01-26' }]);
 });

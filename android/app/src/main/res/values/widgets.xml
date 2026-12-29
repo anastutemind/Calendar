@@ -5,4 +5,8 @@
     <string name="coming_widget">Your next events, holidays and festivals</string>
     <string name="moon_widget">The moon as it looks tonight</string>
     <string name="widget_empty">Open Celestial Calendar once to fill this widget</string>
+    <string name="week_widget">Seven days in your calendars, with holidays and events</string>
+    <string name="holiday_widget">How many days are left to your next holiday</string>
+    <string name="times_widget">Sunrise, sunset, moonrise and moonset today</string>
+    <string name="dates_widget">Today in each of your calendars</string>
 </resources>

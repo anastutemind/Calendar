@@ -41,6 +41,8 @@ class MainActivity : Activity() {
     @Volatile private var statusBar = 0f
     /** The day of the notification that opened the app, until the page has asked for it. */
     @Volatile private var startDate: String? = null
+    /** The page chosen from the app's icon, until the page has asked for it. */
+    @Volatile private var startPage: String? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,6 +145,7 @@ class MainActivity : Activity() {
         webView.setOnLongClickListener { webView.hitTestResult.type != WebView.HitTestResult.EDIT_TEXT_TYPE }
 
         startDate = intent.getStringExtra(Alerts.DATE)
+        if (savedInstanceState == null) chosen(intent)
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         if (savedInstanceState == null) {
@@ -150,6 +153,24 @@ class MainActivity : Activity() {
         } else {
             webView.restoreState(savedInstanceState)
         }
+    }
+
+    /** An action from the app's icon: widgets are offered here, pages are opened by the page itself. */
+    private fun chosen(intent: Intent) {
+        val go = intent.getStringExtra("go") ?: return
+        if (go == "widget") offerWidget() else startPage = go
+    }
+
+    /** Lets one of this app's widgets be chosen, and asks the home screen to take it. */
+    private fun offerWidget() {
+        val widgets = getSystemService(android.appwidget.AppWidgetManager::class.java)
+        val all = widgets.getInstalledProvidersForPackage(packageName, null)
+        fun byHand() = android.widget.Toast.makeText(this, "Hold an empty part of the home screen, then choose Widgets", android.widget.Toast.LENGTH_LONG).show()
+        if (!widgets.isRequestPinAppWidgetSupported || all.isEmpty()) return byHand()
+        val look = if (getPreferences(MODE_PRIVATE).getBoolean("light", true)) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
+        android.app.AlertDialog.Builder(this, look).setTitle("Add a widget").setItems(all.map { it.loadLabel(packageManager) }.toTypedArray()) { _, i ->
+            if (!runCatching { widgets.requestPinAppWidget(all[i].provider, null, null) }.getOrDefault(false)) byHand()
+        }.setNegativeButton("Cancel", null).show()
     }
 
     /** Serves `assets/www/<path>` for https://appassets.androidplatform.net/<path>. */
@@ -219,8 +240,9 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        startDate = intent.getStringExtra(Alerts.DATE) ?: return
-        tellPage()
+        startDate = intent.getStringExtra(Alerts.DATE)
+        chosen(intent)
+        if (startDate != null || startPage != null) tellPage()
     }
 
     /** The page looks again at what is allowed, and at whether a notification asked for a day. */
@@ -373,6 +395,10 @@ class MainActivity : Activity() {
         /** The day a notification was tapped for, once. */
         @JavascriptInterface
         fun startDate(): String = startDate.orEmpty().also { startDate = null }
+
+        /** The page that was chosen from the app's icon, once. */
+        @JavascriptInterface
+        fun startPage(): String = startPage.orEmpty().also { startPage = null }
 
         @JavascriptInterface
         fun saveFile(name: String, mimeType: String, base64: String): String {

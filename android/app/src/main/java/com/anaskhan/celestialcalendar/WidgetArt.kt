@@ -219,6 +219,70 @@ class WidgetArt(private val c: Context, private val t: WidgetTable) {
         else if (other != null) other.now(now).let { say("${it.number} ${it.month}", W / 2, H - 13, 13f, 0xFFC5CEDE.toInt(), language = other.language, align = Paint.Align.CENTER, max = W - 20) }
     }
 
+    /** Seven days side by side, today filled in. */
+    fun week(w: Int, h: Int, today: Int): Bitmap = card(w, h) {
+        val W = w.toFloat(); val H = h.toFloat(); val p = Paint(Paint.ANTI_ALIAS_FLAG); drawColor(paper)
+        val top = if (h >= 112) 38f else 4f; val now = t.days[today]
+        if (top > 10) { val lang = now.reads.first().language; val named = say(now.title, 18f, 28f, 17f, ink, true, lang, max = W * 0.6f); say(now.year, 18 + named + 6, 28f, 17f, soft, language = lang, max = W * 0.25f); moon(W - 28, 22f, 10f, now.angle.toFloat()) }
+        val from = (today - (now.weekday - t.week + 7) % 7).coerceAtLeast(0); val cw = (W - 16) / 7; val tall = min(H - top - 4, 96f); val y = top + (H - top - 4 - tall) / 2
+        for (n in 0..6) {
+            val d = t.days.getOrNull(from + n) ?: break; val x = 8 + cw * (n + 0.5f); val on = from + n == today; val holiday = d.events.any { it.holiday }; val box = RectF(x - cw / 2 + 2, y, x + cw / 2 - 2, y + tall)
+            val planned = d.events.firstOrNull { it.mine && !it.holiday }
+            if (on) { p.color = blue; drawRoundRect(box, 10f, 10f, p) } else if (holiday) { p.color = red and 0x00FFFFFF or 0x24000000; drawRoundRect(box, 10f, 10f, p) }
+            val fill = if (on) (if (t.light) Color.WHITE else 0xFF0D1B2C.toInt()) else if (holiday) red else d.color ?: ink; val r = d.reads.first(); val rest = d.reads.drop(1).take(2)
+            say(d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), x, y + tall * 0.25f, min(12f, tall * 0.19f), if (on) fill else soft, align = Paint.Align.CENTER, max = cw - 6)
+            say(r.day, x, y + tall * 0.6f, min(23f, tall * 0.36f), fill, true, r.language, Paint.Align.CENTER, cw - 8)
+            rest.forEachIndexed { i, o -> say(o.day, x + (i - (rest.size - 1) / 2f) * cw * 0.4f, y + tall * 0.84f, min(12f, tall * 0.2f), if (on) fill else tone(o.calendar), true, o.language, Paint.Align.CENTER) }
+            if (planned != null) { p.color = if (on) fill else planned.color ?: blue; drawRoundRect(x - 7, y + tall - 4.5f, x + 7, y + tall - 2f, 1.3f, 1.3f, p) }
+        }
+    }
+
+    /** Days left to the next of the person's own holidays. */
+    fun holiday(w: Int, h: Int, today: Int): Bitmap = card(w, h) {
+        val W = w.toFloat(); val H = h.toFloat(); drawColor(paper); val mid = W / 2
+        drawRect(0f, 0f, W, 30f, Paint().apply { color = if (t.light) red else 0xFFB3202E.toInt() }); say("Next holiday", mid, 20.5f, 13.5f, Color.WHITE, true, align = Paint.Align.CENTER, max = W - 20)
+        val i = (today..t.days.lastIndex).firstOrNull { n -> t.days[n].events.any { it.holiday } }
+        if (i == null) { say("None added", mid, H / 2 + 12, 16f, ink, true, align = Paint.Align.CENTER); say("Add them in Settings", mid, H / 2 + 31, 12.5f, soft, align = Paint.Align.CENTER, max = W - 20); return@card }
+        val d = t.days[i]; val gap = i - today; val size = min(54f, H - 104)
+        when (gap) { 0 -> say("Today", mid, 34 + (H - 80) / 2 + 12, min(34f, size), red, true, align = Paint.Align.CENTER, max = W - 24); 1 -> say("Tomorrow", mid, 34 + (H - 80) / 2 + 9, min(28f, size), red, true, align = Paint.Align.CENTER, max = W - 24)
+            else -> { val y = 30 + (H - 78 + size * 0.72f - 14) / 2; say("$gap", mid, y, size, red, true, align = Paint.Align.CENTER); say("days", mid, y + 15, 13f, soft, align = Paint.Align.CENTER) } }
+        say(d.events.first { it.holiday }.title, mid, H - 28, 14.5f, ink, true, align = Paint.Align.CENTER, max = W - 20)
+        say("${d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)}, ${d.date.dayOfMonth} ${d.date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}", mid, H - 11, 12.5f, soft, align = Paint.Align.CENTER, max = W - 20)
+    }
+
+    /** The four risings and settings of today; the one that comes next stands out. */
+    fun times(w: Int, h: Int, at: LocalDateTime, d: WidgetTable.Day): Bitmap = card(w, h) {
+        val W = w.toFloat(); val H = h.toFloat(); drawColor(paper); val now = minute(at); val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val all = listOf("Sunrise" to d.sunrise, "Sunset" to d.sunset, "Moonrise" to d.moonrise, "Moonset" to d.moonset); val next = all.filter { it.second > now }.minByOrNull { it.second }?.first
+        val across = if (w >= 230) 4 else 2; val cw = (W - 12) / across; val ch = (H - 8) / (4 / across); val sun = if (t.light) 0xFF9A5B00.toInt() else 0xFFF3C56B.toInt()
+        all.forEachIndexed { n, (name, m) ->
+            val x = 6 + cw * (n % across + 0.5f); val y = 4 + ch * (n / across + 0.5f); val color = if (n < 2) sun else blue; val icon = ch >= 78
+            if (name == next) { p.color = color and 0x00FFFFFF or 0x24000000; drawRoundRect(x - cw / 2 + 3, y - ch / 2 + 3, x + cw / 2 - 3, y + ch / 2 - 3, 12f, 12f, p) }
+            val low = if (icon) 14f else 0f
+            if (icon) {
+                // A disc half over the horizon, and which way it goes.
+                val iy = y - 20; val up = n % 2 == 0; p.color = color; save(); clipRect(x - 20, iy - 20, x + 20, iy); drawCircle(x - 5, iy, 7.5f, p); restore()
+                p.style = Paint.Style.STROKE; p.strokeWidth = 1.7f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; drawLine(x - 17, iy + 2.6f, x + 7, iy + 2.6f, p)
+                val a = if (up) iy - 9 else iy - 1; val k = if (up) 3.2f else -3.2f; drawLine(x + 13, iy - 9, x + 13, iy - 1, p); drawPath(Path().apply { moveTo(x + 13 - 3.2f, a + k); lineTo(x + 13, a); lineTo(x + 13 + 3.2f, a + k) }, p); p.style = Paint.Style.FILL
+            }
+            say(name, x, y - 5 + low, 12.5f, soft, align = Paint.Align.CENTER, max = cw - 12)
+            say(if (m < 0) "Not today" else time(m), x, y + 13 + low, if (m < 0) 13f else 16f, if (m < 0) soft else ink, true, align = Paint.Align.CENTER, max = cw - 12)
+        }
+    }
+
+    /** Today in each calendar, one under the other. */
+    fun dates(w: Int, h: Int, at: LocalDateTime, d: WidgetTable.Day): Bitmap = card(w, h) {
+        val W = w.toFloat(); val H = h.toFloat(); drawColor(paper); val now = minute(at); val p = Paint(Paint.ANTI_ALIAS_FLAG); val reads = d.reads.take(3); val head = 32f
+        say(d.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH), 16f, 24f, 15f, ink, true, max = W - 60); moon(W - 24, 19f, 9f, d.angle.toFloat())
+        val row = (H - head - 6) / reads.size; val size = min(28f, row * 0.62f); val wide = reads.maxOf { r -> pen(size, 0, true, r.language, Paint.Align.LEFT).measureText(r.now(now).number) }.coerceAtMost(W * 0.36f)
+        reads.forEachIndexed { i, r ->
+            val v = r.now(now); val y = head + row * i; val base = y + row / 2 + size * 0.36f; val color = tone(r.calendar)
+            p.color = rule; drawRect(16f, y - 0.4f, W - 16, y + 0.4f, p)
+            say(v.number, 16 + wide / 2, base, size, color, true, r.language, Paint.Align.CENTER, wide)
+            say(v.month, 16 + wide + 10, y + row / 2 + 5, min(15f, row * 0.42f), ink, language = r.language, max = W - wide - 40)
+        }
+    }
+
     /** For a screen reader, which cannot read a picture. */
     fun words(at: LocalDateTime, today: Int): String {
         val d = t.days[today]; val now = minute(at)

@@ -39,6 +39,9 @@ class WidgetTest {
             for ((n, m) in listOf("dawn" to 425, "noon" to 740, "dusk" to 1060, "night" to 1290)) save("$theme-sky-$n", art.sky(340, 170, day.atStartOfDay().plusMinutes(m.toLong()), t.days[i], t.days[i + 1]))
             save("$theme-month", art.month(340, 340, i)); save("$theme-month-small", art.month(260, 240, i))
             save("$theme-coming", art.coming(340, 170, day.atTime(9, 0), i)); save("$theme-moon", art.moon(165, 170, day.atTime(21, 0), t.days[i]))
+            save("$theme-week", art.week(340, 170, i)); save("$theme-week-low", art.week(300, 70, i)); save("$theme-holiday", art.holiday(165, 170, i))
+            save("$theme-times", art.times(340, 90, day.atTime(9, 0), t.days[i])); save("$theme-times-low", art.times(300, 62, day.atTime(9, 0), t.days[i])); save("$theme-times-square", art.times(165, 170, day.atTime(20, 0), t.days[i]))
+            save("$theme-dates", art.dates(165, 170, day.atTime(9, 0), t.days[i]))
             assertTrue(art.words(day.atTime(9, 0), i).startsWith("Sunday"))
         }
     }
