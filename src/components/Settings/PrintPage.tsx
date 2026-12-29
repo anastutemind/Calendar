@@ -4,7 +4,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { DESIGNS, perMonth, PLAIN, shuffled, TONES } from '../../print/designs';
 import { face, type Page } from '../../print/draw';
 import { showAsPrinted } from '../../print/ink';
-import { pageHeight, paint, PAPERS, savePdf, savePictures, Stopped } from '../../print/output';
+import { pageHeight, paint, PAPERS, savePdf, savePictures, Stopped, markEdge, sheetOf } from '../../print/output';
 import { monthsOfYear, printMonth, settingsFor, yearToPrint, type Shown } from '../../print/pages';
 import { dropPhoto, keepPhoto, keptPhotos, openPhoto, readyLogo, readyPhoto, seasonal, type Kept, type Open } from '../../print/photos';
 import type { CalendarType } from '../../types';
@@ -52,6 +52,7 @@ export function PrintPage() {
   const toggled = (list: CalendarType[], c: CalendarType, on: boolean) => CALENDARS.filter((x) => (x === c ? on : list.includes(x)));
 
   const paper = PAPERS.find((p) => p.id === plan.paper) ?? PAPERS[1], tone = TONES[plan.tone] ?? TONES[0];
+  const whole = useMemo(() => sheetOf(paper, plan.bleed), [paper, plan.bleed]);
   const { moon, name, phone, address, web } = plan;
   const months = useMemo(() => monthsOfYear(settings, year), [settings, year]), index = Math.min(at, months.length - 1);
   const month = useMemo(() => printMonth(months[index], index, app, events, plan), [months, index, app, events, plan]);
@@ -92,14 +93,15 @@ export function PrintPage() {
     let on = true;
     pageOf(month).then((page) => requestAnimationFrame(() => {
       if (!on) return;
-      const width = Math.round(Math.min(1100, canvas.clientWidth * Math.max(2, window.devicePixelRatio))), height = Math.round((width * paper.height) / paper.width);
+      const width = Math.round(Math.min(1100, canvas.clientWidth * Math.max(2, window.devicePixelRatio))), height = Math.round((width * whole.height) / whole.width);
       canvas.width = width; canvas.height = height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       paint(ctx, design, tone, page, width, height);
       const seen = ctx.getImageData(0, 0, width, height); showAsPrinted(seen.data); ctx.putImageData(seen, 0, 0);
+      if (plan.bleed) markEdge(ctx, whole.width, width, height, width / canvas.clientWidth);
     }));
     return () => { on = false; };
-  }, [month, pageOf, design, tone, paper, ready, progress]);
+  }, [month, pageOf, design, tone, whole, plan.bleed, ready, progress]);
 
   const place = (kept: Kept, save = true) => { setPhotos((p) => new Map(p).set(index, kept)); if (save) void keepPhoto(index, kept).catch(() => undefined); };
   const add = async (files: FileList | null) => {
@@ -171,10 +173,10 @@ export function PrintPage() {
         <b className={language}>{month.title} {month.year}</b>
         <button type="button" onClick={() => setAt((index + 1) % months.length)} aria-label="Next page"><Icon name="next" size={20} /></button>
       </div>
-      <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${paper.width} / ${paper.height}` }} aria-label={`Preview of ${month.title} ${month.year}`}
+      <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${whole.width} / ${whole.height}` }} aria-label={`Preview of ${month.title} ${month.year}`}
         onPointerDown={(e) => { if (photo && design.photo && !busy && e.nativeEvent.offsetY < e.currentTarget.clientHeight * 0.56) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }}
         onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />
-      <p className="form-hint">Colours are shown about as they will print.</p>
+      <p className="form-hint">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
 
       {design.photo && (
         <div className="photo-tools">
@@ -205,7 +207,7 @@ export function PrintPage() {
       <Toggle label="Moonrise and moonset" checked={plan.moonTimes} onChange={(v) => change({ moonTimes: v })} />
       <FormRow label="Colour of the days"><ButtonGroup options={['app', 'sunday', 'none'] as const} value={plan.colors} onChange={(v) => change({ colors: v })} labels={{ app: 'As in the app', sunday: 'Sunday red', none: 'None' }} /></FormRow>
       {[main, ...beside].some((c) => app[`${c}Settings`].language !== 'english') && <Toggle label="Everything in English" description="Names and numbers, on paper only" checked={english} onChange={(v) => change({ english: v })} />}
-      <Toggle label="3 mm extra edge for the print shop" description="They trim it off, so colour reaches the edge" checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
+      <Toggle label="3 mm extra edge for the print shop" description={plan.bleed ? `The PDF is ${whole.note}. They cut it to ${sheetOf(paper, false).note} along the dashed line in the preview, so colour reaches the edge.` : 'They trim it off, so colour reaches the edge. For the PDF only.'} checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
 
       <details className="owner" open={signed}>
         <summary>Name, logo and contact on every page</summary>

@@ -9,6 +9,7 @@ import { shuffled, weekHeight } from '../src/print/designs';
 import { placeAt, searchLocations } from '../src/utils/locations';
 import { monthName } from '../src/utils/numberSystems';
 import { CmykPdf } from '../src/print/pdf';
+import { PAPERS, sheetOf } from '../src/print/output';
 
 const ink = (...rgb: number[]) => [...toInk(Uint8ClampedArray.from([...rgb, 255]))], type = (v: number) => [...toInk(Uint8ClampedArray.from([v, v, v, 255]), 0)];
 
@@ -95,4 +96,9 @@ test('a week is as tall in every month of the year, so all its dates are one siz
   const shown = { main: 'gregorian', beside: ['hijri'], events: true, holidays: true, festivals: ['gregorian'], icons: true, starts: true, spans: true, colors: 'none', english: false, moon: false, sunTimes: true, moonTimes: false } as const;
   const months = Array.from({ length: 12 }, (_, i) => printMonth(new Date(2027, i, 1), i, defaultSettings, [], shown as never));
   assert.ok(new Set(months.map((m) => m.rows)).size > 1); assert.equal(new Set(months.map((month) => weekHeight({ month, height: 1800 } as never))).size, 1); assert.ok(months.every((m) => m.named));
+});
+
+test('the extra edge makes the sheet 3 mm larger on every side', () => {
+  assert.deepEqual(PAPERS.map((p) => [sheetOf(p, false).note, sheetOf(p, true).note]), [['21 × 29.7 cm', '21.6 × 30.3 cm'], ['30.5 × 45.7 cm', '31.1 × 46.3 cm']]);
+  assert.deepEqual([sheetOf(PAPERS[0], true).width, sheetOf(PAPERS[0], true).height], [216, 303]);
 });
