@@ -1607,3 +1607,49 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .dawns { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
 .dawns .stage { grid-template-columns: minmax(0, 1fr) 76px 76px; padding-block: 6px; }
 .dawns .stage > span { font-weight: 600; color: var(--text-primary); }
+
+/* Each list of holidays folds away under its name */
+.holiday-list { margin-top: 8px !important; border-bottom: 1px solid var(--border-subtle); }
+.holiday-list-head { display: flex; align-items: center; gap: 8px; }
+.holiday-list-head h3 { flex: 1; min-width: 0; margin: 0; }
+.holiday-list-head h3 button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 4px; text-align: start; cursor: pointer; }
+.holiday-list-head span { min-width: 0; overflow-wrap: anywhere; }
+.holiday-list-head b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text-primary); }
+.holiday-list-head small { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.holiday-list-head svg { flex-shrink: 0; transform: rotate(-90deg); transition: transform 0.15s; }
+.holiday-list-head [aria-expanded='true'] svg { transform: none; }
+.holiday-list-head .add-event { flex-shrink: 0; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .holiday-list-head svg { transition: none; } }
+
+/* My holidays: what comes next, then the lists */
+.holiday-ahead { padding: 16px; background: color-mix(in srgb, var(--holiday) 9%, var(--bg-surface)); border-radius: 12px; }
+.holiday-next { display: flex; align-items: center; gap: 14px; }
+.holiday-next p, .holiday-none { min-width: 0; }
+.holiday-next p > *, .holiday-none > * { display: block; }
+.holiday-next small { font-size: 0.8125rem; font-weight: 600; color: var(--holiday); }
+.holiday-next p b, .holiday-none b { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; color: var(--text-primary); }
+.holiday-next p span, .holiday-none span { margin-top: 2px; font-size: 0.875rem; line-height: 1.4; color: var(--text-secondary); }
+.holiday-date { display: grid; flex-shrink: 0; width: 46px; overflow: hidden; text-align: center; background: var(--face); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border-accent); }
+[data-theme='light'] .holiday-date { background: #fff; }
+.holiday-date small { display: block; padding: 2px 0; font-size: 0.6875rem !important; font-weight: 700; line-height: 1.3; color: #fff !important; background: #b8202f; }
+.holiday-date b { display: block; font-size: 1.1875rem !important; font-weight: 700 !important; line-height: 1.55; color: var(--text-primary); }
+.holiday-next .holiday-date { width: 62px; border-radius: 10px; }
+.holiday-next .holiday-date small { padding: 3px 0; font-size: 0.8125rem !important; }
+.holiday-next .holiday-date b { font-size: 1.75rem !important; line-height: 1.45; }
+.holiday-year { margin-top: 16px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--holiday) 22%, transparent); }
+.holiday-year p { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--text-secondary); }
+.holiday-year p b { font-weight: 700; color: var(--text-primary); }
+.holiday-year ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 8px; }
+.holiday-year li { display: grid; justify-items: center; gap: 5px; align-content: end; font-size: 0.75rem; font-weight: 600; line-height: 1.2; color: var(--text-muted); }
+.holiday-year .has { color: var(--text-primary); }
+.holiday-year i { display: grid; gap: 3px; align-content: end; min-height: 25px; }
+.holiday-year u { width: 7px; height: 7px; background: var(--holiday); border-radius: 50%; }
+.holiday-year li:not(.has) i::after { content: ''; width: 7px; height: 2px; margin-bottom: 2px; background: var(--border-accent); border-radius: 1px; }
+.holiday-ahead + .holiday-bar { margin-top: 24px; }
+.holiday-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.holiday-bar h3 { margin: 0; }
+.holiday-bar .soft-button { display: inline-flex; align-items: center; gap: 6px; }
+.holiday-add { display: grid; gap: 14px; margin-top: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border-accent); }
+.holiday-list .settings-list { border-top: 1px solid var(--border-subtle); }
+.holiday-list .holiday-row { min-height: 66px; padding: 8px 0 8px 4px; }
+.holiday-row.gone > :not(button) { opacity: 0.55; }

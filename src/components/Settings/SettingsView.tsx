@@ -81,7 +81,6 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   return (
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
-      <ButtonGroup label="Theme" options={['light', 'dark'] as const} value={settings.theme} onChange={(theme) => updateSettings({ theme })} labels={{ light: 'Light', dark: 'Dark' }} />
       <section>
         <h3>Calendars</h3>
         {list(['gregorian', 'hijri', 'panchang'])}

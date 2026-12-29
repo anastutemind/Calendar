@@ -51,6 +51,17 @@ function readHeading(line: string): Columns | null {
   return null;
 }
 
+const KIND = /^(?:public|restricted|optional|bank|national|gazetted|commercial|special)?(?: ?holiday)?$/i;
+
+/** The usual columns, for a line of a CSV that was pasted without its heading: a date, a name and a kind of holiday. */
+function unheaded(line: string, year: number): Columns | null {
+  for (const by of [',', '\t', ';']) {
+    const f = fields(line, by);
+    if (f.length >= 3 && f.length <= 4 && f[1] && KIND.test(f[2]) && readDate(f[0], year)?.text === f[0]) return { by, date: 0, name: 1, type: 2, note: 3 };
+  }
+  return null;
+}
+
 function describe(type = '', note = ''): string | undefined {
   const kind = type && !/holiday/i.test(type) ? `${type} holiday` : type;
   return [kind, kind && note ? note[0].toLowerCase() + note.slice(1) : note].filter(Boolean).join(', ') || undefined;
@@ -63,9 +74,10 @@ export function readHolidays(text: string, year: number): { found: HolidayLine[]
     if (!raw.trim()) continue;
     const heading = readHeading(raw.trim());
     if (heading) { columns = heading; continue; }
-    if (columns) {
-      const f = fields(raw, columns.by), title = f[columns.name], hit = readDate(f[columns.date] ?? '', year);
-      if (title && hit) found.push({ title, date: hit.date, description: describe(f[columns.type], f[columns.note]) });
+    const known = columns ?? unheaded(raw.trim(), year);
+    if (known) {
+      const f = fields(raw, known.by), title = f[known.name], hit = readDate(f[known.date] ?? '', year);
+      if (title && hit) found.push({ title, date: hit.date, description: describe(f[known.type], f[known.note]) });
       else missed.push(raw.trim());
       continue;
     }
@@ -128,3 +140,33 @@ export function repairOldPaste(events: CalendarEvent[]): CalendarEvent[] {
 }
 
 const parseISODate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+
+type Held = Pick<CalendarEvent, 'date' | 'recurring'>;
+
+/** The day a holiday falls on in a year, or null. One that comes every year starts with its first. */
+export function holidayIn(e: Held, year: number): string | null {
+  if (e.recurring !== 'yearly') return e.date.startsWith(`${year}-`) ? e.date : null;
+  if (Number(e.date.slice(0, 4)) > year) return null;
+  const day = `${year}${e.date.slice(4)}`;
+  // 29 February is only there in a leap year.
+  return e.date.endsWith('-02-29') && new Date(year, 1, 29).getMonth() !== 1 ? null : day;
+}
+
+/** The first holiday from a day on, with the date it falls on. */
+export function nextHoliday<T extends Held>(mine: T[], today: string): { event: T; date: string } | null {
+  const year = Number(today.slice(0, 4)); let best: { event: T; date: string } | null = null;
+  for (const event of mine) {
+    // Eight years always hold a 29 February.
+    const date = event.recurring === 'yearly'
+      ? Array.from({ length: 9 }, (_, i) => holidayIn(event, Math.max(year, Number(event.date.slice(0, 4))) + i)).find((d) => d !== null && d >= today)
+      : event.date >= today ? event.date : undefined;
+    if (date && (!best || date < best.date)) best = { event, date };
+  }
+  return best;
+}
+
+/** How many days off each month of a year has. Two holidays on one day are one day off. */
+export function holidayMonths(mine: Held[], year: number): number[] {
+  const days = new Set(mine.map((e) => holidayIn(e, year)).filter((d) => d !== null));
+  return Array.from({ length: 12 }, (_, m) => [...days].filter((d) => Number(d.slice(5, 7)) === m + 1).length);
+}
