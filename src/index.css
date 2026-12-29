@@ -57,7 +57,7 @@
 
     /* Sans serif, with the classic styles for Hindi everywhere and for Urdu where it is marked */
     --font: 'Schibsted Grotesk', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', system-ui, sans-serif;
-    --font-urdu: 'Schibsted Grotesk', 'Noto Nastaliq Urdu', serif;
+    --font-urdu: 'Schibsted Grotesk', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
 
     --moon-lit: #eeeae0;
     --moon-dark: #2b334f;
@@ -1589,7 +1589,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .year-list.urdu { line-height: 1.2; }
 .year-list.urdu button { font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
 /* The other months under the title open the same chooser: a full-size target around small words. */
-.month-spans button { position: relative; font: inherit; cursor: pointer; }
+.month-spans button { position: relative; cursor: pointer; }
 .month-spans button::after { content: ''; position: absolute; inset: -4px -8px -14px; }
 @media (max-width: 379px) {
   .month-choice { padding-inline: 8px 4px; }

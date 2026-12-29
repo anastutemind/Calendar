@@ -16,7 +16,8 @@ const FAMILIES = [
   { file: 'NotoSansArabic', family: 'Noto Sans Arabic', weights: SANS, range: ARABIC },
   // Bold strokes close the small gaps of Nastaliq, so its words are always the regular weight. Only digits get bolder.
   { file: 'NotoNastaliqUrdu', family: 'Noto Nastaliq Urdu', weights: { Regular: '400 700' }, range: 'U+0600-065F,U+066A-06EF,U+06FA-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF' },
-  { file: 'NotoNastaliqUrdu', as: 'UrduDigits', family: 'Noto Nastaliq Urdu', weights: { Regular: 400, Bold: '600 700' }, range: 'U+0660-0669,U+06F0-06F9' },
+  // Under a name of its own: Android's WebView takes one weight of a family and never looks in the others for a missing digit.
+  { file: 'NotoNastaliqUrdu', as: 'UrduDigits', family: 'Urdu Digits', weights: { Regular: 400, Bold: '600 700' }, range: 'U+0660-0669,U+06F0-06F9' },
   // Digits only: Tiro's old-style 9 is easily taken for a 6.
   { file: 'NotoSerifDevanagari', family: 'Noto Serif Devanagari', weights: { Regular: 400, Medium: 500, Bold: '600 700' }, range: 'U+0966-096F' },
   // From Google Fonts, in one weight; kept in scripts/fonts because Linux packages rarely carry it.
