@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CalendarType, DayData } from '../../types';
-import { linesOf, rounded, shadeOf, type Rows } from '../../utils/monthLines';
+import { gridOf, linesOf, rounded, shadeOf, type Label, type Rows } from '../../utils/monthLines';
 import { startsMonth, type Basis } from '../../utils/monthView';
 
 const RADIUS = 10;
@@ -9,11 +9,11 @@ const RADIUS = 10;
  * Where the other calendars' months begin: one unbroken, rounded line for each, drawn behind the days.
  * `firsts` finds each week, or the first day in it, which is all that has to be measured.
  */
-export function MonthLines({ days, others, basis, firsts, vertical = false, roomy = false }: {
-  days: DayData[]; others: CalendarType[]; basis: Basis; firsts: (root: HTMLElement) => HTMLElement[]; vertical?: boolean; /** The weeks leave gutters for the lines. */ roomy?: boolean;
+export function MonthLines({ days, others, basis, firsts, vertical = false, roomy = false, grid = false }: {
+  days: DayData[]; others: CalendarType[]; basis: Basis; firsts: (root: HTMLElement) => HTMLElement[]; vertical?: boolean; /** The weeks leave gutters for the lines. */ roomy?: boolean; /** Lines between all the days as well. */ grid?: boolean;
 }) {
   const svg = useRef<SVGSVGElement>(null), find = useRef(firsts);
-  const [rows, setRows] = useState<Rows | null>(null);
+  const [rows, setRows] = useState<Rows | null>(null), [labels, setLabels] = useState<Label[]>([]);
 
   useLayoutEffect(() => {
     const root = svg.current?.parentElement;
@@ -30,6 +30,8 @@ export function MonthLines({ days, others, basis, firsts, vertical = false, room
         tops.push(vertical ? c.left - box.left : c.top - box.top + room);
         bottoms.push(vertical ? c.right - box.left : c.bottom - box.top - under);
       }
+      const names = [...root.querySelectorAll('.opening')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left - box.left - 3, right: r.right - box.left + 3, top: r.top - box.top, bottom: r.bottom - box.top }; });
+      setLabels((old) => (JSON.stringify(old) === JSON.stringify(names) ? old : names));
       setRows((old) => (old && old.width === width && old.height === height && old.tops.every((t, i) => t === tops[i]) && old.bottoms.every((t, i) => t === bottoms[i]) ? old : { width, height, tops, bottoms }));
     };
     measure();
@@ -54,6 +56,7 @@ export function MonthLines({ days, others, basis, firsts, vertical = false, room
               </g>
             );
           })}
+          {grid && <path className="days" d={gridOf(lines, rows, vertical ? [] : labels)} />}
         </g>
       )}
     </svg>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gutters, linesOf, rounded, shadeOf, type Point } from '../src/utils/monthLines';
+import { gridOf, gutters, linesOf, rounded, shadeOf, type Point } from '../src/utils/monthLines';
 
 const g = { width: 700, height: 300, tops: [0, 117, 200], bottoms: [100, 200, 300] };
 const one = (start: number, roomy = false) => linesOf([[start]], g, roomy)[0].points;
@@ -50,4 +50,15 @@ test('a week that is folded away leaves no step in the shade', () => {
   // And a month that begins below the open week shades nothing in it.
   const above = { width: 700, height: 84, tops: [0, 84, 84], bottoms: [84, 84, 84] };
   assert.ok(linesOf([[11]], above, true)[0].points.every(([, y]) => y === 84));
+});
+
+test('the grid joins a month line instead of doubling it, and leaves names clear', () => {
+  const g = { width: 700, height: 220, tops: [0, 70, 150], bottoms: [50, 120, 220] };
+  const plain = gridOf([], g);
+  assert.equal(plain.match(/H/g)?.length, 4); assert.equal(plain.match(/V/g)?.length, 24);
+  const lines = linesOf([[11]], g, true), d = gridOf(lines, g);
+  assert.ok(d.includes('M0 67H400') && d.includes('M400 123H700'), d);
+  assert.ok(!d.includes('M400 67V'), 'the month line itself is the edge there');
+  const named = gridOf(lines, g, [{ left: 410, right: 520, top: 50, bottom: 66 }]);
+  assert.ok(named.includes('M500 0V50') && named.includes('M500 66V67'), named);
 });

@@ -113,6 +113,8 @@ export interface Settings {
   englishOnly: boolean;
   /** Days that are over fade back in the month, so today and what is ahead stand out. */
   fadePast: boolean;
+  /** Thin lines between the days, like a table. */
+  gridLines: boolean;
   /** What the space under a square grid shows. */
   glance: 'day' | 'trackers';
 }

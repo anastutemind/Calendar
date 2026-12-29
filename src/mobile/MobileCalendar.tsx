@@ -197,7 +197,7 @@ export function MobileCalendar() {
             <div className={`track-days ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 21 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
               <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, calc(${week ? 0 : row * 100}% + ${week ? head[row] : above}px))` }} />
               <div key={first.getTime()} className={`track-weeks ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
-                <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} roomy />
+                <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} roomy grid={settings.gridLines} />
                 {weeks.map((w, i) => (
                   <div key={toISODateString(w[0].date)} style={{ '--head': `${head[i]}px`, '--foot': `${lanes[i].below}px` } as CSSProperties} className={`track-week ${week && i !== row ? 'folded' : ''}`} inert={week && i !== row}>
                     {openings[i].map((o, n) => (

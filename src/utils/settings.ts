@@ -34,6 +34,7 @@ export const defaultSettings: Settings = {
   placeAsked: '',
   englishOnly: false,
   fadePast: false,
+  gridLines: false,
   glance: 'day',
 };
 

@@ -69,3 +69,43 @@ export function shadeOf(borders: readonly (readonly Point[])[], g: Rows, radius:
 
 /** Turned on its side, for weeks that run downwards. */
 export const turned = (points: readonly Point[]): Point[] => points.map(([x, y]) => [y, x]);
+
+/** A name written between two weeks, which the grid leaves clear. */
+export interface Label { left: number; right: number; top: number; bottom: number }
+
+/**
+ * The lines between the days. Where a month's own line already runs along the edge of a week, the grid stops at it
+ * and carries on at the same height, so the two read as one drawing.
+ */
+export function gridOf(lines: readonly { start: number; points: readonly Point[] }[], g: Rows, labels: readonly Label[] = []): string {
+  const n = (v: number) => String(Math.round(v * 100) / 100), weeks = g.tops.length;
+  const edge = [...g.tops, g.height], from = edge.map(() => 0), to = edge.map(() => g.width);
+  const inWeek = (row: number) => lines.filter((l) => Math.floor(l.start / 7) === row);
+  for (let row = 0; row < weeks; row++) {
+    for (const { points: p } of inWeek(row)) if (p.length === 4 && row + 1 < weeks) {
+      edge[row + 1] = Math.max(edge[row + 1] === g.tops[row + 1] ? -Infinity : edge[row + 1], p[0][1]);
+      from[row + 1] = Math.max(from[row + 1], p[1][0]);
+    }
+  }
+  // The top of a month is settled last: it lies nearest the days it belongs to.
+  for (let row = 0; row < weeks; row++) {
+    const own = inWeek(row).map((l) => l.points);
+    if (own.length) edge[row] = Math.min(...own.map((p) => p[p.length - 1][1]));
+    for (const p of own) to[row] = Math.min(to[row], p.length === 4 ? p[2][0] : 0);
+  }
+  let d = '';
+  edge.forEach((y, i) => { if (to[i] - from[i] > 0.5) d += `M${n(from[i])} ${n(y)}H${n(to[i])}`; });
+  for (let row = 0; row < weeks; row++) {
+    for (let column = 0; column <= 7; column++) {
+      if (column > 0 && inWeek(row).some((l) => l.start % 7 === column)) continue;
+      const x = (column * g.width) / 7;
+      let y = edge[row];
+      for (const l of labels.filter((l) => l.left < x && l.right > x && l.bottom > edge[row] && l.top < edge[row + 1]).sort((a, b) => a.top - b.top)) {
+        if (l.top > y) d += `M${n(x)} ${n(y)}V${n(l.top)}`;
+        y = Math.max(y, l.bottom);
+      }
+      if (edge[row + 1] - y > 0.5) d += `M${n(x)} ${n(y)}V${n(edge[row + 1])}`;
+    }
+  }
+  return d;
+}
