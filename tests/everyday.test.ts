@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchLocations, typedCoordinates, DEFAULT_LOCATION } from '../src/utils/locations';
 import { readFileSync } from 'node:fs';
-import { planImport, readHolidays } from '../src/utils/holidays';
+import { planImport, readHolidays, repairOldPaste } from '../src/utils/holidays';
 import { readTracker, span } from '../src/utils/trackers';
 import { defaultSettings, inEffect, readSettings } from '../src/utils/settings';
 import { occasions } from '../src/utils/upcoming';
@@ -72,6 +72,25 @@ test('pasting a list twice adds nothing, and holidays without a list join it', (
   const yearly: CalendarEvent = { id: 'x', title: 'Goa liberation day', date: '2026-12-19', recurring: 'yearly', calendarType: 'gregorian', holiday: true };
   const first = planImport([...found, found[0]], [yearly], 'Goa holidays');
   assert.deepEqual([first.fresh.length, first.join.map((j) => j.id), first.same], [43, ['x'], 1]);
+});
+
+/** The name an older version gave a CSV line: commas gone, and the weekday cut out of it. */
+const gluedName = (csv: string) => csv.trim().split('\n').slice(1).map((l) => { const [date, ...rest] = l.trim().split(','); return { date, title: rest.join(' ').replace(/\b(?:Fri|Thurs)day\b/, ' ').replace(/\s+/g, ' ').trim() }; });
+
+test('lists pasted before 3.7.0 get their names and their list back', () => {
+  for (const csv of [GOA, GOA_PUBLIC]) {
+    const old = saved(gluedName(csv)), own: CalendarEvent = { id: 'own', title: 'My Birthday', date: '2027-04-15', recurring: 'none', calendarType: 'gregorian', holiday: true };
+    const { found } = readHolidays(csv, 2027), right = repairOldPaste([...old, own]);
+    assert.ok(old.some((e) => e.title === 'Good Public'));
+    assert.deepEqual(right.slice(0, -1).map((e) => [e.date, e.title, e.description, e.list]), found.map((h) => [h.date, h.title, h.description, 'Goa holidays']));
+    assert.equal(right.at(-1), own);
+    assert.equal(repairOldPaste(right), right);
+    assert.deepEqual([planImport(found, right, 'Goa holidays').fresh.length, planImport(found, right, 'Goa holidays').same], [0, found.length]);
+    // Pasted again in 3.7.0 before this: the doubles go.
+    assert.equal(repairOldPaste([...old, ...saved(found, 'Goa holidays').map((e) => ({ ...e, id: `n${e.id}` }))]).length, found.length);
+  }
+  const mine = saved([{ date: '2027-05-03', title: 'Early May Bank Holiday' }, { date: '2027-05-04', title: 'Open to Public' }]);
+  assert.equal(repairOldPaste(mine), mine);
 });
 
 test('Good Friday keeps its Friday in a plain list', () => {

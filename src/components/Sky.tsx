@@ -9,7 +9,7 @@ import { dayNumberOf, describeDay, monthNameOf, pakshaName } from '../utils/mont
 import { convertNumber, numeralsOf } from '../utils/numberSystems';
 import { tithisBetween } from '../utils/panchangCalculator';
 import { CALENDAR_LABEL } from '../utils/labels';
-import { skyAround, stageAt, STAGES } from '../utils/skyColor';
+import { landAt, skyAround, stageAt, STAGES } from '../utils/skyColor';
 import { Icon } from './ui';
 import { MoonIcon } from './Calendar/MoonIcon';
 
@@ -17,7 +17,19 @@ const HOUR = 3_600_000, DAY = 24 * HOUR;
 const lift = (altitude: number) => Math.sin((altitude * Math.PI) / 180);
 
 /** Fixed places for the stars, scattered but the same every time. */
-const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8 + 7) % 100, y: ((i * 37.7 + 11) % 83), r: i % 7 === 0 ? 2 : i % 3 === 0 ? 1.5 : 1 }));
+const STARS = Array.from({ length: 64 }, (_, i) => ({ x: (i * 61.8 + 7) % 100, y: ((i * 37.7 + 11) % 92), r: i % 11 === 0 ? 2.5 : i % 4 === 0 ? 1.75 : 1 }));
+
+/** A line of hills across the sky, always the same one. Several waves of different lengths make it uneven, as real ridges are. */
+const ridge = (seed: number, low: number, high: number) => {
+  const points = Array.from({ length: 101 }, (_, i) => {
+    const wave = [[0.045, 1], [0.11, 0.55], [0.27, 0.28], [0.61, 0.13], [1.37, 0.06]].reduce((sum, [f, size], n) => sum + size * (1 - 2 * Math.abs(Math.sin(i * f + seed * (n + 1)))), 0);
+    return `L${i} ${(40 - low - ((wave + 2) / 4) * (high - low)).toFixed(2)}`;
+  });
+  return `M0 40${points.join('')}L100 40Z`;
+};
+const FAR = ridge(1.7, 6, 34), MIDDLE = ridge(4.1, 1, 21);
+/** The lights of towns along the foot of the hills. */
+const LIGHTS = Array.from({ length: 34 }, (_, i) => ({ x: (i % 3 === 0 ? 14 : i % 3 === 1 ? 46 : 79) + Math.sin(i * 12.9) * 13, y: 1 + ((i * 7.3) % 6), r: i % 5 === 0 ? 2.5 : 1.5 }));
 
 /** Hours into the day that are being looked at. The same hour is kept from one day to the next. */
 const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -28,7 +40,7 @@ const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes
  * calendar's date turns when its own day ends.
  */
 export function Sky({ date, settings, short = false, arc, legend = true, corner, onPlace }: { /** Shows the place, and opens it. */ onPlace?: () => void; date: Date; settings: Settings; short?: boolean; /** The times of sun and moon below. Off where the page shows them larger. */ legend?: boolean; corner?: ReactNode; /** Height left for the path of the sun, on a page the whole month has to fit. */ arc?: number; }) {
-  const reach = arc ?? (short ? 60 : 108), body = reach < 70 ? 26 : 40;
+  const reach = arc ?? (short ? 60 : 108), body = reach < 70 ? 36 : 48, /** Keeps the whole sun and moon below the words. */ pad = Math.min(body / 2 - 2, reach * 0.4);
   const place = settings.userLocation, main = settings.primaryCalendar;
   const [hour, setHour] = useState<number | null>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -38,9 +50,9 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner,
     const times = Array.from({ length: 97 }, (_, i) => sun.start + (i * DAY) / 96);
     const s = times.map((t) => lift(sunAltitude(t, place))), m = times.map((t) => lift(moonAltitude(t, place)));
     const top = Math.max(0.2, ...s, ...m);
-    const path = (h: number[]) => h.map((v, i) => `${i ? 'L' : 'M'}${((i / 96) * 100).toFixed(2)} ${((1 - v / top) * reach).toFixed(1)}`).join('');
+    const path = (h: number[]) => h.map((v, i) => `${i ? 'L' : 'M'}${((i / 96) * 100).toFixed(2)} ${(pad + (1 - v / top) * (reach - pad)).toFixed(1)}`).join('');
     return { sun, moonUp: moonRiseSet(sun.start, place), sunPath: path(s), moonPath: path(m), top };
-  }, [date, place, reach]);
+  }, [date, place, reach, pad]);
 
   const today = describeDay(date, [], settings), next = useMemo(() => describeDay(addDays(date, 1), [], settings), [date, settings]);
   const tithis = useMemo(() => tithisBetween(sun.start, sun.start + DAY), [sun]);
@@ -48,8 +60,8 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner,
 
   const h = hour ?? hourNow(), at = sun.start + h * HOUR, x = (h / 24) * 100;
   const sunHigh = sunAltitude(at, place), moonHigh = moonAltitude(at, place);
-  const y = (altitude: number) => (1 - lift(altitude) / top) * reach;
-  const [high, low] = skyAround(sunHigh), dark = Math.min(1, Math.max(0, (-sunHigh - 3) / 11)), moon = phaseAt(at);
+  const y = (altitude: number) => pad + (1 - lift(altitude) / top) * (reach - pad);
+  const [high, low] = skyAround(sunHigh), [far, middle, ground] = landAt(sunHigh), dark = Math.min(1, Math.max(0, (-sunHigh - 3) / 11)), moon = phaseAt(at);
 
   /** What a calendar reads at this very moment. */
   const reads = (c: CalendarType): { number: string; month: string } => {
@@ -113,10 +125,11 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner,
   const isToday = dayNumber(date) === dayNumber(new Date());
 
   return (
-    <div className={`sky ${arc === undefined ? '' : 'trim'} ${dragging ? 'dragging' : ''}`} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
+    <div className={`sky ${arc === undefined ? '' : 'trim'} ${dragging ? 'dragging' : ''}`} style={{ '--high': high, '--low': low, '--far': far, '--middle': middle, '--ground': ground } as CSSProperties} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <div className="sky-air" style={{ '--high': high, '--low': low } as CSSProperties}>
+      <div className="sky-air">
         <div className="sky-stars" aria-hidden style={{ opacity: dark }}>{STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r }} />)}</div>
+        <i className="sky-glow" aria-hidden style={{ left: `${x}%`, opacity: Math.max(0, 1 - Math.abs(sunHigh + 1) / 13) }} />
         <div className="sky-date" aria-live="polite">
           <span className={`sky-day ${own}`}>{reads(main).number}</span>
           <div className="sky-reads">
@@ -141,10 +154,12 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner,
           <svg viewBox={`0 0 100 ${reach}`} preserveAspectRatio="none" aria-hidden>
             <path d={moonPath} className="moon-path" /><path d={sunPath} />
           </svg>
+          <span className="sky-moon" style={{ left: `${x}%`, top: y(moonHigh), opacity: 0.75 + dark * 0.25, '--shine': dark } as CSSProperties}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={body} south={place.latitude < 0} /></span>
+          <span className="sky-sun" style={{ width: body * 0.85, height: body * 0.85, left: `${x}%`, top: y(sunHigh), background: sunHigh < 7 ? '#ffd592' : '#fff8e2' }} />
+          <svg className="sky-hills" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden><path className="far" d={FAR} /><path className="middle" d={MIDDLE} /></svg>
+          <span className="sky-lights" aria-hidden style={{ opacity: dark }}>{LIGHTS.map((l, i) => <i key={i} style={{ left: `${l.x}%`, bottom: l.y, width: l.r, height: l.r }} />)}</span>
           {times.map((t) => t.ms !== null && <i key={t.name} className={`sky-cross ${t.kind}`} style={{ left: `${across(t.ms)}%` }} />)}
           <i className="sky-now" style={{ left: `${x}%` }} />
-          <span className="sky-moon" style={{ left: `${x}%`, top: y(moonHigh), opacity: 0.55 + dark * 0.45 }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={body} south={place.latitude < 0} /></span>
-          <span className="sky-sun" style={{ width: body * 0.85, height: body * 0.85, left: `${x}%`, top: y(sunHigh), background: sunHigh < 7 ? '#ffd08a' : '#fff6da' }} />
         </div>
       </div>
       <i className="sky-grip" aria-hidden style={{ left: `clamp(20px, ${x}%, calc(100% - 20px))` }}><Icon name="back" size={12} /><Icon name="next" size={12} /></i>

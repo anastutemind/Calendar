@@ -27,9 +27,22 @@ export const stageAt = (altitude: number): StageName =>
 
 /** Overhead and at the horizon, by the height of the sun. Overhead stays deep enough for white text. */
 const AROUND: [altitude: number, high: number[], low: number[]][] = [
-  [-18, [6, 11, 25], [17, 27, 54]], [-12, [11, 20, 46], [38, 52, 98]], [-6, [27, 42, 88], [142, 96, 124]], [-1, [44, 70, 124], [226, 140, 92]],
+  [-18, [10, 19, 52], [58, 78, 138]], [-12, [14, 28, 70], [84, 88, 150]], [-6, [27, 44, 98], [184, 108, 132]], [-1, [40, 68, 130], [240, 146, 88]],
   [4, [48, 90, 148], [243, 190, 128]], [12, [38, 98, 164], [176, 208, 228]], [40, [26, 92, 164], [132, 182, 222]],
 ];
+
+/** The land under that sky: far ridge, middle ridge, and the ground, which stays dark enough for white text. */
+const LAND: [altitude: number, far: number[], middle: number[], ground: number[]][] = [
+  [-18, [40, 55, 104], [25, 37, 76], [14, 23, 50]], [-6, [104, 74, 112], [58, 48, 88], [30, 31, 62]], [-1, [150, 92, 96], [88, 60, 82], [46, 38, 62]],
+  [5, [146, 118, 116], [82, 80, 92], [40, 54, 68]], [14, [104, 146, 172], [54, 98, 118], [24, 66, 80]],
+];
+
+export function landAt(altitude: number): [string, string, string] {
+  const last = LAND[LAND.length - 1], a = Math.min(last[0], Math.max(LAND[0][0], altitude));
+  const i = Math.max(1, LAND.findIndex((s) => s[0] >= a)), p = LAND[i - 1], q = LAND[i], k = (a - p[0]) / (q[0] - p[0]);
+  const mix = (u: number[], v: number[]) => `rgb(${u.map((n, j) => Math.round(n + (v[j] - n) * k)).join(',')})`;
+  return [mix(p[1], q[1]), mix(p[2], q[2]), mix(p[3], q[3])];
+}
 
 export function skyAround(altitude: number): [string, string] {
   const last = AROUND[AROUND.length - 1], a = Math.min(last[0], Math.max(AROUND[0][0], altitude));
