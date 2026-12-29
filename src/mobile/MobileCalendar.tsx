@@ -6,13 +6,16 @@ import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { setStatusIcons, holdFeedback } from '../native';
 import { weekdayNames } from '../utils/numberSystems';
 import { gutters } from '../utils/monthLines';
+import { howFar, placeInYear } from '../utils/dayFacts';
 import { fitMonth, LEAST_WEEK } from '../utils/fitMonth';
 import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { CALENDAR_LABEL } from '../utils/labels';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { CalendarSwitch } from '../components/Calendar/CalendarSwitch';
 import { MonthLines } from '../components/Calendar/MonthLines';
+import { SkyTimes } from '../components/Calendar/SkyTimes';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { useMonth } from '../components/Calendar/useMonth';
 import { DayDetails } from '../components/Day/DayDetails';
@@ -43,7 +46,7 @@ export function MobileCalendar() {
   const [tab, setTab] = useState<Tab>('month');
   const [page, setPage] = useState<SettingsPage | null>(null);
   const [date, setDate] = useState(today);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<CalendarType | null>(null);
   const [held, setHeld] = useState<Date | null>(null);
   // Today also brings the sky back to this moment.
   const [skyKey, setSkyKey] = useState(0);
@@ -135,7 +138,7 @@ export function MobileCalendar() {
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
       if (event) setEvent(null);
       else if (held) setHeld(null);
-      else if (picking) setPicking(false);
+      else if (picking) setPicking(null);
       else if (openForm) openForm.click();
       else if (tab === 'settings' && page) setPage(null);
       else if (tab !== 'month') setTab('month');
@@ -161,7 +164,7 @@ export function MobileCalendar() {
   }, [measure, tab, page]);
   useEffect(() => setStatusIcons(settings.theme === 'light' && (covered || (tab !== 'month' && tab !== 'day'))), [tab, settings.theme, covered]);
 
-  const isToday = dayNumber(date) === dayNumber(today);
+  const isToday = dayNumber(date) === dayNumber(today), year = placeInYear(date);
   return (
     <div className="phone-app">
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
@@ -178,25 +181,25 @@ export function MobileCalendar() {
               </div>
               <Stepper of={week ? 'week' : 'month'} here={hasToday && focus.isToday} onStep={turn} onToday={goToday} />
             </div>
-            <button type="button" onClick={() => setPicking(true)} className={`month-title ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}<Icon name="open" size={18} /></button>
+            <button type="button" onClick={() => setPicking(main)} className={`month-title ${own.language}`} aria-label={`${title.months} ${title.year}, choose a month`}>{title.months} {title.year}<Icon name="open" size={18} /></button>
             {others.length > 0 && (
               <p className="month-spans">
                 {others.map((c) => {
                   const s = settings[`${c}Settings`], t = spanTitle({ first, last }, c, s.language, s.headerFormat, basis);
-                  return <span key={c} className={`${c} ${s.language}`}>{t.months} {t.year}</span>;
+                  return <button key={c} type="button" onClick={() => setPicking(c)} aria-label={`${CALENDAR_LABEL[c]}: ${t.months} ${t.year}, choose a month`} className={`${c} ${s.language}`}>{t.months} {t.year}</button>;
                 })}
               </p>
             )}
           </header>
 
-          <main className="track" style={{ '--fit': `${fit.week}px` } as CSSProperties} {...swipe(turn)}>
+          <main className="track" style={{ '--fit': `${fit.week + (settings.dayTimes ? TIMES : 0)}px` } as CSSProperties} {...swipe(turn)}>
             <div className="track-names">
               {weekOrder(settings.firstDayOfWeek).map((i) => <span key={i}>{weekdayNames.english.short[i]}</span>)}
             </div>
-            <div className={`track-days ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 21 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
+            <div className={`track-days ${settings.dayTimes ? 'timed' : ''} ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 21 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
               <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, calc(${week ? 0 : row * 100}% + ${week ? head[row] : above}px))` }} />
               <div key={first.getTime()} className={`track-weeks ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
-                <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} roomy />
+                <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} roomy grid={settings.gridLines} />
                 {weeks.map((w, i) => (
                   <div key={toISODateString(w[0].date)} style={{ '--head': `${head[i]}px`, '--foot': `${lanes[i].below}px` } as CSSProperties} className={`track-week ${week && i !== row ? 'folded' : ''}`} inert={week && i !== row}>
                     {openings[i].map((o, n) => (
@@ -235,8 +238,9 @@ export function MobileCalendar() {
                 <Sky key={skyKey} date={date} settings={settings} legend={false} onPlace={openPlace} corner={<ThemeButton />} />
                 <div className="page-tools">
                   <Stepper of="day" here={isToday} onStep={(by) => show(addDays(date, by))} onToday={goToday} />
+                  <p className="day-place"><b>{howFar(date, today)}</b><small>Day {year.day} of {year.of}, week {year.week}</small></p>
                 </div>
-                <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
+                <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} onDay={(d) => { show(d); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); }} />
               </div>
             )}
             {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
@@ -256,7 +260,7 @@ export function MobileCalendar() {
       {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
         onAdd={() => { setHeld(null); setDate(held); setEvent('new'); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
       <PlaceQuestion />
-      {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} onPick={jump} onClose={() => setPicking(false)} />}
+      {picking && <MonthPicker settings={settings} basis={basis} span={{ first, last }} start={picking} onPick={(d, c) => (c === main ? jump : show)(d)} onClose={() => setPicking(null)} />}
       <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
   );
@@ -275,6 +279,9 @@ function Stepper({ of, here, onStep, onToday }: { of: 'day' | 'week' | 'month'; 
 
 /** The weeks, for the lines behind the days. */
 const weeksIn = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.track-week')];
+
+/** The height four times take in a day. The month is then taller than the screen, and scrolls. */
+const TIMES = 52;
 
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
@@ -325,6 +332,7 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, onHol
           </span>
         );
       })}</span>
+      {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       <span className="phone-dots">
         {notes.map((n) => <i key={n.name} className={n.calendar} />)}
       </span>

@@ -65,7 +65,7 @@ export function CalendarGrid({ onDaySelect, selectedDate, onCalendars }: Calenda
         <WeekdayHeader firstDayOfWeek={settings.firstDayOfWeek} vertical={vertical} weekdayHeader={settings.weekdayHeader} language={settings.enabledCalendars.length === 1 ? settings[`${settings.primaryCalendar}Settings`].language : 'english'} />
         <div ref={grid} key={first.getTime()} onKeyDown={onKeyDown} className={`day-grid ${settings.cellShape} ${month.direction > 0 ? 'from-right' : 'from-left'}`}
           style={{ gridTemplateColumns: `repeat(${vertical ? weeks : 7}, minmax(0, 1fr))` }}>
-          <MonthLines days={days} others={others} basis={basis} vertical={vertical} firsts={(root) => {
+          <MonthLines days={days} others={others} basis={basis} vertical={vertical} grid={settings.gridLines} firsts={(root) => {
             // Weeks that run down are laid out a column at a time, so their first days come first.
             const all = [...root.querySelectorAll<HTMLElement>(':scope > button')];
             return vertical ? all.slice(0, weeks) : all.filter((_, i) => i % 7 === 0);

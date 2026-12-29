@@ -1,15 +1,18 @@
 import type { CSSProperties } from 'react';
-import { useMemo, type ReactNode } from 'react';
-import type { CalendarEvent } from '../../types';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { CalendarEvent, UserLocation } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
-import { clock, moonRiseSet, nextElongation, sunDay, utcOffset } from '../../utils/astro';
+import { clock, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
 import { phaseAt } from '../../utils/moonPhase';
 import { rahuKaal, tithisBetween } from '../../utils/panchangCalculator';
-import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays } from '../../utils/monthView';
+import { CRESCENT_TEXT, crescentTonight, describeDay, hijriOf, keyDays, toISODateString } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
-import { clockText } from '../../utils/alerts';
+import { clockText, inDays } from '../../utils/alerts';
+import { daylight, hoursAndMinutes, nextInSky } from '../../utils/dayFacts';
+import { addDays, dayNumber } from '../../utils/hijriCalendar';
+import { occasions } from '../../utils/upcoming';
 import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
 
@@ -17,8 +20,19 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
 }
 
+/** From today a date is “in 3 days”; from any other day it is “3 days later”. */
+const later = (n: number, today: boolean) => (today ? inDays(n) : n === 1 ? 'Next day' : `${n} days later`);
+
+/** What the sun or moon does next, counted down while the page is open. */
+function NextInSky({ place }: { place: UserLocation }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 20_000); return () => clearInterval(t); }, []);
+  const next = nextInSky(now, place);
+  return next && <div className="next-sky"><b>{next.name} in {hoursAndMinutes(next.at - now)}</b><span>{clock(next.at, place)}</span></div>;
+}
+
 /** Everything about one day. The side panel, the sheet and the phone all show this. */
-export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void }) {
+export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void; onDay: (d: Date) => void }) {
   const { settings } = useSettings();
   const { events } = useEvents();
   const place = settings.userLocation;
@@ -40,6 +54,11 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
   const word = (x: { name: string; nameHindi: string }) => (hindi ? x.nameHindi : x.name);
   const sighting = calendars.includes('hijri') ? crescentTonight(day, settings) : null;
   const notes = keyDays(day, calendars, settings);
+  const light = useMemo(() => daylight(date, place), [date, place]);
+  const ahead = useMemo(() => occasions(addDays(date, 1), addDays(date, 46), events, settings).filter((o) => !o.regular).slice(0, 4), [date, events, settings]);
+  const tomorrow = calendars.includes('hijri') ? hijriOf(addDays(date, 1), settings) : null;
+  const span = (a: number | null, b: number | null) => (a === null || b === null ? null : `${clock(a, place, true)} – ${clock(b, place, true)}`);
+  const evening = span(sun.golden[1], sun.sunset), morning = span(sun.sunrise, sun.golden[0]);
   const length = sun.sunrise && sun.sunset ? Math.round((sun.sunset - sun.sunrise) / 60000) : null;
   const rahu = sun.sunrise && sun.sunset ? rahuKaal(date.getDay(), sun.sunrise, sun.sunset) : null;
 
@@ -50,11 +69,13 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
           <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
           <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
           {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} {!settings.englishOnly && <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span>}</div>}
+          {tomorrow && sun.sunset !== null && <div className="day-line">Until sunset at {time(sun.sunset)}, then {tomorrow.day} {tomorrow.monthName}</div>}
           {calendars.includes('panchang') && (
             <div className="also panchang">
               {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} {!settings.englishOnly && <span className="hindi">{panchang.masa.nameHindi}</span>}
             </div>
           )}
+          <div className="day-line">{moon.name}, {sky.nextFull < sky.nextNew ? `full moon ${dated(sky.nextFull)}` : `new moon ${dated(sky.nextNew)}`}</div>
           {notes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}</div>}
         </div>
         <figure>
@@ -62,6 +83,8 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
           <figcaption>{moon.illumination}% lit</figcaption>
         </figure>
       </header>
+
+      {day.isToday && <NextInSky place={place} />}
 
       <section className="details-card">
         <div className="card-head">
@@ -83,7 +106,27 @@ export function DayDetails({ date, onAddEvent, onEditEvent }: { date: Date; onAd
       <section className="details-card">
         <h4>Rise and set</h4>
         <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />
+        <div className="day-facts">
+          {light && <span><small>Daylight</small><b>{hoursAndMinutes(light.length)}</b><em>{light.change}</em></span>}
+          <span><small>Sun at its highest</small><b>{time(sun.noon)}</b><em>{Math.round(sunAltitude(sun.noon, place))}° above the horizon</em></span>
+          {evening && <span><small>Golden hour</small><b>{evening}</b>{morning && <em>Morning {morning}</em>}</span>}
+          {sun.civil[0] !== null && sun.civil[1] !== null && <span><small>First and last light</small><b>{span(sun.civil[0], sun.civil[1])}</b>{sun.astronomical[1] !== null && <em>Fully dark from {time(sun.astronomical[1])}</em>}</span>}
+        </div>
       </section>
+
+      {ahead.length > 0 && (
+        <section className="details-card">
+          <h4>Coming up</h4>
+          <div className="coming">
+            {ahead.map((o) => (
+              <button key={`${toISODateString(o.date)}-${o.name}`} type="button" onClick={() => onDay(o.date)} style={{ '--own': o.event?.holiday ? 'var(--holiday)' : o.color || (o.family === 'yours' || o.family === 'sky' ? 'var(--gold-primary)' : `var(--${o.family})`) } as CSSProperties}>
+                <i /><span><b>{o.event?.emoji && `${o.event.emoji} `}{o.name}</b><small>{o.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</small></span>
+                <em>{later(dayNumber(o.date) - dayNumber(date), day.isToday)}</em>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}
 

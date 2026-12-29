@@ -14,7 +14,7 @@ export interface Page { owner: Owner; month: PrintMonth; photo: Photo; /** The p
 export const WIDE = 1200;
 const SANS = "'Schibsted Grotesk', 'Noto Color Emoji', sans-serif", SERIF = "'Print Serif', Georgia, serif";
 export const face = (language: LanguageOption, size: number, weight = 600, serif = false) =>
-  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.92}px 'Noto Nastaliq Urdu', 'Schibsted Grotesk', serif`
+  language === 'urdu' ? `${weight >= 600 ? 700 : 400} ${size * 0.92}px 'Urdu Digits', 'Noto Nastaliq Urdu', 'Schibsted Grotesk', serif`
     : language === 'arabic' ? `${weight >= 600 ? 700 : 400} ${size}px 'Noto Sans Arabic', sans-serif`
       : language === 'hindi' ? `400 ${size}px 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif`
         : serif ? `400 ${size}px ${SERIF}` : `${weight} ${size}px ${SANS}`;

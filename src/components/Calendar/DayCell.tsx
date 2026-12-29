@@ -9,6 +9,7 @@ import {
 import { softColor } from '../../utils/softColor';
 import { weekdayColor } from '../../utils/weekdays';
 import { MoonIcon } from './MoonIcon';
+import { SkyTimes } from './SkyTimes';
 
 const lettering = (s: CalendarSettings, theme: Settings['theme']): CSSProperties => ({
   fontWeight: fontWeightMap[s.fontWeight],
@@ -97,6 +98,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
             <span>↑{clock(sunrise, place, true)}</span><span>↓{clock(sunset, place, true)}</span>
           </span>
         )}
+        {settings.dayTimes && <SkyTimes date={day.date} place={place} only="moon" />}
       </span>
     </button>
   );

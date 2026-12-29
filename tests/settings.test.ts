@@ -83,3 +83,11 @@ test('an update keeps the dark, tall look for someone who never saved a setting;
   assert.deepEqual(look(readSettings(startingSettings(true))), ['dark', 'tall']);
   assert.deepEqual(look(readSettings(startingSettings(false))), ['light', 'square']);
 });
+
+test('the grid and the times in each day start hidden, also after an update, and the choice is kept', () => {
+  assert.equal(defaultSettings.gridLines, false);
+  assert.equal(readSettings({ hijriRule: 'local' }).gridLines, false);
+  assert.equal(readSettings({ hijriRule: 'local', gridLines: true }).gridLines, true);
+  assert.equal(readSettings({ hijriRule: 'local' }).dayTimes, false);
+  assert.equal(readSettings({ hijriRule: 'local', dayTimes: true }).dayTimes, true);
+});

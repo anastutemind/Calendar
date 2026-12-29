@@ -73,7 +73,7 @@
 }
 
 @font-face {
-  font-family: 'Noto Nastaliq Urdu';
+  font-family: 'Urdu Digits';
   font-weight: 400;
   font-display: swap;
   src: url(/fonts/UrduDigits-Regular.woff2) format('woff2');
@@ -81,7 +81,7 @@
 }
 
 @font-face {
-  font-family: 'Noto Nastaliq Urdu';
+  font-family: 'Urdu Digits';
   font-weight: 600 700;
   font-display: swap;
   src: url(/fonts/UrduDigits-Bold.woff2) format('woff2');

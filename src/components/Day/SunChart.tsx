@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import type { UserLocation } from '../../types';
 import { clock, sunAltitude, type SunDay } from '../../utils/astro';
+import { dawnsAndDusks } from '../../utils/dayFacts';
 import { skyAt, stageAt, STAGES, type StageName } from '../../utils/skyColor';
 
 const W = 360, H = 190, TOP = 22, FOOT = 24, HOUR = 3_600_000;
@@ -79,6 +80,16 @@ export function SunChart({ sun, place, isToday }: { sun: SunDay; place: UserLoca
         ))}
       </svg>
       <p className="quiet sun-hint">Drag across the picture to see any moment of the day.</p>
+
+      <div className="stages dawns">
+        <div className="stages-head"><span /><b>Dawn</b><b>Dusk</b></div>
+        {dawnsAndDusks(sun, place).map((d) => (
+          <div key={d.name} className="stage">
+            <p><b>{d.name}</b><small>{d.means}</small></p>
+            <span>{d.dawn}</span><span>{d.dusk}</span>
+          </div>
+        ))}
+      </div>
 
       <div className="stages">
         <div className="stages-head"><span /><b>Morning</b><b>Evening</b></div>

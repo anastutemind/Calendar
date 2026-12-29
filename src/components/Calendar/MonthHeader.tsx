@@ -60,7 +60,7 @@ export function MonthHeader({ settings, basis, span, hasToday, onGo, onJump, onT
         <button onClick={onToday} className={`today-button ${hasToday ? 'here' : ''}`}>Today</button>
         <button onClick={() => onGo(1)} className="nav-button" aria-label="Next month"><Chevron /></button>
       </div>
-      {picking && <MonthPicker settings={settings} basis={basis} span={span} onPick={onJump} onClose={() => setPicking(false)} />}
+      {picking && <MonthPicker settings={settings} basis={basis} span={span} onPick={(d) => onJump(d)} onClose={() => setPicking(false)} />}
     </div>
   );
 }

@@ -44,3 +44,15 @@ export function getMoonPhase(date: Date, place: UserLocation): MoonPhaseData {
     return phaseAt(sunset ?? start + 18 * 3_600_000);
   });
 }
+
+const MAIN_PHASES: ReadonlySet<MoonPhase> = new Set<MoonPhase>(['new', 'first-quarter', 'full', 'last-quarter']);
+
+/** The next four main phases, the given day included. They are never more than ten days apart. */
+export function comingPhases(from: Date, place: UserLocation): { date: Date; moon: MoonPhaseData }[] {
+  const found: { date: Date; moon: MoonPhaseData }[] = [];
+  for (let i = 0; i < 40 && found.length < 4; i++) {
+    const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i), moon = getMoonPhase(date, place);
+    if (MAIN_PHASES.has(moon.phase)) found.push({ date, moon });
+  }
+  return found;
+}
