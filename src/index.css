@@ -245,7 +245,7 @@
   .picker-year { display: flex; align-items: center; justify-content: space-between; padding: 6px; margin-bottom: 12px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-radius: 18px; }
   .picker-year small { font-size: 0.75rem; color: var(--text-muted); }
   .picker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .month-choice { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 62px; padding: 8px 11px; text-align: left; color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 1.5px solid transparent; border-radius: 16px; cursor: pointer; }
+  .month-choice { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 62px; padding: 8px 11px; text-align: start; color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 1.5px solid transparent; border-radius: 16px; cursor: pointer; }
   .month-choice span { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
   .month-choice span.urdu { line-height: 1.9; }
   .month-choice small { display: flex; align-self: stretch; justify-content: space-between; font-size: 0.75rem; line-height: 1.35; color: var(--text-muted); }
@@ -1564,7 +1564,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* Any year, from a list */
 .year-open { display: grid; justify-items: center; min-width: 150px; min-height: 48px; align-content: center; border-radius: 10px; cursor: pointer; }
-.year-open b { display: flex; align-items: center; gap: 5px; padding-left: 21px; font-size: 1.375rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
+.year-open b { display: flex; align-items: center; gap: 5px; padding-inline-start: 21px; font-size: 1.375rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
 .year-open svg { transition: transform 180ms ease; }
 .year-open[aria-expanded='true'] svg { transform: rotate(180deg); }
 .year-list { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; height: clamp(140px, calc(92vh - 366px), 290px); overflow-y: auto; overscroll-behavior: contain; }
@@ -1582,10 +1582,23 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .picker-calendars .panchang { color: var(--panchang); }
 .picker-calendars [aria-checked='true'] { background: var(--bg-surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
 [data-theme='dark'] .picker-calendars [aria-checked='true'] { background: color-mix(in srgb, var(--text-primary) 16%, var(--bg-surface)); }
+/* Numbers in the script's own letterforms, a little larger where the script draws them small */
+.month-choice i { font-style: normal; }
+.month-choice i.urdu { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
+.year-open .urdu { font-size: 1.625rem; line-height: 1.2; }
+.year-list.urdu { line-height: 1.2; }
+.year-list.urdu button { font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
 /* The other months under the title open the same chooser: a full-size target around small words. */
 .month-spans button { position: relative; font: inherit; cursor: pointer; }
 .month-spans button::after { content: ''; position: absolute; inset: -4px -8px -14px; }
 @media (max-width: 379px) {
   .month-choice { padding-inline: 8px 4px; }
   .month-choice small { white-space: nowrap; letter-spacing: -0.01em; }
+}
+/* Short screens: the whole chooser stays in view. */
+@media (max-height: 700px) {
+  .picker-grid { gap: 4px; }
+  .month-choice { padding-block: 4px; }
+  .picker-year { margin-bottom: 8px; }
+  .month-choice span.urdu { line-height: 1.75; }
 }

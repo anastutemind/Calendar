@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { defaultSettings } from '../src/utils/settings';
 import { clock } from '../src/utils/astro';
+import { comingPhases } from '../src/utils/moonPhase';
 import { daylight, hoursAndMinutes, howFar, nextInSky, placeInYear, skyTimes } from '../src/utils/dayFacts';
 
 const panaji = { ...defaultSettings.userLocation, name: 'Panaji', latitude: 15.4909, longitude: 73.8278, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 };
@@ -40,4 +41,14 @@ test('the four times of a day are short, and a day without a moonrise says so', 
   const month = Array.from({ length: 31 }, (_, i) => skyTimes(new Date(2026, 11, i + 1), panaji));
   assert.ok(month.flat().every((t) => /^(\d{1,2}:\d\d[ap]|—)$/.test(t.text)));
   assert.equal(month.filter((t) => t[2].text === '—').length, 1);
+});
+
+test('the moons shown are the next four phases, in turn, never one already past', () => {
+  const order = ['new', 'first-quarter', 'full', 'last-quarter'];
+  for (let i = 0; i < 400; i += 3) {
+    const from = new Date(2026, 11, 29 + i), next = comingPhases(from, panaji);
+    assert.equal(next.length, 4);
+    assert.ok(next[0].date >= from, `${from.toDateString()} shows ${next[0].date.toDateString()}`);
+    next.slice(1).forEach((p, k) => assert.equal(order.indexOf(p.moon.phase), (order.indexOf(next[k].moon.phase) + 1) % 4, from.toDateString()));
+  }
 });

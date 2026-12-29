@@ -4,14 +4,12 @@ import type { CalendarEvent, CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
 import { sunDay } from '../utils/astro';
-import { getMoonPhase, phaseAt } from '../utils/moonPhase';
+import { comingPhases, phaseAt } from '../utils/moonPhase';
 import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays, toISODateString } from '../utils/monthView';
 import { clockText } from '../utils/alerts';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Trackers } from '../components/Trackers';
 import { ButtonGroup, Icon } from '../components/ui';
-
-const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The space under the month: the chosen day in brief, then what else the month holds. Its times are on the Day page. */
 export function DayGlance({ today, date, days, calendars, onOpen, onPick, onEdit }: {
@@ -33,8 +31,8 @@ export function DayGlance({ today, date, days, calendars, onOpen, onPick, onEdit
       ...d.events.map((e) => ({ date: d.date, name: e.title, mark: 'event', color: e.color || 'var(--gold-primary)' })),
     ]), [days, date, settings]);
 
-  const phases = useMemo(() => days.filter((d) => d.isCurrentMonth)
-    .map((d) => ({ date: d.date, moon: getMoonPhase(d.date, place) })).filter((p) => MAIN_PHASES.has(p.moon.phase)), [days, place]);
+  // What is still to come: from today, or from the chosen day when that is later.
+  const phases = useMemo(() => comingPhases(date > today ? date : today, place), [date, today, place]);
 
   return (
     <section className="glance" aria-label="Chosen day">

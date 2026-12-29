@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CalendarType, Settings } from '../../types';
+import type { CalendarType, LanguageOption, Settings } from '../../types';
 import { findMonth, hijriOf, panchangOf, yearOf, type Basis, type MonthSpan } from '../../utils/monthView';
 import { convertNumber, monthName, numeralsOf } from '../../utils/numberSystems';
 import { CALENDAR_LABEL } from '../../utils/labels';
@@ -12,10 +12,12 @@ const REACH = 200;
 const LAST = 9999;
 /** The earliest year each calendar can be opened at here. */
 const FIRST = { gregorian: 100, hijri: 1, panchang: 157 };
+/** Urdu and Arabic run from the right: the first month, the earlier years and the way back all start there. */
+const flow = (language: LanguageOption) => (language === 'urdu' || language === 'arabic' ? 'rtl' : 'ltr');
 const within = (year: number, c: CalendarType) => Math.min(LAST, Math.max(FIRST[c], year));
 
 /** Every year near the chosen one, four to a row, opened at that year. */
-function YearList({ year, now, least, say, onPick }: { year: number; now: number; least: number; say: (y: number) => string; onPick: (y: number) => void }) {
+function YearList({ language, year, now, least, say, onPick }: { language: LanguageOption; year: number; now: number; least: number; say: (y: number) => string; onPick: (y: number) => void }) {
   const list = useRef<HTMLDivElement>(null), [middle] = useState(year), [typed, setTyped] = useState('');
   // Rows begin at round numbers, so the years keep their columns wherever the list opens.
   const first = Math.max(least, middle - REACH - ((middle - REACH) % 4)), last = Math.min(LAST, middle + REACH);
@@ -26,7 +28,7 @@ function YearList({ year, now, least, say, onPick }: { year: number; now: number
   }, [year]);
   return (
     <>
-      <div ref={list} className="year-list" role="group" aria-label="Years">
+      <div ref={list} className={`year-list ${language}`} dir={flow(language)} role="group" aria-label="Years">
         {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((y) => (
           <button key={y} type="button" aria-pressed={y === year} aria-label={`${y}${y === now ? ', this year' : ''}`} className={`${y === year ? 'on' : ''} ${y === now ? 'now' : ''}`} onClick={() => onPick(y)}>{say(y)}</button>
         ))}
@@ -70,20 +72,20 @@ export function MonthPicker({ settings, basis, span, start, onPick, onClose }: {
             {choices.map((c) => <button key={c} type="button" role="radio" aria-checked={c === main} className={c} onClick={() => turnTo(c)}>{CALENDAR_LABEL[c]}</button>)}
           </div>
         )}
-        <div className="picker-year">
-          <button type="button" className="round" disabled={year <= FIRST[main]} onClick={() => setYear(year - 1)} aria-label="Previous year"><Icon name="back" /></button>
+        <div className="picker-year" dir={flow(language)}>
+          <button type="button" className="round" disabled={year <= FIRST[main]} onClick={() => setYear(year - 1)} aria-label="Previous year"><Icon name={flow(language) === 'rtl' ? 'next' : 'back'} /></button>
           <button type="button" className="year-open" aria-expanded={listing} aria-label={`Year ${year}, choose another`} onClick={() => setListing(!listing)}>
-            <b>{say(year)}<Icon name="open" size={16} /></b>
+            <b><span className={language}>{say(year)}</span><Icon name="open" size={16} /></b>
             <small>{CALENDAR_LABEL[main]}, {ERA[main]}</small>
           </button>
-          <button type="button" className="round" disabled={year >= LAST} onClick={() => setYear(year + 1)} aria-label="Next year"><Icon name="next" /></button>
+          <button type="button" className="round" disabled={year >= LAST} onClick={() => setYear(year + 1)} aria-label="Next year"><Icon name={flow(language) === 'rtl' ? 'back' : 'next'} /></button>
         </div>
-        {listing ? <YearList key={main} least={FIRST[main]} year={year} now={now.year} say={say} onPick={(y) => { setYear(y); setListing(false); }} /> : <div className="picker-grid">
+        {listing ? <YearList key={main} language={language} least={FIRST[main]} year={year} now={now.year} say={say} onPick={(y) => { setYear(y); setListing(false); }} /> : <div className="picker-grid" dir={flow(language)}>
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
             const on = year === shown.year && m === shown.month, current = year === now.year && m === now.month;
             return (
               <button key={m} type="button" aria-pressed={on} className={`month-choice ${on ? 'on' : ''} ${current ? 'now' : ''}`} onClick={() => pick(starts[m - 1])}>
-                <small>{convertNumber(m, numeralsOf(language))}{current && <em>Now</em>}</small>
+                <small><i className={language}>{convertNumber(m, numeralsOf(language))}</i>{current && <em>Now</em>}</small>
                 <span className={language}>{monthName(main, m, language)}</span>
                 {main !== 'gregorian' && <small>{starts[m - 1]?.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small>}
               </button>
