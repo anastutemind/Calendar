@@ -11,7 +11,7 @@ import { crescent, riseSet, type Crescent } from './astro';
 import {
   addDays, dayNumber, getDaysInHijriMonth, gregorianToHijri, hijriKeyDay, hijriToGregorian, type HijriOptions,
 } from './hijriCalendar';
-import { calculatePanchang, festivalsOn, panchangKeyDay } from './panchangCalculator';
+import { calculatePanchang, ekadashiName, festivalsOn, gurupushya, panchangKeyDay, sankashti } from './panchangCalculator';
 import { civilDays } from './civilDays';
 import { convertNumber, monthName, numeralsOf } from './numberSystems';
 
@@ -80,14 +80,16 @@ export function keyDays(day: DayData, calendars: CalendarType[], b: Basis): { ca
   if (h) out.push({ calendar: 'hijri', name: h });
   if (calendars.includes('panchang')) {
     const feasts = festivalsOn(day.date, b.userLocation), p = panchangKeyDay(day.panchang, day.date, b.userLocation, b.monthSystem);
-    if (p && (!feasts.length || !LUNAR_DAYS.has(p))) feasts.push(p);
+    if (p && (!feasts.length || !LUNAR_DAYS.has(p))) feasts.push(p === 'Ekadashi' ? ekadashiName(addDays(day.date, b.panchangAdjustment), b.userLocation) : p);
+    if (sankashti(day.date, b.userLocation)) feasts.push(day.dayOfWeek === 2 ? 'Angaraki Sankashti' : 'Sankashti Chaturthi');
+    if (gurupushya(day.date, b.userLocation)) feasts.push('Gurupushya');
     for (const name of feasts) out.push({ calendar: 'panchang', name });
   }
   return out;
 }
 
 /** Lunar days that come round every month. */
-export const LUNAR_DAYS = new Set(['Ekadashi', 'Purnima', 'Amavasya']);
+export const LUNAR_DAYS = { has: (name: string) => /Ekadashi$|^Purnima$|^Amavasya$|Sankashti|^Gurupushya$/.test(name) };
 
 /** The new crescent, on the few evenings around a month's end when people look for it. */
 export function crescentTonight(day: DayData, b: Basis): Crescent | null {

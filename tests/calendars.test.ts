@@ -94,7 +94,7 @@ test('a lunar day that misses every sunrise still gets its observance', () => {
   const d = day(2026, 3, 19), p = calculatePanchang(d, 'purnimanta', delhi);
   assert.equal(p.tithi.name, 'Amavasya');
   assert.deepEqual([p.skipped?.number, p.skipped?.paksha], [1, 'shukla']);
-  assert.equal(panchangKeyDay(p, d, delhi), 'Hindu new year');
+  assert.equal(panchangKeyDay(p, d, delhi), 'Gudi Padwa, Ugadi');
 });
 
 test('Diwali falls once a year, on the expected dates', () => {
