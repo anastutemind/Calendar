@@ -4,6 +4,8 @@ export interface Rows { width: number; height: number; tops: number[]; bottoms: 
 
 /** Between two lines that share a week, and between a line and the days beside it. */
 const APART = 4, CLEAR = 3;
+/** Below this height a week is on its way to being folded. */
+const FOLDING = 24;
 
 /** Room a week needs for the lines that run through it: above its days, and below them. */
 export function gutters(columns: readonly number[]): { above: number; below: number } {
@@ -16,8 +18,9 @@ export function gutters(columns: readonly number[]): { above: number; below: num
  * With `roomy` it runs in the gutters of its week, clear of every day; otherwise along the edges of the days.
  */
 function along(row: number, column: number, g: Rows, rank: number, count: number, aside: number, roomy: boolean): Point[] {
-  const middle = (rank - (count - 1) / 2) * APART;
-  const top = g.tops[row] + (roomy ? -CLEAR - (count - 1 - rank) * APART : middle), bottom = g.bottoms[row] + (roomy ? CLEAR + rank * APART : middle);
+  // A week that is folded away has no gutters either, so its step closes with it instead of leaving a notch.
+  const open = Math.min(1, Math.max(0, g.bottoms[row] - g.tops[row]) / FOLDING), middle = (rank - (count - 1) / 2) * APART;
+  const top = g.tops[row] + open * (roomy ? -CLEAR - (count - 1 - rank) * APART : middle), bottom = g.bottoms[row] + open * (roomy ? CLEAR + rank * APART : middle);
   const x = (column * g.width) / 7 + aside;
   return column === 0 ? [[0, top], [g.width, top]] : [[0, bottom], [x, bottom], [x, top], [g.width, top]];
 }

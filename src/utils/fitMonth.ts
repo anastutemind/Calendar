@@ -1,5 +1,5 @@
 /** The smallest a week can be with its moon, its date and one line of other dates still easy to read. */
-export const LEAST_WEEK = 49;
+export const LEAST_WEEK = 51;
 const EASY_WEEK = 53, MOST_WEEK = 86, LEAST_ARC = 34, FULL_ARC = 108;
 
 /**

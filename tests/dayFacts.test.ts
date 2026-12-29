@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { defaultSettings } from '../src/utils/settings';
+import { clock } from '../src/utils/astro';
+import { daylight, hoursAndMinutes, howFar, nextInSky, placeInYear } from '../src/utils/dayFacts';
+
+const panaji = { ...defaultSettings.userLocation, name: 'Panaji', latitude: 15.4909, longitude: 73.8278, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 };
+
+test('a day knows its place in the year, and its week by the Thursday rule', () => {
+  assert.deepEqual(placeInYear(new Date(2026, 11, 29)), { day: 363, of: 365, week: 53 });
+  assert.deepEqual(placeInYear(new Date(2027, 0, 1)), { day: 1, of: 365, week: 53 });
+  assert.deepEqual(placeInYear(new Date(2027, 0, 4)), { day: 4, of: 365, week: 1 });
+  assert.deepEqual(placeInYear(new Date(2028, 11, 31)), { day: 366, of: 366, week: 52 });
+  assert.equal(placeInYear(new Date(2024, 11, 30)).week, 1);
+});
+
+test('distances and lengths read as words', () => {
+  const t = new Date(2026, 11, 29);
+  assert.deepEqual([-3, -1, 0, 1, 3].map((n) => howFar(new Date(2026, 11, 29 + n), t)), ['3 days ago', 'Yesterday', 'Today', 'Tomorrow', 'In 3 days']);
+  assert.deepEqual([0, 59, 60, 673].map((m) => hoursAndMinutes(m * 60_000)), ['0 min', '59 min', '1 h', '11 h 13 min']);
+});
+
+test('days grow after the December solstice and shrink after the June one', () => {
+  const winter = daylight(new Date(2026, 11, 29), panaji)!, summer = daylight(new Date(2026, 6, 20), panaji)!;
+  assert.equal(hoursAndMinutes(winter.length), '11 h 13 min');
+  assert.match(winter.change, /longer/); assert.match(summer.change, /shorter/);
+  assert.equal(daylight(new Date(2026, 5, 21), { ...panaji, latitude: 78.2, longitude: 15.6 }), null);
+});
+
+test('late on 29 December the moon rises next, and after it the moon sets last', () => {
+  const at = (iso: string) => nextInSky(new Date(iso).getTime(), panaji)!;
+  const moon = at('2026-12-29T22:39:00+05:30');
+  assert.equal(moon.name, 'Moonrise'); assert.equal(clock(moon.at, panaji), '11:42 PM');
+  assert.equal(at('2026-12-29T23:50:00+05:30').name, 'Sunrise');
+  assert.equal(at('2026-12-29T12:00:00+05:30').name, 'Sunset');
+});

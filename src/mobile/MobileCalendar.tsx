@@ -6,6 +6,7 @@ import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { setStatusIcons, holdFeedback } from '../native';
 import { weekdayNames } from '../utils/numberSystems';
 import { gutters } from '../utils/monthLines';
+import { howFar, placeInYear } from '../utils/dayFacts';
 import { fitMonth, LEAST_WEEK } from '../utils/fitMonth';
 import { getMoonPhase } from '../utils/moonPhase';
 import { softColor } from '../utils/softColor';
@@ -161,7 +162,7 @@ export function MobileCalendar() {
   }, [measure, tab, page]);
   useEffect(() => setStatusIcons(settings.theme === 'light' && (covered || (tab !== 'month' && tab !== 'day'))), [tab, settings.theme, covered]);
 
-  const isToday = dayNumber(date) === dayNumber(today);
+  const isToday = dayNumber(date) === dayNumber(today), year = placeInYear(date);
   return (
     <div className="phone-app">
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
@@ -235,8 +236,9 @@ export function MobileCalendar() {
                 <Sky key={skyKey} date={date} settings={settings} legend={false} onPlace={openPlace} corner={<ThemeButton />} />
                 <div className="page-tools">
                   <Stepper of="day" here={isToday} onStep={(by) => show(addDays(date, by))} onToday={goToday} />
+                  <p className="day-place"><b>{howFar(date, today)}</b><small>Day {year.day} of {year.of}, week {year.week}</small></p>
                 </div>
-                <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />
+                <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} onDay={(d) => { show(d); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); }} />
               </div>
             )}
             {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}

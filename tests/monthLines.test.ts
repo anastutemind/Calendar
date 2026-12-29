@@ -41,3 +41,13 @@ test('lines that share a week never cross or meet', () => {
     for (let m = 1; m < a.length; m++) for (let n = 1; n < b.length; n++) assert.ok(!cross([a[m - 1], a[m]], [b[n - 1], b[n]]), `${i} and ${j}`);
   }
 });
+
+test('a week that is folded away leaves no step in the shade', () => {
+  // Only the last week is open; the month began on the Friday of the folded second one.
+  const folded = { width: 700, height: 84, tops: [0, 0, 0], bottoms: [0, 0, 84] };
+  const [{ points }] = linesOf([[11]], folded, true);
+  assert.ok(points.every(([, y]) => y === 0), JSON.stringify(points));
+  // And a month that begins below the open week shades nothing in it.
+  const above = { width: 700, height: 84, tops: [0, 84, 84], bottoms: [84, 84, 84] };
+  assert.ok(linesOf([[11]], above, true)[0].points.every(([, y]) => y === 84));
+});

@@ -50,7 +50,7 @@ function CalendarApp() {
       <main className="flex flex-1 min-h-0">
         {panel && (
           <aside className="side-panel no-print" aria-label={PANELS[panel]}>
-            {panel === 'day' && <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} />}
+            {panel === 'day' && <DayDetails date={date} onAddEvent={() => setEvent('new')} onEditEvent={setEvent} onDay={showDay} />}
             {panel === 'events' && <EventsView today={today} onDay={showDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPanel('settings'); setPage('holidays'); }} />}
             {panel === 'settings' && <SettingsView page={page} onPage={setPage} />}
           </aside>
