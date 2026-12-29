@@ -591,6 +591,7 @@
   textarea.field { padding: 10px 14px; line-height: 1.5; }
   .holiday-form .main-button { justify-self: start; }
   .holiday-found { max-height: 180px; overflow-y: auto; font-size: 0.875rem; line-height: 1.7; color: var(--text-secondary); }
+  .holiday-found small { display: block; font-size: 0.75rem; line-height: 1.4; color: var(--text-muted); }
   .holiday-found b { font-weight: 600; color: var(--holiday); }
   .holiday-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 4px 6px 16px; }
   .holiday-row + .holiday-row { border-top: 1px solid var(--border-subtle); }

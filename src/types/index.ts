@@ -140,6 +140,8 @@ export interface CalendarEvent {
   description?: string;
   /** A day off: its number is red on the grid. */
   holiday?: boolean;
+  /** The list a holiday was pasted into, such as “Goa holidays”. */
+  list?: string;
   /** HH:MM. Without it the event lasts all day. */
   time?: string;
   /** Minutes before the event at which to be told about it. */

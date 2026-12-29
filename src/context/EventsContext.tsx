@@ -22,6 +22,7 @@ interface EventsContextType {
   updateEvent: (id: string, updates: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
   addEvents: (events: Omit<CalendarEvent, 'id'>[]) => void;
+  deleteEvents: (ids: string[]) => void;
   trackers: Tracker[];
   saveTracker: (tracker: Omit<Tracker, 'id'> & { id?: string }) => void;
   deleteTracker: (id: string) => void;
@@ -56,14 +57,19 @@ export function EventsProvider({ children }: { children: ReactNode }) {
     setEvents((prev) => [...prev, ...list.map((e) => ({ ...e, id: generateId() }))]);
   }, [setEvents]);
 
+  const deleteEvents = useCallback((ids: string[]) => {
+    const gone = new Set(ids);
+    setEvents((prev) => prev.filter((event) => !gone.has(event.id)));
+  }, [setEvents]);
+
   const saveTracker = useCallback((t: Omit<Tracker, 'id'> & { id?: string }) => {
     setTrackers((prev) => (t.id ? prev.map((x) => (x.id === t.id ? { ...t, id: x.id } : x)) : [...prev, { ...t, id: generateId() }]));
   }, [setTrackers]);
   const deleteTracker = useCallback((id: string) => setTrackers((prev) => prev.filter((t) => t.id !== id)), [setTrackers]);
 
   const value = useMemo(
-    () => ({ events, addEvent, addEvents, updateEvent, deleteEvent, trackers, saveTracker, deleteTracker }),
-    [events, addEvent, addEvents, updateEvent, deleteEvent, trackers, saveTracker, deleteTracker],
+    () => ({ events, addEvent, addEvents, updateEvent, deleteEvent, deleteEvents, trackers, saveTracker, deleteTracker }),
+    [events, addEvent, addEvents, updateEvent, deleteEvent, deleteEvents, trackers, saveTracker, deleteTracker],
   );
   return <EventsContext.Provider value={value}>{children}</EventsContext.Provider>;
 }
