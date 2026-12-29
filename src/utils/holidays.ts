@@ -97,3 +97,34 @@ export function planImport(lines: HolidayLine[], mine: CalendarEvent[], list: st
   }
   return { fresh, join, same };
 }
+
+/**
+ * Before 3.7.0 a pasted CSV lost its commas, so its type and note ended up in the name: “Republic Day Public”,
+ * and “Good Friday” became “Good Public”. Puts such names right and gathers those holidays in a list.
+ * Gives back the same array when there is nothing to put right.
+ */
+export function repairOldPaste(events: CalendarEvent[]): CalendarEvent[] {
+  const glued = new Map<string, { title: string; description?: string }>();
+  for (const e of events) {
+    if (!e.holiday || e.list || e.description) continue;
+    const m = e.title.match(/^(.*\S)\s+(Public|Restricted|Special|Bank)(?:\s+(?!holidays?\b)(\S.*))?$/);
+    if (!m) continue;
+    const day = parseISODate(e.date).toLocaleDateString('en-US', { weekday: 'long' });
+    glued.set(e.id, { title: /^(?:good|maundy|holy|easter|palm|ash|whit|shrove)$/i.test(m[1]) ? `${m[1]} ${day}` : m[1], description: describe(m[2], m[3]) });
+  }
+  // One or two such names may well be the owner's own words. A pasted list has more.
+  if (glued.size < 3) return events;
+  const list = [...glued.values()].some((g) => /\bgoa\b/i.test(g.title)) ? 'Goa holidays' : 'Pasted holidays';
+  const key = (date: string, title: string) => `${date}|${title.toLowerCase()}`;
+  const known = new Set(events.filter((e) => e.holiday && !glued.has(e.id)).map((e) => key(e.date, e.title)));
+  return events.flatMap((e) => {
+    const right = glued.get(e.id);
+    if (!right) return [e];
+    const k = key(e.date, right.title);
+    if (known.has(k)) return [];
+    known.add(k);
+    return [{ ...e, ...right, list }];
+  });
+}
+
+const parseISODate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };

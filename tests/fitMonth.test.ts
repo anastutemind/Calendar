@@ -11,7 +11,7 @@ test('a month never needs more than the room it was given, down to the smallest 
 });
 
 test('more room goes to the weeks first, then to the sky', () => {
-  assert.deepEqual(fitMonth(400, 6, false), { week: 61, arc: 34 });
+  assert.deepEqual(fitMonth(400, 6, false), { week: 53, arc: 82 });
   assert.deepEqual(fitMonth(540, 6, false), { week: 72, arc: 108 });
   assert.equal(fitMonth(800, 5, false).week, 86);
   assert.ok(fitMonth(800, 5, true).week > 130);

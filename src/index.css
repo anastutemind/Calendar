@@ -1462,3 +1462,32 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .phone-day.past:not(.chosen) > *, .day-cell.past:not(.selected) > * { filter: grayscale(1); }
 .phone-day.past:not(.other-month, .chosen) > *, .day-cell.past:not(.other-month, .selected) > * { opacity: 0.62; }
 .phone-day.past:not(.chosen) *, .day-cell.past:not(.selected) * { color: var(--text-secondary) !important; }
+
+/* The top of the page is one picture: sky, hills, and the land that carries the times of sun and moon. */
+.sky { color: #fff; background: var(--ground); }
+.sky-air { background: linear-gradient(var(--high) 30%, var(--low)); }
+.wide-sky .sky { overflow: hidden; border-radius: 12px; }
+.wide-sky .sky-air { border-radius: 0; }
+.sky-arc > svg path { stroke-opacity: 0.72; stroke-width: 1.75; }
+.sky-arc .moon-path { stroke-opacity: 0.55; }
+.sky-glow { position: absolute; bottom: -90px; width: 460px; height: 230px; margin-left: -230px; background: radial-gradient(closest-side, rgb(255 206 132 / 0.85), rgb(255 160 96 / 0.35) 45%, rgb(255 160 96 / 0)); pointer-events: none; }
+.sky-sun { box-shadow: 0 0 18px 6px rgb(255 240 200 / 0.75), 0 0 60px 26px rgb(255 226 160 / 0.42); }
+.sky-moon { border-radius: 50%; box-shadow: 0 0 calc(34px * var(--shine, 0)) calc(9px * var(--shine, 0)) rgb(206 220 255 / 0.4); }
+.sky-arc > .sky-hills { inset: auto 0 -1px; height: 40px; }
+.sky.trim .sky-arc > .sky-hills { height: 32px; }
+.sky-arc > .sky-hills path { stroke: none; fill: var(--far); }
+.sky-arc > .sky-hills .middle { fill: var(--middle); }
+.sky-lights { position: absolute; inset: auto 0 0; height: 10px; pointer-events: none; }
+.sky-lights i { position: absolute; border-radius: 50%; background: #ffd48a; box-shadow: 0 0 5px 1px rgb(255 190 96 / 0.7); }
+.sky-foot { height: 26px; }
+.sky-times small { color: rgb(255 255 255 / 0.84); }
+.sky-times b { color: #fff; }
+.sky-times .body { fill: #ffc25c; }
+.sky-times .moon .body { fill: #d5dff5; }
+.sky-times .edge { stroke: rgb(255 255 255 / 0.75); }
+.sky-times [aria-pressed='true'] { background: rgb(255 255 255 / 0.16); }
+.sky-turns { padding-bottom: 7px; color: rgb(255 255 255 / 0.88); }
+.sky-turns .sky-place { color: #fff; }
+.sky-turns .hijri b { color: #8fe6bf; }
+.sky-turns .panchang b { color: #ffc98f; }
+.month-page .sky { margin-bottom: 8px; }

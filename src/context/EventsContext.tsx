@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import type { CalendarEvent, Tracker } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { repairOldPaste } from '../utils/holidays';
 
 // Sample default events
 const defaultEvents: CalendarEvent[] = [
@@ -32,6 +33,7 @@ const EventsContext = createContext<EventsContextType | undefined>(undefined);
 
 export function EventsProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useLocalStorage<CalendarEvent[]>('calendar-events', defaultEvents);
+  useEffect(() => { if (repairOldPaste(events) !== events) setEvents(repairOldPaste); }, [events, setEvents]);
 
   const [trackers, setTrackers] = useLocalStorage<Tracker[]>('calendar-trackers', []);
 
