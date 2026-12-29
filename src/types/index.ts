@@ -115,6 +115,8 @@ export interface Settings {
   fadePast: boolean;
   /** Thin lines between the days, like a table. */
   gridLines: boolean;
+  /** When the sun and moon rise and set, inside every day. The large month view has its own switch for the sun. */
+  dayTimes: boolean;
   /** What the space under a square grid shows. */
   glance: 'day' | 'trackers';
 }

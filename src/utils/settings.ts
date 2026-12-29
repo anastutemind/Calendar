@@ -35,6 +35,7 @@ export const defaultSettings: Settings = {
   englishOnly: false,
   fadePast: false,
   gridLines: false,
+  dayTimes: false,
   glance: 'day',
 };
 

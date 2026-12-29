@@ -1543,3 +1543,24 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 /* The grid, when it is switched on */
 .month-lines .days { fill: none; stroke: color-mix(in srgb, var(--text-secondary) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+/* Rise and set times inside each day, when they are switched on: marks in one column, times ending in another */
+.in-day-times { display: grid; width: min(100% - 10px, 42px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
+.in-day-times > span { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.in-day-times svg { flex: none; width: 11px; height: 7px; }
+.in-day-times .sun svg { color: #b45f00; }
+.in-day-times .moon svg { color: #4a5f8f; }
+[data-theme='dark'] .in-day-times .sun svg { color: #ffc46b; }
+[data-theme='dark'] .in-day-times .moon svg { color: #b9c9ee; }
+.day-cell .in-day-times { display: flex; justify-content: space-between; width: auto; margin-top: 1px; font-size: 0.6875rem; letter-spacing: 0; }
+.day-cell .in-day-times > span { gap: 2px; }
+.track-days.timed.week { --row: 140px; }
+.track-days.timed.week:has(.phone-other + .phone-other), .track-days.timed.week:has(.phone-half) { --row: 158px; }
+.track-days.timed.week:has(.phone-half):has(.phone-other + .phone-other) { --row: 178px; }
+/* The tile of today and of a day with events is a little wider then, so the times stand clear of its edge. */
+.track-days.timed .phone-day.today::before, .track-days.timed .phone-day.marked::after, .track-days.timed .phone-day.marked.today::before { inset: 3px 2px 2px !important; }
+.track-days.timed .phone-bars { inset: 3px 2px 2px !important; }
+.track-days.timed .phone-day.today .phone-bars { inset: 5px 4px 4px !important; }
+@media (max-width: 379px) {
+  .month-page .sky.trim .sky-date { gap: 8px; padding-inline: 12px; }
+  .month-page .sky.trim .sky-day { font-size: 2.75rem; }
+}

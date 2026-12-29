@@ -14,6 +14,7 @@ import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { CalendarSwitch } from '../components/Calendar/CalendarSwitch';
 import { MonthLines } from '../components/Calendar/MonthLines';
+import { SkyTimes } from '../components/Calendar/SkyTimes';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { useMonth } from '../components/Calendar/useMonth';
 import { DayDetails } from '../components/Day/DayDetails';
@@ -190,11 +191,11 @@ export function MobileCalendar() {
             )}
           </header>
 
-          <main className="track" style={{ '--fit': `${fit.week}px` } as CSSProperties} {...swipe(turn)}>
+          <main className="track" style={{ '--fit': `${fit.week + (settings.dayTimes ? TIMES : 0)}px` } as CSSProperties} {...swipe(turn)}>
             <div className="track-names">
               {weekOrder(settings.firstDayOfWeek).map((i) => <span key={i}>{weekdayNames.english.short[i]}</span>)}
             </div>
-            <div className={`track-days ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 21 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
+            <div className={`track-days ${settings.dayTimes ? 'timed' : ''} ${week ? 'week' : shape} ${week || fit.week >= LEAST_WEEK + 21 ? '' : fit.week < LEAST_WEEK + 8 ? 'snug least' : 'snug'}`}>
               <i className="puck" aria-hidden style={{ transform: `translate(${column * 100}%, calc(${week ? 0 : row * 100}% + ${week ? head[row] : above}px))` }} />
               <div key={first.getTime()} className={`track-weeks ${month.direction > 0 ? 'from-right' : 'from-left'}`}>
                 <MonthLines days={days} others={others} basis={basis} firsts={weeksIn} roomy grid={settings.gridLines} />
@@ -278,6 +279,9 @@ function Stepper({ of, here, onStep, onToday }: { of: 'day' | 'week' | 'month'; 
 /** The weeks, for the lines behind the days. */
 const weeksIn = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.track-week')];
 
+/** The height four times take in a day. The month is then taller than the screen, and scrolls. */
+const TIMES = 52;
+
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** The short forms printed panchangs use. */
@@ -327,6 +331,7 @@ const PhoneDay = memo(function PhoneDay({ day, settings, others, onSelect, onHol
           </span>
         );
       })}</span>
+      {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       <span className="phone-dots">
         {notes.map((n) => <i key={n.name} className={n.calendar} />)}
       </span>

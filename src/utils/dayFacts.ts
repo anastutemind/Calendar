@@ -1,6 +1,6 @@
 /** Small facts about one day: where it stands in the year, its light, and what the sky does next. */
 import type { UserLocation } from '../types';
-import { dateAt, moonRiseSet, sunDay } from './astro';
+import { clock, dateAt, moonRiseSet, riseSet, sunDay } from './astro';
 import { addDays, dayNumber } from './hijriCalendar';
 
 export function placeInYear(d: Date): { day: number; of: number; week: number } {
@@ -41,4 +41,16 @@ export function nextInSky(now: number, place: UserLocation): { name: string; at:
     return [{ name: 'Sunrise', at: sun.sunrise }, { name: 'Sunset', at: sun.sunset }, { name: 'Moonrise', at: moon.rise }, { name: 'Moonset', at: moon.set }];
   });
   return all.filter((x): x is { name: string; at: number } => x.at !== null && x.at > now).sort((a, b) => a.at - b.at)[0] ?? null;
+}
+
+export interface SkyTime { name: string; body: 'sun' | 'moon'; up: boolean; text: string }
+
+/** The four times of a day, short enough for its square: "7:00a". The moon misses one of its two about once a month. */
+export function skyTimes(d: Date, place: UserLocation): SkyTime[] {
+  const sun = riseSet(d, place), moon = moonRiseSet(sun.start, place);
+  const say = (t: number | null) => clock(t, place).replace(' AM', 'a').replace(' PM', 'p');
+  return [
+    { name: 'Sunrise', body: 'sun', up: true, text: say(sun.sunrise) }, { name: 'Sunset', body: 'sun', up: false, text: say(sun.sunset) },
+    { name: 'Moonrise', body: 'moon', up: true, text: say(moon.rise) }, { name: 'Moonset', body: 'moon', up: false, text: say(moon.set) },
+  ];
 }

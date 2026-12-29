@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { defaultSettings } from '../src/utils/settings';
 import { clock } from '../src/utils/astro';
-import { daylight, hoursAndMinutes, howFar, nextInSky, placeInYear } from '../src/utils/dayFacts';
+import { daylight, hoursAndMinutes, howFar, nextInSky, placeInYear, skyTimes } from '../src/utils/dayFacts';
 
 const panaji = { ...defaultSettings.userLocation, name: 'Panaji', latitude: 15.4909, longitude: 73.8278, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 };
 
@@ -33,4 +33,11 @@ test('late on 29 December the moon rises next, and after it the moon sets last',
   assert.equal(moon.name, 'Moonrise'); assert.equal(clock(moon.at, panaji), '11:42 PM');
   assert.equal(at('2026-12-29T23:50:00+05:30').name, 'Sunrise');
   assert.equal(at('2026-12-29T12:00:00+05:30').name, 'Sunset');
+});
+
+test('the four times of a day are short, and a day without a moonrise says so', () => {
+  assert.deepEqual(skyTimes(new Date(2026, 11, 29), panaji).map((t) => `${t.name} ${t.text}`), ['Sunrise 7:00a', 'Sunset 6:13p', 'Moonrise 11:42p', `Moonset ${skyTimes(new Date(2026, 11, 29), panaji)[3].text}`]);
+  const month = Array.from({ length: 31 }, (_, i) => skyTimes(new Date(2026, 11, i + 1), panaji));
+  assert.ok(month.flat().every((t) => /^(\d{1,2}:\d\d[ap]|—)$/.test(t.text)));
+  assert.equal(month.filter((t) => t[2].text === '—').length, 1);
 });
