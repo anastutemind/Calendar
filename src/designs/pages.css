@@ -302,7 +302,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='tiles'] .phone-page .settings-list > .occasion:last-child { min-height: 80px; padding-bottom: 10px; }
 [data-design='tiles'] .phone-page .occasion :is(small, b, .date-block, .away) { color: inherit !important; }
 [data-design='tiles'] .phone-page .occasion > span > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.12; }
-[data-design='tiles'] .phone-page .occasion small { font-size: 0.875rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+[data-design='tiles'] .phone-page .occasion small { font-size: 0.8125rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
 [data-design='tiles'] .phone-page .occasion > span > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 [data-design='tiles'] .phone-page .occasion .away { white-space: nowrap; }
 [data-design='tiles'] .phone-page .occasion .date-block { width: 46px; font-weight: 600; }

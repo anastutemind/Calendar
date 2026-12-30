@@ -20,9 +20,11 @@ function useHold(onTap: () => void, onHold: () => void) {
   const from = useRef<{ x: number; y: number; timer: number } | null>(null), done = useRef(false);
   const stop = () => { if (from.current) clearTimeout(from.current.timer); from.current = null; };
   const fire = () => { stop(); if (!done.current) { done.current = true; onHold(); } };
+  // A busy phone tells of a movement late. Waiting for the next picture lets it, so that a swipe is never taken for holding.
+  const held = () => { const f = from.current; requestAnimationFrame(() => setTimeout(() => { if (f && from.current === f) fire(); })); };
   useEffect(() => stop, []);
   return {
-    onPointerDown: (e: PointerEvent) => { stop(); done.current = false; if (e.button === 0) from.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(fire, 420) }; },
+    onPointerDown: (e: PointerEvent) => { stop(); done.current = false; if (e.button === 0) from.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(held, 420) }; },
     onPointerMove: (e: PointerEvent) => { if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 10) stop(); },
     onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
     onContextMenu: (e: MouseEvent) => { e.preventDefault(); fire(); },
@@ -32,6 +34,9 @@ function useHold(onTap: () => void, onHold: () => void) {
 }
 
 interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; tint: boolean; at: number; scale: number; onSelect: (d: Date) => void; onHold: (d: Date) => void }
+
+/** The name of a month on its first day. A long one is set smaller, to stay inside the day. */
+const Begins = ({ name, of }: { name: string; of: string }) => <span className={`cell-label begins ${of}`} style={name.length > 9 ? { fontSize: 'max(8.5px, calc(9.5px * var(--u)))' } : undefined}>{name}</span>;
 
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
@@ -59,7 +64,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
         ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>}
       {label ? <span className="cell-label" style={{ color: label.color }}>{label.text}</span>
-        : design === 'wall' && opens.length > 0 && <span className={`cell-label begins ${opens[0]} ${settings[`${opens[0]}Settings`].language}`}>{monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)}</span>}
+        : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}

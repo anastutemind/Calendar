@@ -40,7 +40,7 @@ export const settle = async (more = 500) => { await js(`(async()=>{const q=()=>n
 /** The same page at another number of pixels: fewer are quicker to draw for a phone without a graphics chip. */
 export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(4000); sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82'); await start(); }
 /** A phone that has just been set up can be busy with itself: goes on once a tap is answered. */
-export async function awake() { for (let i = 0; i < 25; i++) { await tap('.dock button[aria-label="Day"]', 0, 1500); if (await js('!!document.querySelector(".page-day")')) { log('answers after', String(i + 1)); return; } await wait(2000); } log('BAD never answered'); }
+export async function awake() { for (let i = 0; i < 25; i++) { await tap('.dock button[aria-label="Day"]', 0, 1500); if (await js('!!document.querySelector(".page-day")')) { log('answers after', String(i + 1)); return; } await wait(2000); } shot('never-answered'); log('BAD never answered', sh('dumpsys window | grep -m3 -E "mCurrentFocus|mFocusedApp"')); }
 /** Fills in sample settings and events, then opens the app afresh with them. */
 export async function use(settings, events, trackers = []) {
   await js(`localStorage.clear();localStorage.setItem('calendar-settings-v4',${JSON.stringify(JSON.stringify(settings))});localStorage.setItem('calendar-events',${JSON.stringify(JSON.stringify(events))});localStorage.setItem('calendar-trackers',${JSON.stringify(JSON.stringify(trackers))});1`);
@@ -61,3 +61,25 @@ export const close = () => { if (ws) { ws.onclose = null; ws.close(); } };
 export async function touch(list, after = 1200) { sh(list.map(([k, x, y]) => `input motionevent ${k} ${Math.round(x * dpr)} ${Math.round(y * dpr)}`).join('; ')); await wait(after); }
 /** Several swipes with nothing between them. */
 export async function rush(list, after = 1500) { sh(list.map(([a, b, c, d, ms]) => `input swipe ${[a, b, c, d].map((v) => Math.round(v * dpr)).join(' ')} ${ms}`).join('; ')); await wait(after); }
+
+/**
+ * A clip that shows how it looks on a phone fast enough to draw every picture. This phone has no graphics chip and is too slow for that,
+ * so the page's clock is held and moved on a thirtieth of a second at a time, with a picture of the app each time.
+ */
+export async function reel(name) {
+  const { mkdirSync } = await import('node:fs'); mkdirSync(`out/reel-${name}`, { recursive: true }); let n = 0;
+  await send('Animation.enable'); await send('Animation.setPlaybackRate', { playbackRate: 0 });
+  await js(`(()=>{const P=performance,raf=requestAnimationFrame.bind(window),caf=cancelAnimationFrame.bind(window);let t=P.now(),q=new Map,n=1e6;P.now=()=>t;
+    window.requestAnimationFrame=(f)=>{q.set(++n,f);return n};window.cancelAnimationFrame=(i)=>{q.delete(i)||caf(i)};
+    const dot=document.createElement('div');dot.style.cssText='position:fixed;z-index:99999;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgb(128 128 128/.45);border:2px solid rgb(255 255 255/.85);box-shadow:0 0 0 1px rgb(0 0 0/.35);pointer-events:none;display:none';document.body.append(dot);
+    window.__dot=(x,y)=>{dot.style.display=x==null?'none':'block';if(x!=null)dot.style.transform='translate('+x+'px,'+y+'px)'};
+    window.__step=(ms)=>{t+=ms;const now=[...q.values()];q.clear();for(const f of now)f(t);
+      for(const a of document.getAnimations()){const e=a.effect&&a.effect.getComputedTiming().endTime,c=(a.currentTime||0)+ms;if(e!==Infinity&&c>=e)a.finish();else a.currentTime=c}
+      return new Promise((r)=>raf(()=>raf(()=>setTimeout(()=>r(1),0))))};return 1})()`);
+  const step = async () => { await js('window.__step(33.4)'); const p = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 }); if (!p.result?.data) { log('no picture', p.error); return; } writeFileSync(`out/reel-${name}/${String(n++).padStart(4, '0')}.jpg`, Buffer.from(p.result.data, 'base64')); };
+  const at = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const hold = async (k) => { for (let i = 0; i < k; i++) await step(); };
+  const swipe = async (x1, x2, y) => { await at('touchStart', x1, y); await js(`window.__dot(${x1},${y})`); const k = 9; for (let i = 1; i <= k; i++) { const p = i / k, x = x1 + (x2 - x1) * p * (2 - p) ; await at('touchMove', x, y + i * 0.6); await js(`window.__dot(${x},${y + i * 0.6})`); await step(); } await at('touchEnd'); await js('window.__dot()'); await hold(20); };
+  const press = async (sel, k = 26) => { const b = await box(sel); if (!b) { log('nothing to press', sel); return; } const x = b.x + b.w / 2, y = b.y + b.h / 2; await js(`window.__dot(${x},${y})`); await step(); await at('touchStart', x, y); await at('touchEnd'); await step(); await js('window.__dot()'); await wait(250); await hold(k); };
+  return { hold, swipe, press, end: async () => { log('reel', name, String(n), 'pictures'); await send('Animation.setPlaybackRate', { playbackRate: 1 }); } };
+}

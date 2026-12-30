@@ -89,7 +89,7 @@ function WallHead(props: HeadProps) {
   // The two beside it are fetched ahead, so that the picture is there when the month is.
   useEffect(() => { for (const by of [1, 11]) new Image().src = SCENES[(month + by) % 12]; }, [month]);
   return (
-    <header className="wall-head" style={{ height, '--hue': MONTH_INK[month], '--size': `${size}px` } as CSSProperties}>
+    <header className="wall-head" style={{ height, '--hue': MONTH_INK[month], '--size': `${size}px`, '--head': `${height}px` } as CSSProperties}>
       <img key={month} className="wall-scene" src={SCENES[month]} alt="" />
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <button type="button" className="wall-title" onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>
