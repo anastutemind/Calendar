@@ -27,6 +27,9 @@ function planFrom(saved: Saved, app: { primaryCalendar: CalendarType; enabledCal
   };
 }
 
+/** What can be changed about the pages, a part at a time, with the page itself always above. */
+const PARTS = ['style', 'dates', 'extras', 'contact'] as const;
+
 /** Where a logo is kept, beside the pictures of the months. */
 const LOGO = 100;
 
@@ -42,7 +45,7 @@ export function PrintPage() {
   const { main, beside, english } = plan, settings = useMemo(() => settingsFor(app, { main, beside, english }), [app, main, beside, english]);
   const [all, setAll] = useState<'one' | 'all'>('all');
   const [year, setYear] = useState(() => yearToPrint(settings, new Date()));
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(0), [part, setPart] = useState<(typeof PARTS)[number]>('style');
   const [photos, setPhotos] = useState<Map<number, Kept>>(new Map());
   const [ready, setReady] = useState<{ moon: HTMLImageElement; pictures: Map<string, HTMLImageElement> } | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -71,7 +74,6 @@ export function PrintPage() {
     return () => { on = false; stop.current = true; };
   }, [events]);
 
-  const [signed] = useState(!!(name || phone || address || web));
   const logos = useRef<{ blob: Blob; image: Promise<ImageBitmap> } | null>(null);
   const held = useRef(new Map<string | Blob, Promise<Open>>());
   const pageOf = useCallback(async (m: typeof month): Promise<Page> => {
@@ -145,12 +147,18 @@ export function PrintPage() {
   const { language } = settings[`${main}Settings`], busy = progress !== null;
   return (
     <div className="settings-card print-page">
-      <FormRow label="Calendar"><ButtonGroup label="Calendar the pages follow" options={CALENDARS} value={main} labels={NAMES} onChange={(c) => { change({ main: c, beside: CALENDARS.filter((x) => x !== c && (x === main ? beside.length > 0 : beside.includes(x))) }); setYear(yearToPrint({ ...settings, primaryCalendar: c }, new Date())); setAt(0); }} /></FormRow>
-      <FormRow label="Dates beside it">
-        <div className="pick-row">{CALENDARS.filter((c) => c !== main).map((c) => <button key={c} type="button" aria-pressed={beside.includes(c)} onClick={() => change({ beside: toggled(beside, c, !beside.includes(c)) })}><Tick />{NAMES[c]}</button>)}</div>
-        <p className="form-hint">{beside.length ? `Printed small under every ${NAMES[main]} date.` : `Only ${NAMES[main]} dates are printed.`}</p>
-      </FormRow>
-      <FormRow label="Paper"><ButtonGroup options={PAPERS.map((p) => p.id)} value={paper.id} onChange={(id) => change({ paper: id })} labels={Object.fromEntries(PAPERS.map((p) => [p.id, `${p.name}, ${p.note}`]))} /></FormRow>
+      <div className="sheet-head">
+        <button type="button" onClick={() => setAt((index + months.length - 1) % months.length)} aria-label="Page before"><Icon name="back" size={20} /></button>
+        <b className={language}>{month.title} {month.year}</b>
+        <button type="button" onClick={() => setAt((index + 1) % months.length)} aria-label="Next page"><Icon name="next" size={20} /></button>
+      </div>
+      <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${whole.width} / ${whole.height}` }} aria-label={`Preview of ${month.title} ${month.year}`}
+        onPointerDown={(e) => { if (photo && design.photo && !busy && e.nativeEvent.offsetY < e.currentTarget.clientHeight * 0.56) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }}
+        onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />
+      <p className="form-hint">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
+
+      <ButtonGroup label="What to change" options={PARTS} value={part} onChange={setPart} labels={{ style: 'Style', dates: 'Dates', extras: 'Extras', contact: 'Contact' }} />
+      <div hidden={part !== 'style'}>
       <Toggle label="Picture" description="Without it, the dates fill the whole page" checked={plan.photo} onChange={(v) => change({ photo: v })} />
       {plan.photo && <><FormRow label="Style">
         <ButtonGroup options={['same', 'each'] as const} value={style} onChange={(v) => change({ style: v, design: v === 'same' ? now : plan.design })} labels={{ same: 'Same every month', each: 'Random each month' }} />
@@ -168,16 +176,6 @@ export function PrintPage() {
         {TONES.map((t, i) => <button key={t.name} type="button" role="radio" aria-checked={t === tone} onClick={() => change({ tone: i })}><i style={{ background: t.paper }} />{t.name}</button>)}
       </div>
 
-      <div className="sheet-head">
-        <button type="button" onClick={() => setAt((index + months.length - 1) % months.length)} aria-label="Page before"><Icon name="back" size={20} /></button>
-        <b className={language}>{month.title} {month.year}</b>
-        <button type="button" onClick={() => setAt((index + 1) % months.length)} aria-label="Next page"><Icon name="next" size={20} /></button>
-      </div>
-      <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${whole.width} / ${whole.height}` }} aria-label={`Preview of ${month.title} ${month.year}`}
-        onPointerDown={(e) => { if (photo && design.photo && !busy && e.nativeEvent.offsetY < e.currentTarget.clientHeight * 0.56) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }}
-        onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />
-      <p className="form-hint">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
-
       {design.photo && (
         <div className="photo-tools">
           <input ref={chosen} type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} />
@@ -190,27 +188,38 @@ export function PrintPage() {
         </div>
       )}
 
+      <FormRow label="Paper"><ButtonGroup options={PAPERS.map((p) => p.id)} value={paper.id} onChange={(id) => change({ paper: id })} labels={Object.fromEntries(PAPERS.map((p) => [p.id, `${p.name}, ${p.note}`]))} /></FormRow>
+      <Toggle label="3 mm extra edge for the print shop" description={plan.bleed ? `The PDF is ${whole.note}. They cut it to ${sheetOf(paper, false).note} along the dashed line in the preview, so colour reaches the edge.` : 'They trim it off, so colour reaches the edge. For the PDF only.'} checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
+
+      </div>
+      <div hidden={part !== 'dates'}>
       <FormRow label="Year">
         <div className="stepped"><button type="button" aria-label="Year before" onClick={() => setYear(year - 1)}>−</button><output>{year}</output><button type="button" aria-label="Next year" onClick={() => setYear(year + 1)}>+</button></div>
       </FormRow>
-      <h3 className="print-head">On every page</h3>
+      <FormRow label="Calendar"><ButtonGroup label="Calendar the pages follow" options={CALENDARS} value={main} labels={NAMES} onChange={(c) => { change({ main: c, beside: CALENDARS.filter((x) => x !== c && (x === main ? beside.length > 0 : beside.includes(x))) }); setYear(yearToPrint({ ...settings, primaryCalendar: c }, new Date())); setAt(0); }} /></FormRow>
+      <FormRow label="Dates beside it">
+        <div className="pick-row">{CALENDARS.filter((c) => c !== main).map((c) => <button key={c} type="button" aria-pressed={beside.includes(c)} onClick={() => change({ beside: toggled(beside, c, !beside.includes(c)) })}><Tick />{NAMES[c]}</button>)}</div>
+        <p className="form-hint">{beside.length ? `Printed small under every ${NAMES[main]} date.` : `Only ${NAMES[main]} dates are printed.`}</p>
+      </FormRow>
+      <FormRow label="Colour of the days"><ButtonGroup options={['app', 'sunday', 'none'] as const} value={plan.colors} onChange={(v) => change({ colors: v })} labels={{ app: 'As in the app', sunday: 'Sunday red', none: 'None' }} /></FormRow>
+      {[main, ...beside].some((c) => app[`${c}Settings`].language !== 'english') && <Toggle label="Everything in English" description="Names and numbers, on paper only" checked={english} onChange={(v) => change({ english: v })} />}
+      {beside.length > 0 && <Toggle label="Mark where other months begin" checked={plan.starts} onChange={(v) => change({ starts: v })} />}
+      {beside.length > 0 && <Toggle label="Names of the other months" description="Under the title" checked={plan.spans} onChange={(v) => change({ spans: v })} />}
+      </div>
+      <div hidden={part !== 'extras'}>
       <Toggle label="My events" checked={plan.events} onChange={(v) => change({ events: v })} />
       <Toggle label="My holidays" description="Their dates are printed in red" checked={plan.holidays} onChange={(v) => change({ holidays: v })} />
       <FormRow label="Festivals and public days">
         <div className="pick-row">{CALENDARS.map((c) => <button key={c} type="button" aria-pressed={plan.festivals.includes(c)} onClick={() => change({ festivals: toggled(plan.festivals, c, !plan.festivals.includes(c)) })}><Tick />{NAMES[c]}</button>)}</div>
       </FormRow>
       <Toggle label="Small pictures beside dates" checked={plan.icons} onChange={(v) => change({ icons: v })} />
-      {beside.length > 0 && <Toggle label="Mark where other months begin" checked={plan.starts} onChange={(v) => change({ starts: v })} />}
-      {beside.length > 0 && <Toggle label="Names of the other months" description="Under the title" checked={plan.spans} onChange={(v) => change({ spans: v })} />}
       <Toggle label="Moon on every date" checked={moon} onChange={(v) => change({ moon: v })} />
       <Toggle label="Sunrise and sunset" description={`Small, under every date, for ${settings.userLocation.name}`} checked={plan.sunTimes} onChange={(v) => change({ sunTimes: v })} />
       <Toggle label="Moonrise and moonset" checked={plan.moonTimes} onChange={(v) => change({ moonTimes: v })} />
-      <FormRow label="Colour of the days"><ButtonGroup options={['app', 'sunday', 'none'] as const} value={plan.colors} onChange={(v) => change({ colors: v })} labels={{ app: 'As in the app', sunday: 'Sunday red', none: 'None' }} /></FormRow>
-      {[main, ...beside].some((c) => app[`${c}Settings`].language !== 'english') && <Toggle label="Everything in English" description="Names and numbers, on paper only" checked={english} onChange={(v) => change({ english: v })} />}
-      <Toggle label="3 mm extra edge for the print shop" description={plan.bleed ? `The PDF is ${whole.note}. They cut it to ${sheetOf(paper, false).note} along the dashed line in the preview, so colour reaches the edge.` : 'They trim it off, so colour reaches the edge. For the PDF only.'} checked={plan.bleed} onChange={(v) => change({ bleed: v })} />
-
-      <details className="owner" open={signed}>
-        <summary>Name, logo and contact on every page</summary>
+      </div>
+      <div hidden={part !== 'contact'}>
+      <div className="owner">
+        <p className="form-hint">Printed on every page. Leave a line empty to leave it out.</p>
         <input className="field w-full" placeholder="Your name or business" aria-label="Your name or business" value={name} maxLength={60} onChange={(e) => change({ name: e.target.value })} />
         <input className="field w-full" placeholder="Phone" aria-label="Phone" type="tel" value={phone} maxLength={40} onChange={(e) => change({ phone: e.target.value })} />
         <input className="field w-full" placeholder="Address" aria-label="Address" value={address} maxLength={80} onChange={(e) => change({ address: e.target.value })} />
@@ -220,8 +229,9 @@ export function PrintPage() {
           <button type="button" className="soft-button" onClick={() => badge.current?.click()}>{photos.has(LOGO) ? 'Change logo' : 'Add a logo'}</button>
           {photos.has(LOGO) && <button type="button" className="soft-button" onClick={() => { setPhotos((p) => { const n = new Map(p); n.delete(LOGO); return n; }); void dropPhoto(LOGO).catch(() => undefined); }}>Remove logo</button>}
         </div>
-      </details>
+      </div>
 
+      </div>
       <FormRow label="Print"><ButtonGroup options={['one', 'all'] as const} value={all} onChange={setAll} labels={{ one: `Only ${main === 'gregorian' ? monthName('gregorian', index + 1, 'english') : 'this month'}`, all: `All ${months.length} months` }} /></FormRow>
       {busy ? (
         <div className="print-progress"><progress max={1} value={progress} aria-label="Preparing" /><span>{Math.round(progress * 100)}%</span><button type="button" className="soft-button" onClick={() => { stop.current = true; }}>Stop</button></div>

@@ -74,7 +74,11 @@ export interface WeekdayHeaderSettings {
   format: WeekdayFormat;
 }
 
+/** The three looks of the app. Each has a light and a dark side. */
+export type Design = 'matter' | 'wall' | 'tiles';
+
 export interface Settings {
+  design: Design;
   theme: ThemeMode;
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */
@@ -84,7 +88,7 @@ export interface Settings {
   primaryCalendar: CalendarType;
   /** The main calendar and whichever others are shown alongside it. */
   enabledCalendars: CalendarType[];
-  /** The calendars with a button on the month page. None at all hides the row. */
+  /** The calendars with a quick button in the month chooser. None at all hides the row. */
   quickCalendars: CalendarType[];
   firstDayOfWeek: FirstDayOfWeek;
   /** Sunrise and sunset inside every day of the large month view. */
@@ -105,6 +109,8 @@ export interface Settings {
   monthSystem: MonthSystem;
   panchangAdjustment: PanchangAdjustment;
   moonIconStyle: MoonIconStyle;
+  /** Dark matter draws the moon as a ring round each date, until one of the other moons is chosen. */
+  moonRing: boolean;
   userLocation: UserLocation;
   /** Whether a place was ever chosen, or the question about it put aside. */
   placeAsked: '' | 'chosen' | 'later';

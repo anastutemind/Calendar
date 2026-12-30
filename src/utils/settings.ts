@@ -1,11 +1,14 @@
-import type { CalendarSettings, CalendarType, Settings } from '../types';
+import type { CalendarSettings, CalendarType, Design, Settings } from '../types';
 import { DEFAULT_LOCATION } from './locations';
 
 const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
   ({ fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
 
+export const DESIGNS: Design[] = ['matter', 'wall', 'tiles'];
+
 export const defaultSettings: Settings = {
-  theme: 'light',
+  design: 'matter',
+  theme: 'dark',
   layout: 'horizontal',
   cellShape: 'square',
   monthView: 'month',
@@ -30,6 +33,7 @@ export const defaultSettings: Settings = {
   monthSystem: 'purnimanta',
   panchangAdjustment: 0,
   moonIconStyle: 'realistic',
+  moonRing: true,
   userLocation: DEFAULT_LOCATION,
   placeAsked: '',
   englishOnly: false,
@@ -101,6 +105,8 @@ export function readSettings(saved: unknown): Settings {
   const all = ALL_CALENDARS;
   const enabled = all.filter((c) => settings.enabledCalendars.includes(c));
   if (!all.includes(settings.primaryCalendar)) settings.primaryCalendar = 'gregorian';
+  if (!DESIGNS.includes(settings.design)) settings.design = defaultSettings.design;
+  if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = defaultSettings.theme;
   // Version 2 hid the others with a separate switch.
   if (saved.displayMode === 'single') settings.enabledCalendars = [settings.primaryCalendar];
   else settings.enabledCalendars = enabled.includes(settings.primaryCalendar) ? enabled : [settings.primaryCalendar, ...enabled];

@@ -5,20 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/app-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="A beautiful multi-calendar application supporting Gregorian, Hijri, and Panchang calendars" />
-    <meta name="theme-color" content="#fafbfc" />
+    <meta name="theme-color" content="#000000" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
     <script>
-      // The saved theme before the first paint, so the page never flashes the other one.
+      // The saved design and theme before the first paint, so the page never flashes another one.
       (function () {
-        var theme;
-        try { theme = JSON.parse(localStorage.getItem('calendar-settings-v4')).theme; } catch (e) { /* nothing saved yet */ }
-        if (!theme) theme = window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated() ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme);
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem('calendar-settings-v4')) || {}; } catch (e) { /* nothing saved yet */ }
+        document.documentElement.setAttribute('data-theme', saved.theme === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-design', saved.design === 'wall' || saved.design === 'tiles' ? saved.design : 'matter');
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-BMdjwaqT.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-gtMMXHqG.css">
+    <script type="module" crossorigin src="/assets/index-BlvoVnzZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-f28iCipO.css">
   </head>
   <body>
     <div id="root"></div>

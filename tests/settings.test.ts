@@ -78,10 +78,10 @@ test('strong picked colours are calmed for each theme, quiet ones are left alone
   assert.notEqual(softColor('#00ff00', 'dark'), softColor('#00ff00', 'light'));
 });
 
-test('an update keeps the dark, tall look for someone who never saved a setting; a new install starts soft and light', () => {
+test('an update keeps the dark, tall look for someone who never saved a setting; a new install starts dark, with square days', () => {
   const look = (s: ReturnType<typeof startingSettings>) => [s.theme, s.cellShape];
   assert.deepEqual(look(readSettings(startingSettings(true))), ['dark', 'tall']);
-  assert.deepEqual(look(readSettings(startingSettings(false))), ['light', 'square']);
+  assert.deepEqual(look(readSettings(startingSettings(false))), ['dark', 'square']);
 });
 
 test('the grid and the times in each day start hidden, also after an update, and the choice is kept', () => {

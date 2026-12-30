@@ -1,12 +1,15 @@
-import { useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
 import type { CalendarEvent, CalendarType } from '../../types';
 import { useEvents } from '../../context/EventsContext';
 import { useSettings } from '../../context/SettingsContext';
-import { toISODateString } from '../../utils/monthView';
+import { readsOn } from '../../designs/words';
+import { addDays } from '../../utils/hijriCalendar';
+import { describeDay, parseISODateString, toISODateString } from '../../utils/monthView';
+import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
-import { ColorPicker, Toggle } from '../ui';
+import { ButtonGroup, ColorPicker, Icon, Toggle } from '../ui';
 import { AlertFields } from './AlertFields';
-import { LEADS } from '../../utils/alerts';
+import { LEADS, nextEvent } from '../../utils/alerts';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -124,231 +127,70 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   };
 
 
+  const day = parseISODateString(date || toISODateString(new Date())), shown = useMemo(() => describeDay(parseISODateString(date || toISODateString(new Date())), [], settings), [date, settings]);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(day, i - ((day.getDay() - settings.firstDayOfWeek + 7) % 7)));
+  const step = (by: number) => setDate(toISODateString(addDays(day, by)));
+  // Shown before it is saved, since a date that follows the moon lands somewhere else every year.
+  const next = useMemo(() => {
+    if (recurring === 'none' || !date) return null;
+    const first = parseISODateString(date), now = new Date(), from = first >= now ? addDays(first, 1) : now;
+    return nextEvent([{ id: '', title: '', date, recurring, calendarType } as CalendarEvent], from, settings, 400)?.date ?? null;
+  }, [date, recurring, calendarType, settings]);
+
   return (
-    <div className="fixed inset-0 bg-black/60 z-[90] flex items-center justify-center p-4">
-      <div className="event-form bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 z-10 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] p-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            {editEvent ? 'Edit Event' : 'Add Event'}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-[var(--bg-elevated)] rounded-full transition-colors"
-            aria-label="Close"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
+    <div className="modal-overlay form-overlay">
+      <div className="event-form" role="dialog" aria-modal="true" aria-label={editEvent ? 'Change event' : 'New event'}>
+        <header className="form-top">
+          <div><button type="button" className="round" onClick={onClose} aria-label="Close without saving"><Icon name="close" size={24} /></button><h2>{editEvent ? 'Change event' : 'New event'}</h2><button type="submit" form="event-form" className="form-save">Save</button></div>
+          <label><span>What is it?</span><input form="event-form" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dad’s birthday" required /></label>
+        </header>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          <label className="block">
-            <span className="block text-sm font-medium text-[var(--text-secondary)] mb-1">{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'Date'}</span>
-            <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </label>
-
-          {/* Title */}
-          <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Event Title *
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="field"
-              placeholder="Enter event title"
-              required
-            />
-          </div>
+        <form id="event-form" onSubmit={handleSubmit}>
+          <section>
+            <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><input type="date" className="field" aria-label="Date" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
+            <div className="week-pick">
+              <button type="button" onClick={() => step(-7)} aria-label="A week earlier"><Icon name="back" size={20} /></button>
+              {week.map((d) => <button key={d.getTime()} type="button" aria-pressed={toISODateString(d) === date} aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setDate(toISODateString(d))}><small>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small><b>{d.getDate()}</b></button>)}
+              <button type="button" onClick={() => step(7)} aria-label="A week later"><Icon name="next" size={20} /></button>
+            </div>
+          </section>
 
           <AlertFields time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
 
+          <section>
+            <h3>Comes back</h3>
+            <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={setRecurring} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
+            {recurring !== 'none' && recurring !== 'weekly' && <div className="repeat-by" role="radiogroup" aria-label="By which calendar">
+              {ALL_CALENDARS.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}
+            </div>}
+            {next && <p className="form-hint">Next: {next.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{calendarType !== 'gregorian' && recurring !== 'weekly' && `, worked out for ${settings.userLocation.name}`}</p>}
+          </section>
+
           <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
 
-          {/* Emoji & Image */}
-          <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Icon (Emoji or Image)
-            </label>
-            <div className="flex gap-2 items-center">
-              {/* Current icon preview */}
+          <section>
+            <h3>Colour and picture</h3>
+            <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
+            <div className="icon-row">
               <div className="icon-well">
                 {emoji && <span className="text-2xl">{emoji}</span>}
-                {imageUrl && (
-                  <img
-                    src={imageUrl}
-                    alt="Event icon"
-                    className="w-10 h-10 object-cover rounded"
-                  />
-                )}
-                {!emoji && !imageUrl && (
-                  <span className="text-[var(--text-muted)] text-xs">No icon</span>
-                )}
+                {imageUrl && <img src={imageUrl} alt="Event icon" />}
+                {!emoji && !imageUrl && <small>None</small>}
               </div>
-
-              {/* Emoji button */}
-              <button
-                type="button"
-                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className="soft-button"
-              >
-                Pick Emoji
-              </button>
-
-              {/* Image upload */}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="soft-button"
-              >
-                Upload Image
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
-
-              {/* Edit image */}
-              {imageUrl && (
-                <button
-                  type="button"
-                  onClick={handleEditImage}
-                  className="soft-button"
-                >
-                  Edit
-                </button>
-              )}
-
-              {/* Clear icon */}
-              {(emoji || imageUrl) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmoji(undefined);
-                    setImageUrl(undefined);
-                  }}
-                  className="text-red-500 text-sm hover:underline"
-                >
-                  Clear
-                </button>
-              )}
+              <button type="button" onClick={() => setShowEmojiPicker(!showEmojiPicker)} aria-expanded={showEmojiPicker} className="soft-button">Icon</button>
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="soft-button">Photo</button>
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+              {imageUrl && <button type="button" onClick={handleEditImage} className="soft-button">Edit</button>}
+              {(emoji || imageUrl) && <button type="button" onClick={() => { setEmoji(undefined); setImageUrl(undefined); }} className="plain-button">Clear</button>}
             </div>
+            {showEmojiPicker && <div className="emoji-grid">{EMOJI_LIST.map((e, i) => <button key={i} type="button" onClick={() => handleEmojiSelect(e)}>{e}</button>)}</div>}
+            <div className="event-preview" style={{ '--own': color } as CSSProperties}>{emoji} {title || 'Event title'}</div>
+          </section>
 
-            {/* Emoji Picker */}
-            {showEmojiPicker && (
-              <div className="mt-2 p-2 border border-[var(--border-subtle)] rounded-lg bg-[var(--bg-surface)] shadow-lg max-h-48 overflow-y-auto">
-                <div className="grid grid-cols-10 gap-1">
-                  {EMOJI_LIST.map((e) => (
-                    <button
-                      key={e}
-                      type="button"
-                      onClick={() => handleEmojiSelect(e)}
-                      className="text-xl p-1 hover:bg-[var(--bg-elevated)] rounded transition-colors"
-                    >
-                      {e}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <label className="form-note"><h3>Note</h3><textarea value={description} onChange={(e) => setDescription(e.target.value)} className="field" rows={3} placeholder="Anything to remember" /></label>
 
-          {/* Color */}
-          <div>
-            <p className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Colour</p>
-            <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
-            <div className="event-preview mt-2" style={{ '--own': color } as CSSProperties}>{emoji} {title || 'Event title'}</div>
-          </div>
-
-          {/* Recurring */}
-          <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Repeat
-            </label>
-            <select
-              value={recurring}
-              onChange={(e) => setRecurring(e.target.value as CalendarEvent['recurring'])}
-              className="field"
-            >
-              <option value="none">Does not repeat</option>
-              <option value="weekly">Every week</option>
-              <option value="monthly">Every month</option>
-              <option value="yearly">Every year</option>
-            </select>
-          </div>
-
-          {/* Calendar Type */}
-          {recurring !== 'none' && <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Repeats by
-            </label>
-            <select
-              value={calendarType}
-              onChange={(e) => setCalendarType(e.target.value as CalendarType)}
-              className="field"
-            >
-              <option value="gregorian">Gregorian</option>
-              <option value="hijri">Hijri (Islamic)</option>
-              <option value="panchang">Panchang (Hindu)</option>
-            </select>
-          </div>}
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1">
-              Description (Optional)
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="field"
-              rows={3}
-              placeholder="Add notes or details..."
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex gap-2 pt-2">
-            {editEvent && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-4 py-2 text-red-400 border border-red-400/40 rounded-lg hover:bg-red-500/10 transition-colors"
-              >
-                Delete
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="soft-button flex-1"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="save-button flex-1"
-            >
-              {editEvent ? 'Update' : 'Add Event'}
-            </button>
-          </div>
+          <button type="submit" className="save-button">{editEvent ? 'Save changes' : 'Save event'}</button>
+          {editEvent && <button type="button" onClick={handleDelete} className="reset">Delete this event</button>}
         </form>
       </div>
 

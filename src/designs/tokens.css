@@ -1,0 +1,67 @@
+/* The colours, typefaces and corners of the three designs. Everything else reads these. */
+:root {
+  --r-card: 20px; --r-field: 14px; --r-pill: 999px; --title: var(--font); --title-weight: 600; --spring: cubic-bezier(0.3, 1.35, 0.5, 1); --glide: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --hijri-fill: var(--hijri); --panchang-fill: var(--panchang); --gregorian-fill: var(--gregorian); --on-hijri: #fff; --on-panchang: #fff; --on-gregorian: #fff; --holiday-fill: var(--holiday);
+  --raise: none; --raise-sm: none; --press: none; --press-sm: none; --shadow-card: none;
+}
+
+/* ---------- Dark matter: matte black. Colour only where it means something. ---------- */
+[data-design='matter'] {
+  --font: 'Sora', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Sora', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+  --bg-deep: #000; --bg-surface: #000; --bg-glass: #000; --backdrop: #000; --bg-elevated: #1d1d20; --bg-card: #131315; --sheet: #131315; --hero: #131315; --face: #1d1d20; --well: #1d1d20;
+  --text-primary: #f3f1ed; --text-secondary: #c8c7ca; --text-muted: #a2a1a6; --border-subtle: #2a2a2e; --border-accent: #3a3a40;
+  --gold-primary: #f3f1ed; --gold-light: #fff; --gold-dark: #dedcd7; --accent-fill: #f3f1ed; --on-accent: #09090a; --accent-soft: #232327; --sun: #f3f1ed;
+  --gregorian: #f3f1ed; --gregorian-soft: #232327; --hijri: #6fe3b4; --hijri-soft: #10271f; --panchang: #c9a6ff; --panchang-soft: #221a30; --holiday: #ff6a4d; --sky: #dedcd7; --sky-soft: #232327;
+  --hijri-fill: #0f7a55; --panchang-fill: #7a42c9; --gregorian-fill: #3a3a40; --holiday-fill: #c9401f; --track: #2b2b30; --arc: #dedcd7; --dock: #161618; --dock-off: #8f8e94;
+  --moon-lit: #d6d3cc; --moon-dark: #2c2c31; --moon-rim: rgb(243 241 237 / 0.3); --moon-tone: #dedcd7; --shadow-elevation: 0 18px 50px rgb(0 0 0 / 0.7);
+}
+[data-design='matter'][data-theme='light'] {
+  --bg-deep: #e8e6e1; --bg-surface: #e8e6e1; --bg-glass: #e8e6e1; --backdrop: #e8e6e1; --bg-elevated: #dbd8d2; --bg-card: #f5f4f1; --sheet: #f5f4f1; --hero: #f5f4f1; --face: #dbd8d2; --well: #dbd8d2;
+  --text-primary: #121214; --text-secondary: #3c3b40; --text-muted: #5d5c62; --border-subtle: #cfccc5; --border-accent: #b3b0a9;
+  --gold-primary: #121214; --gold-light: #000; --gold-dark: #1a1a1c; --accent-fill: #121214; --on-accent: #f5f4f1; --accent-soft: #dbd8d2; --sun: #121214;
+  --gregorian: #121214; --gregorian-soft: #dbd8d2; --hijri: #00704b; --hijri-soft: #d3e2d8; --panchang: #6a2fc0; --panchang-soft: #e0d6ec; --holiday: #bf290e; --sky: #1a1a1c; --sky-soft: #dbd8d2;
+  --hijri-fill: #00704b; --panchang-fill: #6a2fc0; --gregorian-fill: #3a3a40; --holiday-fill: #c92c10; --track: #cac7c0; --arc: #1a1a1c; --dock: #121214; --dock-off: #a5a4a9;
+  --moon-lit: #fbfaf7; --moon-dark: #4a4a50; --moon-rim: rgb(18 18 20 / 0.45); --moon-tone: #5d5c62; --shadow-elevation: 0 18px 50px rgb(40 38 32 / 0.3);
+}
+
+/* ---------- Wall calendar: printed inks on paper. ---------- */
+[data-design='wall'] {
+  --font: 'Anek', 'Anek Hindi', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Anek', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+  --title: 'Rozha', 'Rozha Hindi', 'Urdu Digits', 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif; --title-weight: 400; --r-card: 4px; --r-field: 4px; --r-pill: 4px;
+  --bg-deep: #14172e; --bg-surface: #14172e; --bg-glass: #14172e; --backdrop: #14172e; --bg-elevated: #262b52; --bg-card: #1d2142; --sheet: #1d2142; --hero: #1d2142; --face: #262b52; --well: #1d2142;
+  --text-primary: #f7f0dc; --text-secondary: #d6d6e2; --text-muted: #aab0d0; --border-subtle: #333a66; --border-accent: #4d558c;
+  --gold-primary: #ffb700; --gold-light: #ffd35c; --gold-dark: #d99b00; --accent-fill: #ffb700; --on-accent: #14172e; --accent-soft: #2b2f58; --sun: #ffb700;
+  --gregorian: #f7f0dc; --gregorian-soft: #262b52; --hijri: #5fd0a0; --hijri-soft: #1c3a42; --panchang: #d79af0; --panchang-soft: #352a52; --holiday: #ff6a55; --sky: #ffb700; --sky-soft: #2b2f58;
+  --hijri-fill: #08754a; --panchang-fill: #86278f; --gregorian-fill: #1c2466; --holiday-fill: #c9281a; --head: #20275c; --head-ink: var(--hue, #ffb700); --bar: #0b0e22; --track: #333a66; --arc: #ffb700;
+  --moon-lit: #ffb700; --moon-dark: #3c4478; --moon-rim: rgb(247 240 220 / 0.35); --moon-tone: #aab0d0; --shadow-elevation: 0 14px 40px rgb(4 6 20 / 0.6);
+}
+[data-design='wall'][data-theme='light'] {
+  --bg-deep: #fffef9; --bg-surface: #fffef9; --bg-glass: #fffef9; --backdrop: #fffef9; --bg-elevated: #f0f1f7; --bg-card: #fff; --sheet: #fff; --hero: #fff; --face: #eceef6; --well: #f0f1f7;
+  --text-primary: #1c2466; --text-secondary: #3a4180; --text-muted: #5c6390; --border-subtle: #c9cde4; --border-accent: #9ba2c8;
+  --gold-primary: #c9281a; --gold-light: #a81d11; --gold-dark: #8f170d; --accent-fill: #1c2466; --on-accent: #fff; --accent-soft: #e6e8f3; --sun: #d98200;
+  --gregorian: #1c2466; --gregorian-soft: #e6e8f3; --hijri: #08754a; --hijri-soft: #dff0e7; --panchang: #86278f; --panchang-soft: #f3e2f4; --holiday: #d3230f; --sky: #1c2466; --sky-soft: #e6e8f3;
+  --hijri-fill: #08754a; --panchang-fill: #86278f; --gregorian-fill: #1c2466; --holiday-fill: #d3230f; --head: var(--hue, #ffb700); --head-ink: #1c2466; --bar: #1c2466; --track: #c9cde4; --arc: #1c2466;
+  --moon-lit: #ffb700; --moon-dark: #1c2466; --moon-rim: rgb(28 36 102 / 0.4); --moon-tone: #5c6390; --shadow-elevation: 0 14px 40px rgb(28 36 102 / 0.28);
+}
+
+/* ---------- Colour tiles: one colour and one shape for each calendar. ---------- */
+[data-design='tiles'] {
+  --font: 'Bricolage Grotesque', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Bricolage Grotesque', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+  --title-weight: 800; --r-card: 24px; --r-field: 16px; --r-pill: 20px;
+  --bg-deep: #100e20; --bg-surface: #100e20; --bg-glass: #100e20; --backdrop: #100e20; --bg-elevated: #2d2950; --bg-card: #221f3b; --sheet: #221f3b; --hero: #221f3b; --face: #2d2950; --well: #2d2950;
+  --text-primary: #f6f4ff; --text-secondary: #d3cfee; --text-muted: #aaa5cc; --border-subtle: #3b3660; --border-accent: #57508a;
+  --gold-primary: #9aa5ff; --gold-light: #b9c1ff; --gold-dark: #7c89ff; --accent-fill: #ffc928; --on-accent: #17142e; --accent-soft: #2d2950; --sun: #ffc928;
+  --gregorian: #9aa5ff; --gregorian-soft: #262a5c; --hijri: #7ff0cc; --hijri-soft: #17443c; --panchang: #d2b0ff; --panchang-soft: #382362; --holiday: #ff7a5e; --sky: #ffc928; --sky-soft: #40361c;
+  --gregorian-fill: #4a59f5; --hijri-fill: #1fc897; --panchang-fill: #8a45ee; --holiday-fill: #d93f22; --on-hijri: #17142e; --chip: #f6f4ff; --on-chip: #17142e; --card-ink: #17142e;
+  --dock: #2b2749; --dock-off: #b9b5d6; --track: #3b3660; --arc: #ffc928;
+  --moon-lit: #fff; --moon-dark: #4a4472; --moon-rim: rgb(246 244 255 / 0.3); --moon-tone: #cbc7e6; --shadow-elevation: 0 18px 50px rgb(5 4 14 / 0.65);
+}
+[data-design='tiles'][data-theme='light'] {
+  --bg-deep: #eceaf6; --bg-surface: #eceaf6; --bg-glass: #eceaf6; --backdrop: #eceaf6; --bg-elevated: #dfdbf0; --bg-card: #fff; --sheet: #fff; --hero: #fff; --face: #dfdbf0; --well: #dfdbf0;
+  --text-primary: #17142e; --text-secondary: #423e60; --text-muted: #625e7d; --border-subtle: #dcd8ed; --border-accent: #b8b2d6;
+  --gold-primary: #3a4bff; --gold-light: #2334e0; --gold-dark: #1a28b8; --accent-fill: #ffc928; --on-accent: #17142e; --accent-soft: #e2e4ff; --sun: #ffc928;
+  --gregorian: #3a4bff; --gregorian-soft: #e2e4ff; --hijri: #067350; --hijri-soft: #c9f2e2; --panchang: #6d1fd6; --panchang-soft: #e4d3ff; --holiday: #c42d0b; --sky: #8a6100; --sky-soft: #fff1c4;
+  --gregorian-fill: #3a4bff; --hijri-fill: #12b886; --panchang-fill: #7a2ff0; --holiday-fill: #d3330f; --on-hijri: #17142e; --chip: #17142e; --on-chip: #fff;
+  --dock: #17142e; --dock-off: #b9b5d6; --track: #dcd8ed; --arc: #17142e;
+  --moon-lit: #fff; --moon-dark: #2c2850; --moon-rim: rgb(23 20 46 / 0.3); --moon-tone: #625e7d; --shadow-elevation: 0 18px 50px rgb(40 32 90 / 0.28);
+}

@@ -1,7 +1,12 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEvents } from '../../context/EventsContext';
+import { MONTH_INK } from '../../designs/palettes';
 import type { CalendarType, LanguageOption, Settings } from '../../types';
-import { findMonth, hijriOf, panchangOf, yearOf, type Basis, type MonthSpan } from '../../utils/monthView';
+import { findMonth, hijriOf, monthAround, panchangOf, parseISODateString, yearOf, type Basis, type MonthSpan } from '../../utils/monthView';
 import { convertNumber, monthName, numeralsOf } from '../../utils/numberSystems';
+import { dayNumber } from '../../utils/hijriCalendar';
+import { holidayIn } from '../../utils/holidays';
+import { CalendarSwitch } from './CalendarSwitch';
 import { CALENDAR_LABEL } from '../../utils/labels';
 import { Icon } from '../ui';
 
@@ -41,8 +46,21 @@ function YearList({ language, year, now, least, say, onPick }: { language: Langu
   );
 }
 
+/** A month as a dot for each day, larger and red where it is a day off. */
+function Small({ first, calendar, basis, week, off }: { first: Date; calendar: CalendarType; basis: Basis; week: number; off: Set<number> }) {
+  const from = dayNumber(first), length = dayNumber(monthAround(first, calendar, basis).last) - from + 1, lead = (first.getDay() - week + 7) % 7, today = dayNumber(new Date());
+  return (
+    <svg viewBox="0 0 98 62" className="month-dots" aria-hidden>
+      {Array.from({ length }, (_, i) => {
+        const at = lead + i, x = 7 + (at % 7) * 14, y = 6 + Math.floor(at / 7) * 10, free = off.has(from + i);
+        return <g key={i} className={free ? 'off' : ''}><circle cx={x} cy={y} r={free ? 4.4 : 2.4} />{from + i === today && <circle className="here" cx={x} cy={y} r="6.500" />}</g>;
+      })}
+    </svg>
+  );
+}
+
 /** Jump to any month and year of any calendar in use, opened at the one asked for. Months are numbered in the calendar's own order. */
-export function MonthPicker({ settings, basis, span, start, onPick, onClose }: {
+export function MonthPicker({ settings, basis, span, start, onPick, onClose, phone = false }: { /** With the quick buttons, and every month in small. */ phone?: boolean;
   settings: Settings; basis: Basis; span: MonthSpan; start?: CalendarType; onPick: (d: Date, calendar: CalendarType) => void; onClose: () => void;
 }) {
   const [main, setMain] = useState<CalendarType>(start ?? settings.primaryCalendar), language = settings[`${main}Settings`].language;
@@ -58,6 +76,7 @@ export function MonthPicker({ settings, basis, span, start, onPick, onClose }: {
     setYear(within(yearOf(year === shown.year ? span.last : findMonth(main, year, shown.month, basis), c, basis), c));
     setMain(c);
   };
+  const { events } = useEvents(), off = useMemo(() => new Set(events.filter((e) => e.holiday).flatMap((e) => { const f = parseISODateString(e.date), near = [f.getFullYear(), yearOf(findMonth(main, year, 1, basis), 'gregorian', basis), yearOf(findMonth(main, year, 12, basis), 'gregorian', basis)]; return e.recurring === 'none' ? [dayNumber(f)] : near.flatMap((y) => { const d = holidayIn(e, y); return d ? [dayNumber(parseISODateString(d))] : []; }); })), [events, main, year, basis]);
   const starts = useMemo(() => Array.from({ length: 12 }, (_, i) => findMonth(main, year, i + 1, basis)), [main, year, basis]);
   const pick = (d: Date) => { onPick(d, main); onClose(); };
   return (
@@ -67,6 +86,7 @@ export function MonthPicker({ settings, basis, span, start, onPick, onClose }: {
           <h3>{listing ? 'Choose a year' : 'Choose a month'}</h3>
           <button type="button" className="round" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
         </div>
+        {phone && <CalendarSwitch />}
         {choices.length > 1 && (
           <div className="picker-calendars" role="radiogroup" aria-label="Calendar">
             {choices.map((c) => <button key={c} type="button" role="radio" aria-checked={c === main} className={c} onClick={() => turnTo(c)}>{CALENDAR_LABEL[c]}</button>)}
@@ -84,9 +104,10 @@ export function MonthPicker({ settings, basis, span, start, onPick, onClose }: {
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
             const on = year === shown.year && m === shown.month, current = year === now.year && m === now.month;
             return (
-              <button key={m} type="button" aria-pressed={on} className={`month-choice ${on ? 'on' : ''} ${current ? 'now' : ''}`} onClick={() => pick(starts[m - 1])}>
+              <button key={m} type="button" aria-pressed={on} className={`month-choice ${on ? 'on' : ''} ${current ? 'now' : ''}`} style={{ '--hue': MONTH_INK[starts[m - 1]?.getMonth() ?? 0] } as CSSProperties} onClick={() => pick(starts[m - 1])}>
                 <small><i className={language}>{convertNumber(m, numeralsOf(language))}</i>{current && <em>Now</em>}</small>
                 <span className={language}>{monthName(main, m, language)}</span>
+                {phone && starts[m - 1] && <Small first={starts[m - 1]} calendar={main} basis={basis} week={settings.firstDayOfWeek} off={off} />}
                 {main !== 'gregorian' && <small>{starts[m - 1]?.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small>}
               </button>
             );

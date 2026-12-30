@@ -32,7 +32,7 @@ function NextInSky({ place }: { place: UserLocation }) {
 }
 
 /** Everything about one day. The side panel, the sheet and the phone all show this. */
-export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void; onDay: (d: Date) => void }) {
+export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false, ahead: showAhead = true }: { /** On a phone the head of the page has already told the date, the times and what is planned. */ brief?: boolean; /** What is coming in the next weeks. */ ahead?: boolean; date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void; onDay: (d: Date) => void }) {
   const { settings } = useSettings();
   const { events } = useEvents();
   const place = settings.userLocation;
@@ -65,8 +65,8 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
   const rahu = sun.sunrise && sun.sunset ? rahuKaal(date.getDay(), sun.sunrise, sun.sunset) : null;
 
   return (
-    <div className="day-details">
-      <header>
+    <div className={`day-details ${brief ? 'brief' : ''}`}>
+      {!brief && <header>
         <div className="min-w-0 flex-1">
           <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
           <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
@@ -84,11 +84,11 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
           <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={72} south={place.latitude < 0} />
           <figcaption>{moon.illumination}% lit</figcaption>
         </figure>
-      </header>
+      </header>}
 
       {day.isToday && <NextInSky place={place} />}
 
-      <section className="details-card">
+      {!brief && <section className="details-card">
         <div className="card-head">
           <h4>Events</h4>
           <button onClick={onAddEvent} className="add-event">+ Add</button>
@@ -103,11 +103,11 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
             </span>
           </button>
         ))}
-      </section>
+      </section>}
 
       <section className="details-card">
-        <h4>Rise and set</h4>
-        <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />
+        <h4>{brief ? 'Light' : 'Rise and set'}</h4>
+        {!brief && <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />}
         <div className="day-facts">
           {light && <span><small>Daylight</small><b>{hoursAndMinutes(light.length)}</b><em>{light.change}</em></span>}
           <span><small>Sun at its highest</small><b>{time(sun.noon)}</b><em>{Math.round(sunAltitude(sun.noon, place))}° above the horizon</em></span>
@@ -116,7 +116,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
         </div>
       </section>
 
-      {ahead.length > 0 && (
+      {showAhead && ahead.length > 0 && (
         <section className="details-card">
           <h4>Coming up</h4>
           <div className="coming">
@@ -154,16 +154,16 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
 
       {calendars.includes('panchang') && (
         <section className="details-card">
-          <h4>Panchang at sunrise</h4>
-          <Row label="Tithi">{word(panchang.tithi)}{settings.panchangAdjustment === 0 && until(sky.tithi.to)}</Row>
+          <h4>{brief ? 'More of the panchang' : 'Panchang at sunrise'}</h4>
+          {!brief && <Row label="Tithi">{word(panchang.tithi)}{settings.panchangAdjustment === 0 && until(sky.tithi.to)}</Row>}
           {panchang.skipped && <Row label="Skipped today">{word(panchang.skipped)}</Row>}
-          <Row label="Nakshatra">{word(panchang.nakshatra)}{until(limbs.nakshatra)}</Row>
+          {!brief && <Row label="Nakshatra">{word(panchang.nakshatra)}{until(limbs.nakshatra)}</Row>}
           <Row label="Yoga">{word(panchang.yoga)}{until(limbs.yoga)}</Row>
           <Row label="Karana">{word(panchang.karana)}{until(limbs.karana)}</Row>
           <Row label="Moon sign">{word(limbs.rashi)}{until(limbs.rashi.to)}</Row>
           {fast && <Row label="Sankashti moonrise">{time(fast)}</Row>}
           {pushya && <Row label="Gurupushya">{time(pushya[0])} – {time(pushya[1])}{dayNumber(dateAt(pushya[1], place)) !== dayNumber(date) && `, ${dated(pushya[1])}`}</Row>}
-          {rahu && <Row label="Rahu Kaal">{time(rahu[0])} – {time(rahu[1])}</Row>}
+          {!brief && rahu && <Row label="Rahu Kaal">{time(rahu[0])} – {time(rahu[1])}</Row>}
           <Row label="Samvat">Vikram {panchang.samvat}, Shaka {panchang.samvat - 135}</Row>
         </section>
       )}

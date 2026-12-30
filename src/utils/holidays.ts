@@ -170,3 +170,9 @@ export function holidayMonths(mine: Held[], year: number): number[] {
   const days = new Set(mine.map((e) => holidayIn(e, year)).filter((d) => d !== null));
   return Array.from({ length: 12 }, (_, m) => [...days].filter((d) => Number(d.slice(5, 7)) === m + 1).length);
 }
+
+/** The days off still to come in this year, today's included. */
+export function holidaysLeft(events: Pick<CalendarEvent, 'date' | 'recurring' | 'holiday'>[], today: string): { left: number; sundays: number } {
+  const days = new Set(events.filter((e) => e.holiday).map((e) => holidayIn(e, Number(today.slice(0, 4)))).filter((d): d is string => d !== null && d >= today));
+  return { left: days.size, sundays: [...days].filter((d) => parseISODate(d).getDay() === 0).length };
+}

@@ -77,7 +77,7 @@ class MainActivity : Activity() {
         }
         setContentView(frame)
         // The right colours from the first moment, before the page has loaded.
-        showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()))
+        showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", false))
 
         // Android 16 no longer calls onBackPressed for apps that target it.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -314,7 +314,7 @@ class MainActivity : Activity() {
 
     /** [clock] is false once the page is up: from then on the page says what colour the clock is, since it may sit on the sky. */
     private fun showTheme(light: Boolean, clock: Boolean = true) {
-        val color = if (light) LIGHT else DARK
+        val color = getPreferences(MODE_PRIVATE).getInt("page", if (light) LIGHT else DARK)
         window.setBackgroundDrawable(ColorDrawable(color))
         frame.setBackgroundColor(color)
         webView.setBackgroundColor(color)
@@ -335,6 +335,14 @@ class MainActivity : Activity() {
         fun setTheme(light: Boolean) = runOnUiThread {
             getPreferences(MODE_PRIVATE).edit().putBoolean("light", light).apply()
             showTheme(light, clock = false)
+        }
+
+        /** The page's own colour in the chosen design, such as "#000000", shown behind it now and at the next start. */
+        @JavascriptInterface
+        fun setPage(color: String) = runOnUiThread {
+            val page = try { android.graphics.Color.parseColor(color) } catch (e: IllegalArgumentException) { return@runOnUiThread }
+            getPreferences(MODE_PRIVATE).edit().putInt("page", page).apply()
+            showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", false), clock = false)
         }
 
         /** Height of the status bar in page pixels. */
@@ -487,8 +495,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val DARK = 0xFF10141C.toInt()
-        private const val LIGHT = 0xFFFAFBFC.toInt()
+        private const val DARK = 0xFF000000.toInt()
+        private const val LIGHT = 0xFFE8E6E1.toInt()
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711
