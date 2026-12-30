@@ -96,7 +96,8 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
     // Letting go of a page is not a tap on the day under the finger.
     onClickCapture: (e: MouseEvent) => { if (e.timeStamp - pulled.current < 400) { e.preventDefault(); e.stopPropagation(); } },
     onPointerCancel: () => letGo(0),
-    onLostPointerCapture: () => letGo(0),
+    // Taking hold of the finger takes it from the day under it, and that day says so here as well.
+    onLostPointerCapture: (e: PointerEvent<HTMLElement>) => { if (e.target === e.currentTarget) letGo(0); },
   };
   return { /** Goes on what moves. */ track, /** Go on what is touched, which holds it. */ fingers };
 }

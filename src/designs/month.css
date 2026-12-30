@@ -308,8 +308,9 @@
 [data-design='tiles'] .cell-opens i.urdu { line-height: 1.25; }
 [data-design='tiles'] .cell-marks { top: 4px; right: 3px; flex-direction: column; gap: 1px; }
 [data-design='tiles'] .cell-marks em:nth-child(n + 3) { display: none; }
-[data-design='tiles'] .cell-moon { position: absolute; top: 4px; left: 3px; }
-[data-design='tiles'] .cell-icon { top: 3px; left: 2px; font-size: 0.5625rem; }
+/* A badge on the corner of its tile, clear of the number. */
+[data-design='tiles'] .cell-moon { position: absolute; z-index: 1; top: -3px; left: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--backdrop); }
+[data-design='tiles'] .cell-icon { z-index: 1; top: -4px; left: -3px; font-size: 0.75rem; }
 [data-design='tiles'] .cell:has(.cell-icon) .cell-moon { display: none; }
 [data-design='tiles'] .cell-half { margin-top: -5px; }
 [data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }

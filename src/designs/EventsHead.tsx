@@ -41,7 +41,7 @@ export function EventsHead({ settings, coming, events, today, onDay }: { setting
   const color = holiday ? 'holiday' : next.family === 'yours' ? 'yours' : next.family === 'sky' ? 'sky' : next.family;
   return (
     <div className="next-stack" {...swipe}>
-      <button key={skip} type="button" className={`next-card ${color}`} style={{ '--long': Math.max(8, next.name.length) } as CSSProperties} onClick={() => onDay(next.date)}>
+      <button key={skip} type="button" className={`next-card ${color}`} style={{ '--long': Math.max(8, next.name.length + (next.event?.emoji ? 4 : 0)) } as CSSProperties} onClick={() => onDay(next.date)}>
         <span><small>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`}{holiday && ', day off'}</small><strong>{next.event?.emoji} {next.name}</strong><small>{when}{at}</small></span>
         <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={84} south={settings.userLocation.latitude < 0} />
       </button>

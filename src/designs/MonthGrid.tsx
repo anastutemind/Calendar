@@ -52,7 +52,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
       {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
-      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} /></span>}
+      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={13} south={south} /></span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</small>}
       {opens.length > 0 && design !== 'wall'

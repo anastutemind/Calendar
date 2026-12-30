@@ -43,7 +43,7 @@ export function drawMoon(canvas: HTMLCanvasElement, size: number, angle: number,
     const from = faceAt(size);
     if (!from) return false;
     picture = ctx.createImageData(size, size);
-    const to = picture.data, middle = (size - 1) / 2, r = size / 2 - 0.5, small = size < 110, sx = Math.sin((a * Math.PI) / 180), sz = -Math.cos((a * Math.PI) / 180);
+    const to = picture.data, middle = (size - 1) / 2, r = size / 2 - 0.75, small = size < 110, sx = Math.sin((a * Math.PI) / 180), sz = -Math.cos((a * Math.PI) / 180);
     // A small moon keeps more of its dark side, or a thin crescent would be lost.
     const night = small ? 0.24 : 0.13, soft = small ? 0.2 : 0.32, last = size * size * 4 - 4;
     for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i += 4) {

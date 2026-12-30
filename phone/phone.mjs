@@ -20,6 +20,7 @@ export async function boot() {
 }
 export const install = (dir = '.') => adb('install', '-r', '-g', `${dir}/android/app/build/outputs/apk/debug/app-debug.apk`);
 export async function start() {
+  if (ws) ws.onclose = null;
   sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
   await wait(3500); log('app started'); await connect(); log('page found');
 }
