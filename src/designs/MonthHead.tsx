@@ -93,7 +93,7 @@ function WallHead(props: HeadProps) {
       <img key={month} className="wall-scene" src={SCENES[month]} alt="" />
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <button type="button" className="wall-title" onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>
-        <b className={own.language}>{own.months}</b><em className={own.language}>{own.year}</em>
+        <b className={own.language}>{own.months}</b><em className={`${own.language} ${own.year.includes(' – ') ? 'two' : ''}`}>{own.year}</em>
       </button>
       <Spans others={others} onPick={onPick} />
     </header>
@@ -101,11 +101,17 @@ function WallHead(props: HeadProps) {
 }
 
 /** Two months too long for one line, such as Ramadan and Shawwal, take a line each; otherwise the year is the second line. */
-const chipLines = ({ months, year }: Span) => (months.length > 13 && months.includes(' – ') ? months.split(' – ').map((m, i) => (i === 0 ? `${m} –` : m)) : [months, year]);
+const chipLines = ({ months, year, language }: Span, of: number) => {
+  // Two calendars leave each a wide block; Urdu and Arabic are written closer together than Latin letters.
+  const fits = of > 2 ? 13 : /urdu|arabic/.test(language) ? 26 : 17, [from, to] = months.split(' – ');
+  return months.length > fits && to ? [`${from} –`, of > 2 ? to : `${to} ${year}`] : [months, year];
+};
 
 function TilesHead(props: HeadProps) {
   const { own, month, others, height, week, onPick, onPlace } = props;
-  const shown = [month, ...others], name = own.months.split(' – ')[0], size = Math.min(56, Math.round((week ? 400 : 300) / Math.max(5, week ? own.months.length : name.length)));
+  const shown = [month, ...others], name = own.months.split(' – ')[0], 
+    // The way back to today takes room from the name, which is then set smaller and never cut.
+    size = Math.min(props.here ? 56 : 44, Math.round((week ? 400 : props.here ? 300 : 232) / Math.max(5, week ? own.months.length : name.length)));
   return (
     <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
       <div className="tiles-place"><PlaceName onOpen={onPlace} /></div>
@@ -114,7 +120,7 @@ function TilesHead(props: HeadProps) {
         <Turns {...props} /><ThemeButton />
       </div>
       <div className={`tiles-calendars of-${shown.length}`} style={{ '--of': shown.length } as CSSProperties}>
-        {shown.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={17} /><span className={o.language}>{chipLines(o).map((t) => <b key={t}>{t}</b>)}</span></button>)}
+        {shown.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={17} /><span className={o.language}>{chipLines(o, shown.length).map((t) => <b key={t}>{t}</b>)}</span></button>)}
       </div>
     </header>
   );

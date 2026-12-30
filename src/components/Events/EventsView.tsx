@@ -120,7 +120,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
               <div className="settings-list">
                 {big.map((o, i) => {
                   // A long name's second one, in brackets, goes to the line under it.
-                  const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null], detail = [aside, o.note, other(o)].filter(Boolean).join(' · '), past = dayNumber(o.date) < dayNumber(today);
+                  const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null], detail = [aside, o.note, other(o)].filter(Boolean).join(' · ').replace(/ (?=[AP]M\b)/g, '\u00a0'), past = dayNumber(o.date) < dayNumber(today);
                   return (
                     <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${kindOf(o)} tone-${toneAt(big, i)} ${past ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
                       <span className="date-block">{block(o.date)}</span>

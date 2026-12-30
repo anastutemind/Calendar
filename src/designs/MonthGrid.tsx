@@ -63,7 +63,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}
-      {icon && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}
+      {icon && design !== 'matter' && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}
     </button>
   );
 });

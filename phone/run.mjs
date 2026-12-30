@@ -1,4 +1,4 @@
-import { boot, install, start, use, shot, tap, drag, film, js, log, touch, rush, wait, settle, pixels, close } from './phone.mjs';
+import { boot, install, start, use, shot, tap, drag, film, js, log, touch, rush, wait, settle, pixels, awake, close } from './phone.mjs';
 import { two, three, events, trackers } from './samples.mjs';
 const where = `(()=>{const m=document.querySelector('.month-page'),t=document.querySelector('.big-title,.wall-title'),g=document.querySelector('.grid-days');return [t?.textContent.trim(),'left',m.scrollLeft,'too wide by',m.scrollWidth-m.clientWidth,'grid off by',+(g.getBoundingClientRect().x-(g.parentElement.clientWidth-g.clientWidth)/2).toFixed(2)].join(' ')})()`;
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
@@ -6,6 +6,7 @@ const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); install();
 await pixels('632x1390', 245);
 log('page', await js('navigator.userAgent+" "+innerWidth+"x"+innerHeight+" @"+devicePixelRatio+" bar "+getComputedStyle(document.documentElement).getPropertyValue("--status-bar")'));
+await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
 for (const design of ['wall', 'matter', 'tiles']) {
   const n = design; await use(two({ design, theme: LOOK[design] }), events, trackers);
   await js('window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1');
@@ -29,7 +30,10 @@ for (const design of ['wall', 'matter', 'tiles']) {
   await use(two({ design, theme: LOOK[design] }), events, trackers);
   await film(`${design}-film`, 30, async () => { await wait(500); await drag(330, 520, 90, 525, 350, 900); await drag(330, 520, 90, 525, 350, 900); await drag(90, 520, 330, 525, 350, 900); await tab('Day', 700); await tab('Events', 900); await tab('Settings', 900); await tab('Month', 900); });
 }
-await pixels('1264x2780', 490);
+// Every month at rest: nothing of the next one may show, and the head must be easy to read over its photograph.
+await use(two({ design: 'wall', theme: 'light' }), events, trackers);
+for (let i = 1; i <= 12; i++) { await drag(330, 520, 80, 525, 250); const got = await js(where); log(/left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', 'at rest', got); shot(`year-${String(i).padStart(2, '0')}`); }
+await pixels('1264x2780', 490); await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
 for (const design of ['wall', 'matter', 'tiles']) for (const theme of ['light', 'dark']) {
   const n = `${design}-${theme}`;
   await use(two({ design, theme }), events, trackers); shot(`${n}-month`);
@@ -43,7 +47,7 @@ for (const design of ['wall', 'matter', 'tiles']) for (const theme of ['light', 
   if (theme === LOOK[design]) {
     await tap('.phone-page button', 0, 100); await use(two({ design, theme, monthView: 'week' }), events, trackers); shot(`${n}-week`);
     await use(two({ design, theme }), events, trackers); await touch([['DOWN', 200, 520]], 900); shot(`${n}-card`); await touch([['UP', 200, 520]]);
-    await use(two({ design, theme }), events, trackers); await tab('Settings'); await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/^Design/.test(b.textContent)).click()'); await settle(900); shot(`${n}-designs`);
+    await use(two({ design, theme }), events, trackers); await tab('Settings'); await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/^Design/.test(b.textContent)).click()'); await settle(2500); shot(`${n}-designs`);
   }
   await use(three({ design, theme }), events, trackers); await drag(330, 520, 80, 525); await drag(330, 520, 80, 525); await drag(330, 520, 80, 525); shot(`${n}-three`);
 }

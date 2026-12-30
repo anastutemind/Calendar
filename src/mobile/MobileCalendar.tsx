@@ -127,7 +127,7 @@ export function MobileCalendar() {
     return () => cancelAnimationFrame(frame);
   }, [measure, stage, tab, page]);
   // Dark icons on a light page. The wall calendar's red and navy tops want white ones, whatever the theme.
-  const printedTop = design === 'wall' && !covered && tab !== 'settings';
+  const printedTop = design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
   useEffect(() => setStatusIcons(settings.theme === 'light' && !printedTop), [settings.theme, printedTop]);
 
   // The months either side are drawn just as they will be once they are here.

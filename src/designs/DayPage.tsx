@@ -43,7 +43,7 @@ function useDay(date: Date) {
     if (calendars.includes('hijri') && sun.sunset !== null) { const next = describeDay(addDays(date, 1), [], settings).hijri; rows.push({ name: 'Hijri date', value: `${next.day} ${next.monthName}`, short: `from sunset, ${time(sun.sunset)}`, of: 'hijri' }); }
     // The wall calendar prints this on its leaf.
     if (settings.design !== 'wall') { const y = placeInYear(date); rows.push({ name: 'Day of the year', value: `${y.day} of ${y.of}`, short: `week ${y.week}`, of: 'gregorian' }); }
-    const times: [string, string][] = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ['Moonrise', rise.rise === null ? 'None today' : time(rise.rise)], ['Moonset', rise.set === null ? 'None today' : time(rise.set)]];
+    const times: [string, string][] = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ['Moonrise', rise.rise === null ? 'None' : time(rise.rise)], ['Moonset', rise.set === null ? 'None' : time(rise.set)]];
     return { settings, day, sun, moon, rise, rows, rahu, times, names: namesOf(day, calendars, settings), place };
   }, [date, events, settings, place]);
 }

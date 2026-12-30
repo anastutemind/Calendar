@@ -36,7 +36,7 @@ function Line({ day, settings, at, chosen, onOpen, onHold, onEdit }: { day: DayD
         </span>
         <span className="week-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={36} south={south} /></span>
       </button>
-      {timed && <button type="button" className="week-event" onClick={() => onEdit(timed)}>{clockText(timed.time!)} {timed.title}</button>}
+      {timed && <button type="button" className="week-event" onClick={() => onEdit(timed)}>{clockText(timed.time!)}{names[0]?.name !== timed.title && ` ${timed.title}`}</button>}
     </article>
   );
 }

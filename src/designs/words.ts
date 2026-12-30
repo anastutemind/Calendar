@@ -14,7 +14,7 @@ export function namesOf(day: DayData, calendars: CalendarType[], s: Settings): N
 }
 
 /** Names short enough to be printed inside a day, leaving out those the moon already tells. */
-export const printable = (n: Named) => (n.of === 'yours' || (n.name.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(n.name)) ? n.name.split(', ')[0].replace(/ \(.*\)$/, '') : null);
+export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? text : null; };
 
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */

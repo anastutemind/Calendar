@@ -38,7 +38,9 @@ export let dpr = 3;
 /** Waits until the page has been drawn and nothing on it moves. */
 export const settle = async (more = 500) => { await js(`(async()=>{const q=()=>new Promise((r)=>requestAnimationFrame(()=>r()));for(let i=0;i<80;i++){await q();await q();if(!document.getAnimations().some((a)=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity))break}return 1})()`); await wait(more); };
 /** The same page at another number of pixels: fewer are quicker to draw for a phone without a graphics chip. */
-export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(2500); await start(); }
+export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(4000); sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82'); await start(); }
+/** A phone that has just been set up can be busy with itself: goes on once a tap is answered. */
+export async function awake() { for (let i = 0; i < 25; i++) { await tap('.dock button[aria-label="Day"]', 0, 1500); if (await js('!!document.querySelector(".page-day")')) { log('answers after', String(i + 1)); return; } await wait(2000); } log('BAD never answered'); }
 /** Fills in sample settings and events, then opens the app afresh with them. */
 export async function use(settings, events, trackers = []) {
   await js(`localStorage.clear();localStorage.setItem('calendar-settings-v4',${JSON.stringify(JSON.stringify(settings))});localStorage.setItem('calendar-events',${JSON.stringify(JSON.stringify(events))});localStorage.setItem('calendar-trackers',${JSON.stringify(JSON.stringify(trackers))});1`);
