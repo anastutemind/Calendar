@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import type { CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
@@ -8,8 +8,9 @@ import { clock } from '../utils/astro';
 import { dayNumberOf, toISODateString } from '../utils/monthView';
 import { Halo } from './Halo';
 import { MONTH_INK } from './palettes';
+import { SCENES } from './scenes';
 import { Shape } from './marks';
-import { mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
+import { mainOthers, namesOf, readsOn, skyOf } from './words';
 
 export interface Span { calendar: CalendarType; language: string; months: string; year: string }
 interface HeadProps {
@@ -43,7 +44,7 @@ const Spans = ({ others, onPick }: Pick<HeadProps, 'others' | 'onPick'>) => (oth
 function MatterHead(props: HeadProps) {
   const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings();
   const { moon, rise } = skyOf(focus.date, settings), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], place = settings.userLocation;
-  const k = Math.min(1, height / 306), r = Math.round(64 * k), y = Math.round(Math.min(height * 0.477, height - 78 - r)), named = namesOf(focus, [main, ...mainOthers(settings)], settings)[0], key = toISODateString(focus.date);
+  const k = Math.min(1, height / 306), r = Math.round(76 * k), y = Math.round(Math.min(height * 0.477, height - 78 - r)), named = namesOf(focus, [main, ...mainOthers(settings)], settings)[0], key = toISODateString(focus.date);
   // The week needs the room for its seven lines, each with its own moon.
   if (props.week) return (
     <header className="matter-head in-week">
@@ -80,16 +81,19 @@ function MatterHead(props: HeadProps) {
   );
 }
 
+/** The photograph of the month across the top, as on a calendar from the printer, with the name of the month over it. */
 function WallHead(props: HeadProps) {
-  const { focus, own, others, height, week, onPick, onPlace } = props, { settings } = useSettings(), other = week || height < 176 ? null : otherScript(focus, settings);
+  const { focus, own, others, height, onPick, onPlace } = props, month = focus.gregorian.month;
   // Long names are set smaller, as a printer would, so that the name always fills its line.
-  const size = Math.min(94, Math.round(510 / Math.max(5, own.months.length))) * Math.min(1, (height - 62) / 134);
+  const size = Math.min(84, Math.round(500 / Math.max(5, own.months.length))) * Math.min(1, (height - 62) / 134);
+  // The two beside it are fetched ahead, so that the picture is there when the month is.
+  useEffect(() => { for (const by of [1, 11]) new Image().src = SCENES[(month + by) % 12]; }, [month]);
   return (
-    <header className="wall-head" style={{ height, '--hue': MONTH_INK[focus.gregorian.month], '--size': `${size}px` } as CSSProperties}>
+    <header className="wall-head" style={{ height, '--hue': MONTH_INK[month], '--size': `${size}px` } as CSSProperties}>
+      <img key={month} className="wall-scene" src={SCENES[month]} alt="" />
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <button type="button" className="wall-title" onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>
-        <b className={own.language}>{own.months}</b>
-        <span>{other && <i className={other.language}>{other.text}</i>}<em className={own.language}>{own.year}</em></span>
+        <b className={own.language}>{own.months}</b><em className={own.language}>{own.year}</em>
       </button>
       <Spans others={others} onPick={onPick} />
     </header>

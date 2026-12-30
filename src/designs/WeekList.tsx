@@ -6,7 +6,6 @@ import { clockText } from '../utils/alerts';
 import { dayNumberOf, toISODateString } from '../utils/monthView';
 import { softColor } from '../utils/softColor';
 import { weekdayColor } from '../utils/weekdays';
-import { PhaseRing } from './marks';
 import { mainOthers, namesOf, readsOn, skyOf } from './words';
 
 const HOUR = 3_600_000;
@@ -35,7 +34,7 @@ function Line({ day, settings, at, chosen, onOpen, onHold, onEdit }: { day: DayD
           <span className="week-bar" aria-hidden>{sun.sunrise !== null && sun.sunset !== null && <i className="sun" style={span(sun.sunrise, sun.sunset)!} />}{up.map((s, i) => s && <i key={i} className="moon" style={s} />)}</span>
           <small className="week-times"><span><i>Sun </i>{clock(sun.sunrise, place)} to {clock(sun.sunset, place)}</span><span>{rise.rise !== null ? `Moon up ${clock(rise.rise, place)}` : `Moon sets ${clock(rise.set, place)}`}</span></small>
         </span>
-        <span className="week-moon">{settings.design === 'matter' && settings.moonRing ? <PhaseRing angle={moon.angle} size={32} south={south} width={3} /> : <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={28} south={south} />}</span>
+        <span className="week-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={36} south={south} /></span>
       </button>
       {timed && <button type="button" className="week-event" onClick={() => onEdit(timed)}>{clockText(timed.time!)} {timed.title}</button>}
     </article>

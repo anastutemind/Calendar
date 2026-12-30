@@ -1,5 +1,5 @@
 import type { CalendarType, DayData, Settings } from '../types';
-import { convertNumber, monthName, numeralsOf } from '../utils/numberSystems';
+import { convertNumber, numeralsOf } from '../utils/numberSystems';
 import { dayNumberOf, keyDays, monthNameOf, pakshaName } from '../utils/monthView';
 import { phaseAt } from '../utils/moonPhase';
 import { moonRiseSet, sunDay } from '../utils/astro';
@@ -26,12 +26,11 @@ export function readsOn(day: DayData, c: CalendarType, s: Settings): string {
 }
 export const halfOf = (day: DayData, s: Settings) => pakshaName(day.panchang.tithi.paksha, s.panchangSettings.language);
 
-/** The month's name again in another script, as Indian wall calendars print it. */
-export function otherScript(day: DayData, s: Settings): { text: string; language: 'english' | 'urdu' | 'hindi' } | null {
-  if (s.englishOnly) return null;
-  const c = s.primaryCalendar, own = s[`${c}Settings`].language, month = c === 'gregorian' ? day.gregorian.month + 1 : c === 'hijri' ? day.hijri.month : day.panchang.masa.month;
-  const language = own !== 'english' ? 'english' : c === 'hijri' ? 'urdu' : 'hindi';
-  return { language, text: monthName(c, month, language) };
+/** Another calendar of yours that is read in a script of its own, if there is one. No script shows that is not in use. */
+export function otherScript(s: Settings): 'urdu' | 'arabic' | 'hindi' | null {
+  const own = s[`${s.primaryCalendar}Settings`].language;
+  for (const c of mainOthers(s)) { const { language } = s[`${c}Settings`]; if (language !== 'english' && language !== own) return language; }
+  return null;
 }
 
 /** The sky of a day: when things rise and set, and the moon as it is that evening. */

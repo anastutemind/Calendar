@@ -12,7 +12,7 @@
   --text-primary: #f3f1ed; --text-secondary: #c8c7ca; --text-muted: #a2a1a6; --border-subtle: #2a2a2e; --border-accent: #3a3a40;
   --gold-primary: #f3f1ed; --gold-light: #fff; --gold-dark: #dedcd7; --accent-fill: #f3f1ed; --on-accent: #09090a; --accent-soft: #232327; --sun: #f3f1ed;
   --gregorian: #f3f1ed; --gregorian-soft: #232327; --hijri: #6fe3b4; --hijri-soft: #10271f; --panchang: #c9a6ff; --panchang-soft: #221a30; --holiday: #ff6a4d; --sky: #dedcd7; --sky-soft: #232327;
-  --hijri-fill: #0f7a55; --panchang-fill: #7a42c9; --gregorian-fill: #3a3a40; --holiday-fill: #c9401f; --track: #2b2b30; --arc: #dedcd7; --dock: #161618; --dock-off: #8f8e94;
+  --hijri-fill: #0f7a55; --panchang-fill: #7a42c9; --gregorian-fill: #3a3a40; --holiday-fill: #c9401f; --track: #2b2b30; --arc: #dedcd7; --dock: #1a1a1d; --dock-off: #98979d; --dock-on: #f3f1ed; --on-dock: #09090a; --dock-label: #fff; --dock-add: #3a3a40; --on-add: #fff; --hijri-chosen: #00704b; --panchang-chosen: #6a2fc0;
   --moon-lit: #d6d3cc; --moon-dark: #2c2c31; --moon-rim: rgb(243 241 237 / 0.3); --moon-tone: #dedcd7; --shadow-elevation: 0 18px 50px rgb(0 0 0 / 0.7);
 }
 [data-design='matter'][data-theme='light'] {
@@ -20,7 +20,7 @@
   --text-primary: #121214; --text-secondary: #3c3b40; --text-muted: #5d5c62; --border-subtle: #cfccc5; --border-accent: #b3b0a9;
   --gold-primary: #121214; --gold-light: #000; --gold-dark: #1a1a1c; --accent-fill: #121214; --on-accent: #f5f4f1; --accent-soft: #dbd8d2; --sun: #121214;
   --gregorian: #121214; --gregorian-soft: #dbd8d2; --hijri: #00704b; --hijri-soft: #d3e2d8; --panchang: #6a2fc0; --panchang-soft: #e0d6ec; --holiday: #bf290e; --sky: #1a1a1c; --sky-soft: #dbd8d2;
-  --hijri-fill: #00704b; --panchang-fill: #6a2fc0; --gregorian-fill: #3a3a40; --holiday-fill: #c92c10; --track: #cac7c0; --arc: #1a1a1c; --dock: #121214; --dock-off: #a5a4a9;
+  --hijri-fill: #00704b; --panchang-fill: #6a2fc0; --gregorian-fill: #3a3a40; --holiday-fill: #c92c10; --track: #cac7c0; --arc: #1a1a1c; --dock: #121214; --dock-off: #a5a4a9; --dock-on: #f5f4f1; --on-dock: #09090a; --dock-label: #fff; --dock-add: #3a3a40; --on-add: #fff; --hijri-chosen: #6fe3b4; --panchang-chosen: #c9a6ff;
   --moon-lit: #fbfaf7; --moon-dark: #4a4a50; --moon-rim: rgb(18 18 20 / 0.45); --moon-tone: #5d5c62; --shadow-elevation: 0 18px 50px rgb(40 38 32 / 0.3);
 }
 

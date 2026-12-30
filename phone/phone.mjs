@@ -15,8 +15,8 @@ export async function boot() {
   sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
   try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh('cmd overlay enable --user 0 com.android.internal.systemui.navbar.gestural'); } catch (e) { log('overlay', e.message); }
   await wait(3000);
-  adb('install', '-r', '-g', 'android/app/build/outputs/apk/debug/app-debug.apk');
 }
+export const install = (dir = '.') => adb('install', '-r', '-g', `${dir}/android/app/build/outputs/apk/debug/app-debug.apk`);
 export async function start() {
   sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
   await wait(3500); await connect();
@@ -46,3 +46,8 @@ export async function film(name, seconds, act) {
   await wait(900); await act(); await over; await wait(500); adb('pull', `/sdcard/${name}.mp4`, `out/${name}.mp4`);
 }
 export const close = () => ws?.close();
+
+/** Touches sent one by one: ['DOWN', x, y], ['MOVE', x, y], ['UP', x, y] or ['CANCEL', x, y]. */
+export async function touch(list, after = 1200) { sh(list.map(([k, x, y]) => `input motionevent ${k} ${Math.round(x * dpr)} ${Math.round(y * dpr)}`).join('; ')); await wait(after); }
+/** Several swipes with nothing between them. */
+export async function rush(list, after = 1500) { sh(list.map(([a, b, c, d, ms]) => `input swipe ${[a, b, c, d].map((v) => Math.round(v * dpr)).join(' ')} ${ms}`).join('; ')); await wait(after); }

@@ -109,7 +109,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
   useEffect(() => {
     const c = canvas.current!, ctx = c.getContext('2d');
     if (!ctx) return;
-    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const scale = Math.min(3, window.devicePixelRatio || 1);
     let frame = 0;
     const draw = (e: number) => {
       const width = box.current?.clientWidth || window.innerWidth, k = Math.min(1, width / 412), size = 372 * k, cx = width / 2, cy = size / 2;
@@ -159,7 +159,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
       <p className="dial-dates">{reads.map((r) => <i key={r.c} className={`${r.c} ${r.language}`}>{r.text}</i>)}</p>
       <div ref={box} className="dial" role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(hour * 10) / 10} aria-valuetext={`${time} ${half}, ${said.name}`} onKeyDown={keys}>
         <canvas ref={canvas} aria-hidden />
-        <div className="dial-ring" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} />
+        <div className="dial-ring" data-own-drag onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} />
         <i className="dial-12">12 PM</i><i className="dial-6">6 PM</i><i className="dial-0">12 AM</i><i className="dial-18">6 AM</i>
         <div className="dial-now"><small>{said.name}</small><b>{time}</b><em>{half}</em><small>{said.line}</small>
           {picked !== null && <button type="button" onClick={() => setPicked(null)}>Back to now</button>}</div>
@@ -212,14 +212,14 @@ function Leaves({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Pro
 
 function Leaf({ date, className = '', onAdd, onEdit, onTear }: { date: Date; className?: string; onAdd?: () => void; onEdit?: (e: CalendarEvent) => void; onTear?: () => void }) {
   const { settings, day, names, moon } = useDay(date), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], year = placeInYear(date), name = names[0]?.name ?? moon.name, holiday = day.events.some((e) => e.holiday);
-  const other = otherScript(day, settings), mine = day.events.find((e) => !e.holiday);
+  const script = otherScript(settings), mine = day.events.find((e) => !e.holiday);
   return (
     <article className={`leaf ${holiday || date.getDay() === 0 ? 'red' : ''} ${className}`}>
-      <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{!settings.englishOnly && <i className="hindi">{date.toLocaleDateString('hi-IN', { weekday: 'long' })}</i>}</p>
+      <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{script && <i className={script}>{date.toLocaleDateString({ urdu: 'ur-PK', arabic: 'ar', hindi: 'hi-IN' }[script], { weekday: 'long' })}</i>}</p>
       <p className={`leaf-number ${language}`}>{dayNumberOf(day, main, language)}</p>
       <p className="leaf-month"><b>{main === 'gregorian' ? `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getFullYear()}` : monthNameOf(day, main, language)}</b><small>Day {year.day}, week {year.week}</small></p>
       <div className="leaf-foot">
-        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong><small>{holiday ? 'Holiday' : names.length > 1 ? names[1].name : other && main !== 'gregorian' ? other.text : 'No holiday'}</small>
+        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong><small>{holiday ? 'Holiday' : names.length > 1 ? names[1].name : 'No holiday'}</small>
           {mine ? <button type="button" onClick={() => onEdit?.(mine)}>{mine.title}{mine.time && `, ${clockText(mine.time)}`}</button> : <small>Nothing planned</small>}</span>
         <span className="leaf-others">{mainOthers(settings).map((c) => <i key={c} className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i>)}</span>
       </div>

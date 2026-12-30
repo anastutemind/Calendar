@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # A phone the size of a common tall Android: 1264 x 2780 at 490 dpi, which is 413 x 908 to the page.
 set -x
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
 IMAGE="system-images;android-36;google_apis;x86_64"
 yes | "$BIN/sdkmanager" --install "$IMAGE" emulator platform-tools | grep -v '%' | tail -5
 echo no | "$BIN/avdmanager" create avd -n phone -k "$IMAGE" --force
-for d in "$HOME/.android/avd/phone.avd" "$HOME/.config/.android/avd/phone.avd"; do
+for d in "$ANDROID_AVD_HOME/phone.avd"; do
   [ -f "$d/config.ini" ] && cat >> "$d/config.ini" <<'C'
 hw.lcd.width=1264
 hw.lcd.height=2780

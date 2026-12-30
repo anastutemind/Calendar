@@ -109,7 +109,7 @@ export interface Settings {
   monthSystem: MonthSystem;
   panchangAdjustment: PanchangAdjustment;
   moonIconStyle: MoonIconStyle;
-  /** Dark matter draws the moon as a ring round each date, until one of the other moons is chosen. */
+  /** Dark matter puts the moon of its evening over every date; without this, only the new, half and full moons. */
   moonRing: boolean;
   userLocation: UserLocation;
   /** Whether a place was ever chosen, or the question about it put aside. */

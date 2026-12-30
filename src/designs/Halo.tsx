@@ -20,7 +20,7 @@ export function Halo({ x, y, r, height, floor = height, stir = '', strength = 1,
   useEffect(() => {
     const kept = at.current, canvases = [back.current!, front.current!], ctx = canvases.map((c) => c.getContext('2d'));
     if (!ctx[0] || !ctx[1]) return;
-    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const scale = Math.min(3, window.devicePixelRatio || 1);
     let frame = 0, on = true;
     const draw = (gather: number, turn: number, pull: number) => {
       const width = box.current?.clientWidth || window.innerWidth;
@@ -36,10 +36,12 @@ export function Halo({ x, y, r, height, floor = height, stir = '', strength = 1,
     kept.stir = stir;
     if (still || (!opening && !stirred)) { kept.opened = true; draw(1, kept.turn, 0); return; }
 
-    const start = performance.now(), from = kept.turn, lasts = opening ? GATHER : SWIRL;
+    // The month may still be sliding in, and has the phone to itself until it is there.
+    const start = performance.now() + (opening ? 0 : 340), from = kept.turn, lasts = opening ? GATHER : SWIRL;
     let slow = 0;
     const step = (now: number) => {
       if (!on) return;
+      if (now < start) { frame = requestAnimationFrame(step); return; }
       const t = now - start, k = clamp(t / lasts);
       const turn = from + (opening ? 1.1 : 1.7) * easeOut(k);
       const began = performance.now();
