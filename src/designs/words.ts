@@ -14,7 +14,9 @@ export function namesOf(day: DayData, calendars: CalendarType[], s: Settings): N
 }
 
 /** Names short enough to be printed inside a day, leaving out those the moon already tells. */
-export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? text : null; };
+/** A word too long for one day of the month may break once, with a hyphen, instead of being cut. */
+const breakable = (text: string) => text.replace(/\bIndependence\b/, 'Indepen\u00addence').replace(/[a-z]{12,}/gi, (w) => `${w.slice(0, Math.ceil(w.length / 2))}\u00ad${w.slice(Math.ceil(w.length / 2))}`);
+export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? breakable(text) : null; };
 
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */
