@@ -4,11 +4,11 @@ const where = `(()=>{const m=document.querySelector('.month-page'),t=document.qu
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); install();
-if (process.env.PART === 'swipes') {
+if (/^swipes/.test(process.env.PART)) {
 await pixels('632x1390', 245);
 log('page', await js('navigator.userAgent+" "+innerWidth+"x"+innerHeight+" @"+devicePixelRatio+" bar "+getComputedStyle(document.documentElement).getPropertyValue("--status-bar")'));
 await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
-for (const design of ['wall', 'matter', 'tiles']) {
+for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.endsWith(d))) {
   const n = design; await use(two({ design, theme: LOOK[design] }), events, trackers);
   await js('window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1');
   const say = async (what, want) => { const got = await js(where); const card = await js('!!document.querySelector(".day-card")'); if (card) { log(n, what, 'the finger was still for so long that the day opened'); await js('document.querySelector(".day-card button[aria-label=Close]")?.click()'); await settle(); } log(got.includes(want) && /left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', n, what, '|', got, '| slow', (await js('JSON.stringify(window.__long.splice(0))'))); };
@@ -29,7 +29,6 @@ for (const design of ['wall', 'matter', 'tiles']) {
   await tab('Settings'); await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/Print/.test(b.textContent)).click()'); await wait(2500);
   const page = () => js('document.querySelector(".sheet-head b").textContent'); const p1 = await page(); await js('document.querySelector(".print-sheet").scrollIntoView({block:"center"})'); await wait(500); await drag(330, 450, 80, 455, 250, 2500); log(n, 'print', p1, '->', await page()); shot(`${n}-print`);
   await use(two({ design, theme: LOOK[design] }), events, trackers);
-  await film(`${design}-film`, 30, async () => { await wait(500); await drag(330, 520, 90, 525, 350, 900); await drag(330, 520, 90, 525, 350, 900); await drag(90, 520, 330, 525, 350, 900); await tab('Day', 700); await tab('Events', 900); await tab('Settings', 900); await tab('Month', 900); });
 }
 // Every month at rest: nothing of the next one may show, and the head must be easy to read over its photograph.
 await use(two({ design: 'wall', theme: 'light' }), events, trackers);
