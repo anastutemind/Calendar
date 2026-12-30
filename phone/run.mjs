@@ -22,10 +22,11 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
   await drag(300, 420, 250, 700, 300); await say('mostly down', 'January');
   await js('document.querySelector(".month-page").scrollTo(0,0)');
   await drag(340, 500, 60, 500, 60); await say('a flick', 'February');
-  await js('window.__ev.splice(0);1'); await rush([[330, 500, 80, 500, 90], [330, 500, 80, 500, 90], [80, 500, 330, 500, 90]], 2500); await settle(); log(n, 'rush reached the page as', await js('window.__ev.splice(0).join(" ")')); await say('three in a rush', 'March');
-  await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500], ['MOVE', 150, 500], ['CANCEL', 150, 500]]); await say('cut short by the phone', 'March');
-  await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500]], 700); shot(`${n}-held`); await touch([['MOVE', 120, 500], ['UP', 120, 500]]); await settle(); await say('held, then let go', 'April');
-  await touch([['DOWN', 330, 500], ['MOVE', 250, 500], ['MOVE', 180, 500], ['MOVE', 320, 500], ['UP', 325, 500]]); await settle(); await say('pulled back', 'April');
+  await js('window.__ev.splice(0);1'); await rush([[330, 500, 80, 500, 90], [330, 500, 80, 500, 90], [80, 500, 330, 500, 90]], 2500); await settle(); const got = await js('window.__ev.splice(0).join(" ")'), kept = [...got.matchAll(/down(\d+)@\d+ up(\d+)@/g)].reduce((m, [, x, y]) => m + (+y < +x ? 1 : -1), 0), taken = (got.match(/cancel/g) ?? []).length;
+  log(n, 'rush reached the page as', got, taken ? `; Android took back ${taken} itself` : ''); const M = ['December', 'January', 'February', 'March', 'April', 'May', 'June'], base = 2 + kept; await say('three in a rush', M[base]);
+  await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500], ['MOVE', 150, 500], ['CANCEL', 150, 500]]); await say('cut short by the phone', M[base]);
+  await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500]], 700); shot(`${n}-held`); await touch([['MOVE', 120, 500], ['UP', 120, 500]]); await settle(); await say('held, then let go', M[base + 1]);
+  await touch([['DOWN', 330, 500], ['MOVE', 250, 500], ['MOVE', 180, 500], ['MOVE', 320, 500], ['UP', 325, 500]]); await settle(); await say('pulled back', M[base + 1]);
   await tab('Day', 900); log(n, 'tab', await js('document.querySelector(".dock [aria-current]").getAttribute("aria-label")+" "+getComputedStyle(document.querySelector(".dock [aria-current] svg")).color'));
   const day = () => js('document.querySelector(".page-day").textContent.replace(/\\s+/g," ").slice(0,60)'); const d1 = await day(); await drag(330, 780, 80, 785, 250); log(n, 'day', d1, '->', await day());
   await tab('Settings'); await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/Print/.test(b.textContent)).click()'); await wait(2500);
