@@ -13,7 +13,7 @@ export async function boot() {
   await wait(4000);
   log('up', 'webview', sh('dumpsys webviewupdate | grep -m1 Current'));
   log('android', sh('getprop ro.build.version.release'), 'size', sh('wm size'), sh('wm density'));
-  sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
+  sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put global hide_error_dialogs 1; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
   log('settings done');
   try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh('cmd overlay enable --user 0 com.android.internal.systemui.navbar.gestural'); } catch (e) { log('overlay', e.message); }
   await wait(3000); log('bars done');
@@ -38,9 +38,9 @@ export let dpr = 3;
 /** Waits until the page has been drawn and nothing on it moves. */
 export const settle = async (more = 500) => { await js(`(async()=>{const q=()=>new Promise((r)=>requestAnimationFrame(()=>r()));for(let i=0;i<80;i++){await q();await q();if(!document.getAnimations().some((a)=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity))break}return 1})()`); await wait(more); };
 /** The same page at another number of pixels: fewer are quicker to draw for a phone without a graphics chip. */
-export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(4000); sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82'); await start(); }
+export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(4000); sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null'); await start(); }
 /** A phone that has just been set up can be busy with itself: goes on once a tap is answered. */
-export async function awake() { for (let i = 0; i < 25; i++) { await tap('.dock button[aria-label="Day"]', 0, 1500); if (await js('!!document.querySelector(".page-day")')) { log('answers after', String(i + 1)); return; } await wait(2000); } shot('never-answered'); log('BAD never answered', sh('dumpsys window | grep -m3 -E "mCurrentFocus|mFocusedApp"')); }
+export async function awake() { for (let i = 0; i < 25; i++) { await tap('.dock button[aria-label="Day"]', 0, 1500); if (await js('!!document.querySelector(".page-day")')) { log('answers after', String(i + 1)); return; } if (/Not Responding/.test(sh('dumpsys window | grep -m1 mCurrentFocus'))) { const x = sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml'), m = /text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(x); if (m) { sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`); log('closed a message of Android about its own launcher'); } } await wait(2000); } shot('never-answered'); log('BAD never answered', sh('dumpsys window | grep -m3 -E "mCurrentFocus|mFocusedApp"')); }
 /** Fills in sample settings and events, then opens the app afresh with them. */
 export async function use(settings, events, trackers = []) {
   await js(`localStorage.clear();localStorage.setItem('calendar-settings-v4',${JSON.stringify(JSON.stringify(settings))});localStorage.setItem('calendar-events',${JSON.stringify(JSON.stringify(events))});localStorage.setItem('calendar-trackers',${JSON.stringify(JSON.stringify(trackers))});1`);
@@ -76,7 +76,7 @@ export async function reel(name) {
     window.__step=(ms)=>{t+=ms;const now=[...q.values()];q.clear();for(const f of now)f(t);
       for(const a of document.getAnimations()){const e=a.effect&&a.effect.getComputedTiming().endTime,c=(a.currentTime||0)+ms;if(e!==Infinity&&c>=e)a.finish();else a.currentTime=c}
       return new Promise((r)=>raf(()=>raf(()=>setTimeout(()=>r(1),0))))};return 1})()`);
-  const step = async () => { await js('window.__step(33.4)'); const p = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 }); if (!p.result?.data) { log('no picture', p.error); return; } writeFileSync(`out/reel-${name}/${String(n++).padStart(4, '0')}.jpg`, Buffer.from(p.result.data, 'base64')); };
+  const step = async () => { await js('window.__step(33.4)'); writeFileSync(`out/reel-${name}/${String(n++).padStart(4, '0')}.png`, adb('exec-out', 'screencap', '-p')); };
   const at = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const hold = async (k) => { for (let i = 0; i < k; i++) await step(); };
   const swipe = async (x1, x2, y) => { await at('touchStart', x1, y); await js(`window.__dot(${x1},${y})`); const k = 9; for (let i = 1; i <= k; i++) { const p = i / k, x = x1 + (x2 - x1) * p * (2 - p) ; await at('touchMove', x, y + i * 0.6); await js(`window.__dot(${x},${y + i * 0.6})`); await step(); } await at('touchEnd'); await js('window.__dot()'); await hold(20); };

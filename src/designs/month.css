@@ -228,7 +228,7 @@
 [data-design='wall'] .cell-main.urdu { font-size: calc(38px * var(--u)); }
 [data-design='wall'] .cell-others { justify-content: space-between; padding: 0 6px; font-size: max(12px, calc(16px * var(--u))); line-height: calc(20px * var(--u)); }
 [data-design='wall'] .cell-others i:only-child { margin: 0 auto; }
-[data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 2px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: auto; overflow-wrap: break-word; }
+[data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 1px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: manual; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
 [data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: -2px; overflow: visible; overflow-x: clip; line-height: 1.6; text-align: center; white-space: nowrap; }
