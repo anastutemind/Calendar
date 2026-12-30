@@ -89,8 +89,9 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
       if (!f.moving && Math.abs(e.clientX - f.x) > 40 && Math.abs(e.clientX - f.x) > Math.abs(e.clientY - f.y)) { onStart?.(); f.moving = true; }
       if (f.moving) pulled.current = e.timeStamp;
       const dx = e.clientX - f.x, old = f.last.find((p) => e.timeStamp - p.t < 120) ?? f.last[f.last.length - 1], speed = (e.clientX - old.x) / Math.max(16, e.timeStamp - old.t);
-      // A flick is enough, and so is a slow pull past a fifth of the page. Flicking back takes it back.
-      const wide = track.current?.clientWidth || window.innerWidth, way = Math.abs(speed) > 0.35 ? Math.sign(speed) : Math.abs(dx) > wide * 0.2 ? Math.sign(dx) : 0;
+      // A flick is enough, and so is a slow pull past a fifth of the page. Flicking back takes it back,
+      // also when the finger ends a little past where it began: that is not a turn the other way.
+      const wide = track.current?.clientWidth || window.innerWidth, way = Math.abs(speed) > 0.35 && Math.abs(dx) > 24 ? Math.sign(speed) : Math.abs(dx) > wide * 0.2 && Math.abs(speed) <= 0.35 ? Math.sign(dx) : 0;
       letGo(way === Math.sign(dx) && way !== 0 ? (way < 0 ? 1 : -1) : 0);
     },
     // Letting go of a page is not a tap on the day under the finger.
