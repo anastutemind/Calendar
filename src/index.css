@@ -1395,7 +1395,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .sheet-head b { font-size: 1.0625rem; }
 .sheet-head button { display: grid; place-items: center; height: 44px; color: var(--gold-primary); cursor: pointer; }
 .print-sheet { display: block; width: 100%; background: #fff; border: 1px solid var(--border-accent); }
-.print-sheet.movable { touch-action: none; cursor: grab; }
+.print-turn { overflow-x: clip; touch-action: pan-y; }
+.print-turn > div { position: relative; }
+.print-photo { position: absolute; inset: 0 0 auto; height: 56%; touch-action: none; cursor: grab; }
 .photo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 18px; }
 .photo-tools .form-hint { flex-basis: 100%; margin: 0; }
 .photo-tools .zoom { display: flex; flex: 1 1 130px; align-items: center; gap: 10px; min-height: 44px; font-size: 0.875rem; color: var(--text-secondary); }

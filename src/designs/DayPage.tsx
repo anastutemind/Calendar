@@ -17,7 +17,7 @@ import { occasions } from '../utils/upcoming';
 import { clamp, easeOut, useStill } from './motion';
 import { INK } from './palettes';
 import { Shape } from './marks';
-import { mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
+import { inDigits, mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
 
 const HOUR = 3_600_000;
 interface Props { date: Date; today: Date; onStep: (by: 1 | -1) => void; onToday: () => void; onPlace: () => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onDay: (d: Date) => void }
@@ -43,7 +43,7 @@ function useDay(date: Date) {
     if (calendars.includes('hijri') && sun.sunset !== null) { const next = describeDay(addDays(date, 1), [], settings).hijri; rows.push({ name: 'Hijri date', value: `${next.day} ${next.monthName}`, short: `from sunset, ${time(sun.sunset)}`, of: 'hijri' }); }
     // The wall calendar prints this on its leaf.
     if (settings.design !== 'wall') { const y = placeInYear(date); rows.push({ name: 'Day of the year', value: `${y.day} of ${y.of}`, short: `week ${y.week}`, of: 'gregorian' }); }
-    const times: [string, string][] = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ['Moonrise', rise.rise === null ? 'None today' : time(rise.rise)], ['Moonset', rise.set === null ? 'None today' : time(rise.set)]];
+    const times: [string, string][] = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ['Moonrise', rise.rise === null ? 'None' : time(rise.rise)], ['Moonset', rise.set === null ? 'None' : time(rise.set)]];
     return { settings, day, sun, moon, rise, rows, rahu, times, names: namesOf(day, calendars, settings), place };
   }, [date, events, settings, place]);
 }
@@ -69,7 +69,7 @@ function Planned({ d, onAdd, onEdit }: { d: Day } & Pick<Props, 'onAdd' | 'onEdi
         <div key={e.id} className="plan" style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
           <button type="button" onClick={() => onEdit(e)}>
             <i className="plan-time">{e.time ? clockText(e.time) : 'All day'}</i>
-            <span><b>{e.emoji} {e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
+            <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
             {e.imageUrl && <img src={e.imageUrl} alt="" />}
           </button>
           {i === 0 && <button type="button" className="plan-add" onClick={onAdd} aria-label="Add another event"><Icon name="add" size={20} /></button>}
@@ -109,7 +109,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
   useEffect(() => {
     const c = canvas.current!, ctx = c.getContext('2d');
     if (!ctx) return;
-    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const scale = Math.min(3, window.devicePixelRatio || 1);
     let frame = 0;
     const draw = (e: number) => {
       const width = box.current?.clientWidth || window.innerWidth, k = Math.min(1, width / 412), size = 372 * k, cx = width / 2, cy = size / 2;
@@ -151,7 +151,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
   const said = stateAt(ms, sun, sunAltitude(ms, place)), [time, half] = clock(ms, place).split(' ');
   // Each calendar reads what it reads at this very hour: the Islamic date turns at sunset, the lunar day when it ends.
   const evening = sun.sunset !== null && ms >= sun.sunset, later = evening ? describeDay(addDays(date, 1), [], settings) : day, tithi = tithisBetween(ms, ms + 1)[0], hindi = settings.panchangSettings.language === 'hindi';
-  const reads = mainOthers(settings).map((c) => ({ c, language: settings[`${c}Settings`].language, text: c === 'hijri' ? `${readsOn(later, c, settings)} ${later.hijri.year}` : c === 'panchang' && settings.panchangAdjustment === 0 ? `${monthNameOf(day, c, settings.panchangSettings.language)} ${hindi ? tithi.nameHindi : tithi.name}` : readsOn(day, c, settings) }));
+  const reads = mainOthers(settings).map((c) => ({ c, language: settings[`${c}Settings`].language, text: c === 'hijri' ? `${readsOn(later, c, settings)} ${inDigits(later.hijri.year, settings, c)}` : c === 'panchang' && settings.panchangAdjustment === 0 ? `${monthNameOf(day, c, settings.panchangSettings.language)} ${hindi ? tithi.nameHindi : tithi.name}` : readsOn(day, c, settings) }));
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
@@ -159,7 +159,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
       <p className="dial-dates">{reads.map((r) => <i key={r.c} className={`${r.c} ${r.language}`}>{r.text}</i>)}</p>
       <div ref={box} className="dial" role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(hour * 10) / 10} aria-valuetext={`${time} ${half}, ${said.name}`} onKeyDown={keys}>
         <canvas ref={canvas} aria-hidden />
-        <div className="dial-ring" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} />
+        <div className="dial-ring" data-own-drag onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} />
         <i className="dial-12">12 PM</i><i className="dial-6">6 PM</i><i className="dial-0">12 AM</i><i className="dial-18">6 AM</i>
         <div className="dial-now"><small>{said.name}</small><b>{time}</b><em>{half}</em><small>{said.line}</small>
           {picked !== null && <button type="button" onClick={() => setPicked(null)}>Back to now</button>}</div>
@@ -212,14 +212,14 @@ function Leaves({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Pro
 
 function Leaf({ date, className = '', onAdd, onEdit, onTear }: { date: Date; className?: string; onAdd?: () => void; onEdit?: (e: CalendarEvent) => void; onTear?: () => void }) {
   const { settings, day, names, moon } = useDay(date), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], year = placeInYear(date), name = names[0]?.name ?? moon.name, holiday = day.events.some((e) => e.holiday);
-  const other = otherScript(day, settings), mine = day.events.find((e) => !e.holiday);
+  const script = otherScript(settings), mine = day.events.find((e) => !e.holiday);
   return (
     <article className={`leaf ${holiday || date.getDay() === 0 ? 'red' : ''} ${className}`}>
-      <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{!settings.englishOnly && <i className="hindi">{date.toLocaleDateString('hi-IN', { weekday: 'long' })}</i>}</p>
+      <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{script && <i className={script}>{date.toLocaleDateString({ urdu: 'ur-PK', arabic: 'ar', hindi: 'hi-IN' }[script], { weekday: 'long' })}</i>}</p>
       <p className={`leaf-number ${language}`}>{dayNumberOf(day, main, language)}</p>
       <p className="leaf-month"><b>{main === 'gregorian' ? `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getFullYear()}` : monthNameOf(day, main, language)}</b><small>Day {year.day}, week {year.week}</small></p>
       <div className="leaf-foot">
-        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong><small>{holiday ? 'Holiday' : names.length > 1 ? names[1].name : other && main !== 'gregorian' ? other.text : 'No holiday'}</small>
+        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong><small>{holiday ? 'Holiday' : names.length > 1 ? names[1].name : 'No holiday'}</small>
           {mine ? <button type="button" onClick={() => onEdit?.(mine)}>{mine.title}{mine.time && `, ${clockText(mine.time)}`}</button> : <small>Nothing planned</small>}</span>
         <span className="leaf-others">{mainOthers(settings).map((c) => <i key={c} className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i>)}</span>
       </div>
@@ -246,14 +246,14 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
           <b key={toISODateString(date)} className={language}>{dayNumberOf(day, main, language)}</b>
           <p>{main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, language)}</p>
         </div>
-        {mainOthers(settings).map((c) => {
+        {mainOthers(settings).map((c, _, all) => {
           const s = settings[`${c}Settings`];
-          return <div key={c} className={`tile ${c}`}><p><Shape of={c} size={17} />{{ gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' }[c]}</p><b className={s.language}>{readsOn(day, c, settings)}</b><small>{c === 'hijri' ? 'until sunset' : c === 'panchang' ? tithi?.short : howFar(date, today)}</small></div>;
+          return <div key={c} className={`tile ${c} ${all.length === 1 ? 'alone' : ''}`}><p><Shape of={c} size={17} />{{ gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' }[c]}</p>{all.length === 1 ? <div><b className={`figure ${s.language}`}>{dayNumberOf(day, c, s.language)}</b><b className={s.language}>{monthNameOf(day, c, s.language)}</b></div> : <b className={s.language}>{readsOn(day, c, settings)}</b>}<small>{c === 'hijri' ? 'until sunset' : c === 'panchang' ? tithi?.short : howFar(date, today)}</small></div>;
         })}
         <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
           <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
           <div><strong>{isToday ? said.line : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
-        <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>up {d.times[2][1]}</small><small>down {d.times[3][1]}</small></div>
+        <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>{d.rise.rise === null ? 'does not rise' : `up ${d.times[2][1]}`}</small><small>{d.rise.set === null ? 'does not set' : `down ${d.times[3][1]}`}</small></div>
         <div className="tile plans"><Planned d={d} onAdd={onAdd} onEdit={onEdit} /></div>
         {names.filter((n) => n.of !== 'yours').map((n) => <div key={n.name} className={`tile named ${n.of}`}><Shape of={n.of as 'hijri'} size={18} /><b>{n.name}</b></div>)}
         {blocks}

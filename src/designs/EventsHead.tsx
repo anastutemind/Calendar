@@ -34,14 +34,14 @@ export function EventsHead({ settings, coming, events, today, onDay }: { setting
     <button type="button" className="matter-next" onClick={() => onDay(next.date)}>
       <Halo x={0.24} y={112} r={50} height={232} floor={212} stir={toISODateString(next.date)}><span className="dark-ball" style={{ top: 62 }} /></Halo>
       <span className="dark-ball count" style={{ top: 62 }}><b>{n}</b><small>{plural(n, 'day')}</small></span>
-      <span className="matter-next-text">{next.event?.emoji && <i>{next.event.emoji}</i>}<strong>{next.name}</strong><small>{n === 0 ? 'Today' : when}{at}</small>{holiday && <em>Holiday</em>}</span>
+      <span className="matter-next-text"><strong>{next.event?.emoji && <><i className="emoji">{next.event.emoji}</i> </>}{next.name}</strong><small>{n === 0 ? 'Today' : when}{at}</small>{holiday && <em>Holiday</em>}</span>
     </button>
   );
   const swipe = { onTouchStart: (e: TouchEvent) => { touch.current = e.touches[0].clientX; }, onTouchEnd: (e: TouchEvent) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 60) setSkip((s) => Math.max(0, Math.min(coming.length - 1, s + (dx < 0 ? 1 : -1)))); } };
   const color = holiday ? 'holiday' : next.family === 'yours' ? 'yours' : next.family === 'sky' ? 'sky' : next.family;
   return (
     <div className="next-stack" {...swipe}>
-      <button key={skip} type="button" className={`next-card ${color}`} style={{ '--long': Math.max(8, next.name.length) } as CSSProperties} onClick={() => onDay(next.date)}>
+      <button key={skip} type="button" className={`next-card ${color}`} style={{ '--long': Math.max(8, next.name.length + (next.event?.emoji ? 4 : 0)) } as CSSProperties} onClick={() => onDay(next.date)}>
         <span><small>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`}{holiday && ', day off'}</small><strong>{next.event?.emoji} {next.name}</strong><small>{when}{at}</small></span>
         <MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={84} south={settings.userLocation.latitude < 0} />
       </button>

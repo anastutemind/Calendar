@@ -1,18 +1,4 @@
-import { memo } from 'react';
 import type { CalendarType } from '../types';
-
-/** The moon as a ring that fills from the right as it grows, and empties from the right as it goes. */
-export const PhaseRing = memo(function PhaseRing({ angle, size, width = 2.6, south = false, color = 'var(--arc)' }: { angle: number; size: number; width?: number; south?: boolean; color?: string }) {
-  const r = 21.5, lit = (1 - Math.cos((angle * Math.PI) / 180)) / 2, half = lit * Math.PI, middle = (angle % 360) < 180 !== south ? 0 : Math.PI;
-  const point = (a: number) => `${(25 + r * Math.cos(a)).toFixed(2)} ${(25 + r * Math.sin(a)).toFixed(2)}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 50 50" fill="none" aria-hidden className="phase-ring">
-      <circle cx="25" cy="25" r={r} style={{ stroke: 'var(--track)' }} strokeWidth={width * 0.7} />
-      {lit > 0.985 ? <circle className="arc" cx="25" cy="25" r={r} style={{ stroke: color }} strokeWidth={width} />
-        : lit > 0.012 && <path className="arc" d={`M${point(middle - half)}A${r} ${r} 0 ${lit > 0.5 ? 1 : 0} 1 ${point(middle + half)}`} style={{ stroke: color }} strokeWidth={width} strokeLinecap="round" />}
-    </svg>
-  );
-});
 
 export type ShapeName = CalendarType | 'star';
 const SHAPES: Record<ShapeName, string> = {

@@ -9,7 +9,8 @@ import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TIMES, type Fit } from './fit';
-import { PhaseRing, Shape } from './marks';
+import { Shape } from './marks';
+import { usePager } from './usePager';
 import { namesOf, printable } from './words';
 
 const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
@@ -19,9 +20,11 @@ function useHold(onTap: () => void, onHold: () => void) {
   const from = useRef<{ x: number; y: number; timer: number } | null>(null), done = useRef(false);
   const stop = () => { if (from.current) clearTimeout(from.current.timer); from.current = null; };
   const fire = () => { stop(); if (!done.current) { done.current = true; onHold(); } };
+  // A busy phone tells of a movement late. Waiting for the next picture lets it, so that a swipe is never taken for holding.
+  const held = () => { const f = from.current; requestAnimationFrame(() => setTimeout(() => { if (f && from.current === f) fire(); })); };
   useEffect(() => stop, []);
   return {
-    onPointerDown: (e: PointerEvent) => { stop(); done.current = false; if (e.button === 0) from.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(fire, 420) }; },
+    onPointerDown: (e: PointerEvent) => { stop(); done.current = false; if (e.button === 0) from.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(held, 420) }; },
     onPointerMove: (e: PointerEvent) => { if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 10) stop(); },
     onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
     onContextMenu: (e: MouseEvent) => { e.preventDefault(); fire(); },
@@ -30,12 +33,17 @@ function useHold(onTap: () => void, onHold: () => void) {
   };
 }
 
-interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; tint: boolean; at: number; onSelect: (d: Date) => void; onHold: (d: Date) => void }
+interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; tint: boolean; at: number; scale: number; onSelect: (d: Date) => void; onHold: (d: Date) => void }
+
+/** The name of a month on its first day. A long one is set smaller, to stay inside the day. */
+const Begins = ({ name, of }: { name: string; of: string }) => <span className={`cell-label begins ${of}`} style={name.length > 9 ? { fontSize: 'max(8.5px, calc(9.5px * var(--u)))' } : undefined}>{name}</span>;
 
 /** One day. What it holds is the same in every design; how it is drawn is not. */
-const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, onSelect, onHold }: CellProps) {
+const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
   const { design, primaryCalendar: main, userLocation: place, moonIconStyle: style } = settings, own = settings[`${main}Settings`];
-  const moon = getMoonPhase(day.date, place), south = place.latitude < 0, ring = design === 'matter' && settings.moonRing;
+  const moon = getMoonPhase(day.date, place), south = place.latitude < 0;
+  // Dark matter gives every date its own moon, or only the four that turn the month.
+  const everyMoon = design === 'matter' && settings.moonRing;
   const press = useHold(() => onSelect(day.date), () => onHold(day.date));
   const calendars = [main, ...others], notes = keyDays(day, calendars, settings), names = namesOf(day, calendars, settings);
   const holiday = day.events.some((e) => e.holiday), color = softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor, settings.theme) || undefined;
@@ -48,45 +56,61 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, onSel
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
-      {ring && <PhaseRing angle={moon.angle} size={50} south={south} />}
-      {design !== 'wall' && !ring && (design === 'matter' || mainPhase) && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={design === 'matter' ? 14 : 9} south={south} /></span>}
+      {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
+      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={13} south={south} /></span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</small>}
       {opens.length > 0 && design !== 'wall'
         ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>}
       {label ? <span className="cell-label" style={{ color: label.color }}>{label.text}</span>
-        : design === 'wall' && opens.length > 0 && <span className={`cell-label opening ${opens[0]} ${settings[`${opens[0]}Settings`].language}`}>{monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)}</span>}
-      {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={13} south={south} /></span>}
+        : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
+      {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}
-      {icon && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}
+      {icon && design !== 'matter' && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}
     </button>
   );
 });
 
+export interface MonthPage { key: string; days: DayData[]; focus: DayData; fit: Fit; opened?: ReactNode }
+interface PageProps { page: MonthPage; settings: Settings; others: CalendarType[]; at: number; how: string; onSelect: (d: Date) => void; onHold: (d: Date) => void }
+
+const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.length / 7) * (fit.row + (times ? TIMES : 0)) + (opened ? fit.card : 0);
+
 /** The month's weeks. The chosen day can open below its own week, which moves the weeks after it down. */
-export function MonthGrid({ days, focus, settings, others, fit, direction, monthKey, onSelect, onHold, opened }: {
-  days: DayData[]; focus: DayData; settings: Settings; others: CalendarType[]; fit: Fit; direction: 1 | -1; monthKey: string;
-  onSelect: (d: Date) => void; onHold: (d: Date) => void; opened?: ReactNode;
-}) {
+const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, settings, others, at, how, onSelect, onHold }: PageProps) {
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7)), place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
   const tall = fit.row + (settings.dayTimes ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.
   const other = others[0], monthOn = (d: DayData) => (other === 'hijri' ? d.hijri.month : other === 'panchang' ? d.panchang.masa.month : d.gregorian.month), middle = other && monthOn(days[Math.floor(days.length / 2)]);
   return (
-    <div className="month-grid" style={{ '--u': fit.scale.toFixed(3), '--row': `${tall}px`, '--card': `${card}px` } as CSSProperties}>
+    <div className="grid-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--u': fit.scale.toFixed(3), '--row': `${tall}px`, '--card': `${card}px`, '--side': at } as CSSProperties}>
+      <i className={`grid-puck ${focus.events.some((e) => e.holiday) ? 'holiday' : ''}`} aria-hidden style={{ transform: `translate(${column * 100}%, ${top(row)}px)` }} />
+      <div className={`grid-weeks ${how}`}>
+        {weeks.map((w, i) => (
+          <div key={toISODateString(w[0].date)} className="grid-week" style={{ transform: `translateY(${top(i)}px)` }}>
+            {w.map((d, n) => <Cell key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} tint={!!other && monthOn(d) === middle} at={i + n} scale={fit.scale} onSelect={onSelect} onHold={onHold} />)}
+          </div>
+        ))}
+      </div>
+      {opened && <div key={row} className="grid-opened" style={{ top: (row + 1) * tall, height: card, '--column': column } as CSSProperties}>{opened}</div>}
+    </div>
+  );
+});
+
+/** The month on show with the ones before and after it on either side, so that a finger can pull them in. */
+export function MonthGrid({ page, before, after, settings, others, turned, onSelect, onHold, onTurn, onReach }: {
+  page: MonthPage; before: MonthPage | null; after: MonthPage | null; settings: Settings; others: CalendarType[];
+  /** How the month came to be on show: turned by a button, or slid in by a finger. */ turned: 'from-left' | 'from-right' | ''; onSelect: (d: Date) => void; onHold: (d: Date) => void; onTurn: (by: 1 | -1) => void; onReach: () => void;
+}) {
+  const { track, fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach });
+  const sheets = [before && { page: before, at: -1 }, { page, at: 0 }, after && { page: after, at: 1 }].filter((s) => !!s);
+  return (
+    <div className="month-grid" {...fingers}>
       <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{settings.design === 'wall' ? weekdayNames.english.short[i] : weekdayNames.english.short[i].slice(0, settings.design === 'tiles' ? 1 : 3)}</span>)}</div>
-      <div className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height: weeks.length * tall + card }}>
-        <i className="grid-puck" aria-hidden style={{ transform: `translate(${column * 100}%, ${top(row)}px)`, '--own': focus.events.some((e) => e.holiday) ? 'var(--holiday)' : undefined } as CSSProperties} />
-        <div key={monthKey} className={`grid-weeks ${direction > 0 ? 'from-right' : 'from-left'}`}>
-          {weeks.map((w, i) => (
-            <div key={toISODateString(w[0].date)} className="grid-week" style={{ transform: `translateY(${top(i)}px)` }}>
-              {w.map((d, n) => <Cell key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} tint={!!other && monthOn(d) === middle} at={i + n} onSelect={onSelect} onHold={onHold} />)}
-            </div>
-          ))}
-        </div>
-        {opened && <div key={`${monthKey}-${row}`} className="grid-opened" style={{ top: (row + 1) * tall, height: card, '--column': column } as CSSProperties}>{opened}</div>}
+      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
+        {sheets.map((s) => <Weeks key={s.page.key} page={s.page} at={s.at} how={s.at === 0 ? turned : ''} settings={settings} others={others} onSelect={onSelect} onHold={onHold} />)}
       </div>
     </div>
   );

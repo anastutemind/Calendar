@@ -6,7 +6,7 @@ import { useEvents } from '../../context/EventsContext';
 import { clock, dateAt, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
 import { phaseAt } from '../../utils/moonPhase';
 import { gurupushya, limbEnds, rahuKaal, sankashti, tithisBetween } from '../../utils/panchangCalculator';
-import { CRESCENT_TEXT, crescentTonight, describeDay, hijriOf, keyDays, toISODateString } from '../../utils/monthView';
+import { CRESCENT_TEXT, crescentTonight, describeDay, hijriOf, keyDays, toISODateString, monthNameOf } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
 import { clockText, inDays } from '../../utils/alerts';
@@ -70,11 +70,11 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
         <div className="min-w-0 flex-1">
           <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
           <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
-          {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} {!settings.englishOnly && <span dir="rtl" className="arabic">{hijri.monthNameArabic}</span>}</div>}
+          {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} {settings.hijriSettings.language !== 'english' && <span dir="rtl" className={settings.hijriSettings.language}>{monthNameOf(day, 'hijri', settings.hijriSettings.language)}</span>}</div>}
           {tomorrow && sun.sunset !== null && <div className="day-line">Until sunset at {time(sun.sunset)}, then {tomorrow.day} {tomorrow.monthName}</div>}
           {calendars.includes('panchang') && (
             <div className="also panchang">
-              {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} {!settings.englishOnly && <span className="hindi">{panchang.masa.nameHindi}</span>}
+              {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} {hindi && <span className="hindi">{panchang.masa.nameHindi}</span>}
             </div>
           )}
           <div className="day-line">{moon.name}, {sky.nextFull < sky.nextNew ? `full moon ${dated(sky.nextFull)}` : `new moon ${dated(sky.nextNew)}`}</div>

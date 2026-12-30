@@ -12,7 +12,6 @@ import type { IconName } from '../ui/Icon';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
 import { EventsHead } from '../../designs/EventsHead';
-import { PhaseRing } from '../../designs/marks';
 import { MONTH_INK } from '../../designs/palettes';
 import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
@@ -21,6 +20,11 @@ const REPEATS = { none: 'Once', weekly: 'Every week', monthly: 'Every month', ye
 const SHORT: Record<Family | 'all', string> = { all: 'All', yours: 'Yours', hijri: 'Islamic', panchang: 'Hindu', gregorian: 'General', sky: 'Moon' };
 const GLYPH: Record<Family | 'all', IconName> = { all: 'all', yours: 'star', hijri: 'crescent', panchang: 'lamp', gregorian: 'month', sky: 'moon' };
 const colorOf = (o: Occasion) => o.color || (o.family === 'yours' ? 'var(--gold-primary)' : `var(--${o.family})`);
+
+/** What gives a card its colour: a day off, or the calendar it comes from. */
+const kindOf = (o: Occasion) => `fam-${o.event?.holiday ? 'holiday' : o.family}`;
+/** Cards of one kind that follow each other are each in a shade of their own, so that no two run together. */
+const toneAt = (list: Occasion[], i: number): number => (i > 0 && kindOf(list[i - 1]) === kindOf(list[i]) ? (toneAt(list, i - 1) + 1) % 3 : 0);
 
 interface EventsProps { today: Date; onDay: (d: Date) => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onHolidays: () => void; phone?: boolean }
 
@@ -52,7 +56,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const away = (d: Date) => {
     const n = dayNumber(d) - dayNumber(today);
     if (n < 0) return n === -1 ? 'Yesterday' : `${-n} days ago`;
-    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 366 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
   };
   const digits = (n: number) => convertNumber(n, numeralsOf(language));
   /** The main calendar's own number large, with the everyday date under it. */
@@ -72,8 +76,8 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const belongs = (o: Occasion) => {
     // Full and new moons already stand for these two in the mixed list.
     if (picked === 'all') return o.name !== 'Purnima' && o.name !== 'Amavasya';
-    if (picked === 'main') return o.family === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
-    return o.family === picked;
+    if (picked === 'main') return o.family === main || o.also === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
+    return o.family === picked || o.also === picked;
   };
   const year = useMemo(() => Array.from({ length: ready }, (_, i) => i).map(monthOf), [ready, monthOf]);
   const shown = year.map((all, i) => ({ span: spans[i], list: all.filter(belongs) }));
@@ -114,13 +118,14 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
             <MonthTitle span={span} settings={settings} />
             {big.length > 0 && (
               <div className="settings-list">
-                {big.map((o) => {
-                  const detail = [o.note, other(o)].filter(Boolean).join(' · ');
+                {big.map((o, i) => {
+                  // A long name's second one, in brackets, goes to the line under it.
+                  const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null], detail = [aside, o.note, other(o)].filter(Boolean).join(' · ').replace(/ (?=[AP]M\b)/g, '\u00a0'), past = dayNumber(o.date) < dayNumber(today);
                   return (
-                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion fam-${o.event?.holiday ? 'holiday' : o.family} ${dayNumber(o.date) < dayNumber(today) ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
-                      <span className="date-block">{phone && settings.design === 'matter' && <PhaseRing angle={getMoonPhase(o.date, settings.userLocation).angle} size={46} />}{block(o.date)}</span>
-                      {!(phone && settings.design !== 'tiles') && <Night date={o.date} settings={settings} size={26} />}
-                      <span className="min-w-0 flex-1"><span>{o.event?.emoji} {o.name}</span>{detail && <small>{detail}</small>}</span>
+                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${kindOf(o)} tone-${toneAt(big, i)} ${past ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
+                      <span className="date-block">{block(o.date)}</span>
+                      {!(phone && settings.design === 'wall') && <Night date={o.date} settings={settings} size={phone && settings.design === 'matter' ? 38 : 30} />}
+                      <span className="min-w-0 flex-1"><span>{o.event?.emoji && <><i className="emoji">{o.event.emoji}</i> </>}{name}</span>{detail && <small>{detail}</small>}</span>
                       <small className="away">{away(o.date)}</small>
                     </button>
                   );

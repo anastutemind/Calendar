@@ -18,7 +18,6 @@ import { readsAt } from '../../utils/widgetData';
 import { ButtonGroup, Choice, ColorPicker, FormRow, Icon, NumberInput, Stepped, ThemeButton, Toggle } from '../ui';
 import { CalendarStage } from '../../designs/CalendarStage';
 import { DesignPage } from '../../designs/DesignPage';
-import { PhaseRing } from '../../designs/marks';
 import { DESIGN_NAME } from '../../designs/palettes';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
@@ -127,7 +126,7 @@ function LookPage({ phone }: { phone: boolean }) {
   }, [settings]);
   const moon = getMoonPhase(week[3].date, place);
   // Only Dark matter draws the moon as a ring.
-  const ring = phone && settings.design === 'matter';
+  const everyMoon = phone && settings.design === 'matter';
   const drawn = (style: MoonIconStyle) => <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={26} south={place.latitude < 0} />;
   return (<>
     <div className="settings-card">
@@ -153,8 +152,9 @@ function LookPage({ phone }: { phone: boolean }) {
     </div>
     <div className="settings-card">
       <FormRow label="Moon">
-        <Choice<MoonIconStyle | 'ring'> label="Moon" value={ring && settings.moonRing ? 'ring' : settings.moonIconStyle} onChange={(moon) => updateSettings(moon === 'ring' ? { moonRing: true } : { moonIconStyle: moon, ...(ring && { moonRing: false }) })}
-          options={[...(ring ? [{ value: 'ring' as const, name: 'Ring', picture: <PhaseRing angle={moon.angle} size={28} width={4} /> }] : []), { value: 'realistic', name: 'Realistic', picture: drawn('realistic') }, { value: 'bw', name: 'Outline', picture: drawn('bw') }, { value: 'emoji', name: 'Emoji', picture: drawn('emoji') }]} />
+        <Choice<MoonIconStyle> label="Moon" value={settings.moonIconStyle} onChange={(moonIconStyle) => updateSettings({ moonIconStyle })}
+          options={[{ value: 'realistic', name: 'Realistic', picture: drawn('realistic') }, { value: 'bw', name: 'Outline', picture: drawn('bw') }, { value: 'emoji', name: 'Emoji', picture: drawn('emoji') }]} />
+        {everyMoon && <Toggle checked={settings.moonRing} onChange={(moonRing) => updateSettings({ moonRing })} label="A moon for every date" description="Without it, only the new, half and full moons show" />}
       </FormRow>
       <FormRow label="Shape of each day" hint={phone ? 'Tall days give the other calendars more room.' : undefined}>
         <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}

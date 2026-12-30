@@ -1,5 +1,5 @@
 import type { CalendarType, DayData, Settings } from '../types';
-import { convertNumber, monthName, numeralsOf } from '../utils/numberSystems';
+import { convertNumber, numeralsOf } from '../utils/numberSystems';
 import { dayNumberOf, keyDays, monthNameOf, pakshaName } from '../utils/monthView';
 import { phaseAt } from '../utils/moonPhase';
 import { moonRiseSet, sunDay } from '../utils/astro';
@@ -14,7 +14,9 @@ export function namesOf(day: DayData, calendars: CalendarType[], s: Settings): N
 }
 
 /** Names short enough to be printed inside a day, leaving out those the moon already tells. */
-export const printable = (n: Named) => (n.of === 'yours' || (n.name.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(n.name)) ? n.name.split(', ')[0].replace(/ \(.*\)$/, '') : null);
+/** A word too long for one day of the month may break once, with a hyphen, instead of being cut. */
+const breakable = (text: string) => text.replace(/\bIndependence\b/, 'Indepen\u00addence').replace(/[a-z]{12,}/gi, (w) => `${w.slice(0, Math.ceil(w.length / 2))}\u00ad${w.slice(Math.ceil(w.length / 2))}`);
+export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? breakable(text) : null; };
 
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */
@@ -26,12 +28,11 @@ export function readsOn(day: DayData, c: CalendarType, s: Settings): string {
 }
 export const halfOf = (day: DayData, s: Settings) => pakshaName(day.panchang.tithi.paksha, s.panchangSettings.language);
 
-/** The month's name again in another script, as Indian wall calendars print it. */
-export function otherScript(day: DayData, s: Settings): { text: string; language: 'english' | 'urdu' | 'hindi' } | null {
-  if (s.englishOnly) return null;
-  const c = s.primaryCalendar, own = s[`${c}Settings`].language, month = c === 'gregorian' ? day.gregorian.month + 1 : c === 'hijri' ? day.hijri.month : day.panchang.masa.month;
-  const language = own !== 'english' ? 'english' : c === 'hijri' ? 'urdu' : 'hindi';
-  return { language, text: monthName(c, month, language) };
+/** Another calendar of yours that is read in a script of its own, if there is one. No script shows that is not in use. */
+export function otherScript(s: Settings): 'urdu' | 'arabic' | 'hindi' | null {
+  const own = s[`${s.primaryCalendar}Settings`].language;
+  for (const c of mainOthers(s)) { const { language } = s[`${c}Settings`]; if (language !== 'english' && language !== own) return language; }
+  return null;
 }
 
 /** The sky of a day: when things rise and set, and the moon as it is that evening. */
