@@ -25,8 +25,8 @@ export async function start() {
   await wait(3500); log('app started'); await connect(); log('page found');
 }
 async function connect() {
-  const pid = sh(`pidof ${APP}`).split(/\s+/)[0]; adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
-  let page; for (let i = 0; i < 30 && !page; i++) { try { page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find((p) => p.type === 'page'); } catch { await wait(700); } }
+  let pid = ''; for (let i = 0; i < 40 && !pid; i++) { try { pid = sh(`pidof ${APP}`).split(/\s+/)[0]; } catch { await wait(3000); if (i % 6 === 5) { try { sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); } catch { /* still busy */ } } } } adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
+  let page; for (let i = 0; i < 60 && !page; i++) { try { page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find((p) => p.type === 'page'); } catch { /* not yet */ } if (!page) await wait(1000); }
   if (ws) { ws.onclose = null; ws.close(); } ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)?.(d); waiting.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') log('PAGE ERROR', d.params.exceptionDetails.exception?.description?.slice(0, 400) ?? d.params.exceptionDetails.text); else if (d.method === 'Tracing.dataCollected') notes.push(...d.params.value); };
   ws.onclose = () => { log('the page went away'); process.exit(1); };

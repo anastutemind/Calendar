@@ -56,7 +56,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const away = (d: Date) => {
     const n = dayNumber(d) - dayNumber(today);
     if (n < 0) return n === -1 ? 'Yesterday' : `${-n} days ago`;
-    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 366 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
   };
   const digits = (n: number) => convertNumber(n, numeralsOf(language));
   /** The main calendar's own number large, with the everyday date under it. */
@@ -125,7 +125,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
                     <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${kindOf(o)} tone-${toneAt(big, i)} ${past ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
                       <span className="date-block">{block(o.date)}</span>
                       {!(phone && settings.design === 'wall') && <Night date={o.date} settings={settings} size={phone && settings.design === 'matter' ? 38 : 30} />}
-                      <span className="min-w-0 flex-1"><span>{o.event?.emoji} {name}</span>{detail && <small>{detail}</small>}</span>
+                      <span className="min-w-0 flex-1"><span>{o.event?.emoji && <><i className="emoji">{o.event.emoji}</i> </>}{name}</span>{detail && <small>{detail}</small>}</span>
                       <small className="away">{away(o.date)}</small>
                     </button>
                   );

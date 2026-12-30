@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: phone-test
-  cancel-in-progress: true
+  group: phone-test-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   phone:

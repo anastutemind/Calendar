@@ -69,7 +69,7 @@ function Planned({ d, onAdd, onEdit }: { d: Day } & Pick<Props, 'onAdd' | 'onEdi
         <div key={e.id} className="plan" style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
           <button type="button" onClick={() => onEdit(e)}>
             <i className="plan-time">{e.time ? clockText(e.time) : 'All day'}</i>
-            <span><b>{e.emoji} {e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
+            <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
             {e.imageUrl && <img src={e.imageUrl} alt="" />}
           </button>
           {i === 0 && <button type="button" className="plan-add" onClick={onAdd} aria-label="Add another event"><Icon name="add" size={20} /></button>}
@@ -246,9 +246,9 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
           <b key={toISODateString(date)} className={language}>{dayNumberOf(day, main, language)}</b>
           <p>{main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, language)}</p>
         </div>
-        {mainOthers(settings).map((c) => {
+        {mainOthers(settings).map((c, _, all) => {
           const s = settings[`${c}Settings`];
-          return <div key={c} className={`tile ${c}`}><p><Shape of={c} size={17} />{{ gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' }[c]}</p><b className={s.language}>{readsOn(day, c, settings)}</b><small>{c === 'hijri' ? 'until sunset' : c === 'panchang' ? tithi?.short : howFar(date, today)}</small></div>;
+          return <div key={c} className={`tile ${c} ${all.length === 1 ? 'alone' : ''}`}><p><Shape of={c} size={17} />{{ gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' }[c]}</p>{all.length === 1 ? <div><b className={`figure ${s.language}`}>{dayNumberOf(day, c, s.language)}</b><b className={s.language}>{monthNameOf(day, c, s.language)}</b></div> : <b className={s.language}>{readsOn(day, c, settings)}</b>}<small>{c === 'hijri' ? 'until sunset' : c === 'panchang' ? tithi?.short : howFar(date, today)}</small></div>;
         })}
         <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
           <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
