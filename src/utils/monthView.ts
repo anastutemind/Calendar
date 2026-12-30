@@ -13,6 +13,7 @@ import {
 } from './hijriCalendar';
 import { calculatePanchang, ekadashiName, festivalsOn, gurupushya, panchangKeyDay, sankashti } from './panchangCalculator';
 import { civilDays } from './civilDays';
+import { sameOccasion } from './sameOccasion';
 import { convertNumber, monthName, numeralsOf } from './numberSystems';
 
 export type Basis = Pick<Settings, 'hijriAdjustment' | 'hijriRule' | 'monthSystem' | 'panchangAdjustment' | 'userLocation'>;
@@ -73,7 +74,7 @@ export function describeDay(date: Date, events: CalendarEvent[], b: Basis, isCur
 }
 
 /** Well-known days, only from the calendars in view. A festival outranks the plain lunar day it falls on. */
-export function keyDays(day: DayData, calendars: CalendarType[], b: Basis): { calendar: CalendarType; name: string }[] {
+export function everyKeyDay(day: DayData, calendars: CalendarType[], b: Basis): { calendar: CalendarType; name: string }[] {
   const out: { calendar: CalendarType; name: string }[] = [];
   if (calendars.includes('gregorian')) for (const name of civilDays(day.date, b.userLocation)) out.push({ calendar: 'gregorian', name });
   const h = calendars.includes('hijri') && hijriKeyDay(day.hijri);
@@ -87,6 +88,10 @@ export function keyDays(day: DayData, calendars: CalendarType[], b: Basis): { ca
   }
   return out;
 }
+
+/** The same, without a day that already stands on it as an event of yours, such as one from a holiday list. */
+export const keyDays = (day: DayData, calendars: CalendarType[], b: Basis) =>
+  everyKeyDay(day, calendars, b).filter((k) => !day.events.some((e) => sameOccasion(e.title, k.name)));
 
 /** Lunar days that come round every month. */
 export const LUNAR_DAYS = { has: (name: string) => /Ekadashi$|^Purnima$|^Amavasya$|Sankashti|^Gurupushya$/.test(name) };

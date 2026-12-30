@@ -13,18 +13,19 @@ const between = (x: number, least: number, most: number) => Math.round(Math.min(
 /**
  * Shares out the first screen, so that the whole month is in view when the app opens, whatever the phone's height
  * and however many weeks the month has. The weeks come first, until they are easy to read; the rest goes to the top.
+ * The top is as high as a month of six weeks allows, so that it stands still while months are turned.
  */
 export function fitDesign(design: Design, o: { height: number; width: number; weeks: number; tall: boolean; bar: number; others: boolean }): Fit {
   const { height, width, weeks, tall, bar } = o, wide = Math.min(1.1, width / 412), least = bar > 4 ? bar - 34 : -30;
   if (design === 'matter') {
     const fixed = BAR + (o.others ? SPANS : 0) + NAMES, free = height - DOCK - fixed;
-    const head = between(free - weeks * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
+    const head = between(free - 6 * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
     return { head, row, card: 0, scale: Math.min(1, row / 85, wide * 1.03) };
   }
   if (design === 'wall') {
-    const free = height - WALL_NAMES - STRIP, head = between(free - weeks * 86, 154 + least, 196 + least);
-    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 26), 62, 92);
-    return { head, row, card: 0, scale: Math.min(1, row / 107, wide * 1.03) };
+    const free = height - WALL_NAMES - STRIP, head = between(free - 6 * 84, 154 + least, 236 + least);
+    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 62, 106);
+    return { head, row, card: 0, scale: Math.min(1.04, row / 98, wide * 1.03) };
   }
   const head = 200 + least, free = height - DOCK - 2 - head;
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }

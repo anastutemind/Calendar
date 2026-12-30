@@ -11,6 +11,7 @@ import type { CalendarType } from '../../types';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { monthName } from '../../utils/numberSystems';
 import moonPhoto from '../../assets/moon-large.webp';
+import { usePager } from '../../designs/usePager';
 import { ButtonGroup, FormRow, Icon, Toggle } from '../ui';
 
 interface Plan extends Shown { paper: string; /** The same design on every page, or one drawn by lot for each. */ style: 'same' | 'each'; design: string; seed: number; /** Designs picked by hand for single months. */ picks: Record<number, string>; tone: number; /** The photograph; without it the dates have the page. */ photo: boolean; bleed: boolean; name: string; phone: string; address: string; web: string }
@@ -62,6 +63,10 @@ export function PrintPage() {
   const { style, picks, seed } = plan, one = DESIGNS.some((d) => d.id === plan.design) ? plan.design : 'mist';
   const ids = useMemo(() => (style === 'same' ? [one] : shuffled(seed).concat(shuffled(seed)[0]).map((id, i) => picks[i] ?? id)), [style, one, seed, picks]);
   const design = useMemo(() => (plan.photo ? perMonth(ids) : PLAIN), [ids, plan.photo]), now = ids[index % ids.length];
+
+  // The page before or after this one, round the year. The sheet follows a finger the way the month does.
+  const turn = useCallback((by: 1 | -1) => setAt((i) => (Math.min(i, months.length - 1) + by + months.length) % months.length), [months.length]);
+  const { track, fingers } = usePager({ page: index, onTurn: turn, beside: false });
 
   useEffect(() => {
     let on = true;
@@ -148,13 +153,17 @@ export function PrintPage() {
   return (
     <div className="settings-card print-page">
       <div className="sheet-head">
-        <button type="button" onClick={() => setAt((index + months.length - 1) % months.length)} aria-label="Page before"><Icon name="back" size={20} /></button>
+        <button type="button" onClick={() => turn(-1)} aria-label="Page before"><Icon name="back" size={20} /></button>
         <b className={language}>{month.title} {month.year}</b>
-        <button type="button" onClick={() => setAt((index + 1) % months.length)} aria-label="Next page"><Icon name="next" size={20} /></button>
+        <button type="button" onClick={() => turn(1)} aria-label="Next page"><Icon name="next" size={20} /></button>
       </div>
-      <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${whole.width} / ${whole.height}` }} aria-label={`Preview of ${month.title} ${month.year}`}
-        onPointerDown={(e) => { if (photo && design.photo && !busy && e.nativeEvent.offsetY < e.currentTarget.clientHeight * 0.56) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }}
-        onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />
+      <div className="print-turn" {...fingers}>
+        <div ref={track}>
+          <canvas ref={sheet} className={`print-sheet ${photo && design.photo ? 'movable' : ''}`} style={{ aspectRatio: `${whole.width} / ${whole.height}` }} aria-label={`Preview of ${month.title} ${month.year}. Swipe to change the month`} />
+          {/* A picture of your own is moved by dragging it; the dates below it always turn the page. */}
+          {photo && design.photo && <div className="print-photo" data-own-drag onPointerDown={(e) => { if (!busy) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />}
+        </div>
+      </div>
       <p className="form-hint">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
 
       <ButtonGroup label="What to change" options={PARTS} value={part} onChange={setPart} labels={{ style: 'Style', dates: 'Dates', extras: 'Extras', contact: 'Contact' }} />

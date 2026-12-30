@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { prefersStill } from './motion';
+
+const EASE = 'cubic-bezier(0.22, 0.9, 0.3, 1)';
+
+/** Where a page stands across, also in the middle of a movement. */
+const across = (e: HTMLElement) => { const m = /matrix(3d)?\(([^)]+)\)/.exec(getComputedStyle(e).transform), n = m?.[2].split(','); return n ? Number(n[m![1] ? 12 : 4]) || 0 : 0; };
+
+/**
+ * Turning pages with a finger. The page follows it, and when it lifts the turn is either made or taken back.
+ *
+ * A page can never come to rest half way. The turn is made at once, as a change of page; what slides afterwards is
+ * only an animation that ends at nothing, on an element whose own place is always zero. Whatever cuts it short, such as
+ * a call, a second finger or another swipe, leaves the page where it belongs.
+ */
+export function usePager({ page, onTurn, beside, still = false, onStart }: {
+  /** Changes with the page on show. */ page: string | number; onTurn: (by: 1 | -1) => void;
+  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; /** The new page moves by itself. */ still?: boolean; onStart?: () => void;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const finger = useRef<{ id: number; x: number; y: number; moving: boolean; from: number; last: { x: number; t: number }[] } | null>(null);
+  const pulled = useRef(-1e9);
+  const made = useRef<{ from: number; by: 1 | -1 } | null>(null);
+
+  const slide = useCallback((from: number, fade = false) => {
+    const e = track.current;
+    if (!e) return;
+    e.style.transform = '';
+    if (Math.abs(from) < 1 || prefersStill() || !e.animate) return;
+    e.animate([{ transform: `translate3d(${from}px,0,0)`, ...(fade && { opacity: 0 }) }, { transform: 'translate3d(0,0,0)', ...(fade && { opacity: 1 }) }], { duration: 250 + Math.min(150, Math.abs(from) * 0.4), easing: EASE });
+  }, []);
+
+  // The new page is in its place. Show it coming from where the finger left it.
+  useLayoutEffect(() => {
+    const m = made.current, e = track.current;
+    made.current = null;
+    if (!m || !e) return;
+    const wide = e.parentElement?.clientWidth || window.innerWidth;
+    if (beside) slide(m.from + m.by * wide); else if (!still) slide(m.by * wide * 0.3, true);
+  }, [page, beside, still, slide]);
+
+  const letGo = useCallback((by: 1 | -1 | 0) => {
+    const e = track.current, f = finger.current;
+    finger.current = null;
+    if (!e || !f?.moving) return;
+    const at = across(e);
+    e.style.transform = '';
+    if (by) {
+      made.current = { from: at, by };
+      onTurn(by);
+      // There may be no page that way.
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (made.current) { made.current = null; slide(at); } }));
+    } else slide(at);
+  }, [onTurn, slide]);
+
+  // Leaving the app in the middle of a swipe counts as taking it back.
+  useEffect(() => {
+    const drop = () => { finger.current = null; made.current = null; if (track.current) track.current.style.transform = ''; };
+    window.addEventListener('blur', drop); document.addEventListener('visibilitychange', drop);
+    return () => { window.removeEventListener('blur', drop); document.removeEventListener('visibilitychange', drop); };
+  }, []);
+
+  const fingers = {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (!e.isPrimary || e.pointerType === 'mouse' || (e.target as Element).closest?.('[data-own-drag], input, .family-picker')) return;
+      letGo(0);
+      finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, from: 0, last: [{ x: e.clientX, t: e.timeStamp }] };
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const f = finger.current, sheet = track.current;
+      if (!f || !sheet || f.id !== e.pointerId) return;
+      const dx = e.clientX - f.x, dy = e.clientY - f.y;
+      if (!f.moving) {
+        if (Math.hypot(dx, dy) < 9) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { finger.current = null; return; }
+        onStart?.();
+        f.moving = true; f.from = across(sheet); f.x += Math.sign(dx) * 9;
+        sheet.getAnimations?.().forEach((a) => a.cancel());
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+      f.last.push({ x: e.clientX, t: e.timeStamp });
+      if (f.last.length > 6) f.last.shift();
+      sheet.style.transform = `translate3d(${f.from + (e.clientX - f.x) * (beside ? 1 : 0.4)}px,0,0)`;
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      const f = finger.current;
+      if (!f || f.id !== e.pointerId) return;
+      // A finger faster than the screen is drawn can come up without ever having been seen to move.
+      if (!f.moving && Math.abs(e.clientX - f.x) > 40 && Math.abs(e.clientX - f.x) > Math.abs(e.clientY - f.y)) { onStart?.(); f.moving = true; }
+      if (f.moving) pulled.current = e.timeStamp;
+      const dx = e.clientX - f.x, old = f.last.find((p) => e.timeStamp - p.t < 120) ?? f.last[f.last.length - 1], speed = (e.clientX - old.x) / Math.max(16, e.timeStamp - old.t);
+      // A flick is enough, and so is a slow pull past a fifth of the page. Flicking back takes it back.
+      const wide = track.current?.clientWidth || window.innerWidth, way = Math.abs(speed) > 0.35 ? Math.sign(speed) : Math.abs(dx) > wide * 0.2 ? Math.sign(dx) : 0;
+      letGo(way === Math.sign(dx) && way !== 0 ? (way < 0 ? 1 : -1) : 0);
+    },
+    // Letting go of a page is not a tap on the day under the finger.
+    onClickCapture: (e: MouseEvent) => { if (e.timeStamp - pulled.current < 400) { e.preventDefault(); e.stopPropagation(); } },
+    onPointerCancel: () => letGo(0),
+    // Taking hold of the finger takes it from the day under it, and that day says so here as well.
+    onLostPointerCapture: (e: PointerEvent<HTMLElement>) => { if (e.target === e.currentTarget) letGo(0); },
+  };
+  return { /** Goes on what moves. */ track, /** Go on what is touched, which holds it. */ fingers };
+}
