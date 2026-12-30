@@ -17,6 +17,15 @@ jobs:
   phone:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, gpu: swangle_indirect }
+          - { api: 35, gpu: swiftshader_indirect }
+    env:
+      API: ${{ matrix.api }}
+      GPU: ${{ matrix.gpu }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,8 +76,8 @@ jobs:
       - name: Show the pictures
         if: always()
         run: |
-          sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1
-          mkdir -p small && cp out/log.txt small/ 2>/dev/null || true
+          sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1
+          mkdir -p small; cp out/log.txt small/ || true
           for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 82 "$f" -o "small/$(basename "${f%.png}").webp"; done
           for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done
           ls -la small | tail -80

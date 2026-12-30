@@ -24,8 +24,9 @@ export async function start() {
 async function connect() {
   const pid = sh(`pidof ${APP}`).split(/\s+/)[0]; adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
   let page; for (let i = 0; i < 30 && !page; i++) { try { page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find((p) => p.type === 'page'); } catch { await wait(700); } }
-  ws?.close(); ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
+  if (ws) { ws.onclose = null; ws.close(); } ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)?.(d); waiting.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') log('PAGE ERROR', d.params.exceptionDetails.exception?.description?.slice(0, 400) ?? d.params.exceptionDetails.text); else if (d.method === 'Tracing.dataCollected') notes.push(...d.params.value); };
+  ws.onclose = () => { log('the page went away'); process.exit(1); };
   await send('Runtime.enable'); await send('Page.enable');
 }
 export const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
@@ -45,7 +46,7 @@ export async function film(name, seconds, act) {
   const p = spawn('adb', ['shell', 'screenrecord', '--size', '632x1390', '--bit-rate', '6000000', '--time-limit', String(seconds), `/sdcard/${name}.mp4`]); const over = new Promise((r) => p.on('close', r));
   await wait(900); await act(); await over; await wait(500); adb('pull', `/sdcard/${name}.mp4`, `out/${name}.mp4`);
 }
-export const close = () => ws?.close();
+export const close = () => { if (ws) { ws.onclose = null; ws.close(); } };
 
 /** Touches sent one by one: ['DOWN', x, y], ['MOVE', x, y], ['UP', x, y] or ['CANCEL', x, y]. */
 export async function touch(list, after = 1200) { sh(list.map(([k, x, y]) => `input motionevent ${k} ${Math.round(x * dpr)} ${Math.round(y * dpr)}`).join('; ')); await wait(after); }
