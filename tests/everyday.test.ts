@@ -1,3 +1,4 @@
+import { STATE_LISTS } from '../src/utils/stateHolidays';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchLocations, typedCoordinates, DEFAULT_LOCATION } from '../src/utils/locations';
@@ -137,4 +138,13 @@ test('the next holiday and the days off in each month', () => {
 test('a CSV pasted without its heading reads the same as with it', () => {
   for (const csv of [GOA, GOA_PUBLIC]) assert.deepEqual(readHolidays(csv.split('\n').slice(1).join('\n'), 2026), readHolidays(csv, 2026));
   assert.deepEqual(readHolidays('26 Jan, Republic Day, Delhi', 2027).found, [{ title: 'Republic Day Delhi', date: '2027-01-26' }]);
+});
+
+test('the built-in Goa list is the announced one, and adds nothing to the same list pasted by hand', () => {
+  const goa = STATE_LISTS.find((l) => l.state === 'Goa' && l.year === 2027)!, { found, missed } = readHolidays(goa.csv, 2027);
+  assert.deepEqual([goa.csv.trim(), missed], [GOA.trim(), []]);
+  const open = found.filter((h) => h.description?.startsWith('Public')), mine = readHolidays(GOA_PUBLIC, 2027).found.map((h, i) => ({ ...h, id: `${i}`, holiday: true, list: 'Goa holidays', recurring: 'none' })) as never;
+  assert.equal(open.length, 18);
+  assert.deepEqual(planImport(open, mine, 'Goa holidays').fresh, []);
+  assert.equal(planImport(found, mine, 'Goa holidays').fresh.length, found.length - 18);
 });

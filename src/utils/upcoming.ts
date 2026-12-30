@@ -48,7 +48,7 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
     for (const k of keyDays(day, asked, s)) {
       if (k.name === "New Year's Day" && day.events.some((e) => e.title.startsWith('New Year'))) continue;
       // A lunar day can hold two sunrises; once is enough here.
-      if (LUNAR_DAYS.has(k.name) && day.panchang.repeated) continue;
+      if (/Ekadashi$|^Purnima$|^Amavasya$/.test(k.name) && day.panchang.repeated) continue;
       out.push({ date: d, name: k.name, family: k.calendar, regular: LUNAR_DAYS.has(k.name) });
     }
     for (const name of minorDays(d, s.userLocation)) out.push({ date: d, name, family: 'gregorian', regular: true });

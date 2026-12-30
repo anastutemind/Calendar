@@ -35,8 +35,8 @@ export function settingsFor(settings: Settings, p: Pick<Shown, 'main' | 'beside'
 
 /** A small picture for the days most people know. The first that fits is used. */
 const PICTURES: [RegExp, string][] = [
-  [/new year/i, '🎉'], [/republic|independence|liberation|statehood/i, '🇮🇳'], [/diwali|deepavali|dhanteras/i, '🪔'], [/holi\b|holika/i, '🎨'], [/raksha/i, '🎀'],
-  [/janmashtami/i, '🦚'], [/ganesh/i, '🐘'], [/navratri|durga|dussehra|vijaya/i, '🔱'], [/shivaratri/i, '🕉️'], [/ram navami/i, '🏹'], [/sankranti|pongal|lohri/i, '🪁'], [/onam/i, '🌼'],
+  [/new year|padwa|ugadi/i, '🎉'], [/republic|independence|liberation|statehood/i, '🇮🇳'], [/diwali|deepavali|dhanteras|narak/i, '🪔'], [/holi\b|holika/i, '🎨'], [/raksha/i, '🎀'],
+  [/janmashtami/i, '🦚'], [/ganesh|anant/i, '🐘'], [/navratri|durga|dussehra|vijaya/i, '🔱'], [/shivaratri/i, '🕉️'], [/ram navami/i, '🏹'], [/sankranti|pongal|lohri/i, '🪁'], [/onam/i, '🌼'], [/tulsi|vat purnima/i, '🌿'], [/nag panchami/i, '🐍'], [/kojagiri/i, '🌕'],
   [/christmas/i, '🎄'], [/easter/i, '🐣'], [/good friday/i, '✝️'], [/ramadan|eid al-fitr|eid ul|laylat/i, '🌙'], [/adha/i, '🕋'], [/mawlid|milad|isra|islamic new year|ashura|muharram/i, '🕌'],
   [/buddha/i, '🪷'], [/guru nanak|gurpurab/i, '🪯'], [/mahavir/i, '🙏'], [/gandhi/i, '🕊️'], [/teachers/i, '📚'], [/children/i, '🎈'], [/valentine/i, '❤️'], [/mother/i, '💐'], [/father/i, '👔'],
   [/women/i, '🌷'], [/yoga/i, '🧘'], [/environment|earth/i, '🌍'], [/labour/i, '🛠️'], [/eclipse/i, '🌘'], [/karva/i, '🌕'], [/chhath/i, '🌅'], [/ambedkar/i, '📘'],

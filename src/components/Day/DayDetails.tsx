@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CalendarEvent, UserLocation } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
-import { clock, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
+import { clock, dateAt, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
 import { phaseAt } from '../../utils/moonPhase';
-import { rahuKaal, tithisBetween } from '../../utils/panchangCalculator';
+import { gurupushya, limbEnds, rahuKaal, sankashti, tithisBetween } from '../../utils/panchangCalculator';
 import { CRESCENT_TEXT, crescentTonight, describeDay, hijriOf, keyDays, toISODateString } from '../../utils/monthView';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { DayTimeline } from './DayTimeline';
@@ -49,8 +49,10 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
     };
   }, [date, place]);
   const { sun, moon } = sky, { hijri, panchang } = day;
+  const limbs = useMemo(() => limbEnds(date, place), [date, place]), pushya = gurupushya(date, place), fast = sankashti(date, place);
   const time = (ms: number | null) => clock(ms, place);
   const dated = (ms: number) => new Date(ms + utcOffset(place, ms) * 3_600_000).toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+  const until = (ms: number) => <small className="limb-end">until {time(ms)}{dayNumber(dateAt(ms, place)) !== dayNumber(date) && `, ${dated(ms)}`}</small>;
   const word = (x: { name: string; nameHindi: string }) => (hindi ? x.nameHindi : x.name);
   const sighting = calendars.includes('hijri') ? crescentTonight(day, settings) : null;
   const notes = keyDays(day, calendars, settings);
@@ -153,12 +155,14 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay }: { date: Dat
       {calendars.includes('panchang') && (
         <section className="details-card">
           <h4>Panchang at sunrise</h4>
-          <Row label="Tithi">{word(panchang.tithi)}</Row>
-          {settings.panchangAdjustment === 0 && <Row label="Tithi ends">{dated(sky.tithi.to)}, {time(sky.tithi.to)}</Row>}
+          <Row label="Tithi">{word(panchang.tithi)}{settings.panchangAdjustment === 0 && until(sky.tithi.to)}</Row>
           {panchang.skipped && <Row label="Skipped today">{word(panchang.skipped)}</Row>}
-          <Row label="Nakshatra">{word(panchang.nakshatra)}</Row>
-          <Row label="Yoga">{word(panchang.yoga)}</Row>
-          <Row label="Karana">{word(panchang.karana)}</Row>
+          <Row label="Nakshatra">{word(panchang.nakshatra)}{until(limbs.nakshatra)}</Row>
+          <Row label="Yoga">{word(panchang.yoga)}{until(limbs.yoga)}</Row>
+          <Row label="Karana">{word(panchang.karana)}{until(limbs.karana)}</Row>
+          <Row label="Moon sign">{word(limbs.rashi)}{until(limbs.rashi.to)}</Row>
+          {fast && <Row label="Sankashti moonrise">{time(fast)}</Row>}
+          {pushya && <Row label="Gurupushya">{time(pushya[0])} – {time(pushya[1])}{dayNumber(dateAt(pushya[1], place)) !== dayNumber(date) && `, ${dated(pushya[1])}`}</Row>}
           {rahu && <Row label="Rahu Kaal">{time(rahu[0])} – {time(rahu[1])}</Row>}
           <Row label="Samvat">Vikram {panchang.samvat}, Shaka {panchang.samvat - 135}</Row>
         </section>

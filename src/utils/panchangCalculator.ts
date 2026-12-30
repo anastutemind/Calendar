@@ -6,7 +6,7 @@
  */
 import type { MonthSystem, PanchangAdjustment, PanchangData, UserLocation } from '../types';
 import { DEFAULT_LOCATION } from './locations';
-import { ayanamsa, dayKey, elongation, lunation, memo, moonLongitude, dateAt, newMoon, nextElongation, placeKey, riseSet, sunLongitude } from './astro';
+import { ayanamsa, dayKey, elongation, lunation, memo, moonLongitude, moonRiseSet, dateAt, newMoon, nextElongation, placeKey, riseSet, sunLongitude } from './astro';
 import { addDays, dayNumber } from './hijriCalendar';
 
 // Tithi names (30 tithis in a lunar month)
@@ -218,7 +218,7 @@ export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation,
   const held = [p.repeated ? null : p.tithi, p.skipped];
   if (held.some((t) => t?.paksha === 'shukla' && t.number === 1)) {
     const next = calculatePanchang(addDays(date, 1), system, place);
-    if (next.masa.month === 1 && !next.masa.isAdhik && next.tithi.paksha === 'shukla') return 'Hindu new year';
+    if (next.masa.month === 1 && !next.masa.isAdhik && next.tithi.paksha === 'shukla') return 'Gudi Padwa, Ugadi';
   }
   for (const t of [p.tithi, p.skipped]) {
     if (t?.number === 11) return 'Ekadashi';
@@ -228,33 +228,36 @@ export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation,
 }
 
 /** The moment of the day that decides a festival. */
-type Moment = 'sunrise' | 'morning' | 'midday' | 'afternoon' | 'dusk' | 'midnight';
+type Moment = 'dawn' | 'sunrise' | 'morning' | 'forenoon' | 'midday' | 'afternoon' | 'dusk' | 'midnight';
 
 /** Festivals by month (counted from Chaitra, new moon to new moon), lunar day 0 to 29, and deciding moment. */
 const FESTIVALS: [name: string, month: number, tithi: number, when: Moment][] = [
-  ['Ram Navami', 0, 8, 'midday'], ['Hanuman Jayanti', 0, 14, 'sunrise'], ['Buddha Purnima', 1, 14, 'sunrise'],
-  ['Guru Purnima', 3, 14, 'sunrise'], ['Raksha Bandhan', 4, 14, 'sunrise'], ['Janmashtami', 4, 22, 'midnight'],
-  ['Ganesh Chaturthi', 5, 3, 'midday'], ['Navratri begins', 6, 0, 'sunrise'], ['Dussehra', 6, 9, 'afternoon'],
-  ['Karwa Chauth', 6, 18, 'dusk'], ['Dhanteras', 6, 27, 'dusk'], ['Govardhan Puja', 7, 0, 'sunrise'],
-  ['Bhai Dooj', 7, 1, 'midday'], ['Chhath Puja', 7, 5, 'sunrise'], ['Guru Nanak Jayanti', 7, 14, 'sunrise'],
+  ['Ram Navami', 0, 8, 'midday'], ['Mahavir Jayanti', 0, 12, 'sunrise'], ['Hanuman Jayanti', 0, 14, 'sunrise'],
+  ['Akshaya Tritiya', 1, 2, 'forenoon'], ['Buddha Purnima', 1, 14, 'sunrise'],
+  ['Vat Purnima', 2, 14, 'afternoon'], ['Rath Yatra', 3, 1, 'sunrise'], ['Guru Purnima', 3, 14, 'sunrise'], ['Nag Panchami', 4, 4, 'sunrise'], ['Raksha Bandhan', 4, 14, 'sunrise'], ['Janmashtami', 4, 22, 'midnight'],
+  ['Hartalika', 5, 2, 'sunrise'], ['Ganesh Chaturthi', 5, 3, 'midday'], ['Anant Chaturdashi', 5, 13, 'sunrise'], ['Navratri begins', 6, 0, 'sunrise'], ['Durga Ashtami', 6, 7, 'sunrise'], ['Dussehra', 6, 9, 'afternoon'],
+  ['Kojagiri Purnima', 6, 14, 'midnight'],
+  ['Karwa Chauth', 6, 18, 'dusk'], ['Dhanteras', 6, 27, 'dusk'], ['Narak Chaturdashi', 6, 28, 'dawn'], ['Govardhan Puja', 7, 0, 'sunrise'],
+  ['Bhai Dooj', 7, 1, 'midday'], ['Chhath Puja', 7, 5, 'sunrise'], ['Tulsi Vivah', 7, 11, 'sunrise'], ['Guru Nanak Jayanti', 7, 14, 'sunrise'],
   ['Vasant Panchami', 10, 4, 'morning'], ['Maha Shivaratri', 10, 28, 'midnight'],
 ];
 
 function momentOf(date: Date, when: Moment, place: UserLocation): number {
   const { start, sunrise, sunset } = riseSet(date, place);
   const up = sunrise ?? start + 6 * 3_600_000, down = sunset ?? start + 18 * 3_600_000;
-  const along = { sunrise: 0, morning: 0.25, midday: 0.5, afternoon: 0.66, dusk: 1, midnight: 0 }[when];
+  const along = { dawn: -0.1, sunrise: 0, morning: 0.25, forenoon: 0.33, midday: 0.5, afternoon: 0.66, dusk: 1, midnight: 0 }[when];
   return when === 'midnight' ? down + (86_400_000 - (down - up)) / 2 : up + (down - up) * along;
 }
 
-/** The first day whose deciding moment falls inside the span, or the day it opens on if it misses them all. */
+/** The first day whose deciding moment falls inside the span, or the day whose moment comes nearest if it misses them all. */
 function dayOf(from: number, to: number, when: Moment, place: UserLocation): Date {
-  const first = dateAt(from, place);
+  const first = dateAt(from, place); let near = first, least = Infinity;
   for (let i = -1; i < 3; i++) {
-    const d = addDays(first, i), at = momentOf(d, when, place);
-    if (at >= from && at < to) return d;
+    const d = addDays(first, i), at = momentOf(d, when, place), off = at < from ? from - at : at >= to ? at - to + 1 : 0;
+    if (!off) return d;
+    if (off < least) { near = d; least = off; }
   }
-  return first;
+  return near;
 }
 
 const festivalMonths = memo<Map<number, string[]>>(200);
@@ -283,6 +286,75 @@ function festivalsOf(k: number, place: UserLocation): Map<number, string[]> {
   });
 }
 
+const upOf = (date: Date, place: UserLocation) => { const { start, sunrise } = riseSet(date, place); return sunrise ?? start + 6 * 3_600_000; };
+const siderealMoon = (ms: number) => wrap(moonLongitude(ms) - ayanamsa(ms));
+const nakshatraAt = (ms: number) => Math.floor(siderealMoon(ms) / NAK);
+
+/** Thiruvonam: the moon in Shravana while the sun is in Simha; the later one when there are two. */
+function onam(date: Date, place: UserLocation): boolean {
+  if (date.getMonth() < 7 || date.getMonth() > 8) return false;
+  const up = upOf(date, place), star = nakshatraAt(up);
+  if (star !== 21 && !(star === 20 && nakshatraAt(upOf(addDays(date, 1), place)) === 22)) return false;
+  if (star === 21 && nakshatraAt(upOf(addDays(date, -1), place)) === 21) return false;
+  return solarSign(up) === 4 && solarSign(up + 27.32 * 86_400_000) !== 4;
+}
+
+/** When an angle that grows by about `perDay` degrees next reaches a target. */
+function reaches(angle: (ms: number) => number, perDay: number, from: number, target: number): number {
+  let t = from + wrap(target - angle(from)) / perDay * 86_400_000;
+  for (let i = 0; i < 14; i++) t += (wrap(target - angle(t) + 180) - 180) / perDay * 86_400_000;
+  return t;
+}
+
+const rashiNames = {
+  english: ['Mesha (Aries)', 'Vrishabha (Taurus)', 'Mithuna (Gemini)', 'Karka (Cancer)', 'Simha (Leo)', 'Kanya (Virgo)', 'Tula (Libra)', 'Vrishchika (Scorpio)', 'Dhanu (Sagittarius)', 'Makara (Capricorn)', 'Kumbha (Aquarius)', 'Meena (Pisces)'],
+  hindi: ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'],
+};
+
+/** Until when what the panchang reads at sunrise lasts, and the sign the moon is in. */
+export function limbEnds(date: Date, place: UserLocation) {
+  const up = upOf(date, place), moon = siderealMoon(up), sign = Math.floor(moon / 30);
+  const joined = (ms: number) => wrap(siderealMoon(ms) + sunLongitude(ms) - ayanamsa(ms));
+  return {
+    nakshatra: reaches(siderealMoon, 13.176, up, (Math.floor(moon / NAK) + 1) * NAK),
+    yoga: reaches(joined, 14.162, up, (Math.floor(joined(up) / NAK) + 1) * NAK),
+    karana: reaches(elongation, 12.191, up, (Math.floor(elongation(up) / 6) + 1) * 6),
+    rashi: { name: rashiNames.english[sign], nameHindi: rashiNames.hindi[sign], next: { name: rashiNames.english[(sign + 1) % 12], nameHindi: rashiNames.hindi[(sign + 1) % 12] }, to: reaches(siderealMoon, 13.176, up, (sign + 1) * 30) },
+  };
+}
+
+const fasts = memo<number | null>(2000);
+/** Sankashti Chaturthi: the moonrise that ends the fast, on the day it is kept, or null. */
+export function sankashti(date: Date, place: UserLocation): number | null {
+  return fasts(`${dayKey(date)}|${placeKey(place)}`, () => {
+    const early = Math.floor(elongation(upOf(date, place)) / 12);
+    if (early < 16 || early > 19) return null;
+    const risen = (d: Date) => { const rise = moonRiseSet(riseSet(d, place).start, place).rise; return { rise, tithi: rise === null ? -1 : Math.floor(elongation(rise) / 12) }; };
+    const now = risen(date), before = risen(addDays(date, -1));
+    // Kept when the fourth lunar day is there at moonrise; the first of two such days, or the day after if it is on neither.
+    return now.tithi === 18 ? (before.tithi === 18 ? null : now.rise) : now.tithi === 19 && before.tithi === 17 ? now.rise : null;
+  });
+}
+
+/** Gurupushya: from when to when the moon is in Pushya on a Thursday, sunrise to sunrise. */
+export function gurupushya(date: Date, place: UserLocation): [number, number] | null {
+  if (date.getDay() !== 4) return null;
+  const up = upOf(date, place), end = upOf(addDays(date, 1), place), star = nakshatraAt(up);
+  if (star !== 7 && !(star === 6 && nakshatraAt(end) >= 7)) return null;
+  const from = star === 7 ? up : reaches(siderealMoon, 13.176, up, 7 * NAK), to = Math.min(end, reaches(siderealMoon, 13.176, from + 3_600_000, 8 * NAK));
+  return to - from < 60_000 || from >= end ? null : [from, to];
+}
+
+/** Names of the Ekadashis, bright then dark, by month from new moon to new moon. */
+const EKADASHI = [
+  ['Kamada', 'Varuthini'], ['Mohini', 'Apara'], ['Nirjala', 'Yogini'], ['Devshayani', 'Kamika'], ['Shravana Putrada', 'Aja'], ['Parsva', 'Indira'],
+  ['Papankusha', 'Rama'], ['Devutthana', 'Utpanna'], ['Mokshada', 'Saphala'], ['Pausha Putrada', 'Shattila'], ['Jaya', 'Vijaya'], ['Amalaki', 'Papmochani'],
+];
+export function ekadashiName(date: Date, place: UserLocation): string {
+  const up = upOf(date, place), m = lunarMonth(lunation(up)), dark = elongation(up) >= 180 ? 1 : 0;
+  return `${m.isAdhik ? ['Padmini', 'Parama'][dark] : EKADASHI[m.index][dark]} Ekadashi`;
+}
+
 /** Festivals on a day, for the traditions most widely followed. Local custom can differ by a day. */
 export function festivalsOn(date: Date, place: UserLocation): string[] {
   const start = riseSet(date, place).start, k = lunation(start + 43_200_000), out: string[] = [];
@@ -290,8 +362,11 @@ export function festivalsOn(date: Date, place: UserLocation): string[] {
   // The sun enters Makara; after sunset it is kept the next day.
   if (date.getMonth() === 0 && date.getDate() > 10 && date.getDate() < 20) {
     const dusk = (d: Date) => momentOf(d, 'dusk', place);
-    if (solarSign(dusk(date)) === 9 && solarSign(dusk(addDays(date, -1))) === 8) out.push('Makar Sankranti');
+    const enters = (d: Date) => solarSign(dusk(d)) === 9 && solarSign(dusk(addDays(d, -1))) === 8;
+    if (enters(date)) out.push('Makar Sankranti', 'Pongal');
+    if (enters(addDays(date, 1))) out.push('Lohri');
   }
+  if (onam(date, place)) out.push('Onam');
   return out;
 }
 
