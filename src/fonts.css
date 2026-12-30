@@ -127,3 +127,139 @@
   src: url(/fonts/TiroLatin-Regular.woff2) format('woff2');
   unicode-range: U+0020-007E,U+00A0-024F,U+2010-2026;
 }
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 200;
+  font-display: swap;
+  src: url(/fonts/Sora-200.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 300;
+  font-display: swap;
+  src: url(/fonts/Sora-300.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/Sora-400.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/Sora-500.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/Sora-600.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Sora';
+  font-weight: 700 800;
+  font-display: swap;
+  src: url(/fonts/Sora-700.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(/fonts/Bricolage-500.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/Bricolage-600.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/Bricolage-700.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/Bricolage-800.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Anek';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(/fonts/AnekLatin-500.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Anek';
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/AnekLatin-600.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Anek';
+  font-weight: 700 800;
+  font-display: swap;
+  src: url(/fonts/AnekLatin-700.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Anek Hindi';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/AnekDevanagari-600.woff2) format('woff2');
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC,U+A8FB;
+}
+
+@font-face {
+  font-family: 'Anek Hindi';
+  font-weight: 700 800;
+  font-display: swap;
+  src: url(/fonts/AnekDevanagari-700.woff2) format('woff2');
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC,U+A8FB;
+}
+
+@font-face {
+  font-family: 'Rozha';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/RozhaLatin-400.woff2) format('woff2');
+  unicode-range: U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215;
+}
+
+@font-face {
+  font-family: 'Rozha Hindi';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/RozhaDevanagari-400.woff2) format('woff2');
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC,U+A8FB;
+}

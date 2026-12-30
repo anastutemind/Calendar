@@ -11,6 +11,9 @@ import { Icon, ThemeButton } from '../ui';
 import type { IconName } from '../ui/Icon';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
+import { EventsHead } from '../../designs/EventsHead';
+import { PhaseRing } from '../../designs/marks';
+import { MONTH_INK } from '../../designs/palettes';
 import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
 const MONTHS = 12;
@@ -74,11 +77,12 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   };
   const year = useMemo(() => Array.from({ length: ready }, (_, i) => i).map(monthOf), [ready, monthOf]);
   const shown = year.map((all, i) => ({ span: spans[i], list: all.filter(belongs) }));
-  const next = shown.flatMap((m) => m.list).find((o) => !o.regular && dayNumber(o.date) >= dayNumber(today));
+  const coming = shown.flatMap((m) => m.list).filter((o) => !o.regular && dayNumber(o.date) >= dayNumber(today)), next = coming[0];
 
   return (
     <div className="events">
-      <div className="page-head"><h2>Events</h2><button type="button" className="main-button" onClick={onAdd}>Add event</button>{phone && <ThemeButton />}</div>
+      <div className="page-head"><h2>Events</h2>{(!phone || settings.design === 'wall') && <button type="button" className="main-button" onClick={onAdd}>Add event</button>}{phone && <ThemeButton />}</div>
+      {phone && settings.design === 'wall' && <EventsHead settings={settings} coming={coming} events={events} today={today} onDay={onDay} />}
       <div className="family-picker" role="radiogroup" aria-label="Show" style={{ '--of': choices.length, '--at': choices.indexOf(picked) } as CSSProperties}>
         {choices.map((f) => {
           const kind = f === 'main' ? main : f;
@@ -90,7 +94,8 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
         })}
       </div>
 
-      {next && (
+      {phone && settings.design !== 'wall' && <EventsHead key={picked} settings={settings} coming={coming} events={events} today={today} onDay={onDay} />}
+      {!phone && next && (
         <button type="button" className="next-up" style={{ '--own': colorOf(next) } as CSSProperties} onClick={() => onDay(next.date)}>
           <span className="min-w-0 flex-1">
             <small>Next up</small>
@@ -105,16 +110,16 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
         const big = list.filter((o) => !o.regular), regular = list.filter((o) => o.regular);
         if (!list.length) return null;
         return (
-          <section key={span.first.getTime()}>
+          <section key={span.first.getTime()} className="event-month" style={{ '--hue': MONTH_INK[span.last.getMonth()] } as CSSProperties}>
             <MonthTitle span={span} settings={settings} />
             {big.length > 0 && (
               <div className="settings-list">
                 {big.map((o) => {
                   const detail = [o.note, other(o)].filter(Boolean).join(' · ');
                   return (
-                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${dayNumber(o.date) < dayNumber(today) ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
-                      <span className="date-block">{block(o.date)}</span>
-                      <Night date={o.date} settings={settings} size={26} />
+                    <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion fam-${o.event?.holiday ? 'holiday' : o.family} ${dayNumber(o.date) < dayNumber(today) ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
+                      <span className="date-block">{phone && settings.design === 'matter' && <PhaseRing angle={getMoonPhase(o.date, settings.userLocation).angle} size={46} />}{block(o.date)}</span>
+                      {!(phone && settings.design !== 'tiles') && <Night date={o.date} settings={settings} size={26} />}
                       <span className="min-w-0 flex-1"><span>{o.event?.emoji} {o.name}</span>{detail && <small>{detail}</small>}</span>
                       <small className="away">{away(o.date)}</small>
                     </button>

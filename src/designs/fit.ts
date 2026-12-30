@@ -1,0 +1,33 @@
+import type { Design } from '../types';
+
+/** Room that never changes: the floating bar with its margin, the line with the month's name, the other months and the weekdays. */
+export const DOCK = 91;
+const BAR = 48, SPANS = 22, NAMES = 21, STRIP = 80, WALL_NAMES = 30;
+/** What the four times of sun and moon add to a day. The month is then taller than the screen, and scrolls. */
+export const TIMES = 52;
+
+export interface Fit { /** Height of the picture or the printed heading at the top. */ head: number; /** Height of one week. */ row: number; /** Height of the day that opens in place. */ card: number; /** Size of what is inside a day, against the drawing. */ scale: number }
+
+const between = (x: number, least: number, most: number) => Math.round(Math.min(most, Math.max(least, x)));
+
+/**
+ * Shares out the first screen, so that the whole month is in view when the app opens, whatever the phone's height
+ * and however many weeks the month has. The weeks come first, until they are easy to read; the rest goes to the top.
+ */
+export function fitDesign(design: Design, o: { height: number; width: number; weeks: number; tall: boolean; bar: number; others: boolean }): Fit {
+  const { height, width, weeks, tall, bar } = o, wide = Math.min(1.1, width / 412), least = bar > 4 ? bar - 34 : -30;
+  if (design === 'matter') {
+    const fixed = BAR + (o.others ? SPANS : 0) + NAMES, free = height - DOCK - fixed;
+    const head = between(free - weeks * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
+    return { head, row, card: 0, scale: Math.min(1, row / 85, wide * 1.03) };
+  }
+  if (design === 'wall') {
+    const free = height - WALL_NAMES - STRIP, head = between(free - weeks * 86, 154 + least, 196 + least);
+    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 26), 62, 92);
+    return { head, row, card: 0, scale: Math.min(1, row / 107, wide * 1.03) };
+  }
+  const head = 200 + least, free = height - DOCK - 2 - head;
+  if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }
+  const card = between(free - weeks * 60, 152, 226), row = between((free - card) / weeks, 50, 66);
+  return { head, row, card, scale: Math.min(1, (row - 4) / 58, wide * 1.03) };
+}

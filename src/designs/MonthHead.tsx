@@ -1,0 +1,117 @@
+import type { CSSProperties } from 'react';
+import type { CalendarType, DayData } from '../types';
+import { useSettings } from '../context/SettingsContext';
+import { MoonIcon } from '../components/Calendar/MoonIcon';
+import { PlaceName } from '../components/PlaceChooser';
+import { Icon, ThemeButton } from '../components/ui';
+import { clock } from '../utils/astro';
+import { dayNumberOf, toISODateString } from '../utils/monthView';
+import { Halo } from './Halo';
+import { MONTH_INK } from './palettes';
+import { Shape } from './marks';
+import { mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
+
+export interface Span { calendar: CalendarType; language: string; months: string; year: string }
+interface HeadProps {
+  focus: DayData; own: Span; /** The main calendar's month, also while the title is a week. */ month: Span; others: Span[]; height: number; week: boolean; here: boolean;
+  onPick: (c: CalendarType) => void; onStep: (by: 1 | -1) => void; onToday: () => void; onWeek: () => void; onPlace: () => void; onOpen: () => void;
+}
+
+/** The heading of the month page. Each design has its own; all of them do the same things. */
+export function MonthHead(props: HeadProps) {
+  const { settings: { design } } = useSettings();
+  return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : <MatterHead {...props} />;
+}
+
+/** Week or month, today, and the pages either side. Today shows only when it is somewhere else. */
+function Turns({ week, here, onStep, onToday, onWeek }: Pick<HeadProps, 'week' | 'here' | 'onStep' | 'onToday' | 'onWeek'>) {
+  const of = week ? 'week' : 'month';
+  return (
+    <div className="turns-bar">
+      {!here && <button type="button" className="to-today" onClick={onToday}>Today</button>}
+      <button type="button" className="turn" onClick={onWeek} aria-label={week ? 'Show the whole month' : 'Show the week'}><Icon name={week ? 'month' : 'rows'} size={21} /></button>
+      <button type="button" className="turn" onClick={() => onStep(-1)} aria-label={`Previous ${of}`}><Icon name="back" size={23} /></button>
+      <button type="button" className="turn" onClick={() => onStep(1)} aria-label={`Next ${of}`}><Icon name="next" size={23} /></button>
+    </div>
+  );
+}
+
+const Spans = ({ others, onPick }: Pick<HeadProps, 'others' | 'onPick'>) => (others.length === 0 ? null : (
+  <p className="spans">{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{o.months} {o.year}</button>)}</p>
+));
+
+function MatterHead(props: HeadProps) {
+  const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings();
+  const { moon, rise } = skyOf(focus.date, settings), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], place = settings.userLocation;
+  const k = Math.min(1, height / 306), r = Math.round(64 * k), y = Math.round(Math.min(height * 0.477, height - 78 - r)), named = namesOf(focus, [main, ...mainOthers(settings)], settings)[0], key = toISODateString(focus.date);
+  // The week needs the room for its seven lines, each with its own moon.
+  if (props.week) return (
+    <header className="matter-head in-week">
+      <div className="matter-bar">
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
+        <Turns {...props} /><ThemeButton />
+      </div>
+      <Spans others={others} onPick={onPick} />
+    </header>
+  );
+  return (
+    <header className="matter-head">
+      <div className="matter-sky" style={{ height, '--k': k } as CSSProperties}>
+        <Halo x={0.5} y={y} r={r} height={height} floor={Math.round(height * 0.86)} stir={key}>
+          <span className="halo-body" style={{ top: y - r, width: 2 * r, height: 2 * r }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={2 * r} south={place.latitude < 0} /></span>
+        </Halo>
+        <div className="head-top"><PlaceName onOpen={onPlace} /><ThemeButton /></div>
+        <button key={key} type="button" className="matter-day" onClick={onOpen} aria-label={`${focus.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, open the day`}>
+          <b className={language}>{dayNumberOf(focus, main, language)}</b>
+          <span className="matter-named">
+            <small>{focus.date.toLocaleDateString('en-US', { weekday: 'long' })}{focus.isToday && ', today'}</small>
+            <strong style={named && { color: named.holiday || named.of !== 'yours' ? named.color : undefined }}>{named?.name ?? moon.name}</strong>
+            <small>{rise.rise !== null ? `Moon rises ${clock(rise.rise, place)}` : rise.set !== null ? `Moon sets ${clock(rise.set, place)}` : `${moon.illumination}% lit`}</small>
+          </span>
+          <span className="matter-others">{mainOthers(settings).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(focus, c, settings)}</i>)}</span>
+        </button>
+      </div>
+      <div className="matter-bar">
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} <em>{own.year}</em></button>
+        <Turns {...props} />
+      </div>
+      <Spans others={others} onPick={onPick} />
+    </header>
+  );
+}
+
+function WallHead(props: HeadProps) {
+  const { focus, own, others, height, week, onPick, onPlace } = props, { settings } = useSettings(), other = week || height < 176 ? null : otherScript(focus, settings);
+  // Long names are set smaller, as a printer would, so that the name always fills its line.
+  const size = Math.min(94, Math.round(510 / Math.max(5, own.months.length))) * Math.min(1, (height - 62) / 134);
+  return (
+    <header className="wall-head" style={{ height, '--hue': MONTH_INK[focus.gregorian.month], '--size': `${size}px` } as CSSProperties}>
+      <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
+      <button type="button" className="wall-title" onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>
+        <b className={own.language}>{own.months}</b>
+        <span>{other && <i className={other.language}>{other.text}</i>}<em className={own.language}>{own.year}</em></span>
+      </button>
+      <Spans others={others} onPick={onPick} />
+    </header>
+  );
+}
+
+/** Two months too long for one line, such as Ramadan and Shawwal, take a line each; otherwise the year is the second line. */
+const chipLines = ({ months, year }: Span) => (months.length > 13 && months.includes(' – ') ? months.split(' – ').map((m, i) => (i === 0 ? `${m} –` : m)) : [months, year]);
+
+function TilesHead(props: HeadProps) {
+  const { own, month, others, height, week, onPick, onPlace } = props;
+  const shown = [month, ...others], name = own.months.split(' – ')[0], size = Math.min(56, Math.round((week ? 400 : 300) / Math.max(5, week ? own.months.length : name.length)));
+  return (
+    <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
+      <div className="tiles-place"><PlaceName onOpen={onPlace} /></div>
+      <div className="tiles-top">
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{week ? own.months : name}</button>
+        <Turns {...props} /><ThemeButton />
+      </div>
+      <div className="tiles-calendars" style={{ '--of': shown.length } as CSSProperties}>
+        {shown.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={17} /><span className={o.language}>{chipLines(o).map((t) => <b key={t}>{t}</b>)}</span></button>)}
+      </div>
+    </header>
+  );
+}
