@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A phone the size of a common tall Android: 1264 x 2780 at 490 dpi, which is 413 x 908 to the page.
 set -x
-export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+sudo mkdir -p /mnt/avd && sudo chown "$USER" /mnt/avd; export ANDROID_AVD_HOME=/mnt/avd
+sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk; df -h / /mnt
 BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
 IMAGE="system-images;android-${API:-36};google_apis;x86_64"
 yes | "$BIN/sdkmanager" --install "$IMAGE" emulator platform-tools | grep -v '%' | tail -5
@@ -16,7 +17,7 @@ hw.cpu.ncore=2
 hw.keyboard=yes
 hw.gpu.enabled=yes
 hw.gpu.mode=swiftshader_indirect
-disk.dataPartition.size=4G
+disk.dataPartition.size=2G
 C
 done
-"$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} -feature -Vulkan -camera-back none -camera-front none -timezone Asia/Kolkata
+"$ANDROID_HOME/emulator/emulator" -avd phone -no-metrics -no-window -partition-size 2048 -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} $MORE -camera-back none -camera-front none -timezone Asia/Kolkata

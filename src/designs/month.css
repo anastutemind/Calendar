@@ -113,7 +113,7 @@
 .dock-on { position: absolute; left: 0; pointer-events: none; transition: transform 340ms cubic-bezier(0.3, 1.25, 0.4, 1); }
 .dock:not(.dock-wall) { position: absolute; left: 14px; right: 14px; bottom: max(17px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 68px; background: var(--dock); box-shadow: 0 8px 26px rgb(0 0 0 / 0.3); }
 .dock:not(.dock-wall) button { height: 68px; font-size: 0.75rem; color: var(--dock-off); }
-.dock:not(.dock-wall) .dock-on { width: 20%; transform: translateX(calc(var(--on) * 100%)); }
+.dock:not(.dock-wall) .dock-on { top: 50%; width: 20%; transform: translateX(calc(var(--on) * 100%)); }
 .dock-on::before { content: ''; position: absolute; left: 50%; }
 .dock .dock-add { justify-self: center; width: 54px; height: 54px !important; border-radius: 50%; transition: transform 160ms ease; }
 .dock .dock-add:active { transform: scale(0.9); }

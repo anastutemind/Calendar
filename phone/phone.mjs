@@ -11,15 +11,17 @@ export const log = (...a) => { const t = a.map((x) => (typeof x === 'string' ? x
 export async function boot() {
   for (let i = 0; i < 200; i++) { try { if (sh('getprop sys.boot_completed') === '1') break; } catch { /* not there yet */ } await wait(3000); }
   await wait(4000);
+  log('up', 'webview', sh('dumpsys webviewupdate | grep -m1 Current'));
   log('android', sh('getprop ro.build.version.release'), 'size', sh('wm size'), sh('wm density'));
   sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
+  log('settings done');
   try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh('cmd overlay enable --user 0 com.android.internal.systemui.navbar.gestural'); } catch (e) { log('overlay', e.message); }
-  await wait(3000);
+  await wait(3000); log('bars done');
 }
 export const install = (dir = '.') => adb('install', '-r', '-g', `${dir}/android/app/build/outputs/apk/debug/app-debug.apk`);
 export async function start() {
   sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
-  await wait(3500); await connect();
+  await wait(3500); log('app started'); await connect(); log('page found');
 }
 async function connect() {
   const pid = sh(`pidof ${APP}`).split(/\s+/)[0]; adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);

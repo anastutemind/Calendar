@@ -17,7 +17,7 @@ import { occasions } from '../utils/upcoming';
 import { clamp, easeOut, useStill } from './motion';
 import { INK } from './palettes';
 import { Shape } from './marks';
-import { mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
+import { inDigits, mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
 
 const HOUR = 3_600_000;
 interface Props { date: Date; today: Date; onStep: (by: 1 | -1) => void; onToday: () => void; onPlace: () => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onDay: (d: Date) => void }
@@ -151,7 +151,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
   const said = stateAt(ms, sun, sunAltitude(ms, place)), [time, half] = clock(ms, place).split(' ');
   // Each calendar reads what it reads at this very hour: the Islamic date turns at sunset, the lunar day when it ends.
   const evening = sun.sunset !== null && ms >= sun.sunset, later = evening ? describeDay(addDays(date, 1), [], settings) : day, tithi = tithisBetween(ms, ms + 1)[0], hindi = settings.panchangSettings.language === 'hindi';
-  const reads = mainOthers(settings).map((c) => ({ c, language: settings[`${c}Settings`].language, text: c === 'hijri' ? `${readsOn(later, c, settings)} ${later.hijri.year}` : c === 'panchang' && settings.panchangAdjustment === 0 ? `${monthNameOf(day, c, settings.panchangSettings.language)} ${hindi ? tithi.nameHindi : tithi.name}` : readsOn(day, c, settings) }));
+  const reads = mainOthers(settings).map((c) => ({ c, language: settings[`${c}Settings`].language, text: c === 'hijri' ? `${readsOn(later, c, settings)} ${inDigits(later.hijri.year, settings, c)}` : c === 'panchang' && settings.panchangAdjustment === 0 ? `${monthNameOf(day, c, settings.panchangSettings.language)} ${hindi ? tithi.nameHindi : tithi.name}` : readsOn(day, c, settings) }));
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>

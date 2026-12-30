@@ -21,11 +21,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, gpu: swangle_indirect }
-          - { api: 35, gpu: swiftshader_indirect }
+          - { api: 36, gpu: swangle_indirect, more: '' }
+          - { api: 34, gpu: swiftshader_indirect, more: '' }
     env:
       API: ${{ matrix.api }}
       GPU: ${{ matrix.gpu }}
+      MORE: ${{ matrix.more }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,7 +71,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
-          node phone/run.mjs || { tail -40 emulator.log; exit 1; }
+          node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; adb logcat -d -t 60 || true; exit 1; }
 
       # The pictures of the sample app, small enough to be read from the log.
       - name: Show the pictures
