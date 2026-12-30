@@ -10,6 +10,8 @@ log('page', await js('navigator.userAgent+" "+innerWidth+"x"+innerHeight+" @"+de
 await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
 for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.endsWith(d))) {
   const n = design; await use(two({ design, theme: LOOK[design] }), events, trackers);
+  // What reached the page: a swipe Android took back itself is told by a cancel, and one it never delivered by its absence.
+  await js('window.__ev=[];for(const t of ["pointerdown","pointerup","pointercancel"])addEventListener(t,(e)=>__ev.push(t.slice(7)+Math.round(e.clientX)+"@"+Math.round(e.timeStamp)),true);1');
   await js('window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1');
   const say = async (what, want) => { const got = await js(where); const card = await js('!!document.querySelector(".day-card")'); if (card) { log(n, what, 'the finger was still for so long that the day opened'); await js('document.querySelector(".day-card button[aria-label=Close]")?.click()'); await settle(); } log(got.includes(want) && /left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', n, what, '|', got, '| slow', (await js('JSON.stringify(window.__long.splice(0))'))); };
   await say('start', 'December');
@@ -20,7 +22,7 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
   await drag(300, 420, 250, 700, 300); await say('mostly down', 'January');
   await js('document.querySelector(".month-page").scrollTo(0,0)');
   await drag(340, 500, 60, 500, 60); await say('a flick', 'February');
-  await rush([[330, 500, 80, 500, 90], [330, 500, 80, 500, 90], [80, 500, 330, 500, 90]], 2500); await settle(); await say('three in a rush', 'March');
+  await js('window.__ev.splice(0);1'); await rush([[330, 500, 80, 500, 90], [330, 500, 80, 500, 90], [80, 500, 330, 500, 90]], 2500); await settle(); log(n, 'rush reached the page as', await js('window.__ev.splice(0).join(" ")')); await say('three in a rush', 'March');
   await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500], ['MOVE', 150, 500], ['CANCEL', 150, 500]]); await say('cut short by the phone', 'March');
   await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500]], 700); shot(`${n}-held`); await touch([['MOVE', 120, 500], ['UP', 120, 500]]); await settle(); await say('held, then let go', 'April');
   await touch([['DOWN', 330, 500], ['MOVE', 250, 500], ['MOVE', 180, 500], ['MOVE', 320, 500], ['UP', 325, 500]]); await settle(); await say('pulled back', 'April');
@@ -32,7 +34,7 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
 }
 // Every month at rest: nothing of the next one may show, and the head must be easy to read over its photograph.
 await use(two({ design: 'wall', theme: 'light' }), events, trackers);
-for (let i = 1; i <= 12; i++) { await drag(330, 520, 80, 525, 250); const got = await js(where); log(/left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', 'at rest', got); shot(`year-${String(i).padStart(2, '0')}`); }
+if (process.env.PART.endsWith('wall')) for (let i = 1; i <= 12; i++) { await drag(330, 520, 80, 525, 250); const got = await js(where); log(/left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', 'at rest', got); shot(`year-${String(i).padStart(2, '0')}`); }
 }
 if (process.env.PART === 'looks') {
 await pixels('1264x2780', 490); await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
