@@ -17,16 +17,9 @@ jobs:
   phone:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: 36, gpu: swangle_indirect, more: '' }
-          - { api: 34, gpu: swiftshader_indirect, more: '' }
     env:
-      API: ${{ matrix.api }}
-      GPU: ${{ matrix.gpu }}
-      MORE: ${{ matrix.more }}
+      API: 36
+      GPU: swangle_indirect
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

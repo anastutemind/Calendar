@@ -112,8 +112,11 @@ button.plan { width: 100%; cursor: pointer; }
 /* The pad of the wall calendar */
 .day-wall { margin: 0 -14px; padding: calc(var(--status-bar, 0px) + 46px) 6px 0; }
 .day-wall > .head-top { color: #fff; }
-.page-day:has(.day-wall) { background: linear-gradient(#12183f 560px, var(--backdrop) 560px); }
-[data-theme='dark'] .page-day:has(.day-wall) { background: linear-gradient(#070918 560px, var(--backdrop) 560px); }
+.page-day:has(.day-wall) { background: linear-gradient(#12183f 200px, var(--backdrop) 200px); }
+[data-theme='dark'] .page-day:has(.day-wall) { background: linear-gradient(#070918 200px, var(--backdrop) 200px); }
+/* The wall behind the pad goes down as far as the leaf does. */
+.pad::after { content: ''; position: absolute; z-index: -1; inset: 0 -8px -14px; background: #12183f; }
+[data-theme='dark'] .pad::after { background: #070918; }
 .pad { position: relative; margin-top: 12px; perspective: 1300px; }
 .pad-under { position: absolute; inset: -6px 6px auto; height: 60px; background: #e4e6f3; border-radius: 4px; }
 .pad-under.two { inset: -12px 12px auto; background: #b7bcdb; }
@@ -300,7 +303,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='tiles'] .phone-page .occasion :is(small, b, .date-block, .away) { color: inherit !important; }
 [data-design='tiles'] .phone-page .occasion > span > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.12; }
 [data-design='tiles'] .phone-page .occasion small { font-size: 0.875rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
-[data-design='tiles'] .phone-page .occasion .away { max-width: 62px; text-align: right; text-wrap: balance; }
+[data-design='tiles'] .phone-page .occasion .away { white-space: nowrap; }
 [data-design='tiles'] .phone-page .occasion .date-block { width: 46px; font-weight: 600; }
 [data-design='tiles'] .phone-page .occasion .date-block b { font-size: 1.75rem; font-weight: 800; }
 /* The second and third shade of a colour, for cards that follow one of their own kind. */
@@ -494,7 +497,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='matter'] .day-card-dates .hijri { color: var(--hijri); }
 [data-design='matter'] .day-card-dates .panchang { color: var(--panchang); }
 .day-card-sky > .day-card-moon { position: absolute; right: calc(24% - 46px); top: 46px; bottom: auto; }
-.day-card-sky > small { position: absolute; top: 148px; right: calc(24% - 80px); width: 160px; text-align: center; font-size: 0.8125rem; color: inherit; }
+.day-card-sky > small { position: absolute; top: 148px; right: calc(24% - 90px); width: 180px; white-space: nowrap; text-align: center; font-size: 0.8125rem; color: inherit; }
 .day-card-sky > button { position: absolute; z-index: 2; top: 4px; right: 4px; color: inherit; }
 .day-card-body { padding: 4px 18px 18px; }
 .day-card-none { margin: 0 0 14px 4px; font-size: 0.9375rem; color: var(--text-muted); }

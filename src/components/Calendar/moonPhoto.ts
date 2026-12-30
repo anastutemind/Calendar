@@ -50,9 +50,9 @@ export function drawMoon(canvas: HTMLCanvasElement, size: number, angle: number,
       const u = (x - middle) / r, v = (y - middle) / r, d = Math.hypot(u, v), edge = Math.min(1, Math.max(0, (1 - d) * r + 0.5));
       if (edge === 0) continue;
       const z = Math.sqrt(Math.max(0, 1 - d * d)), sun = Math.min(1, Math.max(0, (u * sx + z * sz + 0.03) / soft)), lit = sun * sun * (3 - 2 * sun);
-      const seen = night + (1.3 - night) * lit, j = south ? last - i : i;
+      const seen = night + (1.2 - night) * lit, j = south ? last - i : i;
       // The seas a little darker and the highlands a little brighter than the photograph has them, as the eye sees them.
-      for (let c = 0; c < 3; c++) { const p = from[j + c] / 255, q = p + (p - 0.55) * 0.35; to[i + c] = 255 * Math.min(1, Math.max(0, q * seen + (1 - lit) * [0.045, 0.05, 0.065][c])); }
+      for (let c = 0; c < 3; c++) { const p = from[j + c] / 255, q = p + (p - 0.5) * 0.2; to[i + c] = 255 * Math.min(1, Math.max(0, q * seen + (1 - lit) * [0.045, 0.05, 0.065][c])); }
       to[i + 3] = 255 * edge;
     }
     if (drawn.size > 400) drawn.clear();

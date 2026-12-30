@@ -52,14 +52,14 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
       {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
-      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={12} south={south} /></span>}
+      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} /></span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</small>}
       {opens.length > 0 && design !== 'wall'
         ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>}
       {label ? <span className="cell-label" style={{ color: label.color }}>{label.text}</span>
-        : design === 'wall' && opens.length > 0 && <span className={`cell-label opening ${opens[0]} ${settings[`${opens[0]}Settings`].language}`}>{monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)}</span>}
+        : design === 'wall' && opens.length > 0 && <span className={`cell-label begins ${opens[0]} ${settings[`${opens[0]}Settings`].language}`}>{monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)}</span>}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}
@@ -80,7 +80,7 @@ const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, settings
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.
   const other = others[0], monthOn = (d: DayData) => (other === 'hijri' ? d.hijri.month : other === 'panchang' ? d.panchang.masa.month : d.gregorian.month), middle = other && monthOn(days[Math.floor(days.length / 2)]);
   return (
-    <div className="grid-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--u': fit.scale.toFixed(3), '--row': `${tall}px`, '--card': `${card}px`, left: `${at * 100}%` } as CSSProperties}>
+    <div className="grid-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--u': fit.scale.toFixed(3), '--row': `${tall}px`, '--card': `${card}px`, '--side': at } as CSSProperties}>
       <i className={`grid-puck ${focus.events.some((e) => e.holiday) ? 'holiday' : ''}`} aria-hidden style={{ transform: `translate(${column * 100}%, ${top(row)}px)` }} />
       <div className={`grid-weeks ${how}`}>
         {weeks.map((w, i) => (

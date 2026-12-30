@@ -5,7 +5,7 @@ const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) 
 
 /**
  * A colour someone picked, calmed to sit with the theme: the hue is theirs, the strength is
- * limited. Greys and colours that are already quiet come back as they are.
+ * limited. Greys come back as they are, and so do quiet colours that can be read on the page.
  */
 export function softColor(hex: string, theme: ThemeMode): string {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
@@ -17,8 +17,8 @@ export function softColor(hex: string, theme: ThemeMode): string {
   const light = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  if (Math.hypot(a, c) <= MOST_CHROMA) return hex;
-  const [low, high] = theme === 'dark' ? [0.72, 0.82] : [0.46, 0.54];
+  const chroma = Math.hypot(a, c), [low, high] = theme === 'dark' ? [0.72, 0.82] : [0.46, 0.54];
+  if (chroma <= 0.05 || (chroma <= MOST_CHROMA && (theme === 'dark' ? light > 0.62 : light < 0.62))) return hex;
   const hue = ((Math.atan2(c, a) * 180) / Math.PI + 360) % 360;
-  return `oklch(${Math.min(high, Math.max(low, light)).toFixed(3)} ${MOST_CHROMA} ${hue.toFixed(1)})`;
+  return `oklch(${Math.min(high, Math.max(low, light)).toFixed(3)} ${Math.min(chroma, MOST_CHROMA).toFixed(3)} ${hue.toFixed(1)})`;
 }

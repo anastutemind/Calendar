@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { prefersStill } from './motion';
 
 const EASE = 'cubic-bezier(0.22, 0.9, 0.3, 1)';
@@ -19,6 +19,7 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
 }) {
   const track = useRef<HTMLDivElement>(null);
   const finger = useRef<{ id: number; x: number; y: number; moving: boolean; from: number; last: { x: number; t: number }[] } | null>(null);
+  const pulled = useRef(-1e9);
   const made = useRef<{ from: number; by: 1 | -1 } | null>(null);
 
   const slide = useCallback((from: number, fade = false) => {
@@ -34,7 +35,7 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
     const m = made.current, e = track.current;
     made.current = null;
     if (!m || !e) return;
-    const wide = e.clientWidth || window.innerWidth;
+    const wide = e.parentElement?.clientWidth || window.innerWidth;
     if (beside) slide(m.from + m.by * wide); else if (!still) slide(m.by * wide * 0.3, true);
   }, [page, beside, still, slide]);
 
@@ -84,11 +85,16 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       const f = finger.current;
       if (!f || f.id !== e.pointerId) return;
+      // A finger faster than the screen is drawn can come up without ever having been seen to move.
+      if (!f.moving && Math.abs(e.clientX - f.x) > 40 && Math.abs(e.clientX - f.x) > Math.abs(e.clientY - f.y)) { onStart?.(); f.moving = true; }
+      if (f.moving) pulled.current = e.timeStamp;
       const dx = e.clientX - f.x, old = f.last.find((p) => e.timeStamp - p.t < 120) ?? f.last[f.last.length - 1], speed = (e.clientX - old.x) / Math.max(16, e.timeStamp - old.t);
       // A flick is enough, and so is a slow pull past a fifth of the page. Flicking back takes it back.
       const wide = track.current?.clientWidth || window.innerWidth, way = Math.abs(speed) > 0.35 ? Math.sign(speed) : Math.abs(dx) > wide * 0.2 ? Math.sign(dx) : 0;
       letGo(way === Math.sign(dx) && way !== 0 ? (way < 0 ? 1 : -1) : 0);
     },
+    // Letting go of a page is not a tap on the day under the finger.
+    onClickCapture: (e: MouseEvent) => { if (e.timeStamp - pulled.current < 400) { e.preventDefault(); e.stopPropagation(); } },
     onPointerCancel: () => letGo(0),
     onLostPointerCapture: () => letGo(0),
   };

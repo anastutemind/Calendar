@@ -6,6 +6,7 @@
 .month-page > :not(header) { margin-inline: 0; }
 .phone-page { padding: 0 14px 116px; background: var(--backdrop); }
 .under-clock { background: var(--backdrop); }
+[data-design='wall'] .phone-stage:has(> .page-events) .under-clock { background: var(--holiday-fill); }
 .halo { position: relative; overflow: hidden; pointer-events: none; }
 .halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .halo-body { position: absolute; left: 50%; display: block; transform: translateX(-50%); border-radius: 50%; }
@@ -31,7 +32,8 @@
 /* ---------- a month ---------- */
 .month-grid { position: relative; overflow-x: clip; touch-action: pan-y; }
 .turning { overflow-x: clip; touch-action: pan-y; }
-.grid-page { position: absolute; top: 0; width: 100%; height: 100%; }
+.grid-page { position: absolute; top: 0; left: calc(var(--side) * (100% + var(--gap, 0px))); width: 100%; height: 100%; }
+[data-design]:not([data-design='wall']) .grid-page { --gap: 28px; }
 .grid-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .grid-days { position: relative; transition: height 380ms var(--glide); }
 .grid-week { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--row); transition: transform 380ms var(--glide); }
@@ -182,8 +184,8 @@
 .dock-matter .dock-on::before { top: -25px; width: 58px; height: 32px; margin-left: -29px; background: var(--dock-on); border-radius: 16px; }
 .dock-matter span { width: 58px; height: 32px; }
 .dock-matter b { line-height: 1.15; }
-.dock-matter [aria-current] { font-weight: 700; color: var(--dock-label); }
-.dock-matter [aria-current] span { color: var(--on-dock); }
+.dock.dock-matter [aria-current] { font-weight: 700; color: var(--dock-label); }
+.dock.dock-matter [aria-current] span { color: var(--on-dock); }
 .dock-matter .dock-add { color: var(--on-add) !important; background: var(--dock-add); }
 
 /* ========== Wall calendar ========== */
@@ -280,6 +282,9 @@
 .tiles-calendars span { display: grid; min-width: 0; line-height: 1.2; }
 .tiles-calendars b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 700; }
 .tiles-calendars .urdu b { font-size: 0.75rem; line-height: 1.75; overflow: visible; }
+.tiles-calendars.of-2 button { padding: 0 13px; gap: 10px; }
+.tiles-calendars.of-2 b { font-size: 0.9375rem; }
+.tiles-calendars.of-2 .urdu b { font-size: 0.875rem; line-height: 1.5; }
 .tiles-calendars .gregorian { background: var(--gregorian-fill); }
 .tiles-calendars .hijri { color: var(--on-hijri); background: var(--hijri-fill); }
 .tiles-calendars .panchang { background: var(--panchang-fill); }
@@ -303,7 +308,7 @@
 [data-design='tiles'] .cell-opens i.urdu { line-height: 1.25; }
 [data-design='tiles'] .cell-marks { top: 4px; right: 3px; flex-direction: column; gap: 1px; }
 [data-design='tiles'] .cell-marks em:nth-child(n + 3) { display: none; }
-[data-design='tiles'] .cell-moon { position: absolute; top: 3px; left: 3px; }
+[data-design='tiles'] .cell-moon { position: absolute; top: 4px; left: 3px; }
 [data-design='tiles'] .cell-icon { top: 3px; left: 2px; font-size: 0.5625rem; }
 [data-design='tiles'] .cell:has(.cell-icon) .cell-moon { display: none; }
 [data-design='tiles'] .cell-half { margin-top: -5px; }
@@ -350,7 +355,7 @@
 [data-design='tiles'] .week-line.today .week-open { box-shadow: 0 0 0 2.5px var(--text-primary); }
 .dock-tiles { border-radius: 33px; }
 .dock-tiles .dock-on::before { top: -26px; width: 52px; height: 52px; margin-left: -26px; background: #fff; border-radius: 50%; }
-.dock-tiles [aria-current] { color: #17142e; }
+.dock.dock-tiles [aria-current] { color: #17142e; }
 .dock-tiles [aria-current] svg { stroke-width: 2.6; }
 .dock-tiles .dock-add { width: 60px; height: 60px !important; color: #17142e !important; background: #ffc928; }
 

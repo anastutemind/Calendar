@@ -34,16 +34,20 @@ async function connect() {
 export const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
 export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
 export let dpr = 3;
+/** Waits until the page has been drawn and nothing on it moves. */
+export const settle = async (more = 500) => { await js(`(async()=>{const q=()=>new Promise((r)=>requestAnimationFrame(()=>r()));for(let i=0;i<80;i++){await q();await q();if(!document.getAnimations().some((a)=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity))break}return 1})()`); await wait(more); };
+/** The same page at another number of pixels: fewer are quicker to draw for a phone without a graphics chip. */
+export async function pixels(size, density) { sh(`wm size ${size}; wm density ${density}`); await wait(2500); await start(); }
 /** Fills in sample settings and events, then opens the app afresh with them. */
 export async function use(settings, events, trackers = []) {
   await js(`localStorage.clear();localStorage.setItem('calendar-settings-v4',${JSON.stringify(JSON.stringify(settings))});localStorage.setItem('calendar-events',${JSON.stringify(JSON.stringify(events))});localStorage.setItem('calendar-trackers',${JSON.stringify(JSON.stringify(trackers))});1`);
-  await send('Page.reload'); await wait(2600); dpr = await js('devicePixelRatio');
+  await send('Page.reload'); await wait(1500); for (let i = 0; i < 40 && !(await js('!!document.querySelector(".dock")')); i++) await wait(300); await settle(900); dpr = await js('devicePixelRatio');
 }
 export function shot(name) { writeFileSync(`out/${name}.png`, adb('exec-out', 'screencap', '-p')); }
 export async function box(sel, n = 0) { return js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sel)})].filter(e=>e.getClientRects().length)[${n}];if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()`); }
-export async function tap(sel, n = 0, after = 900) { const b = await box(sel, n); if (!b) { log('nothing to tap:', sel, n); return false; } sh(`input tap ${Math.round((b.x + b.w / 2) * dpr)} ${Math.round((b.y + b.h / 2) * dpr)}`); await wait(after); return true; }
+export async function tap(sel, n = 0, after = 900) { const b = await box(sel, n); if (!b) { log('nothing to tap:', sel, n); return false; } sh(`input tap ${Math.round((b.x + b.w / 2) * dpr)} ${Math.round((b.y + b.h / 2) * dpr)}`); await wait(after); await settle(200); return true; }
 /** A finger from one point of the page to another, in page pixels. */
-export async function drag(x1, y1, x2, y2, ms = 180, after = 1200) { sh(`input swipe ${[x1, y1, x2, y2].map((v) => Math.round(v * dpr)).join(' ')} ${ms}`); await wait(after); }
+export async function drag(x1, y1, x2, y2, ms = 180, after = 1200) { sh(`input swipe ${[x1, y1, x2, y2].map((v) => Math.round(v * dpr)).join(' ')} ${ms}`); await wait(after); await settle(200); }
 export async function film(name, seconds, act) {
   const p = spawn('adb', ['shell', 'screenrecord', '--size', '632x1390', '--bit-rate', '6000000', '--time-limit', String(seconds), `/sdcard/${name}.mp4`]); const over = new Promise((r) => p.on('close', r));
   await wait(900); await act(); await over; await wait(500); adb('pull', `/sdcard/${name}.mp4`, `out/${name}.mp4`);

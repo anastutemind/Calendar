@@ -113,7 +113,7 @@ function TilesHead(props: HeadProps) {
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{week ? own.months : name}</button>
         <Turns {...props} /><ThemeButton />
       </div>
-      <div className="tiles-calendars" style={{ '--of': shown.length } as CSSProperties}>
+      <div className={`tiles-calendars of-${shown.length}`} style={{ '--of': shown.length } as CSSProperties}>
         {shown.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={17} /><span className={o.language}>{chipLines(o).map((t) => <b key={t}>{t}</b>)}</span></button>)}
       </div>
     </header>

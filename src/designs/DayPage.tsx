@@ -253,7 +253,7 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
         <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
           <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
           <div><strong>{isToday ? said.line : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
-        <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>up {d.times[2][1]}</small><small>down {d.times[3][1]}</small></div>
+        <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>{d.rise.rise === null ? 'does not rise' : `up ${d.times[2][1]}`}</small><small>{d.rise.set === null ? 'does not set' : `down ${d.times[3][1]}`}</small></div>
         <div className="tile plans"><Planned d={d} onAdd={onAdd} onEdit={onEdit} /></div>
         {names.filter((n) => n.of !== 'yours').map((n) => <div key={n.name} className={`tile named ${n.of}`}><Shape of={n.of as 'hijri'} size={18} /><b>{n.name}</b></div>)}
         {blocks}
