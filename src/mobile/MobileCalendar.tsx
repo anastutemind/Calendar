@@ -159,7 +159,7 @@ export function MobileCalendar() {
             onPick={setPicking} onStep={turn} onToday={goToday} onWeek={() => { setDate(focus.date); updateSettings({ monthView: week ? 'month' : 'week' }); }} onPlace={openPlace} onOpen={() => openDay(focus.date)} />
           <main>
             {week
-              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? statusBar() + 90 : fit.head)} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
+              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? statusBar() + 90 : fit.head + (design === 'tide' ? 86 : 0))} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
               : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
               : design === 'tide' ? <TideGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} head={fit.head} height={room.height} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}

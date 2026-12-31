@@ -42,6 +42,8 @@
 .tide-title p:has(:nth-child(3)) { font-size: 0.75rem; line-height: 1.35; }
 .tide-title p:has(:nth-child(3)) b { font-size: 0.875rem; }
 .tide-title p button { position: relative; font-weight: 500; cursor: pointer; }
+.tide-title p:has(span + span) b { display: block; height: 20px; line-height: 20px; }
+.tide-title p button span { display: block; height: 17px; line-height: 17px; text-align: right; }
 .tide-title p button::after { content: ''; position: absolute; inset: -6px; }
 .tide-title b { font-size: 1.0625rem; font-weight: 500; }
 .tide-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
@@ -102,10 +104,10 @@
 .poster-head { position: relative; }
 .poster-title { position: absolute; inset: auto 20px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; white-space: nowrap; font-size: 0.9375rem; }
 .poster-title { align-items: flex-end; }
-.poster-title span { display: grid; justify-items: end; flex-shrink: 0; line-height: 1.5; padding-bottom: 8px; }
+.poster-title span { font-size: 0.84375rem; display: grid; justify-items: end; flex-shrink: 0; line-height: 1.5; padding-bottom: 8px; }
 .poster-title span:has(:nth-child(2)) { font-size: 0.8125rem; padding-bottom: 5px; }
 .poster-title button { cursor: pointer; }
-.poster-title .big-title { flex: 1 1 auto; min-height: 40px; font-size: 1.375rem; letter-spacing: -0.03em; }
+.poster-title .big-title { flex: 1 1 auto; min-height: 40px;  letter-spacing: -0.03em; }
 .poster-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-title .hijri, [data-design='poster'] .cell .hijri, .poster-line .hijri { color: var(--hijri); }
 .poster-title .panchang, [data-design='poster'] .cell .panchang, .poster-line .panchang { color: var(--panchang); }
@@ -225,10 +227,8 @@
 :is([data-design='tide'], [data-design='poster']) .week-line { height: var(--row); border-bottom: 1px solid var(--border-subtle); }
 :is([data-design='tide'], [data-design='poster']) .week-date b { font-weight: 600; font-size: 2.125rem; letter-spacing: -0.04em; }
 [data-design='poster'] .week-line.today .week-date b { color: var(--red); }
-[data-design='tide'] .week-line.today .week-date { position: relative; color: #fff; }
+[data-design='tide'] .week-line.today .week-date { margin: 0 5px; padding: 9px 0; color: #fff; background: var(--now); border-radius: 18px; }
 [data-design='tide'] .week-line.today .week-date b { color: #fff; }
-[data-design='tide'] .week-line.today .week-date::before { content: ''; position: absolute; inset: -10px 5px; background: var(--now); border-radius: 18px; }
-[data-design='tide'] .week-line.today .week-date > * { position: relative; }
 [data-design='tide'] .week-line.today .week-text { color: var(--text-primary); }
 .count-head { position: relative; display: flex; align-items: flex-end; gap: 16px; width: calc(100% + 28px); margin: 0 -14px 12px; padding: 18px 22px 20px; text-align: left; cursor: pointer; }
 .count-head > b { flex-shrink: 0; }
@@ -241,11 +241,11 @@
 .count-head.poster { padding: 4px 22px 16px; color: var(--text-primary); }
 .count-head.poster small { color: var(--text-muted); }
 .count-head.poster .off { color: var(--holiday); }
-@media (max-width: 380px) { .tide-day-head h2 { font-size: 2.375rem; } .hour b { font-size: 1.1875rem; } .poster-title { font-size: 0.8125rem; } }
+@media (max-width: 380px) { .tide-day-head h2 { font-size: 2.375rem; } .hour b { font-size: 1.1875rem; } .poster-title span { font-size: 0.75rem; } }
 
 /* ---------- the calendars in Settings ---------- */
 .stage-tide .stage-floor { height: 236px; margin: 0; }
-.stage-tide .stage-item { --w: calc(50% - 5px); --h: 82px; --y: 194px; grid-template-columns: auto 1fr; grid-template-rows: auto auto; place-content: center stretch; gap: 0 14px; padding: 0 18px; text-align: left; color: var(--text-primary); background: var(--bg-card); border-radius: 22px; }
+.stage-tide .stage-item { --w: calc(50% - 5px); --h: 82px; --y: 194px; grid-template-columns: max-content 1fr; grid-template-rows: auto auto; place-content: center stretch; gap: 0 14px; padding: 0 18px; text-align: left; color: var(--text-primary); background: var(--bg-card); border-radius: 22px; }
 .stage-tide .stage-item > * { white-space: nowrap; }
 .stage-tide .stage-item b { grid-area: 1 / 1 / span 2; align-self: center; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.04em; }
 .stage-tide .stage-item span { grid-area: 1 / 2; justify-self: start; font-size: 1.0625rem; font-weight: 600; }
@@ -258,7 +258,7 @@
 .stage-tide .stage-item.right { --x: calc(75% + 2.5px); }
 .stage-tide .stage-middle { top: 72px; }
 .stage-poster .stage-floor { height: 226px; margin: 0 6px; }
-.stage-poster .stage-item { --w: 45%; --h: 84px; --y: 178px; grid-template-columns: auto 1fr; place-content: center stretch; gap: 0 12px; text-align: left; color: var(--text-primary); border-top: 1.5px solid; }
+.stage-poster .stage-item { --w: 45%; --h: 84px; --y: 178px; grid-template-columns: max-content 1fr; place-content: center stretch; gap: 0 12px; text-align: left; color: var(--text-primary); border-top: 1.5px solid; }
 .stage-poster .stage-item b { grid-area: 1 / 1 / span 2; align-self: center; font-size: 2.125rem; font-weight: 500; letter-spacing: -0.04em; }
 .stage-poster .stage-item span { grid-area: 1 / 2; align-self: end; justify-self: start; font-weight: 600; }
 .stage-poster .stage-item small { grid-area: 2 / 2; align-self: start; justify-self: start; font-size: 0.8125rem; color: var(--text-muted); }
