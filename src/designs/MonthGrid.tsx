@@ -41,7 +41,7 @@ interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; 
 const Begins = ({ name, of }: { name: string; of: string }) => <span className={`cell-label begins ${of}`} style={name.length > 9 ? { fontSize: 'max(8.5px, calc(9.5px * var(--u)))' } : undefined}>{name}</span>;
 
 /** Dark matter: the moon of a day, and how far from its middle the beads circle that stand for what the day holds. */
-const MOON = 30, ORBIT = 19.5;
+const MOON = 30, BEAD = 2.3, ORBIT = 15 + 2.5 + BEAD, REACH = 26;
 
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
@@ -54,7 +54,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const holiday = day.events.some((e) => e.holiday), color = softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor, settings.theme) || undefined;
   const opens = others.filter((c) => day.isCurrentMonth && startsMonth(day, c, settings)), icon = day.events.find((e) => e.emoji || e.imageUrl);
   const label = design === 'wall' && day.isCurrentMonth ? names.map((n) => ({ ...n, text: printable(n) })).find((n) => n.text) : undefined;
-  const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : softColor(e.color ?? '', settings.theme) || 'var(--gold-primary)', of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, of: n.calendar }))].slice(0, 3);
+  const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : softColor(e.color ?? '', settings.theme) || 'var(--gold-primary)', own: e.color, of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, own: undefined, of: n.calendar }))].slice(0, 3);
   const mainPhase = MAIN_PHASES.has(moon.phase);
   if (design === 'poster') return (
     <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined} aria-label={saidOf(day, settings, calendars)} className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday'].filter(Boolean).join(' ')}>
@@ -86,10 +86,10 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" aria-hidden>
         {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em>)}
       </span>
-        : marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
-          const turn = Math.PI * (-0.25 + (i - (all.length - 1) / 2) * 0.14);
-          return <em key={m.key} className={m.of} style={{ color: m.color, left: Math.cos(turn) * ORBIT * scale, top: Math.sin(turn) * ORBIT * scale }} />;
-        })}</span>}
+        : marks.length > 0 && <svg className="cell-marks" width={2 * REACH * scale} height={2 * REACH * scale} viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`} style={{ margin: -REACH * scale }} aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
+          const turn = Math.PI * (-0.25 + (i - (all.length - 1) / 2) * 0.13);
+          return <circle key={m.key} className={m.of} style={{ fill: !chosen ? m.color : m.of === 'yours' ? softColor(m.own ?? '', settings.theme === 'dark' ? 'light' : 'dark') || 'var(--on-accent)' : m.of === 'gregorian' ? 'var(--on-accent)' : `var(--${m.of}-chosen)` }} cx={Math.cos(turn) * ORBIT} cy={Math.sin(turn) * ORBIT} r={BEAD} />;
+        })}</svg>}
     </button>
   );
 });
