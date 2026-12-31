@@ -6,6 +6,7 @@ import { NEXT, POSTER_NAMES, POSTER_TITLE, TIMES } from './fit';
 import { Weeks, type MonthPage } from './MonthGrid';
 import { useCurl } from './useCurl';
 import { usePager } from './usePager';
+import { feel, play } from './sound';
 import { PosterTitle } from './MonthHead';
 
 interface PageProps { page: MonthPage; at: -1 | 0 | 1; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void; onHold: (d: Date) => void; onPick: (c: CalendarType) => void }
@@ -40,7 +41,7 @@ export function PosterGrid({ page, before, after, settings, others, turned, onSe
   }, [page.key, turned, follow]);
   const sheets = [before && { page: before, at: -1 as const }, { page, at: 0 as const }, after && { page: after, at: 1 as const }].filter((s) => !!s);
   return (
-    <div ref={pad} className="month-grid poster-grid" {...fingers}>
+    <div ref={pad} className="month-grid poster-grid" {...fingers} onClick={(e) => { if ((e.target as Element).closest('.cell')) { feel(); play('pin', 'tile-1', 0.5, 0.8); } }}>
       <div ref={track} data-pad className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height }}>
         {sheets.map((s) => <Page key={s.page.key} page={s.page} at={s.at} settings={settings} others={others} onSelect={onSelect} onHold={onHold} onPick={onPick} />)}
       </div>

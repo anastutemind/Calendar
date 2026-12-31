@@ -103,7 +103,6 @@
 /* While a finger leads the water past today, the day keeps its gap. */
 .tide-page[data-led] .tide-now { stroke: var(--backdrop); stroke-width: calc(4 * var(--half)); paint-order: stroke; }
 .tide-sea .ripple { fill: none; stroke: var(--sea); } .tide-sea .ripple.wet { stroke: #fff; }
-.tide-days { position: relative; }
 .tide-say { position: absolute; z-index: 4; top: 0; left: 0; padding: 0 12px; height: 32px; white-space: nowrap; font-size: 0.875rem; font-weight: 600; line-height: 32px; color: var(--backdrop); background: var(--text-primary); border-radius: 10px; opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
 .tide-page[data-led=''] .tide-say { opacity: 1; }
 .tide-page[data-there] .tide-day.today { color: #fff; }

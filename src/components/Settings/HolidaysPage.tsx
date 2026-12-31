@@ -1,3 +1,4 @@
+import { WhenField } from '../WhenField';
 import { useState, type FormEvent } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useEvents } from '../../context/EventsContext';
@@ -54,7 +55,7 @@ export function HolidaysPage() {
       {said && <p className="form-hint" role="status">{said}</p>}
     </div> : way === 'one' ? <form className="holiday-form" onSubmit={one}>
       <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goa Liberation Day" aria-label="Name of the holiday" maxLength={80} />
-      <input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date of the holiday" />
+      <WhenField type="date" value={date} onValue={setDate} aria-label="Date of the holiday" />
       <Toggle checked={yearly} onChange={setYearly} label="Same date every year" description="Leave off for Eid, Diwali and others that move" />
       <button type="submit" className="main-button" disabled={!title.trim() || !date}>Add holiday</button>
       {said && <p className="form-hint" role="status">{said}</p>}

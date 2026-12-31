@@ -94,6 +94,14 @@
 .plan small { font-size: 0.8125rem; color: var(--text-muted); }
 .plan-time { position: relative; flex-shrink: 0; padding-left: 14px; font-size: 0.8125rem; font-style: normal; font-weight: 600; color: var(--text-primary); }
 .plan-time::before { content: ''; position: absolute; left: 0; top: -9px; bottom: -9px; width: 4px; background: var(--own); border-radius: 2px; }
+.plan-more { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 46px; font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); background: var(--face); border-radius: var(--r-card); cursor: pointer; }
+[data-design='poster'] .plan-more { justify-content: flex-start; padding: 0; background: none; border-top: 1.5px solid var(--text-primary); border-radius: 0; }
+.tile.plans .plan-more { width: auto; margin: 2px 8px 8px; border-radius: 14px; }
+.when-field { position: relative; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; font-weight: 600; }
+.when-field.empty { font-weight: 500; color: var(--text-muted); }
+.when-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.when-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.when-field:focus-within { border-color: var(--text-primary); }
 .plan-add { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--text-primary); background: var(--face); border-radius: 50%; cursor: pointer; }
 .plan img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 button.plan { width: 100%; cursor: pointer; }

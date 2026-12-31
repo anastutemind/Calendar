@@ -1,3 +1,4 @@
+import { WhenField } from '../WhenField';
 import { allowAlerts } from '../../native';
 import { clockText, LEADS } from '../../utils/alerts';
 import { ButtonGroup, Icon } from '../ui';
@@ -18,7 +19,7 @@ export function AlertFields({ time, alerts, ring, onTime, onAlerts, onRing }: {
       <div>
         <label className="form-label" htmlFor="event-time">Time</label>
         <div className="time-row">
-          <input id="event-time" type="time" className="field" value={time} onChange={(e) => onTime(e.target.value)} />
+          <WhenField id="event-time" type="time" value={time} onValue={onTime} />
           {time ? <button type="button" className="soft-button" onClick={() => onTime('')}>All day</button> : <span>All day</span>}
         </div>
       </div>

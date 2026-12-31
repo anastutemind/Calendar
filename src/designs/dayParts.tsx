@@ -52,16 +52,16 @@ export function Planned({ d, onAdd, onEdit }: { d: Day } & Pick<DayProps, 'onAdd
   return (
     <section className="day-planned">
       {d.day.events.length === 0 && <button type="button" className="plan none" onClick={onAdd}><span><b>Nothing planned</b><small>Tap to add an event</small></span><i className="plan-add"><Icon name="add" size={20} /></i></button>}
-      {d.day.events.map((e, i) => (
+      {d.day.events.map((e) => (
         <div key={e.id} className="plan" style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
           <button type="button" onClick={() => onEdit(e)}>
             <i className="plan-time">{e.time ? clockText(e.time) : 'All day'}</i>
             <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
             {e.imageUrl && <img src={e.imageUrl} alt="" />}
           </button>
-          {i === 0 && <button type="button" className="plan-add" onClick={onAdd} aria-label="Add another event"><Icon name="add" size={20} /></button>}
         </div>
       ))}
+      {d.day.events.length > 0 && <button type="button" className="plan-more" onClick={onAdd}><Icon name="add" size={18} />Add an event</button>}
     </section>
   );
 }

@@ -83,7 +83,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
         const px = x - b.left, r = clamp(Math.floor((y - b.top) / fit.row), 0, weeks - 1), c = clamp(Math.floor((px - SIDE) / wide), 0, 6), i = r * 7 + c;
         aim = r + clamp((px - SIDE) / (width - 2 * SIDE));
         if (i !== on) { if (on >= 0) feel(); on = i; s.textContent = farOf(days[i]); }
-        s.style.transform = `translate(${clamp(px - s.offsetWidth / 2, 10, width - s.offsetWidth - 10).toFixed(1)}px, ${(r * fit.row - 38).toFixed(1)}px)`;
+        s.style.transform = `translate(${clamp(px - s.offsetWidth / 2, 10, width - s.offsetWidth - 10).toFixed(1)}px, ${(TIDE_TITLE + TIDE_NAMES + r * fit.row - 38).toFixed(1)}px)`;
       };
       const step = (t: number) => {
         const dt = Math.min(0.034, (t - last) / 1000), was = level.current; last = t;
@@ -129,7 +129,8 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
         <p style={{ fontSize: laid.px }}>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{laid.lines[i].map((l) => <span key={l}>{l}</span>)}</button>)}</p>
       </div>
       <div className="tide-names" style={{ height: TIDE_NAMES }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
-      <div className="tide-days">{at === 0 && <output ref={say} className="tide-say" aria-hidden />}{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
+      <div className="tide-days">{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
+      {at === 0 && <output ref={say} className="tide-say" aria-hidden />}
     </div>
   );
 });
