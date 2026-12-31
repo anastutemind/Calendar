@@ -20,7 +20,7 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   const seed = day.date.getDate() + day.date.getMonth() * 3, number = { text: dayNumberOf(day, main, own.language), language: own.language };
   if (plain) return { stone: 'other', main: number, subs: [], dots: [], seed };
   const stone = day.isToday ? 'today' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = stone !== 'past' && stone !== 'ahead';
-  const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || (day.dayOfWeek === 0 ? (stone === 'past' ? '#e9a795' : '#8f3b29') : ''));
+  const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || '');
   const subs = others.map((c) => {
     const { language } = settings[`${c}Settings`], name = monthNameOf(day, c, language);
     // The day a month begins is called by the month's name, where the stone has the room for it.
@@ -34,6 +34,9 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
     over: main === 'panchang' ? { text: pakshaName(day.panchang.tithi.paksha, own.language), language: own.language } : undefined,
   };
 }
+
+/** Room over the first week, for the end of the track. */
+const ABOVE = 18;
 
 interface Ball { x: number; week: number; r: number; look: MarbleLook; key: string; day: string; fade: number }
 interface Sheet { key: string; weeks: number; row: number; scale: number; balls: Ball[]; chosen: string }
@@ -69,7 +72,7 @@ interface Stage { follower: Follower; hop: () => void; roll: (from: number) => v
 function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; before: Sheet | null; after: Sheet | null; width: number; theme: string; ref: Ref<Stage> }) {
   const canvas = useRef<HTMLCanvasElement>(null), got = useRef<Pictures | null>(null), frame = useRef(0), first = useRef(true);
   const now = useRef({ sheet, before, after }), move = useRef<{ x: number; from: number; start: number; long: number; how: 'glide' | 'roll' | '' ; alone: boolean }>({ x: 0, from: 0, start: 0, long: 0, how: '', alone: false }), hopping = useRef(-1);
-  const height = Math.max(...[sheet, before, after].filter((s) => !!s).map((s) => s.weeks * s.row)) + TAIL + 60;
+  const height = Math.max(...[sheet, before, after].filter((s) => !!s).map((s) => s.weeks * s.row)) + TAIL + 60 + ABOVE;
 
   const draw = useCallback(() => {
     const c = canvas.current, ctx = c?.getContext('2d'), p = got.current, m = move.current, { sheet: here, before: prior, after: later } = now.current;
@@ -78,7 +81,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const k = m.how ? clamp((t - m.start) / m.long) : 1;
     if (m.how) { m.x = m.from * (1 - (m.how === 'glide' ? glide(k) : rollOut(k))); if (k >= 1) { m.how = ''; m.x = 0; m.alone = false; } }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); ctx.setTransform(dpr, 0, 0, dpr, 0, ABOVE * dpr);
 
     // Between two months the track changes over with the stones, so that every stone is on it all the way.
     const other = m.x > 0 ? prior : later, share = m.alone || !other ? 0 : clamp(Math.abs(m.x) / width), row = here.row + ((other?.row ?? here.row) - here.row) * share, scale = here.scale + ((other?.scale ?? here.scale) - here.scale) * share;
@@ -149,7 +152,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     const t = setTimeout(() => { const p = got.current, dpr = Math.min(3, window.devicePixelRatio || 1); if (p && !move.current.how) for (const s of [before, after]) s?.balls.forEach((b) => faceOf(p, b, radius(b.r, s.scale), dpr)); }, 120);
     return () => clearTimeout(t);
   }, [before, after]);
-  return <canvas ref={canvas} className="marble-stones" style={{ height }} aria-hidden />;
+  return <canvas ref={canvas} className="marble-stones" style={{ height, top: -ABOVE }} aria-hidden />;
 }
 
 const Day = memo(function Day({ day, settings, others, chosen, style, onSelect, onHold }: { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; style: CSSProperties; onSelect: (d: Date) => void; onHold: (d: Date) => void }) {

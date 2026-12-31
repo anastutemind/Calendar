@@ -32,8 +32,9 @@ export function MarbleDay({ date, today, d, onStep, onToday, onPlace, onAdd, onE
         <p><b className={settings[`${main}Settings`].language}>{month}</b>{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>
       </div>
       <div className="bench" style={{ height: 262 * k, '--k': k } as CSSProperties}>
-        <img className="bench-rail" src={bench} alt="" />
         <img className="bench-drop" src={bigdrop} alt="" />
+        <img className="bench-rail" src={bench} alt="" />
+        <i className="bench-touch" />
         <Ball look={look} size={size} className="big-stone" shadow={false} />
         <button type="button" className="turn bench-back" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={25} /></button>
         <button type="button" className="turn bench-next" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={25} /></button>
@@ -62,7 +63,7 @@ function Hours({ d, isToday }: { d: Day; isToday: boolean }) {
         {sun.sunrise !== null && sun.sunset !== null && <i className="rod-day" style={{ left: at(hours(sun.sunrise)), right: `calc(100% - ${at(hours(sun.sunset))})` }} />}
         {rahu && <i className="rod-rahu" style={{ left: at(hours(rahu[0])), right: `calc(100% - ${at(hours(rahu[1]))})` }} />}
         {day.events.filter((e) => e.time).map((e) => { const [h, m] = e.time!.split(':').map(Number); return <i key={e.id} className="rod-bead" style={{ left: at(h + m / 60), background: e.holiday ? 'var(--holiday-fill)' : asStone(e.color || '#6b7480') }} />; })}
-        <span className="rod-knob" data-own-drag style={{ left: at(hour) }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={(e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }}><Ball key={theme} look={KNOB} size={32} /></span>
+        <span className="rod-knob" data-own-drag style={{ left: at(hour) }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={(e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }}><Ball key={theme} look={KNOB} size={32} shadow={false} /></span>
         <small style={{ left: 0 }}>12 AM</small><small style={{ left: '25%' }}>6 AM</small><small style={{ left: '50%' }}>12 PM</small><small style={{ left: '75%' }}>6 PM</small><small style={{ left: '100%' }}>12 AM</small>
       </div>
     </div>

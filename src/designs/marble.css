@@ -21,7 +21,6 @@
 .marble-grid { max-width: 520px; margin: 0 auto !important; }
 .marble-grid .grid-names { position: relative; display: block; height: 24px; }
 .marble-grid .grid-names span { position: absolute; font-size: 0.78125rem; font-weight: 500; line-height: 20px; color: var(--text-secondary); transform: translateX(-50%); }
-.marble-grid .grid-names span:nth-last-child(-n + 2), .marble-grid .grid-names .sunday { color: var(--text-secondary); }
 .marble-grid .grid-names .sunday { color: var(--holiday); }
 .marble-grid .grid-days { margin: 0; }
 .marble-stones { position: absolute; top: 0; left: 0; display: block; width: 100%; pointer-events: none; }
@@ -45,7 +44,7 @@
 .dock-marble .dock-on::before { top: -29px; width: 62px; height: 58px; margin-left: -31px; background: var(--accent-fill); border-radius: 17px; }
 .dock.dock-marble .dock-add { width: 54px; color: var(--text-primary); background: none; }
 .dock-marble .dock-add svg { width: 32px; height: 32px; }
-[data-design='marble'] .phone-stage::after { height: 112px !important; }
+[data-design='marble'] .phone-stage::after { height: 96px !important; background: linear-gradient(transparent, var(--backdrop) 14%) !important; }
 
 /* ---------- one stone ---------- */
 .stone { position: relative; display: block; flex-shrink: 0; }
@@ -63,6 +62,7 @@
 .bench > img { position: absolute; left: 0; width: 100%; max-width: none; pointer-events: none; }
 .bench .bench-rail { bottom: calc(-36px * var(--k)); }
 .bench .bench-drop { bottom: calc(-28px * var(--k)); }
+.bench .bench-touch { position: absolute; left: 50%; bottom: calc(16px * var(--k)); width: calc(150px * var(--k)); height: calc(22px * var(--k)); margin-left: calc(-75px * var(--k)); background: radial-gradient(closest-side, rgb(24 18 10 / 0.62), rgb(24 18 10 / 0.25) 45%, transparent); }
 .bench .big-stone { position: absolute; left: 50%; top: calc(6px * var(--k)); transform: translateX(-50%); }
 .bench .turn { position: absolute; top: calc(92px * var(--k)); width: 48px; height: 48px; color: var(--text-primary); }
 .bench-back { left: 14px; } .bench-next { right: 14px; }
@@ -71,14 +71,14 @@
 .hours p b { font-size: 1.3125rem; font-weight: 500; letter-spacing: -0.02em; color: var(--text-primary); }
 .hours p span { overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; color: var(--text-muted); }
 .hours p button { margin-left: auto; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.rod { position: relative; height: 62px; margin: 0 10px; cursor: pointer; }
+.rod { position: relative; height: 62px; margin: 11px 10px 0; cursor: pointer; }
 .rod > i { position: absolute; top: 24px; height: 8px; border-radius: 4px; }
 .rod-steel { left: -10px; right: -10px; background: linear-gradient(#8f8d86, #cfcdc6 28%, #a5a39c 55%, #6d6b64); box-shadow: 3px 9px 10px rgb(40 30 15 / 0.28); }
 .rod-steel::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: rgb(30 26 18 / 0.42); }
 .rod-day { background: linear-gradient(#b9b6ae, #f4f1ea 28%, #cbc8c0 55%, #8b8981); }
 .rod > .rod-rahu { top: 36px; height: 3px; background: var(--panchang-fill); }
 .rod > .rod-bead { top: 20px; width: 9px; height: 16px; margin-left: -4px; border-radius: 4px; box-shadow: 1px 2px 3px rgb(40 30 15 / 0.35), inset 1px 1px 2px rgb(255 255 255 / 0.3); }
-.rod-knob { position: absolute; top: -10px; display: grid; place-items: center; width: 56px; height: 48px; margin-left: -28px; touch-action: none; cursor: grab; }
+.rod-knob { position: absolute; top: -10px; display: grid; place-items: center; width: 56px; height: 48px; margin-left: -28px; background: radial-gradient(20px 8px at 35px 41px, rgb(30 22 10 / 0.45), transparent); touch-action: none; cursor: grab; }
 .rod small { position: absolute; top: 45px; font-size: 0.6875rem; line-height: 1; color: var(--text-muted); transform: translateX(-50%); white-space: nowrap; }
 .rod small:first-of-type { transform: translateX(-26%); }
 .rod small:last-of-type { transform: translateX(-74%); }

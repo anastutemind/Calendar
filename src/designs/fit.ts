@@ -31,7 +31,7 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
     return { head, row, card: 0, scale: Math.min(1.04, row / 98, wide * 1.03) };
   }
   if (design === 'marble') {
-    const head = 134 + least, row = between((height - DOCK - head - MARBLE_NAMES - NOTE - TAIL) / weeks, 56, 104);
+    const head = 146 + least, row = between((height - DOCK - head - MARBLE_NAMES - NOTE - TAIL) / weeks, 56, 112);
     return { head, row, card: 0, scale: Math.min(1.06, wide, (row / PITCH) * 1.14) };
   }
   const head = 200 + least, free = height - DOCK - 2 - head;
