@@ -58,7 +58,6 @@
 
 /* ---------- the day ---------- */
 .day-page { padding-top: calc(var(--status-bar, 0px) + 48px); }
-.day-page .head-top { inset: calc(var(--status-bar, 0px) + 2px) 8px auto 16px; }
 .day-title { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; }
 .day-title h2 { white-space: nowrap; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
 .dial-dates { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 14px; margin-top: -4px; font-size: 0.8125rem; font-weight: 500; }
@@ -80,7 +79,7 @@
 .dial-now em + small { margin-top: 7px; font-size: 0.75rem; }
 .dial-now button { min-height: 32px; margin-top: 2px; padding: 0 12px; font-size: 0.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; pointer-events: auto; }
 .dial-moon { display: none; }
-.day-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 4px 14px; }
+.day-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px calc(var(--edge) - 14px) 14px; }
 .day-times small, .day-times b { display: block; white-space: nowrap; }
 .day-times small { font-size: 0.8125rem; color: var(--text-muted); }
 .day-times b { font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
@@ -96,8 +95,8 @@
 .plan-add { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--text-primary); background: var(--face); border-radius: 50%; cursor: pointer; }
 .plan img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 button.plan { width: 100%; cursor: pointer; }
-.day-names { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 4px 0; font-size: 1.0625rem; font-weight: 600; }
-.day-rows { margin: 10px 4px 18px; }
+.day-names { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px calc(var(--edge) - 14px) 0; font-size: 1.0625rem; font-weight: 600; }
+.day-rows { margin: 10px calc(var(--edge) - 14px) 18px; }
 .day-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; }
 .day-rows > div + div { border-top: 1px solid var(--border-subtle); }
 .day-rows dt { flex-shrink: 0; font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
@@ -143,7 +142,7 @@ button.plan { width: 100%; cursor: pointer; }
 .leaf-foot strong { font-family: var(--title); font-size: clamp(26px, calc(500px / var(--long)), 46px); font-weight: 400; line-height: 1.1; color: var(--holiday); }
 .leaf.red .leaf-foot strong { color: #ffb700; }
 .leaf-foot small, .leaf-foot button { text-align: left; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
-.leaf-foot button { min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.leaf-foot button { display: block; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .leaf-others { justify-items: end; flex-shrink: 0; text-align: right; font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
 .leaf-others i { font-style: normal; }
 .leaf-others i.urdu { font-size: 1.375rem; font-weight: 400; line-height: 1.9; }
@@ -155,7 +154,7 @@ button.plan { width: 100%; cursor: pointer; }
 .leaf.back { animation: put-back 520ms var(--glide) both; }
 @keyframes tear { 0% { transform: none; } 32% { transform: rotate(1.4deg) translateY(5px); } to { transform: translate(-40px, 105vh) rotate(26deg); } }
 @keyframes put-back { from { transform: translate(-30px, 80vh) rotate(18deg); } }
-.almanac { padding: 6px 18px 4px; background: var(--backdrop); }
+.almanac { padding: 6px 24px 4px; background: var(--backdrop); }
 .almanac .day-times { grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 10px 0; }
 .almanac .day-times small { font-size: 1rem; }
 .almanac .day-times b { font-family: var(--title); font-size: 1.375rem; font-weight: 400; line-height: 1.2; }
@@ -203,7 +202,7 @@ button.plan { width: 100%; cursor: pointer; }
 .tile.sun .run { animation: run 1100ms var(--glide) both; }
 @keyframes run { from { stroke-dasharray: 0 200; } }
 .tile.sun circle { fill: #fff; stroke-width: 5; }
-.tile.sun > div { position: absolute; left: 20%; right: 20%; bottom: 38px; text-align: center; }
+.tile.sun > div { position: absolute; left: 26%; right: 26%; bottom: 38px; text-align: center; }
 .tile.sun strong { display: block; text-wrap: balance; font-size: 0.9375rem; font-weight: 800; line-height: 1.15; }
 .tile.sun .ends { display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 700; }
 .tile.night { display: grid; justify-items: center; align-content: center; gap: 1px; text-align: center; background: #17142e; }

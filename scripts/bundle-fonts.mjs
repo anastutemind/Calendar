@@ -10,12 +10,13 @@ const OUT = resolve(ROOT, 'public/fonts');
 
 // Sans serif for English and Arabic, and the classic book styles for Urdu and Hindi.
 const SANS = { Light: 300, Regular: 400, Medium: 500, Bold: '600 700' };
-const ARABIC = 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF';
+// The two thin spaces are put into the files by scripts/urdu-spaces.py.
+const ARABIC = 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+2009-200A';
 const FAMILIES = [
   { file: 'SchibstedGrotesk', family: 'Schibsted Grotesk', weights: { Regular: 400, Medium: 500, SemiBold: 600, Bold: 700 }, from: resolve(ROOT, 'scripts/fonts'), range: 'U+0020-024F,U+02B0-02FF,U+2000-206F,U+20A0-20BF,U+2122,U+2190-2193' },
   { file: 'NotoSansArabic', family: 'Noto Sans Arabic', weights: SANS, range: ARABIC },
   // Bold strokes close the small gaps of Nastaliq, so its words are always the regular weight. Only digits get bolder.
-  { file: 'NotoNastaliqUrdu', family: 'Noto Nastaliq Urdu', weights: { Regular: '400 700' }, range: 'U+0600-065F,U+066A-06EF,U+06FA-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF' },
+  { file: 'NotoNastaliqUrdu', family: 'Noto Nastaliq Urdu', weights: { Regular: '400 700' }, range: 'U+0600-065F,U+066A-06EF,U+06FA-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+2009-200A' },
   // Under a name of its own: Android's WebView takes one weight of a family and never looks in the others for a missing digit.
   { file: 'NotoNastaliqUrdu', as: 'UrduDigits', family: 'Urdu Digits', weights: { Regular: 400, Bold: '600 700' }, range: 'U+0660-0669,U+06F0-06F9' },
   // Digits only: Tiro's old-style 9 is easily taken for a 6.

@@ -1,6 +1,6 @@
 import { POSTER_TITLE } from './fit';
 import type { MonthPage } from './MonthGrid';
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
@@ -12,9 +12,9 @@ import { Halo } from './Halo';
 import { MONTH_INK } from './palettes';
 import { SCENES } from './scenes';
 import { Shape } from './marks';
-import { mainOthers, namesOf, readsOn, skyOf, besideLines, besideWidth } from './words';
+import { mainOthers, namesOf, readsOn, skyOf, inkWidth, layOthers } from './words';
 
-export interface Span { calendar: CalendarType; language: string; months: string; year: string }
+export interface Span { calendar: CalendarType; language: string; months: string; year: string; one?: string }
 interface HeadProps {
   focus: DayData; own: Span; /** The main calendar's month, also while the title is a week. */ month: Span; others: Span[]; height: number; week: boolean; here: boolean;
   onPick: (c: CalendarType) => void; onStep: (by: 1 | -1) => void; onToday: () => void; onWeek: () => void; onPlace: () => void; onOpen: () => void;
@@ -24,6 +24,12 @@ interface HeadProps {
 export function MonthHead(props: HeadProps) {
   const { settings: { design } } = useSettings();
   return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : design === 'marble' ? <MarbleHead {...props} /> : design === 'tide' ? <TideHead {...props} /> : design === 'poster' ? <PosterHead {...props} /> : <MatterHead {...props} />;
+}
+
+/** Draws a heading again once its lettering has arrived, since what fits is measured with it. */
+export function useLettering() {
+  const [, again] = useState(0);
+  useEffect(() => { let on = true; document.fonts?.ready.then(() => { if (on) again(1); }); return () => { on = false; }; }, []);
 }
 
 /** Week or month, today, and the pages either side. Today shows only when it is somewhere else. */
@@ -39,9 +45,9 @@ function Turns({ week, here, onStep, onToday, onWeek }: Pick<HeadProps, 'week' |
   );
 }
 
-const Spans = ({ others, onPick }: Pick<HeadProps, 'others' | 'onPick'>) => (others.length === 0 ? null : (
-  <p className="spans">{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{o.months} {o.year}</button>)}</p>
-));
+const Spans = ({ others, onPick, px, edge }: Pick<HeadProps, 'others' | 'onPick'> & { px: number; edge: number }) => { useLettering(); const laid = layOthers(others, px, window.innerWidth - 2 * edge, { row: 14 }); return others.length === 0 ? null : (
+  <p className="spans" style={{ fontSize: laid.px }}>{others.map((o, i) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{laid.lines[i].join(' ')}</button>)}</p>
+); };
 
 function MatterHead(props: HeadProps) {
   const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings();
@@ -54,7 +60,7 @@ function MatterHead(props: HeadProps) {
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
         <Turns {...props} /><ThemeButton />
       </div>
-      <Spans others={others} onPick={onPick} />
+      <Spans others={others} onPick={onPick} px={13} edge={22} />
     </header>
   );
   return (
@@ -78,7 +84,7 @@ function MatterHead(props: HeadProps) {
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} <em>{own.year}</em></button>
         <Turns {...props} />
       </div>
-      <Spans others={others} onPick={onPick} />
+      <Spans others={others} onPick={onPick} px={13} edge={22} />
     </header>
   );
 }
@@ -91,13 +97,13 @@ function WallHead(props: HeadProps) {
   // The two beside it are fetched ahead, so that the picture is there when the month is.
   useEffect(() => { for (const by of [1, 11]) new Image().src = SCENES[(month + by) % 12]; }, [month]);
   return (
-    <header className="wall-head" style={{ height, '--hue': MONTH_INK[month], '--size': `${size}px`, '--head': `${height}px` } as CSSProperties}>
+    <header className="wall-head" style={{ height, '--hue': MONTH_INK[month], '--size': `${size.toFixed(1)}px`, '--head': `${height}px` } as CSSProperties}>
       <img key={month} className="wall-scene" src={SCENES[month]} alt="" />
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <button type="button" className="wall-title" onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>
         <b className={own.language}>{own.months}</b><em className={`${own.language} ${own.year.includes(' – ') ? 'two' : ''}`}>{own.year}</em>
       </button>
-      <Spans others={others} onPick={onPick} />
+      <Spans others={others} onPick={onPick} px={17.5} edge={18} />
     </header>
   );
 }
@@ -115,10 +121,14 @@ function TideHead(props: HeadProps) {
 
 /** The month's name, small and exact, since the number under it does the talking. It is printed on the sheet, and turned with it. */
 type Name = NonNullable<MonthPage['spans']>[number];
-export const PosterTitle = ({ own, others, onPick }: { own: Name; others: Name[]; onPick: (c: CalendarType) => void }) => (<>
-  <button type="button" className={`big-title ${own.language}`} style={{ fontSize: Math.min(22, (window.innerWidth - 54 - besideWidth(others, 13.5, 99)) / (`${own.months} ${own.year}`.length * 0.54)) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
-  <span>{others.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{s.months} {s.year}</button>)}</span>
-</>);
+export function PosterTitle({ own, others, onPick }: { own: Name; others: Name[]; onPick: (c: CalendarType) => void }) {
+  useLettering();
+  const room = window.innerWidth - 54, name = inkWidth(`${own.months} ${own.year}`, 1, own.language, 600), laid = layOthers(others, 14, room - name * 18);
+  return (<>
+  <button type="button" className={`big-title ${own.language}`} style={{ fontSize: Math.min(22, (room - laid.width) / name) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
+  <span style={{ fontSize: laid.px }}>{others.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{laid.lines[i].join(' ')}</button>)}</span>
+  </>);
+}
 
 /** Only the bar at the very top. A week has its name here. */
 function PosterHead(props: HeadProps) {
@@ -133,13 +143,15 @@ function PosterHead(props: HeadProps) {
 
 /** The name of the month on the wall above the track, and beside it the year and the other months. */
 function MarbleHead(props: HeadProps) {
-  const { own, others, height, onPick, onPlace, week } = props, shown = own.months.length, split = others.length > 1 ? 99 : 16;
+  const { own, others, height, onPick, onPlace } = props, several = others.length > 1;
+  useLettering();
+  const room = window.innerWidth - 58, name = inkWidth(own.months, 1, own.language), laid = layOthers(others, several ? 12 : 13, room - name * Math.min(30, (room * 0.66) / name), { split: several ? 99 : 16 });
   return (
-    <header className="marble-head" style={{ height, '--size': `${Math.min(40, Math.round(Math.min(others.length || !week ? 330 : 420, (window.innerWidth - 66 - besideWidth(others, others.length > 1 ? 12 : 13, split))) / Math.max(5, shown * 0.6)))}px` } as CSSProperties}>
+    <header className="marble-head" style={{ height, '--size': `${Math.min(40, (room - Math.max(laid.width, inkWidth(own.year, 15, own.language))) / name).toFixed(1)}px` } as CSSProperties}>
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <div className="marble-title">
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
-        <p><b className={own.language}>{own.year}</b>{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{besideLines(o, split).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
+        <p style={{ fontSize: laid.px }}><b className={own.language}>{own.year}</b>{others.map((o, i) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{laid.lines[i].map((l) => <span key={l}>{l}</span>)}</button>)}</p>
       </div>
     </header>
   );
@@ -147,17 +159,19 @@ function MarbleHead(props: HeadProps) {
 
 /** The month's name in full colour, and one small line for the other calendars. Tapping any of them chooses a month of that calendar. */
 function TilesHead(props: HeadProps) {
-  const { own, others, height, week, onPick, onPlace } = props, name = own.months.split(' – ')[0],
-    // The way back to today takes room from the name, which is then set smaller and never cut.
-    size = Math.min(props.here ? 52 : 44, Math.round((week ? 400 : props.here ? 300 : 232) / Math.max(5, week ? own.months.length : name.length)));
+  const { own, others, height, week, onPick, onPlace } = props, name = week ? own.months : own.months.split(' – ')[0], wide = window.innerWidth - 28;
+  useLettering();
+  // The way back to today takes room from the name, which is then set smaller and never cut.
+  const size = Math.min(props.here ? 52 : 44, (wide - (props.here ? 152 : 222)) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
+  const laid = layOthers(others, 14, wide - year - 34 * others.length, { row: 0 });
   return (
-    <header className={`tiles-head ${others.length ? '' : 'alone'}`} style={{ height, '--size': `${size}px` } as CSSProperties}>
+    <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
       <div className="tiles-place"><PlaceName onOpen={onPlace} /></div>
       <div className="tiles-top">
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{week ? own.months : name}</button>
         <Turns {...props} /><ThemeButton />
       </div>
-      {others.length > 0 && <p className="tiles-others">{others.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={11} /><span className={o.language}>{o.months} {o.year}</span></button>)}</p>}
+      <p className="tiles-others"><b className={own.language}>{own.year}</b>{others.map((o, i) => <button key={o.calendar} type="button" className={o.calendar} style={{ fontSize: laid.px }} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={11} /><span className={o.language}>{laid.lines[i].join(' ')}</span></button>)}</p>
     </header>
   );
 }

@@ -12,7 +12,8 @@ import { fonts } from './fonts';
 import { asStone, columnX, drawFace, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
 import { usePager, type Follower } from './usePager';
 
-const DOT: Record<CalendarType, string> = { hijri: '#3f7a52', panchang: '#76508a', gregorian: '#4a4a44' };
+/** The marks let into a stone: on a pale one in the calendar's own colour, on a dark one lighter, on a painted one all alike. */
+const DOT: Record<CalendarType, [pale: string, dark: string]> = { hijri: ['#2f7048', '#8fd0a4'], panchang: ['#76508a', '#cfa9e2'], gregorian: ['#4a4a44', '#d8d4c8'] };
 
 /** What a day looks like as a stone. */
 export function lookOf(day: DayData, settings: Settings, others: CalendarType[], plain = false): MarbleLook {
@@ -20,13 +21,14 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   const type = Object.values(settings.fonts).join(), seed = day.date.getDate() + day.date.getMonth() * 3, number = { text: dayNumberOf(day, main, own.language), language: own.language };
   if (plain) return { stone: 'other', type, main: number, subs: [], dots: [], seed };
   const stone = day.isToday ? 'today' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = stone !== 'past' && stone !== 'ahead';
+  const cream = stone === 'today' ? '#3a230b' : '#f8f1e6';
   const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || '');
   const subs = others.map((c) => {
     const { language } = settings[`${c}Settings`];
-    return { text: dayNumberOf(day, c, language), language, ink: c === 'panchang' && !painted ? (stone === 'past' ? '#d3bfdc' : '#5f4569') : c === 'hijri' && stone === 'ahead' ? '#33593f' : undefined };
+    return { text: dayNumberOf(day, c, language), language, ink: c === 'panchang' && !painted ? (stone === 'past' ? '#ead9f2' : '#553466') : c === 'hijri' && stone === 'ahead' ? '#1f5233' : undefined };
   });
   // What the stone's own colour does not say: further events, and the days the calendars themselves mark.
-  const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (e.holiday ? '#a6503f' : asStone(e.color || '#6b7480'))), ...keyDays(day, [main, ...others], settings).map((n) => DOT[n.calendar])];
+  const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (painted ? cream : softColor(e.color || '#6b7480', stone === 'past' ? 'dark' : 'light') || '#6b7480')), ...keyDays(day, [main, ...others], settings).map((n) => (painted ? cream : DOT[n.calendar][stone === 'past' ? 1 : 0]))];
   return {
     stone, type, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined },
     over: main === 'panchang' ? { text: pakshaName(day.panchang.tithi.paksha, own.language), language: own.language } : undefined,
@@ -111,9 +113,6 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
       }
     }
     ctx.globalAlpha = 1;
-    // What the colour of a stone does not say lies on the rail under it as a small bead: a further event, or a day the calendars mark.
-    const bead = 2.6 * scale;
-    for (const [b, x, y, r] of laid) b.look.dots.forEach((dot, i, all) => { ctx.globalAlpha = b.fade; ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(x + (i - (all.length - 1) / 2) * bead * 3, y + r + 15 * scale, bead, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (hopping.current > 0 && t - hopping.current > 300) hopping.current = -1;
     return !!m.how || hopping.current > 0;

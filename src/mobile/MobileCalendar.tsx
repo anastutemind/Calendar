@@ -73,9 +73,11 @@ export function MobileCalendar() {
   const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, bar: statusBar(), others: others.length > 0 }), [design, room, tall, others.length]);
   const fit = useMemo(() => fitFor(week ? 5 : days.length / 7), [fitFor, week, days.length]);
 
+  /** The one month a day is in, with its year. */
+  const only = (c: CalendarType, date: Date) => { const s = settings[`${c}Settings`], t = spanTitle({ first: date, last: date }, c, s.language, s.headerFormat, basis); return `${t.months} ${t.year}`; };
   const span = (c: CalendarType, over = week ? { first: weekDays[0].date, last: weekDays[6].date } : { first, last }) => {
     const s = settings[`${c}Settings`];
-    return { calendar: c, language: s.language, ...spanTitle(over, c, s.language, s.headerFormat, basis) };
+    return { calendar: c, language: s.language, ...spanTitle(over, c, s.language, s.headerFormat, basis), one: only(c, focus.date) };
   };
   const own = week && main === 'gregorian' ? { ...span(main), months: weekTitle(weekDays[0].date, weekDays[6].date) } : span(main);
 
@@ -148,8 +150,8 @@ export function MobileCalendar() {
   // The months either side are drawn just as they will be once they are here.
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
     const day = focusIn(list), size = fitFor(list.length / 7), last = list.filter((d) => d.isCurrentMonth).at(-1)!.date;
-    const spans = design === 'tide' || design === 'poster' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis) })) : undefined;
-    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 28 } : undefined, opened: design === 'poster' && !tall ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
+    const spans = design === 'tide' || design === 'poster' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis), one: only(c, day.date) })) : undefined;
+    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 24 } : undefined, opened: design === 'poster' && !tall ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
   }, [focusIn, fitFor, design, tall, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (

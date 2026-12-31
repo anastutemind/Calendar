@@ -36,7 +36,7 @@
 .tide-page { --gap: 0px !important; }
 .tide-sea { position: absolute; left: 0; display: block; pointer-events: none; }
 .tide-sea path { fill: var(--sea); }
-.tide-title { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 0 20px 14px; color: var(--text-primary); }
+.tide-title { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 0 var(--edge) 14px; color: var(--text-primary); }
 .tide-title .big-title { flex: 1 1 auto; line-height: 1; color: inherit; letter-spacing: -0.042em; overflow: visible; }
 .tide-title .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; line-height: 1.25; }
 .tide-title p { display: grid; justify-items: end; flex-shrink: 0; white-space: nowrap; font-size: 0.875rem; line-height: 1.45; }
@@ -119,8 +119,8 @@
 [data-curl] { z-index: 1; left: 0 !important; transform: none !important; background: var(--backdrop); }
 [data-curl='top'] { z-index: 2; will-change: clip-path; }
 .curl { position: absolute; left: 0; z-index: 3; pointer-events: none; }
-.poster-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 20px; white-space: nowrap; }
-.poster-title span { display: grid; justify-items: end; flex-shrink: 0; font-size: 0.84375rem; }
+.poster-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 var(--edge); white-space: nowrap; }
+.poster-title span { display: grid; justify-items: end; flex-shrink: 0; font-size: 0.875rem; }
 .poster-title span button { height: 20px; line-height: 20px; }
 .poster-title span button.urdu { height: 27px; line-height: 27px; }
 .poster-title button { cursor: pointer; }

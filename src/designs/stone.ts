@@ -48,7 +48,7 @@ export function asStone(hex: string): string {
 }
 
 export const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'plain', ink: string, sub: string]> = {
-  past: ['#565753', 'dark', '#f4f0e7', '#c4d6bf'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
+  past: ['#565753', 'dark', '#f4f0e7', '#dcebd8'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
 };
 const TAU = Math.PI * 2, round = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
@@ -68,13 +68,18 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
     if (w > width) { s *= width / w; font(); m = c.measureText(text); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     c.fillStyle = own ?? fallback; c.fillText(text, x - w / 2 + m.actualBoundingBoxLeft, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
-  const { subs, over } = look, few = subs.length > 0, y = few ? -0.16 : over ? 0.06 : 0;
-  set(look.main, 0, (y + (over && few ? 0.03 : 0)) * r, (few ? 0.88 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
-  if (subs.length === 1) set(subs[0], 0, 0.5 * r, 0.46 * r, 600, 1.2 * r, sub);
-  else subs.forEach((s, i) => set(s, (i ? 0.38 : -0.38) * r, 0.43 * r, 0.44 * r, 600, 0.62 * r, sub));
+  const { subs, over } = look, few = subs.length > 0, y = few ? -0.235 : over ? 0.06 : 0;
+  set(look.main, 0, (y + (over && few ? 0.05 : 0)) * r, (few ? 0.82 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
+  if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub);
+  else subs.forEach((s, i) => set(s, (i ? 0.36 : -0.36) * r, 0.425 * r, 0.51 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
+  // What the stone's colour does not say is let into it as small dots: a further event, or a day the calendars mark.
+  look.dots.forEach((dot, i, all) => {
+    const a = Math.PI * ((over ? 0.5 : -0.5) + (i - (all.length - 1) / 2) * (over ? -0.1 : 0.1)), x = Math.cos(a) * 0.77 * r, at = Math.sin(a) * 0.77 * r;
+    c.fillStyle = dot; round(c, x, at, 0.092 * r); c.fill();
+  });
   // The print takes the grain of the stone it is on.
-  grained(0.3);
+  grained(0.18);
   c.restore();
 }
 

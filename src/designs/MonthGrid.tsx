@@ -13,7 +13,7 @@ import { TIMES, type Fit } from './fit';
 import { Shape } from './marks';
 import { Marks, saidOf } from './TideGrid';
 import { usePager } from './usePager';
-import { namesOf, printable } from './words';
+import { fitsDay, fitsStrip, namesOf, printable, tinyMonth } from './words';
 
 export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
@@ -40,6 +40,9 @@ interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; 
 /** The name of a month on its first day. A long one is set smaller, to stay inside the day. */
 const Begins = ({ name, of }: { name: string; of: string }) => <span className={`cell-label begins ${of}`} style={name.length > 9 ? { fontSize: 'max(8.5px, calc(9.5px * var(--u)))' } : undefined}>{name}</span>;
 
+/** Dark matter: the moon of a day, and how far from its middle the beads circle that stand for what the day holds. */
+const MOON = 30, ORBIT = 19.5;
+
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
   const { design, primaryCalendar: main, userLocation: place, moonIconStyle: style } = settings, own = settings[`${main}Settings`];
@@ -51,7 +54,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const holiday = day.events.some((e) => e.holiday), color = softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors) || own.textColor, settings.theme) || undefined;
   const opens = others.filter((c) => day.isCurrentMonth && startsMonth(day, c, settings)), icon = day.events.find((e) => e.emoji || e.imageUrl);
   const label = design === 'wall' && day.isCurrentMonth ? names.map((n) => ({ ...n, text: printable(n) })).find((n) => n.text) : undefined;
-  const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)', of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, of: n.calendar }))].slice(0, 3);
+  const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : softColor(e.color ?? '', settings.theme) || 'var(--gold-primary)', of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, of: n.calendar }))].slice(0, 3);
   const mainPhase = MAIN_PHASES.has(moon.phase);
   if (design === 'poster') return (
     <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined} aria-label={saidOf(day, settings, calendars)} className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday'].filter(Boolean).join(' ')}>
@@ -70,20 +73,23 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
-      {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
+      {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * scale)} south={south} />}</span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
-        ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
+        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: fitsStrip(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560)) }}>{name}</i>; })}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && design !== 'tiles' && badge}</span>}
-      {label ? <span className="cell-label" style={{ color: label.color }}>{named && `${named} `}{label.text}</span>
+      {label ? <span className="cell-label" style={{ color: label.color, fontSize: fitsDay(label.text ?? '', Math.max(9.5, 11.4 * scale), Math.min(window.innerWidth, 560)) }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" aria-hidden>
         {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em>)}
       </span>
-        : marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => <em key={m.key} style={{ background: m.color }} />)}</span>}
+        : marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
+          const turn = Math.PI * (-0.25 + (i - (all.length - 1) / 2) * 0.14);
+          return <em key={m.key} className={m.of} style={{ color: m.color, left: Math.cos(turn) * ORBIT * scale, top: Math.sin(turn) * ORBIT * scale }} />;
+        })}</span>}
     </button>
   );
 });

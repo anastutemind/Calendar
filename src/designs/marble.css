@@ -7,7 +7,7 @@
 .marble-head { position: relative; }
 .marble-head .turns-bar { margin-left: auto; }
 .marble-head .to-today { background: var(--bg-card); }
-.marble-title { position: absolute; inset: auto 24px 18px 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.marble-title { position: absolute; inset: auto var(--edge) 18px calc(var(--edge) - 2px); display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .marble-title .big-title { flex: 1 1 auto; padding: 0 2px 0 0; font-size: var(--size); line-height: 1.12; letter-spacing: -0.035em; }
 .marble-title .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; line-height: 1.5; }
 .marble-title p { display: grid; justify-items: end; flex-shrink: 0; padding-bottom: 3px; white-space: nowrap; font-size: 0.8125rem; line-height: 1.38; }
@@ -30,7 +30,7 @@
 .marble-days { position: absolute; inset: 0; }
 .marble-day { position: absolute; width: 13.6%; border-radius: 40%; transform: translate(-50%, -50%); cursor: pointer; -webkit-touch-callout: none; user-select: none; }
 
-.marble-note { position: relative; z-index: 1; height: 82px; padding: 0 24px 0 22px; }
+.marble-note { position: relative; z-index: 1; height: 82px; padding: 0 var(--edge); }
 .marble-note > * { animation: page-up 260ms ease-out; }
 .marble-note button { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; width: 100%; min-height: 22px; text-align: left; white-space: nowrap; font-size: 0.9375rem; line-height: 22px; color: var(--text-muted); cursor: pointer; }
 .marble-note button:first-child { min-height: 32px; line-height: 32px; color: var(--text-primary); }
