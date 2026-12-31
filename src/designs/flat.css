@@ -30,7 +30,7 @@
 .phone-app[data-tide][data-wet-bar] .tide-head { color: #fff; }
 .phone-app[data-tide][data-wet-bar] .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
 .tide-head .head-top { color: inherit; transition: color 260ms ease; }
-.tide-head > .big-title { position: absolute; left: 22px; bottom: 6px; font-size: 2.25rem; letter-spacing: -0.035em; }
+.tide-head > .big-title { position: absolute; left: 22px; right: 22px; bottom: 6px; font-size: 2rem; letter-spacing: -0.035em; }
 .month-grid.tide-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .tide-page { --gap: 0px !important; }
 .tide-sea { position: absolute; left: 0; display: block; pointer-events: none; }
@@ -85,15 +85,14 @@
 .tide-day[data-wet].off b { color: var(--wet-holiday); }
 .tide-day[data-wet].colored:not(.off) b { color: var(--wet-own); }
 .tide-day[data-wet].chosen:not(.today)::before { border-color: var(--foam); }
-/* Today is where the water stops. */
-.tide-day.today { color: #fff; }
+/* Today is where the water stops. Until it is there, today looks like any day to come. */
 .tide-day.today::before { background: var(--now); transform: scale(0.6); opacity: 0; transition: transform 420ms var(--spring), opacity 160ms ease; }
 .tide-page[data-there] .tide-day.today::before { transform: none; opacity: 1; }
-.tide-page:not([data-there]) .tide-day.today { color: var(--text-primary); }
-.tide-day.today b { font-size: calc(var(--n) * 1.12); font-weight: 700; color: inherit !important; }
-.tide-day.today :is(.hijri, .panchang, .gregorian) { color: inherit; }
-.tide-day.today .flat-marks :is(i, .off) { background: #fff !important; }
-.tide-day.today .moon { border-color: #fff; }
+.tide-page[data-there] .tide-day.today { color: #fff; }
+.tide-page[data-there] .tide-day.today b { font-size: calc(var(--n) * 1.12); font-weight: 700; color: #fff; }
+.tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }
+.tide-page[data-there] .tide-day.today .flat-marks :is(i, .off, em:not(.moon)) { background: #fff; }
+.tide-page[data-there] .tide-day.today .moon { border-color: #fff; }
 [data-design='tide'] .glance { position: relative; z-index: 1; }
 .turns-bar { flex-shrink: 0; }
 .note-tide { padding-top: 6px; }
@@ -115,11 +114,11 @@
 [data-design='poster'] .grid-days { margin: 0; }
 [data-design='poster'] .grid-week { padding: 0 14px; }
 [data-design='poster'] .grid-puck { display: none; }
-[data-design='poster'] .cell { align-items: center; justify-content: center; gap: 0; }
-[data-design='poster'] .cell-main { font-size: calc(21px * var(--u)); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; }
-[data-design='poster'] .cell .flat-others { min-height: 17px; font-size: calc(14.5px * var(--u)); line-height: 17px; }
-[data-design='poster'] .cell { padding-bottom: 12px; }
-[data-design='poster'] .cell .flat-marks { position: absolute; inset: auto 0 calc(50% - 22px); height: 4px; }
+/* Everything in a day has its own place, so that nothing in it can touch: the date, the other date, and the marks. */
+[data-design='poster'] .cell > * { position: absolute; left: 0; right: 0; text-align: center; }
+[data-design='poster'] .cell .cell-main { top: calc(50% - 28px * var(--u)); height: calc(24px * var(--u)); font-size: calc(21px * var(--u)); font-weight: 500; line-height: calc(24px * var(--u)); letter-spacing: -0.02em; }
+[data-design='poster'] .cell .flat-others { top: calc(50% - 5px * var(--u)); height: calc(16px * var(--u)); font-size: calc(14.5px * var(--u)); line-height: calc(16px * var(--u)); }
+[data-design='poster'] .cell .flat-marks { top: calc(50% + 22.5px * var(--u)); height: 4px; }
 [data-design='poster'] .cell .flat-marks i { width: 12px; height: 3px; border-radius: 0; }
 [data-design='poster'] .cell .flat-marks i:not(:only-of-type) { width: 8px; }
 /* Red is for days off. A Sunday is only named in it. */
@@ -140,8 +139,11 @@
 .big-number { display: block; overflow: visible; fill: var(--red); }
 .big-number .thread path { stroke: var(--red); fill: none; }
 /* A new day: its line drops from its place in the week, and the number is wiped in from the top, sharp all the way. */
-.poster-number .number { animation: wipe 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both 90ms; }
-.poster-number .thread { animation: wipe 220ms ease-out both; }
+.poster-number .number { animation: wipe 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both 170ms; }
+.poster-number .thread { animation: wipe 220ms ease-out both 60ms; }
+/* The weeks pass over this line on their way, so it is written once they are in their places. */
+.poster-line { animation: written 200ms ease-out both 330ms; }
+@keyframes written { from { opacity: 0; } }
 @keyframes wipe { from { clip-path: inset(-40px 0 100% 0); } to { clip-path: inset(-40px 0 -10px 0); } }
 .poster-line { position: absolute; inset: auto 20px 4px; display: flex; align-items: center; gap: 10px; height: 38px; white-space: nowrap; font-size: 0.9375rem; border-bottom: 1px solid var(--border-subtle); }
 .poster-line b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
@@ -223,10 +225,10 @@
 :is([data-design='tide'], [data-design='poster']) .week-line { height: var(--row); border-bottom: 1px solid var(--border-subtle); }
 :is([data-design='tide'], [data-design='poster']) .week-date b { font-weight: 600; font-size: 2.125rem; letter-spacing: -0.04em; }
 [data-design='poster'] .week-line.today .week-date b { color: var(--red); }
-[data-design='tide'] .week-line.today { color: #fff; }
 [data-design='tide'] .week-line.today .week-date { position: relative; color: #fff; }
 [data-design='tide'] .week-line.today .week-date b { color: #fff; }
-[data-design='tide'] .week-line.today .week-date::before { content: ''; position: absolute; z-index: -1; inset: -10px 5px; background: var(--now); border-radius: 18px; }
+[data-design='tide'] .week-line.today .week-date::before { content: ''; position: absolute; inset: -10px 5px; background: var(--now); border-radius: 18px; }
+[data-design='tide'] .week-line.today .week-date > * { position: relative; }
 [data-design='tide'] .week-line.today .week-text { color: var(--text-primary); }
 .count-head { position: relative; display: flex; align-items: flex-end; gap: 16px; width: calc(100% + 28px); margin: 0 -14px 12px; padding: 18px 22px 20px; text-align: left; cursor: pointer; }
 .count-head > b { flex-shrink: 0; }
@@ -268,3 +270,11 @@
 .stage-poster .stage-item.left { --x: 22.5%; }
 .stage-poster .stage-item.right { --x: 77.5%; }
 .stage-poster .stage-middle { top: 62px; }
+
+/* ---------- a new event ---------- */
+[data-design='tide'] .form-top { background: var(--sea); }
+[data-design='tide'] .form-top button[type='submit'] { color: #fff; }
+[data-design='poster'] .form-top { color: var(--text-primary); background: var(--backdrop); }
+[data-design='poster'] .form-top button[type='submit'] { color: var(--red); }
+[data-design='poster'] .form-top input { color: var(--text-primary); border-color: var(--text-primary); }
+[data-design='poster'] .form-top input::placeholder { color: var(--text-muted); opacity: 0.6; }

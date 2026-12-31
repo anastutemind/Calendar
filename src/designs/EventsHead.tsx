@@ -19,7 +19,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : 
 export function EventsHead({ settings, coming, events, today, onDay }: { settings: Settings; coming: Occasion[]; events: CalendarEvent[]; today: Date; onDay: (d: Date) => void }) {
   const { design } = settings, [skip, setSkip] = useState(0), touch = useRef<number | null>(null);
   // The ring counts days, so it counts to the next one ahead; today's own are at the top of the list.
-  const ahead = design === 'matter' || design === 'tide' || design === 'poster' ? coming.findIndex((o) => dayNumber(o.date) > dayNumber(today)) : -1, next = coming[ahead > -1 ? ahead : Math.min(skip, coming.length - 1)];
+  const ahead = design !== 'tiles' ? coming.findIndex((o) => dayNumber(o.date) > dayNumber(today)) : -1, next = coming[ahead > -1 ? ahead : Math.min(skip, coming.length - 1)];
   if (!next && design !== 'wall') return null;
   const n = next ? dayNumber(next.date) - dayNumber(today) : 0, when = next?.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), at = next?.event?.time && ` at ${clockText(next.event.time)}`;
   if (design === 'wall') {

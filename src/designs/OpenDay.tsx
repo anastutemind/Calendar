@@ -31,14 +31,17 @@ export function OpenDay({ day, height = 226, onOpen, onAdd, onEdit }: Props) {
   );
 }
 
-/** Marbles: the chosen day in words, under the end of the track, with what comes next. */
+/** "Mon, 22 Mar". Under a day that is not today a count of days could be taken to begin at that day. */
+export const shortDate = (d: Date) => `${d.toLocaleDateString('en-US', { weekday: 'short' })}, ${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })}`;
+
+/** Marbles and Tide: the chosen day in words, under the end of the track, with what comes next. */
 export function MarbleNote({ day, today, events, onOpen, onEdit }: { day: DayData; today: Date; events: CalendarEvent[] } & Pick<Props, 'onOpen' | 'onEdit'>) {
   const { settings } = useSettings(), names = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings), { moon, sun, rise } = skyOf(day.date, settings), place = settings.userLocation, n = dayNumber(day.date) - dayNumber(today);
   const lines: { key: string; name: string; when: string; strong?: boolean; color?: string; act: () => void }[] = [...day.events].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '')).map((e) => ({ key: e.id, name: e.title, when: e.time ? clockText(e.time) : e.holiday ? 'Day off' : 'All day', strong: true, color: e.holiday ? 'var(--holiday)' : undefined, act: () => onEdit(day.date, e) }));
   for (const k of names.filter((x) => x.of !== 'yours')) lines.push({ key: k.name, name: k.name, when: '', strong: true, color: k.color, act: () => onOpen(day.date) });
   const next = nextEvent(events, addDays(day.date > today ? day.date : today, 1), settings);
   if (settings.dayTimes) lines.splice(1, 0, { key: 'sky', name: `Sun ${clock(sun.sunrise, place)} to ${clock(sun.sunset, place)}`, when: rise.rise !== null ? `Moon up ${clock(rise.rise, place)}` : `Moon sets ${clock(rise.set, place)}`, act: () => onOpen(day.date) });
-  if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: inDays(k).toLowerCase(), act: () => onOpen(next.date) }); }
+  if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `Next: ${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: n === 0 ? inDays(k).toLowerCase() : shortDate(next.date), act: () => onOpen(next.date) }); }
   if (!lines.length) lines.push({ key: 'moon', name: moon.name, when: `${moon.illumination}% lit`, act: () => onOpen(day.date) });
   return (
     <section key={toISODateString(day.date)} className={`marble-note note-${settings.design}`}>

@@ -117,3 +117,6 @@
 .stage-marble .stage-item small { font-size: 0.6875rem; }
 .stage-marble .stage-item:not(.middle, .off) small { display: none; }
 [data-design='marble'][data-theme='dark'] .stage-item { filter: brightness(0.88); }
+
+[data-design='marble'] .form-top { color: #f3efe6; background: #3d3b36; }
+[data-design='marble'] .form-top button[type='submit'] { color: #e3b36b; }

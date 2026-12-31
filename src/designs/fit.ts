@@ -45,8 +45,8 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   if (design === 'poster') {
     const head = 140 + least, free = height - DOCK - head - 30 - NEXT;
     if (tall) { const row = between(free / weeks, 54, 116); return { head, row, card: 0, scale: Math.min(1, row / 54, wide * 1.03) }; }
-    const row = between((free - 270) / weeks, 50, 56), room = free - weeks * row;
-    return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 52, wide * 1.06) };
+    const row = between((free - 270) / weeks, 50, 61), room = free - weeks * row;
+    return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 54, wide * 1.06) };
   }
   const head = 200 + least, free = height - DOCK - 2 - head;
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }

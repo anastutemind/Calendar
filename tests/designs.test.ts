@@ -112,7 +112,7 @@ test('the water of Tide stands at today, covers a month that is over and leaves 
 test('every date of the Poster fits its room, and its line meets the ink', () => {
   for (const [language, first] of [['english', 48], ['hindi', 0x966], ['urdu', 0x6f0], ['arabic', 0x660]] as const) for (let n = 1; n <= 31; n++) for (let column = 0; column < 7; column++) {
     const text = [...`${n}`].map((c) => String.fromCodePoint(first + Number(c))).join(''), from = 14 + (384 / 7) * (column + 0.5), g = layNumber(text, language, 412, 250, from, 30);
-    assert.ok(g.parts.length === text.length && g.left >= 10 && g.left + g.seen <= 402 && g.top >= 0 && g.top + g.tall <= 250.5, `${language} ${n}, column ${column}: ${g.left} ${g.seen}`);
-    assert.ok(from >= g.left - 1 && from <= g.left + g.seen + 1 && g.touch >= g.top && g.touch < g.top + g.tall, `${language} ${n}, column ${column}: line at ${from}`);
+    assert.ok(g.parts.length === text.length && g.left >= 7 && g.left + g.seen <= 405 && g.top >= 0 && g.top + g.tall <= 250.5, `${language} ${n}, column ${column}: ${g.left} ${g.seen}`);
+    assert.ok(from >= g.left - 1 && from <= g.left + g.seen + 1 && g.touch >= g.top && g.touch < g.top + g.tall * (language === 'english' && column > 0 && column < 6 ? 0.2 : 0.75), `${language} ${n}, column ${column}: line at ${from}`);
   }
 });

@@ -4,6 +4,7 @@ import { clockText, inDays, nextEvent } from '../utils/alerts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { dayNumberOf, toISODateString } from '../utils/monthView';
 import { layNumber } from './bigNumber';
+import { shortDate } from './OpenDay';
 import { mainOthers, namesOf, readsOn, skyOf } from './words';
 
 /** A number as big as its room. */
@@ -38,5 +39,5 @@ export function PosterDay({ day, width, height, column, onOpen, onAdd, onEdit }:
 export function PosterNext({ day, today, events, onOpen }: { day: DayData; today: Date; events: CalendarEvent[]; onOpen: (d: Date) => void }) {
   const { settings } = useSettings(), next = nextEvent(events, addDays(day.date > today ? day.date : today, 1), settings);
   if (!next) return <div className="poster-next" />;
-  return <button type="button" className="poster-next" onClick={() => onOpen(next.date)}><small>Next</small><b className={next.event.holiday ? 'off' : ''}>{next.event.title}{next.event.holiday && ', day off'}</b><span>{inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase()}</span></button>;
+  return <button type="button" className="poster-next" onClick={() => onOpen(next.date)}><small>Next</small><b className={next.event.holiday ? 'off' : ''}>{next.event.title}{next.event.holiday && ', day off'}</b><span>{day.isToday ? inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase() : shortDate(next.date)}</span></button>;
 }

@@ -11,14 +11,17 @@ function numberOf(text: string, language: string) {
 
 /** Lays a number out as big as its room, on the line that comes down from its place in the week. */
 export function layNumber(text: string, language: string, width: number, height: number, from: number | undefined, reach: number) {
-  const { parts, at, wide, up, down } = numberOf(text, language), drop = from === undefined ? 0 : 0.8 * reach, k = Math.min((height - drop) / (up + down), (width - 1.45 * reach) / wide), seen = wide * k, tall = (up + down) * k;
-  // The number stands in the middle, and moves over only as far as it must for the line to meet it.
-  const middle = from === undefined ? width / 2 : Math.min(width - seen / 2 - 0.6 * reach, Math.max(seen / 2 + 0.6 * reach, Math.min(from + seen / 2 - 0.4 * reach, Math.max(from - seen / 2 + 0.4 * reach, width / 2)))), top = drop + (height - drop - tall) / 2, left = middle - seen / 2;
-  let touch = 0;
+  const { parts, at, wide, up, down } = numberOf(text, language), drop = from === undefined ? 0 : 0.8 * reach, most = Math.min((height - drop) / (up + down), (width - 1.45 * reach) / wide), edge = 0.25 * reach;
+  let k = most, seen = wide * k, tall = (up + down) * k, top = drop + (height - drop - tall) / 2, left = (width - seen) / 2, touch = 0;
   if (from !== undefined) {
-    // It comes down to the ink under it. Between two figures it stops at the height of the nearest.
-    const x = (from - left) / k, ink = parts.flatMap((f, i) => f.sky.map((y, n) => ({ x: at[i] + n * 2, y: y < 0 ? -1 : up - f.up + y }))).filter((p) => p.y >= 0).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-    touch = top + (ink?.y ?? 0) * k + 2;
+    // The line comes down on the top of a figure and never beside it. The number stands as near the middle as that allows, and at
+    // the edge of the page it is set a little smaller when only that brings a top under the line.
+    const ink = parts.flatMap((f, i) => f.sky.map((y, n) => ({ x: at[i] + n * 2 + 1, y: y < 0 ? -1 : up - f.up + y }))).filter((p) => p.y >= 0);
+    let best = Infinity;
+    for (const size of [1, 0.93, 0.86, 0.79, 0.72, 0.66, 0.6, 0.55]) for (const p of ink) {
+      const s = most * size, w = wide * s, l = from - p.x * s, over = Math.max(0, edge - l, l + w - width + edge), cost = Math.max(0, p.y - 0.07 * (up + down)) * 8 + Math.abs(l + w / 2 - width / 2) * 0.2 + over * 1000 + (1 - size) * 400;
+      if (cost < best) { best = cost; k = s; seen = w; tall = (up + down) * k; left = l; top = drop + (height - drop - tall) / 2; touch = top + p.y * k + 2; }
+    }
   }
   return { parts, at, k, left, top, seen, tall, line: top + up * k, touch };
 }
