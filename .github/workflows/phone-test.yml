@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [days-matter, figures]
+        part: [days-wall, days-tiles, days-matter, days-again-tiles]
     env:
       PART: ${{ matrix.part }}
       API: 36
