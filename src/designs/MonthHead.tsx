@@ -38,7 +38,7 @@ function Turns({ week, here, onStep, onToday, onWeek }: Pick<HeadProps, 'week' |
 }
 
 const Spans = ({ others, onPick }: Pick<HeadProps, 'others' | 'onPick'>) => (others.length === 0 ? null : (
-  <p className="spans">{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{besideLines(o).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
+  <p className="spans">{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{o.months} {o.year}</button>)}</p>
 ));
 
 function MatterHead(props: HeadProps) {
@@ -127,13 +127,13 @@ function PosterHead(props: HeadProps) {
 
 /** The name of the month on the wall above the track, and beside it the year and the other months. */
 function MarbleHead(props: HeadProps) {
-  const { own, others, height, onPick, onPlace, week } = props, shown = own.months.length;
+  const { own, others, height, onPick, onPlace, week } = props, shown = own.months.length, split = others.length > 1 ? 99 : 16;
   return (
-    <header className="marble-head" style={{ height, '--size': `${Math.min(40, Math.round(Math.min(others.length || !week ? 330 : 420, (window.innerWidth - 66 - besideWidth(others, 13))) / Math.max(5, shown * 0.6)))}px` } as CSSProperties}>
+    <header className="marble-head" style={{ height, '--size': `${Math.min(40, Math.round(Math.min(others.length || !week ? 330 : 420, (window.innerWidth - 66 - besideWidth(others, others.length > 1 ? 12 : 13, split))) / Math.max(5, shown * 0.6)))}px` } as CSSProperties}>
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
       <div className="marble-title">
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
-        <p><b className={own.language}>{own.year}</b>{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{besideLines(o).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
+        <p><b className={own.language}>{own.year}</b>{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{besideLines(o, split).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
       </div>
     </header>
   );

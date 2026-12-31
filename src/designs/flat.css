@@ -1,7 +1,7 @@
 /* Tide and Poster: flat colour, type and space. */
 
 /* ---------- what both have ---------- */
-.flat-others { display: flex; justify-content: center; gap: 7px; }
+.flat-others { display: flex; align-items: baseline; justify-content: center; gap: 7px; }
 .flat-others i { font-style: normal; font-weight: 500; }
 .flat-marks > * { flex-shrink: 0; }
 .flat-marks { display: flex; align-items: center; justify-content: center; gap: 3px; height: 6px; }
@@ -29,7 +29,7 @@
 .tide-head > * { pointer-events: auto; }
 .phone-app[data-tide][data-wet-bar] .tide-head { color: #fff; }
 .phone-app[data-tide][data-wet-bar] .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
-.tide-head .head-top { color: inherit; transition: color 260ms ease; }
+.tide-head .head-top { color: inherit; transition: color 120ms ease; }
 .tide-head > .big-title { position: absolute; left: 22px; right: 22px; bottom: 6px; font-size: 2rem; letter-spacing: -0.035em; }
 .month-grid.tide-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .tide-page { --gap: 0px !important; }

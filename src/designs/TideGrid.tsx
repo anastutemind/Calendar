@@ -55,7 +55,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       const e = root.current;
       if (!e) return;
       // The bar above the page changes with the water too, not before it.
-      if (at === 0) e.closest('.phone-app')?.toggleAttribute('data-wet-bar', l > -0.8);
+      if (at === 0) e.closest('.phone-app')?.toggleAttribute('data-wet-bar', shore.top * (1 + l) > head * 0.8);
       const wet = (x: Element, on: boolean) => { if (x.hasAttribute('data-wet') !== on) x.toggleAttribute('data-wet', on); };
       e.querySelectorAll('.tide-title').forEach((x) => wet(x, l > -0.45)); e.querySelectorAll('.tide-names').forEach((x) => wet(x, l > -0.12));
       e.querySelectorAll('.tide-day').forEach((x, i) => wet(x, l * 7 >= i + 0.5));
@@ -70,15 +70,16 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
     flood(start, false);
     going.current = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(going.current); once.current = false; flood(rest, true); };
-  }, [shore, rest, from, at]);
+  }, [shore, rest, from, at, head]);
 
-  const latin = own && !/urdu|arabic|hindi/.test(own.language), size = own ? Math.min(latin ? 60 : 44, (width - 62 - Math.max(beside.length ? 124 : 58, besideWidth(beside, 14))) / Math.max(3.5, own.months.length * (latin ? 0.63 : 0.5))) : 60;
+  // Two other calendars have a line each and no more, so that the year above them stays clear of the buttons.
+  const split = beside.length > 1 ? 99 : 16, latin = own && !/urdu|arabic|hindi/.test(own.language), size = own ? Math.min(latin ? 60 : 44, (width - 62 - Math.max(beside.length ? 124 : 58, besideWidth(beside, beside.length > 1 ? 12 : 14, split))) / Math.max(3.5, own.months.length * (latin ? 0.63 : 0.5))) : 60;
   return (
     <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3) } as CSSProperties}>
       <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} /></svg>
       <div className="tide-title" style={{ height: TIDE_TITLE }}>
         {own && <button type="button" className={`big-title ${own.language}`} style={{ fontSize: size }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>}
-        <p>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{besideLines(s).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
+        <p>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{besideLines(s, split).map((l) => <span key={l}>{l}</span>)}</button>)}</p>
       </div>
       <div className="tide-names" style={{ height: TIDE_NAMES }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <div className="tide-days">{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
