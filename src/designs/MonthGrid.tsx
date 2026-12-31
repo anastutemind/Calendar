@@ -92,7 +92,7 @@ interface PageProps { page: MonthPage; settings: Settings; others: CalendarType[
 const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.length / 7) * (fit.row + (times ? TIMES : 0)) + (opened ? fit.card : 0);
 
 /** The month's weeks. The chosen day can open below its own week, which moves the weeks after it down. */
-const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, settings, others, at, how, onSelect, onHold }: PageProps) {
+export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, settings, others, at, how, onSelect, onHold }: PageProps) {
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7)), place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
   const tall = fit.row + (settings.dayTimes ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.

@@ -10,7 +10,7 @@ import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TIDE_NAMES, TIDE_TITLE } from './fit';
 import { MAIN_PHASES, useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
-import { levelOf, seaPath, type Shore } from './sea';
+import { dayPath, fitOf, levelOf, seaPath, type Shore } from './sea';
 import { usePager } from './usePager';
 
 const SIDE = 8;
@@ -45,6 +45,7 @@ interface PageProps { page: MonthPage; at: -1 | 0 | 1; from: number | null; sett
 const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, from, settings, others, width, head, height, onSelect, onHold, onPick }: PageProps) {
   const root = useRef<HTMLDivElement>(null), sea = useRef<SVGPathElement>(null), rest = levelOf(days), weeks = days.length / 7, [own, ...beside] = spans;
   const shore = useMemo<Shore>(() => ({ width, height, top: head + TIDE_TITLE + TIDE_NAMES, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit.row, weeks]);
+  const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
   const level = useRef(rest), going = useRef(0), once = useRef(false);
 
   useLayoutEffect(() => {
@@ -75,8 +76,8 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
   // Two other calendars have a line each and no more, so that the year above them stays clear of the buttons.
   const split = beside.length > 1 ? 99 : 16, latin = own && !/urdu|arabic|hindi/.test(own.language), size = own ? Math.min(latin ? 60 : 44, (width - 62 - Math.max(beside.length ? 124 : 58, besideWidth(beside, beside.length > 1 ? 12 : 14, split))) / Math.max(3.5, own.months.length * (latin ? 0.63 : 0.5))) : 60;
   return (
-    <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3) } as CSSProperties}>
-      <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} /></svg>
+    <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3), '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties}>
+      <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} />{here >= 0 && <path className="tide-now" d={dayPath(here, shore)} />}</svg>
       <div className="tide-title" style={{ height: TIDE_TITLE }}>
         {own && <button type="button" className={`big-title ${own.language}`} style={{ fontSize: size }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>}
         <p>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{besideLines(s, split).map((l) => <span key={l}>{l}</span>)}</button>)}</p>

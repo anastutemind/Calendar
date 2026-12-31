@@ -2,7 +2,7 @@
 Every choice is brought to one height, so that swapping one for another moves nothing on the page: its letters are scaled as a
 whole, and its figures are drawn in anew, all as tall as each other and standing on the same line.
 The Urdu shapes of 4, 6 and 7 are put in their own places, because a canvas cannot ask a font for them.
-Run: python3 scripts/choice-fonts.py <folder with the @fontsource packages>. Needs uharfbuzz, fonttools and brotli."""
+Run: python3 scripts/choice-fonts.py <folder with the @fontsource packages>. Needs uharfbuzz, skia-pathops, fonttools and brotli."""
 import statistics, sys
 from io import BytesIO
 from pathlib import Path
@@ -14,6 +14,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.removeOverlaps import removeOverlaps
 root, src = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 FIGURES = {'hindi': 0x966, 'urdu': 0x6F0}
 PART = {'hindi': 'devanagari', 'urdu': 'arabic', 'english': 'latin'}
@@ -58,6 +59,7 @@ def words(file, kind, name, out):
                 if t.isUnicode(): t.cmap[FIGURES[kind] + n] = g
     # One line height for all of them, so that the line a word stands on does not depend on whose letters are in it.
     h, o2, up, down = font['hhea'], font['OS/2'], round(0.95 * u), round(0.25 * u); h.ascent = o2.sTypoAscender = o2.usWinAscent = up; h.descent = o2.sTypoDescender = -down; o2.usWinDescent = down; h.lineGap = o2.sTypoLineGap = 0
+    if drawn: removeOverlaps(font, [f'figure{n}' for n in range(10)])  # strokes that cross leave a seam on their edges
     named(font, name); font.flavor = 'woff2'; font.save(out); return round(k, 2)
 
 RANGE = {'hindi': 'U+0900-097F, U+200C-200D', 'urdu': 'U+0600-065F, U+066A-06FF, U+200C-200F', 'english': 'U+0020-007E, U+00A0-017F, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212'}

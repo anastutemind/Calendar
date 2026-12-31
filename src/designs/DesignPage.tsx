@@ -17,7 +17,7 @@ import { lookOf } from './MarbleGrid';
 import { columnX, lift, PITCH_UNITS, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, STONES } from './stone';
 import { prefersStill } from './motion';
 import { BigNumber } from './Poster';
-import { levelOf, seaPath } from './sea';
+import { dayPath, levelOf, seaPath } from './sea';
 import { mainOthers, namesOf } from './words';
 
 /** The new design spreads over the old one from where the finger was. Older phones simply change over. */
@@ -75,12 +75,12 @@ function MarblePreview({ days, settings, name, width, height }: { days: DayData[
 
 /** The month under water as far as today. */
 function TidePreview({ days, settings, name, width, height }: { days: DayData[]; settings: Settings; name: string; width: number; height: number }) {
-  const q = INK.tide[settings.theme], rows = days.length / 7, row = Math.min(22, (height - 68) / rows), top = 46, side = 4, cw = (width - 2 * side) / 7, level = levelOf(days), here = level * 7;
+  const q = INK.tide[settings.theme], rows = days.length / 7, row = Math.min(22, (height - 68) / rows), top = 46, side = 4, cw = (width - 2 * side) / 7, level = levelOf(days), here = level * 7, shore = { width, height, top, row, rows, columns: 7, side };
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="preview preview-tide" style={{ fontFamily: "'Familjen Grotesk', sans-serif" }} aria-hidden>
-      <rect width={width} height={height} fill={q.page} /><path d={seaPath(level, { width, height, top, row, rows, columns: 7, side })} fill={q.main} />
+      <rect width={width} height={height} fill={q.page} /><path d={seaPath(level, shore)} fill={q.main} />
       <text x="8" y="31" fontSize={Math.min(21, 150 / name.length)} fontWeight="600" letterSpacing="-0.9" fill="#fff">{name}</text>
-      {days.map((d, i) => { const x = side + cw * ((i % 7) + 0.5), y = top + row * (Math.floor(i / 7) + 0.5), off = d.events.some((e) => e.holiday), wet = i < here; return <g key={i} opacity={d.isCurrentMonth ? 1 : 0.34}>{d.isToday && <rect x={x - cw / 2 + 1} y={y - row / 2 + 1.5} width={cw - 2} height={row - 3} rx="5.500" fill="#ff6a45" />}<text x={x} y={y + 3} textAnchor="middle" fontSize="8.200" fontWeight="600" fill={d.isToday ? '#fff' : off ? (wet ? '#ffb39d' : q.holiday) : wet ? '#fff' : q.ink}>{d.date.getDate()}</text></g>; })}
+      {days.map((d, i) => { const x = side + cw * ((i % 7) + 0.5), y = top + row * (Math.floor(i / 7) + 0.5), off = d.events.some((e) => e.holiday), wet = i < here; return <g key={i} opacity={d.isCurrentMonth ? 1 : 0.34}>{d.isToday && d.isCurrentMonth && <path d={dayPath(i, shore)} fill="#ff6a45" />}<text x={x} y={y + 3} textAnchor="middle" fontSize="8.200" fontWeight="600" fill={d.isToday ? '#fff' : off ? (wet ? '#ffb39d' : q.holiday) : wet ? '#fff' : q.ink}>{d.date.getDate()}</text></g>; })}
       <rect x="6" y={height - 17} width="26" height="12" rx="6" fill={q.accent} />{[2, 3, 4].map((i) => <rect key={i} x={i * 27 - 8} y={height - 12} width="11" height="2" rx="1" fill={q.ink} />)}
     </svg>
   );

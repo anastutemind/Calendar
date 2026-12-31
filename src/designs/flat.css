@@ -2,7 +2,8 @@
 
 /* ---------- what both have ---------- */
 .flat-others { display: flex; align-items: baseline; justify-content: center; gap: 7px; }
-.flat-others i { font-style: normal; font-weight: 500; }
+/* Their line is as high as the others', whatever the script: the tall line that Urdu words need would push the whole row down. */
+.flat-others > i { font-style: normal; font-weight: 500; line-height: inherit !important; }
 .flat-marks > * { flex-shrink: 0; }
 .flat-marks { display: flex; align-items: center; justify-content: center; gap: 3px; height: 6px; }
 .flat-marks i { width: 14px; height: 3.5px; background: currentColor; border-radius: 2px; }
@@ -44,6 +45,8 @@
 .tide-title p button { position: relative; font-weight: 500; cursor: pointer; }
 .tide-title p:has(span + span) b { display: block; height: 20px; line-height: 20px; }
 .tide-title p button span { display: block; height: 17px; line-height: 17px; text-align: right; }
+/* The flowing hand rises and falls further than print, and is given the room for it. */
+.tide-title p button.urdu span { height: 23px; line-height: 23px; }
 .tide-title p button::after { content: ''; position: absolute; inset: -6px; }
 .tide-title b { font-size: 1.0625rem; font-weight: 500; }
 .tide-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
@@ -56,11 +59,11 @@
 .tide-day { position: relative; display: block; height: var(--row); color: var(--text-primary); cursor: pointer; -webkit-touch-callout: none; user-select: none; }
 /* Everything in a day has its own place down its row, so that nothing in it can touch, whatever is there and whatever is not. */
 .tide-day > * { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
-.tide-day b { top: calc(var(--row) * 0.365 - var(--n) * 0.6); height: calc(var(--n) * 1.2); font-size: var(--n); font-weight: 600; line-height: calc(var(--n) * 1.2); letter-spacing: -0.03em; }
-.tide-day b:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
-.tide-day small { top: calc(var(--row) * 0.12 - 7px); height: 14px; font-size: 0.625rem; font-weight: 500; line-height: 14px; opacity: 0.85; }
-.tide-day .flat-others { top: calc(var(--row) * 0.645 - 9px); height: 18px; min-height: 0; font-size: calc(15px * var(--u)); line-height: 18px; }
-.tide-day .flat-marks { top: calc(var(--row) * 0.885 - 3px); height: 6px; margin: 0; }
+.tide-day b { top: calc(var(--row) * 0.37 - var(--n) * 0.6); height: calc(var(--n) * 1.2); font-size: var(--n); font-weight: 600; line-height: calc(var(--n) * 1.2); letter-spacing: -0.03em; text-indent: -0.03em; }
+.tide-day b:is(.urdu, .arabic, .hindi) { letter-spacing: 0; text-indent: 0; }
+.tide-day small { top: calc(var(--row) * 0.16 - 7px); height: 14px; font-size: 0.625rem; font-weight: 500; line-height: 14px; opacity: 0.85; }
+.tide-day .flat-others { top: calc(var(--row) * 0.655 - 9px); height: 18px; min-height: 0; font-size: calc(15px * var(--u)); line-height: 18px; }
+.tide-day .flat-marks { top: calc(var(--row) * 0.815 - 3px); height: 6px; margin: 0; }
 .tide-day .flat-marks i { background: var(--gold-primary); }
 .tide-day .hijri { color: var(--hijri); }
 .tide-day .panchang { color: var(--panchang); }
@@ -69,7 +72,7 @@
 .tide-day.colored b { color: var(--own); }
 .tide-day.off b { color: var(--holiday); }
 .tide-day.outside { opacity: 0.34; }
-.tide-day::before { content: ''; position: absolute; inset: 2px; border-radius: 18px; pointer-events: none; }
+.tide-day::before { content: ''; position: absolute; inset: var(--half); border-radius: var(--round); pointer-events: none; }
 .tide-day.chosen:not(.today)::before { border: 2px solid var(--gold-primary); }
 /* Under water everything is light. */
 [data-wet] { color: #fff !important; }
@@ -87,8 +90,10 @@
 .tide-day[data-wet].colored:not(.off) b { color: var(--wet-own); }
 .tide-day[data-wet].chosen:not(.today)::before { border-color: var(--foam); }
 /* Today is where the water stops. Until it is there, today looks like any day to come. */
-.tide-day.today::before { background: var(--now); transform: scale(0.6); opacity: 0; transition: transform 420ms var(--spring), opacity 160ms ease; }
-.tide-page[data-there] .tide-day.today::before { transform: none; opacity: 1; }
+/* Its shape is drawn with the water, by the same measures (sea.ts). It comes up to its size and never past it, so it never touches. */
+.tide-sea .tide-now { fill: var(--now); transform-box: fill-box; transform-origin: center; }
+.tide-page .tide-now { transform: scale(0.84); opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity 160ms ease; }
+.tide-page[data-there] .tide-now { transform: none; opacity: 1; }
 .tide-page[data-there] .tide-day.today { color: #fff; }
 .tide-page[data-there] .tide-day.today b { font-size: calc(var(--n) * 1.1); font-weight: 700; color: #fff; }
 .tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }
@@ -101,12 +106,19 @@
 
 /* ---------- Poster: the month ---------- */
 .poster-head { position: relative; }
-.poster-title { position: absolute; inset: auto 20px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; white-space: nowrap; font-size: 0.9375rem; }
-.poster-title { align-items: flex-end; }
-.poster-title span { font-size: 0.84375rem; display: grid; justify-items: end; flex-shrink: 0; line-height: 1.5; padding-bottom: 8px; }
-.poster-title span:has(:nth-child(2)) { font-size: 0.8125rem; padding-bottom: 5px; }
+.month-grid.poster-grid { z-index: 2; overflow: visible; overflow-x: clip; }
+.poster-sheet { position: absolute; top: 0; left: calc(var(--at) * (100% + 28px)); width: 100%; height: 100%; background: var(--backdrop); }
+.poster-sheet .grid-page { top: 88px; height: calc(100% - 88px); }
+/* While a sheet is turned the two lie on one another; see useCurl. */
+[data-curl] { z-index: 1; left: 0 !important; transform: none !important; background: var(--backdrop); }
+[data-curl='top'] { z-index: 2; will-change: clip-path; }
+.curl { position: absolute; left: 0; z-index: 3; pointer-events: none; }
+.poster-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 20px; white-space: nowrap; }
+.poster-title span { display: grid; justify-items: end; flex-shrink: 0; font-size: 0.84375rem; }
+.poster-title span button { height: 20px; line-height: 20px; }
+.poster-title span button.urdu { height: 27px; line-height: 27px; }
 .poster-title button { cursor: pointer; }
-.poster-title .big-title { flex: 1 1 auto; min-height: 40px;  letter-spacing: -0.03em; }
+.poster-title .big-title { flex: 1 1 auto; letter-spacing: -0.03em; }
 .poster-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-title .hijri, [data-design='poster'] .cell .hijri, .poster-line .hijri { color: var(--hijri); }
 .poster-title .panchang, [data-design='poster'] .cell .panchang, .poster-line .panchang { color: var(--panchang); }
@@ -170,6 +182,7 @@
 .tide-day-head h2 { font-size: 3rem; font-weight: 600; line-height: 1; letter-spacing: -0.042em; color: inherit; white-space: nowrap; }
 .tide-day-head p { display: grid; justify-items: end; white-space: nowrap; font-size: 0.875rem; }
 .tide-day-head p > * { height: 21px; line-height: 21px; }
+.tide-day-head p > .urdu { height: 27px; line-height: 27px; }
 .tide-day-head p b { font-size: 1.0625rem; font-weight: 500; }
 .tide-day-head i { font-style: normal; font-weight: 500; }
 .tide-day-head :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
@@ -178,34 +191,36 @@
 .tide-hours[data-wet-head] .hijri { color: var(--foam); }
 .tide-hours[data-wet-head] .panchang { color: #dcc6f2; }
 .hour-grid { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0 8px; }
-.hour { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: var(--row); color: var(--text-primary); cursor: pointer; transition: color 160ms ease; }
-.hour > * { position: relative; }
-.hour b { font-size: 1.375rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
-.hour small { height: 13px; font-size: 0.6875rem; font-weight: 500; line-height: 13px; white-space: nowrap; color: var(--text-muted); }
+.hour { position: relative; height: var(--row); color: var(--text-primary); cursor: pointer; transition: color 160ms ease; }
+.hour > * { position: absolute; left: 0; right: 0; text-align: center; }
+.hour b { top: calc(var(--row) * 0.39 - 14px); height: 28px; font-size: 1.375rem; font-weight: 600; line-height: 28px; letter-spacing: -0.03em; text-indent: -0.03em; }
+.hour small { top: calc(var(--row) * 0.655 - 7px); height: 14px; font-size: 0.6875rem; font-weight: 500; line-height: 14px; white-space: nowrap; color: var(--text-muted); }
+.hour .flat-marks { top: calc(var(--row) * 0.84 - 3px); }
 .hour .flat-marks i { background: var(--gold-primary); }
 .hour .flat-marks .off { background: var(--holiday); }
-.hour::before { content: ''; position: absolute; inset: 3px 3px; border-radius: 20px; }
+.hour::before { content: ''; position: absolute; inset: var(--half); border-radius: var(--round); }
 .hour.picked::before { border: 2px solid var(--gold-primary); }
 .hour[data-wet] small { color: var(--foam); }
 .hour[data-wet] .flat-marks i { background: var(--foam); }
 .hour[data-wet].picked::before { border-color: var(--foam); }
 .hour.now { color: #fff; }
-.hour.now::before { background: var(--now); border: 0 !important; }
+.hour.now::before { border: 0 !important; }
 .hour.now small { color: #fff; }
 .hour.now .flat-marks i { background: #fff; }
 .hour-said { display: flex; align-items: center; gap: 10px; min-height: 48px; white-space: nowrap; font-size: 0.9375rem; color: var(--text-muted); }
 .hour-said b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
 .day-poster .hour-said { font-size: 0.875rem; }
-.hour-said span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hour-said > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .hour-said .turn { margin: 0 -8px; color: var(--text-primary); }
 
 /* ---------- Poster: the day ---------- */
 .day-poster { margin: 0 -14px; padding-top: calc(var(--status-bar, 0px) + 50px) !important; }
 .day-poster > :is(.day-planned, .day-details, .day-names, .day-rows, .day-times, .hour-said) { margin-left: 20px; margin-right: 20px; }
-.poster-day-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; height: 60px; padding: 0 20px; white-space: nowrap; font-size: 0.875rem; }
+.poster-day-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; height: 68px; padding: 0 20px; white-space: nowrap; font-size: 0.875rem; }
 .poster-day-head h2 { font-size: 1.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.035em; color: var(--text-primary); }
 .poster-day-head span { display: grid; justify-items: end; font-weight: 500; }
 .poster-day-head i { height: 20px; font-style: normal; line-height: 20px; }
+.poster-day-head i.urdu { height: 27px; line-height: 27px; }
 .poster-day-head :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-day-head .hijri { color: var(--hijri); }
 .poster-day-head .panchang { color: var(--panchang); }

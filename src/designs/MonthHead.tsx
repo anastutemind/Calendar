@@ -1,3 +1,5 @@
+import { POSTER_TITLE } from './fit';
+import type { MonthPage } from './MonthGrid';
 import { useEffect, type CSSProperties } from 'react';
 import type { CalendarType, DayData } from '../types';
 import { useSettings } from '../context/SettingsContext';
@@ -111,16 +113,20 @@ function TideHead(props: HeadProps) {
   );
 }
 
-/** Small and exact, since the number under it does the talking. */
+/** The month's name, small and exact, since the number under it does the talking. It is printed on the sheet, and turned with it. */
+type Name = NonNullable<MonthPage['spans']>[number];
+export const PosterTitle = ({ own, others, onPick }: { own: Name; others: Name[]; onPick: (c: CalendarType) => void }) => (<>
+  <button type="button" className={`big-title ${own.language}`} style={{ fontSize: Math.min(22, (window.innerWidth - 54 - besideWidth(others, 13.5, 99)) / (`${own.months} ${own.year}`.length * 0.54)) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
+  <span>{others.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{s.months} {s.year}</button>)}</span>
+</>);
+
+/** Only the bar at the very top. A week has its name here. */
 function PosterHead(props: HeadProps) {
-  const { own, others, height, onPick, onPlace } = props;
+  const { own, others, height, onPick, onPlace, week } = props;
   return (
-    <header className="poster-head" style={{ height }}>
+    <header className="poster-head" style={{ height: week ? height + POSTER_TITLE : height }}>
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
-      <div className="poster-title">
-        <button type="button" className={`big-title ${own.language}`} style={{ fontSize: Math.min(22, (window.innerWidth - 54 - besideWidth(others, 13.5, 99)) / (`${own.months} ${own.year}`.length * 0.54)) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
-        <span>{others.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{s.months} {s.year}</button>)}</span>
-      </div>
+      {week && <div className="poster-title" style={{ position: 'absolute', inset: 'auto 0 0', height: POSTER_TITLE }}><PosterTitle own={own} others={others} onPick={onPick} /></div>}
     </header>
   );
 }
