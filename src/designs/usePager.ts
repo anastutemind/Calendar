@@ -13,9 +13,9 @@ const across = (e: HTMLElement) => { const m = /matrix(3d)?\(([^)]+)\)/.exec(get
  * only an animation that ends at nothing, on an element whose own place is always zero. Whatever cuts it short, such as
  * a call, a second finger or another swipe, leaves the page where it belongs.
  */
-export function usePager({ page, onTurn, beside, still = false, onStart }: {
+export function usePager({ page, onTurn, beside, onStart }: {
   /** Changes with the page on show. */ page: string | number; onTurn: (by: 1 | -1) => void;
-  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; /** The new page moves by itself. */ still?: boolean; onStart?: () => void;
+  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; onStart?: () => void;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const finger = useRef<{ id: number; x: number; y: number; moving: boolean; from: number; last: { x: number; t: number }[] } | null>(null);
@@ -36,8 +36,8 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
     made.current = null;
     if (!m || !e) return;
     const wide = e.parentElement?.clientWidth || window.innerWidth;
-    if (beside) slide(m.from + m.by * wide); else if (!still) slide(m.by * wide * 0.3, true);
-  }, [page, beside, still, slide]);
+    if (beside) slide(m.from + m.by * wide); else slide(m.by * wide * 0.3, true);
+  }, [page, beside, slide]);
 
   const letGo = useCallback((by: 1 | -1 | 0) => {
     const e = track.current, f = finger.current;
@@ -52,6 +52,9 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
       requestAnimationFrame(() => requestAnimationFrame(() => { if (made.current) { made.current = null; slide(at); } }));
     } else slide(at);
   }, [onTurn, slide]);
+
+  /** Turns the page without a finger, in the same way. */
+  const turn = useCallback((by: 1 | -1) => { made.current = { from: track.current ? across(track.current) : 0, by }; onTurn(by); }, [onTurn]);
 
   // Leaving the app in the middle of a swipe counts as taking it back.
   useEffect(() => {
@@ -100,5 +103,5 @@ export function usePager({ page, onTurn, beside, still = false, onStart }: {
     // Taking hold of the finger takes it from the day under it, and that day says so here as well.
     onLostPointerCapture: (e: PointerEvent<HTMLElement>) => { if (e.target === e.currentTarget) letGo(0); },
   };
-  return { /** Goes on what moves. */ track, /** Go on what is touched, which holds it. */ fingers };
+  return { /** Goes on what moves. */ track, /** Go on what is touched, which holds it. */ fingers, turn };
 }

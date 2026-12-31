@@ -38,6 +38,12 @@
 .month-grid { position: relative; overflow: clip; touch-action: pan-y; }
 .turning { overflow-x: clip; touch-action: pan-y; }
 .phone-page > .turning { margin: 0 -14px; padding: 0 14px; }
+/* The days on either side stand next to the one on show, a whole page away, and end where it ends. */
+.phone-page > .turning.days { min-height: 100%; padding: 0; overflow: clip; }
+.day-track { position: relative; }
+.day-side { position: relative; padding: 0 14px; }
+.day-side[inert] { position: absolute; inset: 0 0 auto; }
+.day-side.calm :not(.leaf-gone, .leaf.back) { animation: none; }
 /* A date in Urdu or Arabic is read from the right: the day, the month, then the year. */
 :is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { direction: rtl; unicode-bidi: isolate; }
 :is(.tile, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { text-align: left; }
@@ -70,8 +76,10 @@
 .cell-opens .gregorian { background: var(--gregorian-fill); }
 .cell-opens i.urdu { font-size: 0.6875rem; }
 .cell-marks { position: absolute; display: flex; gap: 2px; }
-.cell-icon { position: absolute; font-size: 0.6875rem; line-height: 1; }
-.cell-icon img { width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
+.cell-icon { align-self: center; font-size: max(11px, calc(13px * var(--u))); line-height: 1; }
+.cell-half .cell-icon { margin-left: 3px; font-size: 0.6875rem; vertical-align: -1px; }
+.cell-half .cell-icon img { width: 11px; height: 11px; }
+.cell-icon img { display: inline-block; width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
 .cell-half { display: block; font-size: 0.5625rem; line-height: 1; color: var(--text-muted); }
 .cell .in-day-times { position: absolute; left: 50%; bottom: 2px; margin: 0; transform: translateX(-50%); }
 .from-right { animation: page-right 300ms var(--glide); }
@@ -228,6 +236,10 @@
 [data-design='wall'] .cell-main.urdu { font-size: calc(38px * var(--u)); }
 [data-design='wall'] .cell-others { justify-content: space-between; padding: 0 6px; font-size: max(12px, calc(16px * var(--u))); line-height: calc(20px * var(--u)); }
 [data-design='wall'] .cell-others i:only-child { margin: 0 auto; }
+/* With the half of the month above it, this line is set closer, or the names below would run out of the day. */
+[data-design='wall'] .cell-half + .cell-others { font-size: max(11px, calc(14px * var(--u))); line-height: calc(15px * var(--u)); }
+[data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
+[data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
 [data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 1px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: manual; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
@@ -238,7 +250,6 @@
 [data-design='wall'] .cell-moon { position: absolute; left: 0; right: 0; bottom: calc(6px * var(--u)); display: grid; justify-items: center; }
 [data-design='wall'] .cell:has(.cell-label) .cell-moon { display: none; }
 [data-design='wall'] .cell-marks { display: none; }
-[data-design='wall'] .cell-icon { top: 4px; right: 4px; }
 [data-design='wall'] .cell.today:not(.chosen) { box-shadow: inset 0 0 0 3px var(--holiday-fill); }
 [data-design='wall'] .cell.chosen, [data-design='wall'] .cell.chosen :is(.cell-main, .cell-others i, .cell-label, .in-day-times, .cell-half) { color: #fff !important; }
 [data-design='wall'] .from-right .grid-week { animation: print 420ms steps(9) both; }
@@ -279,6 +290,7 @@
 .tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
 .tiles-top { position: absolute; inset: auto 6px 88px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
 .tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
+.tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-top .to-today { padding: 0 11px; background: var(--bg-card); }
@@ -318,8 +330,8 @@
 [data-design='tiles'] .cell-marks em:nth-child(n + 3) { display: none; }
 /* A badge on the corner of its tile, clear of the number. */
 [data-design='tiles'] .cell-moon { position: absolute; z-index: 1; top: -3px; left: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--backdrop); }
-[data-design='tiles'] .cell-icon { z-index: 1; top: -4px; left: -3px; font-size: 0.75rem; }
-[data-design='tiles'] .cell:has(.cell-icon) .cell-moon { display: none; }
+[data-design='tiles'] .cell > .cell-icon { position: absolute; z-index: 1; top: -4px; left: -3px; font-size: 0.75rem; }
+[data-design='tiles'] .cell:has(> .cell-icon) .cell-moon { display: none; }
 [data-design='tiles'] .cell-half { margin-top: -5px; }
 [data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }
 [data-design='tiles'] .cell.today:not(.chosen) { box-shadow: 0 0 0 2.5px var(--text-primary); }

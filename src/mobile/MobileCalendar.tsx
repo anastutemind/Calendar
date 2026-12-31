@@ -13,7 +13,7 @@ import { SettingsView } from '../components/Settings/SettingsView';
 import type { SettingsPage } from '../components/Settings/pages';
 import { PlaceQuestion } from '../components/PlaceChooser';
 import { useAskedDay, useAskedPage } from '../components/useAlerts';
-import { DayPage } from '../designs/DayPage';
+import { DayPages } from '../designs/DayPages';
 import { Dock, type Tab } from '../designs/Dock';
 import { DOCK, fitDesign } from '../designs/fit';
 import { MonthGrid, type MonthPage } from '../designs/MonthGrid';
@@ -81,14 +81,21 @@ export function MobileCalendar() {
     setDate(d);
     if (dayNumber(d) < dayNumber(first) || dayNumber(d) > dayNumber(last)) { setTurned(d < first ? 'from-left' : 'from-right'); jump(d); }
   }, [first, last, jump]);
-  const openDay = useCallback((d: Date) => { show(d); setTab('day'); }, [show]);
+  // While the Day page is open the month under it stays as it was: drawing its moon and its trails anew for every day that is
+  // turned, where nobody sees them, takes the time that the turning needs. It catches up on the way back.
+  const behind = useRef<Date | null>(null);
+  const noteDay = useCallback((d: Date) => { behind.current = d; }, []);
+  const catchUp = useCallback(() => { const d = behind.current; behind.current = null; if (d) show(d); }, [show]);
+  // Opening a day from anywhere else, such as a reminder, begins the Day page afresh.
+  const [asked, setAsked] = useState(0);
+  const openDay = useCallback((d: Date) => { behind.current = null; show(d); setAsked((n) => n + 1); setTab('day'); }, [show]);
   useAskedDay(openDay);
-  useAskedPage((asked) => {
-    if (asked === 'event') setEvent('new');
-    else if (asked === 'today') { setDate(new Date()); setTab('day'); }
-    else if (asked === 'holidays') { setPage('holidays'); setTab('settings'); }
+  useAskedPage((what) => {
+    if (what === 'event') { if (behind.current) setDate(behind.current); setEvent('new'); }
+    else if (what === 'today') openDay(new Date());
+    else if (what === 'holidays') { catchUp(); setPage('holidays'); setTab('settings'); }
   });
-  const openPlace = () => { setPage('place'); setTab('settings'); };
+  const openPlace = () => { catchUp(); setPage('place'); setTab('settings'); };
   const goToday = () => show(new Date());
   const turn = (by: 1 | -1) => { setTurned(by > 0 ? 'from-right' : 'from-left'); if (week) show(addDays(focus.date, 7 * by)); else go(by); };
   const pull = useCallback((by: 1 | -1) => { setTurned(''); go(by); }, [go]);
@@ -112,12 +119,12 @@ export function MobileCalendar() {
       else if (picking) setPicking(null);
       else if (openForm) openForm.click();
       else if (tab === 'settings' && page) setPage(null);
-      else if (tab !== 'month') setTab('month');
+      else if (tab !== 'month') { catchUp(); setTab('month'); }
       else return false;
       return true;
     };
     return () => { delete host.__closeTopLayer; };
-  }, [event, held, picking, page, tab]);
+  }, [event, held, picking, page, tab, catchUp]);
 
   // Once the top of a page has scrolled away, a plain strip keeps the rest from running through the phone's own clock.
   const [covered, setCovered] = useState(false);
@@ -155,10 +162,7 @@ export function MobileCalendar() {
         {tab !== 'month' && (
           <div key={tab === 'settings' ? `settings-${page}` : tab} className={`phone-page page-${tab}`}>
             {tab === 'day' && (
-              <Turning page={dayNumber(date)} still={design === 'wall'} onTurn={(by) => show(addDays(date, by))}>
-                <DayPage date={date} today={today} onStep={(by) => show(addDays(date, by))} onToday={goToday} onPlace={openPlace} onAdd={() => setEvent('new')} onEdit={setEvent}
-                  onDay={(d) => { show(d); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); }} />
-              </Turning>
+              <DayPages key={asked} start={date} today={today} onDate={noteDay} onPlace={openPlace} onAdd={add} onEdit={setEvent} onTop={() => stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 })} />
             )}
             {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
             {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} />}
@@ -166,7 +170,7 @@ export function MobileCalendar() {
         )}
       </div>
 
-      <Dock design={design} tab={tab} onAdd={() => add(tab === 'month' ? focus.date : date)} onTab={(t) => open(() => { setPage(null); if (t === 'day' && tab === 'month') setDate(focus.date); setTab(t); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); })} />
+      <Dock design={design} tab={tab} onAdd={() => add(tab === 'month' ? focus.date : (behind.current ?? date))} onTab={(t) => open(() => { setPage(null); if (t === 'day' && tab === 'month') setDate(focus.date); if (t !== 'day') catchUp(); setTab(t); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); })} />
 
       {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
         onAdd={() => { setHeld(null); add(held); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
@@ -177,9 +181,9 @@ export function MobileCalendar() {
   );
 }
 
-/** A page that a sideways swipe turns, for a day or a week. */
-function Turning({ page, still = false, onTurn, children }: { page: number; /** The page has a way of turning of its own. */ still?: boolean; onTurn: (by: 1 | -1) => void; children: ReactNode }) {
-  const { track, fingers } = usePager({ page, onTurn, beside: false, still });
+/** A page that a sideways swipe turns, for a week. */
+function Turning({ page, onTurn, children }: { page: number; onTurn: (by: 1 | -1) => void; children: ReactNode }) {
+  const { track, fingers } = usePager({ page, onTurn, beside: false });
   return <div className="turning" {...fingers}><div ref={track}>{children}</div></div>;
 }
 

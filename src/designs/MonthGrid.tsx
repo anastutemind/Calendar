@@ -51,6 +51,11 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const label = design === 'wall' && day.isCurrentMonth ? names.map((n) => ({ ...n, text: printable(n) })).find((n) => n.text) : undefined;
   const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)', of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, of: n.calendar }))].slice(0, 3);
   const mainPhase = MAIN_PHASES.has(moon.phase);
+  // The icon of an event stands in the small line under the number, never beside or over the number itself. When the dates of
+  // two more calendars or the name of a month fill that line, a tile wears it on its corner and the wall calendar puts it before the name.
+  const badge = icon && design !== 'matter' && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>;
+  const line = main === 'panchang' ? 'half' : design === 'wall' ? (others.length > 1 ? 'name' : 'others') : opens.length > 0 || others.length > 1 ? 'corner' : 'others';
+  const named = line === 'name' && label ? day.events.find((e) => e.title === label.name)?.emoji : undefined;
   return (
     <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined}
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
@@ -59,16 +64,16 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
       {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={13} south={south} /></span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
-      {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}</small>}
+      {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
         ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
-        : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>}
-      {label ? <span className="cell-label" style={{ color: label.color }}>{label.text}</span>
+        : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && badge}</span>}
+      {label ? <span className="cell-label" style={{ color: label.color }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
       {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}
-      {icon && design !== 'matter' && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>}
+      {line === 'corner' && badge}
     </button>
   );
 });
