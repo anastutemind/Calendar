@@ -19,7 +19,7 @@ import soft6 from '../assets/marble/rail6-shadow.webp';
 
 export type Stone = 'past' | 'ahead' | 'today' | 'holiday' | 'other' | (string & {});
 export interface Print { text: string; language: string; ink?: string }
-export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; moon?: 'new' | 'first-quarter' | 'full' | 'last-quarter'; /** Turns the grain, so that no two stones are the same. */ seed: number }
+export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number }
 
 const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6 };
 export type Pictures = Record<keyof typeof PICTURES, HTMLImageElement>;
@@ -28,12 +28,12 @@ const fetchOne = (src: string) => new Promise<HTMLImageElement>((done, failed) =
 /** The pictures and the typefaces that go on a canvas, fetched once. */
 export function pictures(): Promise<Pictures> {
   const names = Object.keys(PICTURES) as (keyof Pictures)[];
-  const type = [["500 24px Geist", '19'], ["600 24px 'Noto Sans Arabic'", '۱۹شوال'], ["600 24px 'Anek Hindi'", '१९शुक्ल']].map(([f, t]) => document.fonts?.load(f, t).catch(() => []));
+  const type = [["500 24px Geist", '19'], ["600 24px 'Noto Sans Arabic'", 'شوال'], ["600 24px 'Urdu Sans'", '۱۴۶۷'], ["500 24px 'Urdu Sans'", '۱۴۶۷'], ["600 24px 'Anek Hindi'", '१९शुक्ल']].map(([f, t]) => document.fonts?.load(f, t).catch(() => []));
   kept ??= Promise.all([Promise.all(names.map((n) => fetchOne(PICTURES[n]))), ...type]).then(([all]) => Object.fromEntries(names.map((n, i) => [n, (all as HTMLImageElement[])[i]])) as Pictures).catch((e) => { kept = null; throw e; });
   return kept;
 }
 
-const FONT = (language: string) => (/urdu|arabic/.test(language) ? "'Noto Sans Arabic', Geist, sans-serif" : language === 'hindi' ? "'Anek Hindi', Geist, sans-serif" : "Geist, 'Noto Sans Arabic', 'Anek Hindi', sans-serif");
+const FONT = (language: string) => (/urdu|arabic/.test(language) ? "'Urdu Sans', 'Noto Sans Arabic', Geist, sans-serif" : language === 'hindi' ? "'Anek Hindi', Geist, sans-serif" : "Geist, 'Noto Sans Arabic', 'Anek Hindi', sans-serif");
 /** Arabic and Hindi figures are drawn small in their line. */
 const GROW = (language: string) => (/urdu|arabic/.test(language) ? 1.14 : language === 'hindi' ? 1.06 : 1);
 

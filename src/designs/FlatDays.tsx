@@ -60,7 +60,8 @@ export function PosterDayPage({ date, today, d, onStep, onToday, onPlace, onAdd,
   const up = (h: number) => sun.sunrise !== null && sun.sunset !== null && h >= hours(sun.sunrise) && h <= hours(sun.sunset);
   return (
     <>
-      <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
+      <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}
+        <span className="turns-bar"><button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button><button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button></span><ThemeButton /></div>
       <div className="poster-day-head"><h2>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h2><span><i className={language}>{monthOf(d, date)}</i>{mainOthers(settings).slice(0, 2).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</span></div>
       <div className="poster-big" style={{ height: tall }}>
         <BigNumber text={dayNumberOf(day, main, language)} language={language} width={width} height={tall - 26} />
@@ -74,8 +75,7 @@ export function PosterDayPage({ date, today, d, onStep, onToday, onPlace, onAdd,
         <span {...knob} className="hand" style={{ left: at(hour) }} />
         <small style={{ left: 0 }}>12 AM</small><small style={{ left: '25%' }}>6 AM</small><small style={{ left: '50%' }}>12 PM</small><small style={{ left: '75%' }}>6 PM</small><small style={{ left: '100%' }}>12 AM</small>
       </div>
-      <p className="hour-said"><b>{time}</b><span>{said}</span>{picked !== null && <button type="button" className="to-today" onClick={() => setPicked(null)}>{isToday ? 'Now' : 'Noon'}</button>}
-        <button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button><button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button></p>
+      <p className="hour-said"><b>{time}</b><span>{said}</span>{picked !== null && <button type="button" className="to-today" onClick={() => setPicked(null)}>{isToday ? 'Now' : 'Noon'}</button>}</p>
       <Planned d={d} onAdd={onAdd} onEdit={onEdit} />
       <div className="day-times" style={{ marginTop: 16 }}>{d.times.map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div>
       <NamesLine d={d} /><Rows d={d} />

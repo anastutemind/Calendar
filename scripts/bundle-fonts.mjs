@@ -43,6 +43,9 @@ const READY = [
   { file: 'VesperDigits', family: 'Hindi Digits', weights: { 900: '400 800' }, range: 'U+0966-096F' },
 ];
 
+/** Figures in their Urdu shapes, made out of the ones above by scripts/urdu-digits.py. */
+const URDU = { Regular: 400, Medium: 500, Bold: '600 700' };
+
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const faces = [];
@@ -55,6 +58,8 @@ for (const { file, as = file, family, weights, range, from = FROM } of FAMILIES)
     faces.push(`@font-face {\n  font-family: '${family}';\n  font-weight: ${weight};\n  font-display: swap;\n  src: url(/fonts/${as}-${style}.woff2) format('woff2');\n  unicode-range: ${range};\n}`);
   }
 }
+execFileSync('python3', [resolve(ROOT, 'scripts/urdu-digits.py')]);
+for (const [style, weight] of Object.entries(URDU)) faces.push(`@font-face {\n  font-family: 'Urdu Sans';\n  font-weight: ${weight};\n  font-display: swap;\n  src: url(/fonts/UrduSans-${style}.woff2) format('woff2');\n  unicode-range: U+06F0-06F9;\n}`);
 for (const { file, family, weights, range } of READY) {
   for (const [name, weight] of Object.entries(weights)) {
     copyFileSync(resolve(ROOT, 'scripts/fonts/web', `${file}-${name}.woff2`), resolve(OUT, `${file}-${name}.woff2`));

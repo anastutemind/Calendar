@@ -33,6 +33,30 @@
 }
 
 @font-face {
+  font-family: 'Urdu Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/UrduSans-Regular.woff2) format('woff2');
+  unicode-range: U+06F0-06F9;
+}
+
+@font-face {
+  font-family: 'Urdu Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/UrduSans-Medium.woff2) format('woff2');
+  unicode-range: U+06F0-06F9;
+}
+
+@font-face {
+  font-family: 'Urdu Sans';
+  font-weight: 600 700;
+  font-display: swap;
+  src: url(/fonts/UrduSans-Bold.woff2) format('woff2');
+  unicode-range: U+06F0-06F9;
+}
+
+@font-face {
   font-family: 'Noto Sans Arabic';
   font-weight: 300;
   font-display: swap;

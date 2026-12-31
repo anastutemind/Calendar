@@ -53,6 +53,8 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       sea.current?.setAttribute('d', seaPath(l, shore));
       const e = root.current;
       if (!e) return;
+      // The bar above the page changes with the water too, not before it.
+      if (at === 0) e.closest('.phone-app')?.toggleAttribute('data-wet-bar', l > -0.8);
       const wet = (x: Element, on: boolean) => { if (x.hasAttribute('data-wet') !== on) x.toggleAttribute('data-wet', on); };
       e.querySelectorAll('.tide-title').forEach((x) => wet(x, l > -0.45)); e.querySelectorAll('.tide-names').forEach((x) => wet(x, l > -0.12));
       e.querySelectorAll('.tide-day').forEach((x, i) => wet(x, l * 7 >= i + 0.5));
@@ -67,7 +69,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
     flood(start, false);
     going.current = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(going.current); once.current = false; flood(rest, true); };
-  }, [shore, rest, from]);
+  }, [shore, rest, from, at]);
 
   const latin = own && !/urdu|arabic|hindi/.test(own.language), size = own ? Math.min(latin ? 60 : 44, (width - (beside.length ? 186 : 120)) / Math.max(3.5, own.months.length * (latin ? 0.55 : 0.5))) : 60;
   return (

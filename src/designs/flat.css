@@ -27,8 +27,8 @@
 [data-design='tide'] .phone-app, [data-design='tide'] .month-page { background: var(--backdrop); transition: background-color 420ms ease; }
 .tide-head { position: relative; z-index: 2; pointer-events: none; }
 .tide-head > * { pointer-events: auto; }
-.phone-app:is([data-tide='part'], [data-tide='full']) .tide-head { color: #fff; }
-.phone-app:is([data-tide='part'], [data-tide='full']) .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
+.phone-app[data-tide][data-wet-bar] .tide-head { color: #fff; }
+.phone-app[data-tide][data-wet-bar] .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
 .tide-head .head-top { color: inherit; transition: color 260ms ease; }
 .tide-head > .big-title { position: absolute; left: 22px; bottom: 6px; font-size: 2.25rem; letter-spacing: -0.035em; }
 .month-grid.tide-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
@@ -118,8 +118,12 @@
 [data-design='poster'] .cell { align-items: center; justify-content: center; gap: 0; }
 [data-design='poster'] .cell-main { font-size: calc(21px * var(--u)); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; }
 [data-design='poster'] .cell .flat-others { min-height: 17px; font-size: calc(14.5px * var(--u)); line-height: 17px; }
-[data-design='poster'] .cell .flat-marks { position: absolute; top: calc(50% - 21px * var(--u)); left: calc(50% + 17px * var(--u)); }
-[data-design='poster'] .cell .flat-marks i { width: 6px; height: 6px; border-radius: 50%; }
+[data-design='poster'] .cell { padding-bottom: 12px; }
+[data-design='poster'] .cell .flat-marks { position: absolute; inset: auto 0 calc(50% - 22px); height: 4px; }
+[data-design='poster'] .cell .flat-marks i { width: 12px; height: 3px; border-radius: 0; }
+[data-design='poster'] .cell .flat-marks i:not(:only-of-type) { width: 8px; }
+/* Red is for days off. A Sunday is only named in it. */
+[data-design='poster'] .cell.sunday:not(.holiday) .cell-main { color: inherit; }
 [data-design='poster'] .cell .flat-marks .moon { display: none; }
 [data-design='poster'] .cell .flat-marks .off { background: var(--holiday); }
 [data-design='poster'] .cell.past:not(.chosen, .outside) { opacity: 1; color: var(--text-muted); }
@@ -187,15 +191,16 @@
 .hour.now .flat-marks i { background: #fff; }
 .hour-said { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; white-space: nowrap; font-size: 0.9375rem; color: var(--text-muted); }
 .hour-said b { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+.day-poster .hour-said { font-size: 0.875rem; }
 .hour-said span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .hour-said .turn { margin: 0 -8px; color: var(--text-primary); }
 
 /* ---------- Poster: the day ---------- */
 .day-poster { margin: 0 -14px; padding-top: calc(var(--status-bar, 0px) + 50px) !important; }
 .day-poster > :is(.day-planned, .day-details, .day-names, .day-rows, .day-times, .hour-said) { margin-left: 14px; margin-right: 14px; }
-.poster-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; height: 44px; padding: 0 20px; white-space: nowrap; font-size: 0.9375rem; }
+.poster-day-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; height: 48px; padding: 0 20px; white-space: nowrap; font-size: 0.875rem; line-height: 1.45; }
 .poster-day-head h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.035em; color: var(--text-primary); }
-.poster-day-head span { display: flex; gap: 12px; font-weight: 500; }
+.poster-day-head span { display: grid; justify-items: end; font-weight: 500; }
 .poster-day-head i { font-style: normal; }
 .poster-day-head :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-day-head .hijri { color: var(--hijri); }

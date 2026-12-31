@@ -2,17 +2,16 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, keyDays, pakshaName, toISODateString } from '../utils/monthView';
-import { getMoonPhase } from '../utils/moonPhase';
 import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TAIL } from './fit';
-import { MAIN_PHASES, useHold, type MonthPage } from './MonthGrid';
+import { useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
 import { asStone, columnX, drawFace, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
 import { usePager, type Follower } from './usePager';
 
-const DOT: Record<CalendarType, string> = { hijri: '#7fa887', panchang: '#ab8fb8', gregorian: '#a9a494' };
+const DOT: Record<CalendarType, string> = { hijri: '#3f7a52', panchang: '#76508a', gregorian: '#4a4a44' };
 
 /** What a day looks like as a stone. */
 export function lookOf(day: DayData, settings: Settings, others: CalendarType[], plain = false): MarbleLook {
@@ -27,9 +26,8 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   });
   // What the stone's own colour does not say: further events, and the days the calendars themselves mark.
   const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (e.holiday ? '#a6503f' : asStone(e.color || '#6b7480'))), ...keyDays(day, [main, ...others], settings).map((n) => DOT[n.calendar])];
-  const phase = getMoonPhase(day.date, settings.userLocation).phase;
   return {
-    stone, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined }, moon: MAIN_PHASES.has(phase) ? (phase as MarbleLook['moon']) : undefined,
+    stone, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined },
     over: main === 'panchang' ? { text: pakshaName(day.panchang.tithi.paksha, own.language), language: own.language } : undefined,
   };
 }
@@ -112,20 +110,9 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
       }
     }
     ctx.globalAlpha = 1;
-    // What the colour of a stone does not say hangs under the rail as beads: further events, days the calendars mark, and the moon where it turns.
-    const bead = Math.max(2.1, 2.7 * scale);
-    for (const [b, x, y, r] of laid) {
-      const { dots, moon } = b.look, all: string[] = [...dots, ...(moon ? [moon] : [])], by = y + r + 15 * scale;
-      all.forEach((what, i) => {
-        const bx = x + (i - (all.length - 1) / 2) * bead * 3.1;
-        ctx.globalAlpha = b.fade; ctx.beginPath(); ctx.arc(bx, by, bead + 1.3, 0, 7); ctx.fillStyle = theme === 'dark' ? '#2b2926' : '#e6dfd2'; ctx.fill();
-        ctx.beginPath(); ctx.arc(bx, by, bead, 0, 7);
-        if (what !== moon) { ctx.fillStyle = what; ctx.fill(); return; }
-        ctx.fillStyle = moon === 'new' ? '#33332e' : '#fffaf0'; ctx.fill();
-        if (moon === 'first-quarter' || moon === 'last-quarter') { ctx.fillStyle = '#33332e'; ctx.beginPath(); ctx.arc(bx, by, bead, Math.PI / 2, -Math.PI / 2, moon === 'last-quarter'); ctx.fill(); }
-        ctx.lineWidth = 0.8; ctx.strokeStyle = '#33332e'; ctx.beginPath(); ctx.arc(bx, by, bead, 0, 7); ctx.stroke();
-      });
-    }
+    // What the colour of a stone does not say lies on the rail under it as a small bead: a further event, or a day the calendars mark.
+    const bead = 2.6 * scale;
+    for (const [b, x, y, r] of laid) b.look.dots.forEach((dot, i, all) => { ctx.globalAlpha = b.fade; ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(x + (i - (all.length - 1) / 2) * bead * 3, y + r + 15 * scale, bead, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (hopping.current > 0 && t - hopping.current > 300) hopping.current = -1;
     return !!m.how || hopping.current > 0;

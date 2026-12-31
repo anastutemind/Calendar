@@ -68,7 +68,7 @@
 
 /* ---------- Marbles: stone and steel against a plain wall, in daylight; in the evening the wall is dark. ---------- */
 [data-design='marble'] {
-  --font: 'Geist', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Geist', 'Noto Sans Arabic', serif;
+  --font: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', serif;
   --title-weight: 500; --r-card: 18px; --r-field: 12px; --r-pill: 14px;
   --bg-deep: #2b2926; --bg-surface: #2b2926; --bg-glass: #2b2926; --backdrop: #2b2926; --bg-elevated: #45413b; --bg-card: #383530; --sheet: #383530; --hero: #383530; --face: #45413b; --well: #45413b;
   --text-primary: #efe9dc; --text-secondary: #d3ccbe; --text-muted: #b3ab9d; --border-subtle: #4d4942; --border-accent: #6b655b;
@@ -88,7 +88,7 @@
 
 /* ---------- Tide: two colours. What has passed is under water, and the water stops at today. ---------- */
 [data-design='tide'] {
-  --font: 'Familjen Grotesk', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Familjen Grotesk', 'Noto Sans Arabic', serif;
+  --font: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', serif;
   --title-weight: 600; --r-card: 20px; --r-field: 14px; --r-pill: 22px; --sea: #0f6b52; --foam: #a9d8c4; --now: #ff6a45; --wet-holiday: #ffb39d;
   --bg-deep: #0a1512; --bg-surface: #0a1512; --bg-glass: #0a1512; --backdrop: #0a1512; --bg-elevated: #1a3028; --bg-card: #12231d; --sheet: #12231d; --hero: #12231d; --face: #1f382f; --well: #1a3028;
   --text-primary: #eaf3ec; --text-secondary: #c5d6cb; --text-muted: #96ada2; --border-subtle: #21382f; --border-accent: #3d5b4f;
@@ -114,7 +114,7 @@
 
 /* ---------- Poster: black, white and one red. ---------- */
 [data-design='poster'] {
-  --font: 'Instrument Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Instrument Sans', 'Noto Sans Arabic', serif;
+  --font: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', serif;
   --title-weight: 600; --r-card: 10px; --r-field: 8px; --r-pill: 10px; --red: #ff4a24;
   --bg-deep: #121212; --bg-surface: #121212; --bg-glass: #121212; --backdrop: #121212; --bg-elevated: #2b2a28; --bg-card: #1e1e1d; --sheet: #1e1e1d; --hero: #1e1e1d; --face: #2b2a28; --well: #2b2a28;
   --text-primary: #f5f3ee; --text-secondary: #d0cec8; --text-muted: #a19f99; --border-subtle: #333230; --border-accent: #5a5854;
