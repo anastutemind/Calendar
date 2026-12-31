@@ -16,10 +16,10 @@ const Side = memo(function Side({ day, today, at, acts, torn }: { day: number; t
 const START = new Date(2000, 0, 1), dateOf = (n: number) => addDays(START, n - dayNumber(START));
 
 /** The day on show between the one before and the one after, so that a finger pulls in the real page and never an empty one. */
-export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }: { /** The day to open on. */ start: Date; today: Date; /** Told of every turn, once the page has moved. */ onDate: (d: Date) => void; onPlace: () => void; onAdd: (d: Date) => void; onEdit: (e: CalendarEvent) => void; /** Goes up to the top of the page. */ onTop: () => void }) {
-  // The day is kept here, so that turning it moves this page only. The month underneath follows when there is time for it.
+export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }: { /** The day to open on. */ start: Date; today: Date; /** Told of every turn. */ onDate: (d: Date) => void; onPlace: () => void; onAdd: (d: Date) => void; onEdit: (e: CalendarEvent) => void; /** Goes up to the top of the page. */ onTop: () => void }) {
+  // The day is kept here, so that turning it moves this page and nothing else.
   const [date, setDate] = useState(start), { settings: { design } } = useSettings(), here = dayNumber(date);
-  const show = (d: Date) => { setDate(d); startTransition(() => onDate(d)); };
+  const show = (d: Date) => { setDate(d); onDate(d); };
   // The day whose neighbours are drawn. It follows once the page has settled, or as soon as a finger moves.
   const [warm, setWarm] = useState(0);
   useEffect(() => { const t = setTimeout(() => startTransition(() => setWarm(here)), 450); return () => clearTimeout(t); }, [here]);
