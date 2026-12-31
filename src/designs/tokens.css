@@ -27,7 +27,7 @@
 /* ---------- Wall calendar: printed inks on paper. ---------- */
 [data-design='wall'] {
   --font: 'Anek', 'Anek Hindi', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Anek', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
-  --title: 'Rozha', 'Rozha Hindi', 'Urdu Digits', 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif; --title-weight: 400; --r-card: 4px; --r-field: 4px; --r-pill: 4px;
+  --title: 'Rozha', 'Hindi Digits', 'Rozha Hindi', 'Urdu Digits', 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif; --title-weight: 400; --r-card: 4px; --r-field: 4px; --r-pill: 4px;
   --bg-deep: #14172e; --bg-surface: #14172e; --bg-glass: #14172e; --backdrop: #14172e; --bg-elevated: #262b52; --bg-card: #1d2142; --sheet: #1d2142; --hero: #1d2142; --face: #262b52; --well: #1d2142;
   --text-primary: #f7f0dc; --text-secondary: #d6d6e2; --text-muted: #aab0d0; --border-subtle: #333a66; --border-accent: #4d558c;
   --gold-primary: #ffb700; --gold-light: #ffd35c; --gold-dark: #d99b00; --accent-fill: #ffb700; --on-accent: #14172e; --accent-soft: #2b2f58; --sun: #ffb700;
