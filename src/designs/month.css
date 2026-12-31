@@ -236,6 +236,9 @@
 [data-design='wall'] .cell-main.urdu { font-size: calc(38px * var(--u)); }
 [data-design='wall'] .cell-others { justify-content: space-between; padding: 0 6px; font-size: max(12px, calc(16px * var(--u))); line-height: calc(20px * var(--u)); }
 [data-design='wall'] .cell-others i:only-child { margin: 0 auto; }
+/* With the half of the month above it, this line is set closer, or the names below would run out of the day. */
+[data-design='wall'] .cell-half + .cell-others { font-size: max(11px, calc(14px * var(--u))); line-height: calc(15px * var(--u)); }
+[data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
 [data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
 [data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 1px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: manual; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
