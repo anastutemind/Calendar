@@ -41,7 +41,7 @@ if (/^days/.test(process.env.PART)) {
 await pixels('632x1390', 245);
 await use(two({ design: 'wall', theme: 'light' }), events, trackers); await awake();
 for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.endsWith(d))) {
-  const n = design; await use(two({ design, theme: LOOK[design] }), events, trackers); await tab('Day', 1500); await settle(900);
+  const n = design; await use(two({ design, theme: LOOK[design] }), events, trackers); for (let i = 0; i < 6 && !(await js('!!document.querySelector(".day-track")')); i++) await tab('Day', 2500); await settle(900);
   await js('window.__ev=[];for(const t of ["pointerdown","pointerup","pointercancel"])addEventListener(t,(e)=>__ev.push(t.slice(7)+Math.round(e.clientX)+"@"+Math.round(e.timeStamp)),true);1');
   const at = `(()=>{const s=[...document.querySelectorAll('.day-side:not([inert])')],p=document.querySelector('.phone-page'),t=document.querySelector('.day-track').getBoundingClientRect().x;const d=new Date(2026,11,31);let day=null;for(let i=-20;i<40;i++){const e=new Date(2026,11,31+i);const name=e.toLocaleDateString('en-US',{weekday:'long'}),num=String(e.getDate()),txt=s[0].innerText.replace(/\\s+/g,' ');if(txt.includes(name)&&new RegExp('(^|\\\\D)'+num+'(\\\\D|$)').test(txt.slice(0,160))&&txt.slice(0,260).includes(e.toLocaleDateString('en-US',{month:'long'}))){day=e.toDateString();break}}return [day,'pages on show',s.length,'left',p.scrollLeft,'too wide by',p.scrollWidth-p.clientWidth,'page off by',+(t.toFixed(2))].join(' ')})()`;
   const say = async (what, want) => { const got = await js(at); log(got.includes(want) && /pages on show 1 left 0 too wide by 0 page off by 0$/.test(got) ? 'ok ' : 'BAD', n, 'day', what, '|', got, '| want', want); };
@@ -75,7 +75,7 @@ for (const design of ['wall', 'matter', 'tiles']) for (const [name, main, cals] 
   const n = `${design}-${name}`; await use(two({ design, theme: LOOK[design], primaryCalendar: main, enabledCalendars: cals }), plans, trackers);
   log(n, await js(face)); if (main === 'gregorian') await drag(330, 520, 80, 525);
   const got = JSON.parse(await js(clear)); log(got.every((x) => x.inside && x.under >= -7) || design === 'matter' ? 'ok ' : 'look', n, 'icons', JSON.stringify(got)); shot(`${n}-month`);
-  if (/^panchang$|^hijri$/.test(name)) { await tab('Day', 2600); shot(`${n}-day`); }
+  if (/^panchang$|^hijri$/.test(name)) { await tab('Day', 2600); await wait(2500); log(n, 'opacity', await js('[...document.querySelectorAll(".phone-page, .turning.days, .day-track, .day-side")].map((e)=>getComputedStyle(e).opacity).join(" ")+" moving "+document.getAnimations().length')); shot(`${n}-day`); if (design === 'wall') { await wait(4000); shot(`${n}-day-later`); } }
   if (name === 'panchang' && design === 'wall') { await tab('Events'); await wait(800); shot(`${n}-events`); await use(two({ design, theme: LOOK[design], primaryCalendar: main, enabledCalendars: cals, monthView: 'week' }), plans, trackers); shot(`${n}-week`); }
 }
 }

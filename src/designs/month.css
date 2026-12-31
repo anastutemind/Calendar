@@ -287,7 +287,7 @@
 .tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
 .tiles-top { position: absolute; inset: auto 6px 88px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
 .tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
-.tiles-top .big-title.hindi { font-size: calc(var(--size) * 0.76); line-height: 1.5; letter-spacing: 0; }
+.tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-top .to-today { padding: 0 11px; background: var(--bg-card); }
