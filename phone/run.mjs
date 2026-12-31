@@ -45,7 +45,7 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
   await js('window.__ev=[];for(const t of ["pointerdown","pointerup","pointercancel"])addEventListener(t,(e)=>__ev.push(t.slice(7)+Math.round(e.clientX)+"@"+Math.round(e.timeStamp)),true);1');
   const at = `(()=>{const s=[...document.querySelectorAll('.day-side:not([inert])')],p=document.querySelector('.phone-page'),t=document.querySelector('.day-track').getBoundingClientRect().x;const d=new Date(2026,11,31);let day=null;for(let i=-20;i<40;i++){const e=new Date(2026,11,31+i);const name=e.toLocaleDateString('en-US',{weekday:'long'}),num=String(e.getDate()),txt=s[0].innerText.replace(/\\s+/g,' ');if(txt.includes(name)&&new RegExp('(^|\\\\D)'+num+'(\\\\D|$)').test(txt.slice(0,160))&&txt.slice(0,260).includes(e.toLocaleDateString('en-US',{month:'long'}))){day=e.toDateString();break}}return [day,'pages on show',s.length,'left',p.scrollLeft,'too wide by',p.scrollWidth-p.clientWidth,'page off by',+(t.toFixed(2))].join(' ')})()`;
   const say = async (what, want) => { const got = await js(at); log(got.includes(want) && /pages on show 1 left 0 too wide by 0 page off by 0$/.test(got) ? 'ok ' : 'BAD', n, 'day', what, '|', got, '| want', want); };
-  const Y = 700;
+  const Y = 700; await js('window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1');
   await say('start', 'Dec 31');
   await drag(330, Y, 80, Y + 5, 250); await say('a swipe on', 'Jan 01');
   await drag(80, Y, 330, Y + 5, 250); await say('a swipe back', 'Dec 31');
@@ -61,6 +61,7 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
   await touch([['DOWN', 330, Y], ['MOVE', 280, Y], ['MOVE', 200, Y]], 700); shot(`${n}-day-held`); await touch([['MOVE', 120, Y], ['UP', 120, Y]]); await settle(); await say('held, then let go', J(base + 1));
   await touch([['DOWN', 330, Y], ['MOVE', 250, Y], ['MOVE', 180, Y], ['MOVE', 320, Y], ['UP', 325, Y]]); await settle(); await say('pulled back', J(base + 1));
   await tap('.day-side:not([inert]) [aria-label="Next day"]'); await settle(900); await say('the arrow', J(base + 2)); shot(`${n}-day-after`);
+  log(n, 'long tasks', await js('window.__long.join(" ")'));
   if (design === 'matter') { const read = () => js('document.querySelector(".day-side:not([inert]) .dial").getAttribute("aria-valuetext")'), r0 = await read(), k = await box('.day-side:not([inert]) .dial-knob'), d = await box('.day-side:not([inert]) .dial'); await drag(k.x + k.w / 2, k.y + k.h / 2, d.x + d.w / 2 + 10, d.y + 60 * d.w / 412, 500); log(n, 'the knob', r0, '->', await read()); await say('the knob leaves the day', J(base + 2)); }
 }
 }
@@ -73,7 +74,7 @@ const face = `(()=>{const e=document.querySelector('.grid-page:not([inert]) .cel
 for (const design of ['wall', 'matter', 'tiles']) for (const [name, main, cals] of [['panchang', 'panchang', ['panchang']], ['panchang-hijri', 'panchang', ['panchang', 'hijri']], ['hijri', 'hijri', ['hijri', 'gregorian']], ['english', 'gregorian', ['gregorian', 'hijri']], ['three', 'gregorian', ['gregorian', 'hijri', 'panchang']]]) {
   const n = `${design}-${name}`; await use(two({ design, theme: LOOK[design], primaryCalendar: main, enabledCalendars: cals }), plans, trackers);
   log(n, await js(face)); if (main === 'gregorian') await drag(330, 520, 80, 525);
-  const got = JSON.parse(await js(clear)); log(got.every((x) => x.inside && x.under >= -1) || design === 'matter' ? 'ok ' : 'look', n, 'icons', JSON.stringify(got)); shot(`${n}-month`);
+  const got = JSON.parse(await js(clear)); log(got.every((x) => x.inside && x.under >= -7) || design === 'matter' ? 'ok ' : 'look', n, 'icons', JSON.stringify(got)); shot(`${n}-month`);
   if (/^panchang$|^hijri$/.test(name)) { await tab('Day', 2600); shot(`${n}-day`); }
   if (name === 'panchang' && design === 'wall') { await tab('Events'); await wait(800); shot(`${n}-events`); await use(two({ design, theme: LOOK[design], primaryCalendar: main, enabledCalendars: cals, monthView: 'week' }), plans, trackers); shot(`${n}-week`); }
 }

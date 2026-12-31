@@ -236,7 +236,7 @@
 [data-design='wall'] .cell-main.urdu { font-size: calc(38px * var(--u)); }
 [data-design='wall'] .cell-others { justify-content: space-between; padding: 0 6px; font-size: max(12px, calc(16px * var(--u))); line-height: calc(20px * var(--u)); }
 [data-design='wall'] .cell-others i:only-child { margin: 0 auto; }
-[data-design='wall'] .cell-others:has(> .cell-icon):not(:has(> i + .cell-icon + i)) { justify-content: center; gap: 5px; }
+[data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
 [data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 1px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: manual; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
@@ -287,6 +287,7 @@
 .tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
 .tiles-top { position: absolute; inset: auto 6px 88px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
 .tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
+.tiles-top .big-title.hindi { font-size: calc(var(--size) * 0.76); line-height: 1.5; letter-spacing: 0; }
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-top .to-today { padding: 0 11px; background: var(--bg-card); }
