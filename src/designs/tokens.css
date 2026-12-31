@@ -65,3 +65,70 @@
   --dock: #17142e; --dock-off: #b9b5d6; --track: #dcd8ed; --arc: #17142e;
   --moon-lit: #fff; --moon-dark: #2c2850; --moon-rim: rgb(23 20 46 / 0.3); --moon-tone: #625e7d; --shadow-elevation: 0 18px 50px rgb(40 32 90 / 0.28);
 }
+
+/* ---------- Marbles: stone and steel against a plain wall, in daylight; in the evening the wall is dark. ---------- */
+[data-design='marble'] {
+  --font: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --title-weight: 500; --r-card: 18px; --r-field: 12px; --r-pill: 14px;
+  --bg-deep: #2b2926; --bg-surface: #2b2926; --bg-glass: #2b2926; --backdrop: #2b2926; --bg-elevated: #45413b; --bg-card: #383530; --sheet: #383530; --hero: #383530; --face: #45413b; --well: #45413b;
+  --text-primary: #efe9dc; --text-secondary: #d3ccbe; --text-muted: #b3ab9d; --border-subtle: #4d4942; --border-accent: #6b655b;
+  --gold-primary: #d9a75c; --gold-light: #e8bf80; --gold-dark: #bd8a40; --accent-fill: #e4ddcd; --on-accent: #24241f; --accent-soft: #45413b; --sun: #d9a75c;
+  --gregorian: #efe9dc; --gregorian-soft: #45413b; --hijri: #a9cbab; --hijri-soft: #37433a; --panchang: #ceb6d8; --panchang-soft: #453c49; --holiday: #eda28c; --sky: #d9a75c; --sky-soft: #4a4030;
+  --hijri-fill: #46644b; --panchang-fill: #6b5374; --gregorian-fill: #55534c; --holiday-fill: #96493a; --track: #5a554c; --arc: #d9a75c; --dock: #2b2926; --dock-off: #c9c2b4;
+  --moon-lit: #e8e0cf; --moon-dark: #4a463f; --moon-rim: rgb(239 233 220 / 0.3); --moon-tone: #b3ab9d; --shadow-elevation: 0 18px 50px rgb(10 8 5 / 0.55);
+}
+[data-design='marble'][data-theme='light'] {
+  --bg-deep: #e6dfd2; --bg-surface: #e6dfd2; --bg-glass: #e6dfd2; --backdrop: #e6dfd2; --bg-elevated: #d9d1c2; --bg-card: #f1ece1; --sheet: #f1ece1; --hero: #f1ece1; --face: #dad2c4; --well: #dad2c4;
+  --text-primary: #24241f; --text-secondary: #45443b; --text-muted: #5c5a50; --border-subtle: #cdc4b3; --border-accent: #a9a08f;
+  --gold-primary: #8a5a1c; --gold-light: #6e4614; --gold-dark: #5b390f; --accent-fill: #33332e; --on-accent: #f3efe6; --accent-soft: #dad2c4; --sun: #cf9541;
+  --gregorian: #24241f; --gregorian-soft: #dad2c4; --hijri: #2f5c3f; --hijri-soft: #d3dccb; --panchang: #694a73; --panchang-soft: #e0d3df; --holiday: #8f3b29; --sky: #8a5a1c; --sky-soft: #ead9ba;
+  --hijri-fill: #46644b; --panchang-fill: #6b5374; --gregorian-fill: #4a4a44; --holiday-fill: #96493a; --track: #c4bbaa; --arc: #33332e; --dock: #e6dfd2; --dock-off: #45443b;
+  --moon-lit: #fffaf0; --moon-dark: #56534a; --moon-rim: rgb(36 36 31 / 0.4); --moon-tone: #5c5a50; --shadow-elevation: 0 18px 50px rgb(60 48 30 / 0.28);
+}
+
+/* ---------- Tide: two colours. What has passed is under water, and the water stops at today. ---------- */
+[data-design='tide'] {
+  --font: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --title-weight: 600; --r-card: 20px; --r-field: 14px; --r-pill: 22px; --sea: #0f6b52; --foam: #a9d8c4; --now: #ff6a45; --wet-holiday: #ffb39d;
+  --bg-deep: #0a1512; --bg-surface: #0a1512; --bg-glass: #0a1512; --backdrop: #0a1512; --bg-elevated: #1a3028; --bg-card: #12231d; --sheet: #12231d; --hero: #12231d; --face: #1f382f; --well: #1a3028;
+  --text-primary: #eaf3ec; --text-secondary: #c5d6cb; --text-muted: #96ada2; --border-subtle: #21382f; --border-accent: #3d5b4f;
+  --gold-primary: #8fd3b6; --gold-light: #b4e6d0; --gold-dark: #62b594; --accent-fill: #eaf3ec; --on-accent: #0a1512; --accent-soft: #1a3028; --sun: #ff8a68;
+  --gregorian: #eaf3ec; --gregorian-soft: #1a3028; --hijri: #8fd3b6; --hijri-soft: #14362b; --panchang: #cbb3e6; --panchang-soft: #2b2438; --holiday: #ff8a68; --sky: #ff8a68; --sky-soft: #1a3028;
+  --hijri-fill: #0f6b52; --panchang-fill: #6b3f94; --gregorian-fill: #2f4a40; --holiday-fill: #c93610; --track: #29453a; --arc: #8fd3b6; --dock: #0a1512; --dock-off: #c5d6cb;
+  --moon-lit: #eaf3ec; --moon-dark: #1f3a30; --moon-rim: rgb(234 243 236 / 0.35); --moon-tone: #96ada2; --shadow-elevation: 0 18px 50px rgb(0 0 0 / 0.55);
+}
+[data-design='tide'][data-theme='light'] {
+  --sea: #0d5b47;
+  --bg-deep: #f3f5ef; --bg-surface: #f3f5ef; --bg-glass: #f3f5ef; --backdrop: #f3f5ef; --bg-elevated: #e4eae0; --bg-card: #fff; --sheet: #fff; --hero: #fff; --face: #e4eae0; --well: #e4eae0;
+  --text-primary: #0c2f26; --text-secondary: #2c4f43; --text-muted: #4d6a5f; --border-subtle: #d5ddd2; --border-accent: #a5b8ab;
+  --gold-primary: #0d5b47; --gold-light: #0a4837; --gold-dark: #083a2d; --accent-fill: #0d5b47; --on-accent: #fff; --accent-soft: #dfeae0; --sun: #ff6a45;
+  --gregorian: #0c2f26; --gregorian-soft: #e4eae0; --hijri: #2a7059; --hijri-soft: #d9ebe0; --panchang: #6b3f94; --panchang-soft: #ebe1f3; --holiday: #c93610; --sky: #c93610; --sky-soft: #dfeae0;
+  --hijri-fill: #0d5b47; --panchang-fill: #6b3f94; --gregorian-fill: #35584b; --holiday-fill: #c93610; --track: #cfdacf; --arc: #0d5b47; --dock: #f3f5ef; --dock-off: #0c2f26;
+  --moon-lit: #fff; --moon-dark: #0c2f26; --moon-rim: rgb(12 47 38 / 0.35); --moon-tone: #4d6a5f; --shadow-elevation: 0 18px 50px rgb(12 47 38 / 0.24);
+}
+/* A month that is over is under water altogether, and all that is written on it is light. */
+[data-design='tide'] .phone-app[data-tide='full'] {
+  --backdrop: var(--sea); --bg-card: rgb(255 255 255 / 0.1); --face: rgb(255 255 255 / 0.14); --well: rgb(255 255 255 / 0.12); --bg-elevated: rgb(255 255 255 / 0.16); --text-primary: #fff; --text-secondary: #d8ebe0; --text-muted: var(--foam); --border-subtle: rgb(255 255 255 / 0.18);
+  --gold-primary: #fff; --accent-fill: #fff; --on-accent: #0d5b47; --hijri: var(--foam); --panchang: #dcc6f2; --gregorian: #fff; --holiday: var(--wet-holiday); --dock-off: #d8ebe0; --track: rgb(255 255 255 / 0.2);
+}
+
+/* ---------- Poster: black, white and one red. ---------- */
+[data-design='poster'] {
+  --font: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --title-weight: 600; --r-card: 10px; --r-field: 8px; --r-pill: 10px; --red: #ff4a24;
+  --bg-deep: #121212; --bg-surface: #121212; --bg-glass: #121212; --backdrop: #121212; --bg-elevated: #2b2a28; --bg-card: #1e1e1d; --sheet: #1e1e1d; --hero: #1e1e1d; --face: #2b2a28; --well: #2b2a28;
+  --text-primary: #f5f3ee; --text-secondary: #d0cec8; --text-muted: #a19f99; --border-subtle: #333230; --border-accent: #5a5854;
+  --gold-primary: #f5f3ee; --gold-light: #fff; --gold-dark: #cfcdc7; --accent-fill: #f5f3ee; --on-accent: #121212; --accent-soft: #2b2a28; --sun: #ff4a24;
+  --gregorian: #f5f3ee; --gregorian-soft: #2b2a28; --hijri: #6fcf9b; --hijri-soft: #17301f; --panchang: #c8a5ee; --panchang-soft: #2c2139; --holiday: #ff6a48; --sky: #ff6a48; --sky-soft: #2b2a28;
+  --hijri-fill: #1d7a4f; --panchang-fill: #7238a3; --gregorian-fill: #44423e; --holiday-fill: #cf2c0d; --track: #3a3936; --arc: #ff4a24; --dock: #121212; --dock-off: #d0cec8;
+  --moon-lit: #f5f3ee; --moon-dark: #33322f; --moon-rim: rgb(245 243 238 / 0.35); --moon-tone: #a19f99; --shadow-elevation: 0 18px 50px rgb(0 0 0 / 0.6);
+}
+[data-design='poster'][data-theme='light'] {
+  --red: #f03a17;
+  --bg-deep: #fff; --bg-surface: #fff; --bg-glass: #fff; --backdrop: #fff; --bg-elevated: #eceae5; --bg-card: #f5f4f0; --sheet: #fff; --hero: #f5f4f0; --face: #eceae5; --well: #eceae5;
+  --text-primary: #141414; --text-secondary: #3a3936; --text-muted: #66645f; --border-subtle: #e4e3df; --border-accent: #b5b3ad;
+  --gold-primary: #141414; --gold-light: #000; --gold-dark: #000; --accent-fill: #141414; --on-accent: #fff; --accent-soft: #eceae5; --sun: #f03a17;
+  --gregorian: #141414; --gregorian-soft: #eceae5; --hijri: #1d7a4f; --hijri-soft: #dcefe4; --panchang: #7238a3; --panchang-soft: #eee2f7; --holiday: #cf2c0d; --sky: #cf2c0d; --sky-soft: #eceae5;
+  --hijri-fill: #1d7a4f; --panchang-fill: #7238a3; --gregorian-fill: #44423e; --holiday-fill: #cf2c0d; --track: #dddbd5; --arc: #f03a17; --dock: #fff; --dock-off: #3a3936;
+  --moon-lit: #fff; --moon-dark: #141414; --moon-rim: rgb(20 20 20 / 0.4); --moon-tone: #66645f; --shadow-elevation: 0 18px 50px rgb(20 20 20 / 0.2);
+}

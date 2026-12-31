@@ -19,7 +19,11 @@ import { DOCK, fitDesign } from '../designs/fit';
 import { MonthGrid, type MonthPage } from '../designs/MonthGrid';
 import { usePager } from '../designs/usePager';
 import { MonthHead } from '../designs/MonthHead';
-import { OpenDay, Strip } from '../designs/OpenDay';
+import { MarbleGrid } from '../designs/MarbleGrid';
+import { PosterDay, PosterNext } from '../designs/Poster';
+import { tideOf } from '../designs/sea';
+import { TideGrid } from '../designs/TideGrid';
+import { MarbleNote, OpenDay, Strip } from '../designs/OpenDay';
 import { WeekList } from '../designs/WeekList';
 import { DayCard } from './DayCard';
 import { DayGlance } from './DayGlance';
@@ -134,17 +138,20 @@ export function MobileCalendar() {
     return () => cancelAnimationFrame(frame);
   }, [measure, stage, tab, page]);
   // Dark icons on a light page. The wall calendar's red and navy tops want white ones, whatever the theme.
-  const printedTop = design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
-  useEffect(() => setStatusIcons(settings.theme === 'light' && !printedTop), [settings.theme, printedTop]);
+  const tide = design === 'tide' && tab === 'month' && !week ? tideOf(days) : undefined;
+  const printedTop = tide === 'full' || (tide === 'part' && !covered) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
+  const dayUnderWater = design === 'tide' && tab === 'day';
+  useEffect(() => { if (!dayUnderWater) setStatusIcons(settings.theme === 'light' && !printedTop); }, [settings.theme, printedTop, dayUnderWater]);
 
   // The months either side are drawn just as they will be once they are here.
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
-    const day = focusIn(list), size = fitFor(list.length / 7);
-    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, opened: design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
-  }, [focusIn, fitFor, design, tall, openDay, add, edit]);
+    const day = focusIn(list), size = fitFor(list.length / 7), last = list.filter((d) => d.isCurrentMonth).at(-1)!.date;
+    const spans = design === 'tide' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis) })) : undefined;
+    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, opened: design === 'poster' && !tall ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
+  }, [focusIn, fitFor, design, tall, room.width, openDay, add, edit, main, others, settings, basis]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
-    <div className="phone-app">
+    <div className="phone-app" data-tide={tide}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''}`} inert={tab !== 'month'}>
@@ -152,10 +159,14 @@ export function MobileCalendar() {
             onPick={setPicking} onStep={turn} onToday={goToday} onWeek={() => { setDate(focus.date); updateSettings({ monthView: week ? 'month' : 'week' }); }} onPlace={openPlace} onOpen={() => openDay(focus.date)} />
           <main>
             {week
-              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? statusBar() + 90 : fit.head)} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
+              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? statusBar() + 90 : fit.head + (design === 'tide' ? 86 : 0))} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
+              : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
+              : design === 'tide' ? <TideGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} head={fit.head} height={room.height} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
           {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
+          {design === 'poster' && !week && <PosterNext day={focus} today={today} events={events} onOpen={openDay} />}
+          {(design === 'marble' || design === 'tide') && !week && <MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} />}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>
 

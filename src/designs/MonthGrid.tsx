@@ -10,13 +10,14 @@ import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TIMES, type Fit } from './fit';
 import { Shape } from './marks';
+import { Marks, saidOf } from './TideGrid';
 import { usePager } from './usePager';
 import { namesOf, printable } from './words';
 
-const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
+export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** A tap does one thing; keeping the finger still for a moment does another. A right click or the menu key counts as holding. */
-function useHold(onTap: () => void, onHold: () => void) {
+export function useHold(onTap: () => void, onHold: () => void) {
   const from = useRef<{ x: number; y: number; timer: number } | null>(null), done = useRef(false);
   const stop = () => { if (from.current) clearTimeout(from.current.timer); from.current = null; };
   const fire = () => { stop(); if (!done.current) { done.current = true; onHold(); } };
@@ -51,6 +52,13 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const label = design === 'wall' && day.isCurrentMonth ? names.map((n) => ({ ...n, text: printable(n) })).find((n) => n.text) : undefined;
   const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)', of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, of: n.calendar }))].slice(0, 3);
   const mainPhase = MAIN_PHASES.has(moon.phase);
+  if (design === 'poster') return (
+    <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined} aria-label={saidOf(day, settings, calendars)} className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday'].filter(Boolean).join(' ')}>
+      <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
+      {day.isCurrentMonth && <span className="flat-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>}
+      {day.isCurrentMonth && <Marks day={day} settings={settings} calendars={calendars} />}
+    </button>
+  );
   // The icon of an event stands in the small line under the number, never beside or over the number itself. When the dates of
   // two more calendars or the name of a month fill that line, a tile wears it on its corner and the wall calendar puts it before the name.
   const badge = icon && design !== 'matter' && <span className="cell-icon" aria-hidden>{icon.emoji ?? <img src={icon.imageUrl} alt="" />}</span>;
@@ -78,7 +86,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   );
 });
 
-export interface MonthPage { key: string; days: DayData[]; focus: DayData; fit: Fit; opened?: ReactNode }
+export interface MonthPage { key: string; days: DayData[]; focus: DayData; fit: Fit; opened?: ReactNode; /** The month's names, where they are part of the page that is turned: the main calendar's first. */ spans?: { calendar: CalendarType; language: string; months: string; year: string }[] }
 interface PageProps { page: MonthPage; settings: Settings; others: CalendarType[]; at: number; how: string; onSelect: (d: Date) => void; onHold: (d: Date) => void }
 
 const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.length / 7) * (fit.row + (times ? TIMES : 0)) + (opened ? fit.card : 0);

@@ -8,6 +8,13 @@ export const TIMES = 52;
 
 export interface Fit { /** Height of the picture or the printed heading at the top. */ head: number; /** Height of one week. */ row: number; /** Height of the day that opens in place. */ card: number; /** Size of what is inside a day, against the drawing. */ scale: number }
 
+/** Marbles: the weekdays, the lines about the chosen day, the end of the track below the last week, and the height of one turn of the track as it was drawn. */
+/** Tide: the line with the month's name, and the weekdays. */
+export const TIDE_TITLE = 80, TIDE_NAMES = 34;
+/** Poster: the line at the foot. */
+export const NEXT = 44;
+export const MARBLE_NAMES = 24, NOTE = 82, TAIL = 26, PITCH = 98.1;
+
 const between = (x: number, least: number, most: number) => Math.round(Math.min(most, Math.max(least, x)));
 
 /**
@@ -26,6 +33,20 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
     const free = height - WALL_NAMES - STRIP, head = between(free - 6 * 84, 154 + least, 236 + least);
     const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 62, 106);
     return { head, row, card: 0, scale: Math.min(1.04, row / 98, wide * 1.03) };
+  }
+  if (design === 'marble') {
+    const head = (height < 780 ? 144 : 158) + least, row = between((height - DOCK - head - MARBLE_NAMES - NOTE - TAIL - 2) / weeks, 55, 112);
+    return { head, row, card: 0, scale: Math.min(1.06, wide, (row / PITCH) * 1.14) };
+  }
+  if (design === 'tide') {
+    const head = 82 + least, row = between((height - DOCK - head - TIDE_TITLE - TIDE_NAMES - NOTE - 14) / weeks, 54, 98);
+    return { head, row, card: 0, scale: Math.min(1.05, wide, row / 88) };
+  }
+  if (design === 'poster') {
+    const head = 140 + least, free = height - DOCK - head - 30 - NEXT;
+    if (tall) { const row = between(free / weeks, 54, 116); return { head, row, card: 0, scale: Math.min(1, row / 54, wide * 1.03) }; }
+    const row = between((free - 270) / weeks, 50, 61), room = free - weeks * row;
+    return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 54, wide * 1.06) };
   }
   const head = 200 + least, free = height - DOCK - 2 - head;
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }
