@@ -1,5 +1,5 @@
 /* The Day, Events and Settings pages, the sheets and the forms, for all three designs. */
-.page-head { position: sticky; z-index: 5; gap: 6px; min-height: 60px; margin: 0 -14px 12px; padding: calc(8px + var(--status-bar, 0px)) 8px 8px 16px !important; color: var(--text-primary); background: var(--backdrop); }
+.page-head { position: sticky; z-index: 5; gap: 6px; min-height: 60px; margin: 0 -14px 12px; padding: calc(8px + var(--status-bar, 0px)) calc(var(--edge) - 14px) 8px var(--edge) !important; color: var(--text-primary); background: var(--backdrop); }
 .page-head h2 { font-family: var(--title); font-size: 1.75rem; font-weight: var(--title-weight); letter-spacing: -0.03em; }
 .page-head .round { color: inherit; background: none; border: 0; }
 .page-head .round:first-child { margin-left: -10px; }
@@ -232,18 +232,19 @@ button.plan { width: 100%; cursor: pointer; }
 .coming-tile button span { font-size: 0.9375rem; color: var(--text-muted); }
 
 /* ---------- events ---------- */
-.family-picker { display: flex; gap: 6px; margin: 0 -14px 14px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; background: none; }
-.side-panel .family-picker { flex-wrap: wrap; margin-inline: 0; padding: 0; }
+/* All the kinds of day side by side, none of them past the edge: a sign, and its name under it. */
+.family-picker { display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: 5px; margin: 0 0 14px; padding: 0; background: none; }
 .family-picker::before { display: none; }
-.family-picker button { display: flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 42px; padding: 0 14px 0 11px; background: var(--bg-card); border-radius: var(--r-pill); transition: background 200ms ease; }
-.family-picker button svg { width: 19px; height: 19px; }
-.family-picker span { font-size: 0.875rem; color: var(--text-primary); }
+.family-picker button { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 58px; padding: 0; background: var(--bg-card); border-radius: var(--r-field); transition: background 200ms ease; }
+.family-picker button svg { width: 20px; height: 20px; }
+.family-picker span { white-space: nowrap; font-size: 0.71875rem; font-weight: 600; line-height: 14px; color: var(--text-primary); }
 .family-picker [aria-checked='true'] { background: var(--accent-fill); }
 .family-picker [aria-checked='true'], .family-picker [aria-checked='true'] span { color: var(--on-accent); }
 [data-design='tiles'] .family-picker [aria-checked='true'] { background: var(--chip); }
 [data-design='tiles'] .family-picker [aria-checked='true'] span { color: var(--on-chip); }
 [data-design='tiles'] .family-picker [aria-checked='true'] svg { color: var(--sun); }
 .event-month { animation: rise-in 420ms var(--glide) both; }
+.phone-page :is(.event-month > :first-child, .lesser-days) { margin-left: calc(var(--edge) - 14px); margin-right: calc(var(--edge) - 14px); }
 .matter-next { position: relative; display: block; width: calc(100% + 28px); margin: -10px -14px -26px; text-align: left; color: var(--text-primary); cursor: pointer; }
 .dark-ball { position: absolute; left: 24%; display: grid; place-content: center; justify-items: center; width: 100px; height: 100px; color: #f3f1ed; line-height: 1; background: radial-gradient(circle at 36% 30%, #34343a, #151518 45%, #050506); border: 1.5px solid #6d6c72; border-radius: 50%; transform: translateX(-50%); }
 /* The number stands in front of the trails, so that none of them crosses it. */
@@ -274,7 +275,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='wall'] .page-events .page-head { color: #fff; background: var(--holiday-fill); }
 [data-design='wall'] .page-events .page-head h2 { color: #fff; }
 [data-design='wall'] .page-events .page-head .main-button { color: #1c2466; background: #ffb700; }
-[data-design='wall'] .phone-page .family-picker { margin-bottom: 0; border-radius: 0; padding: 0 12px 10px; background: var(--holiday-fill); }
+[data-design='wall'] .phone-page .family-picker { margin: 0 -14px; border-radius: 0; padding: 0 12px 10px; background: var(--holiday-fill); }
 [data-design='wall'] .phone-page .family-picker button { background: none; }
 [data-design='wall'] .phone-page .family-picker :is(button, span) { color: #fff; }
 [data-design='wall'] .phone-page .family-picker [aria-checked='true'] { background: #fff; }
