@@ -372,7 +372,7 @@
 
   .phone-app { position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .phone-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; }
-  .phone-page { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
+  .phone-page { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--edge, 14px) 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
   .page-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -14px 8px; padding: 8px 6px 8px 14px; background: color-mix(in srgb, var(--bg-deep) 84%, transparent); backdrop-filter: blur(14px); }
   .page-head h2 { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
   .page-head .round:first-child { margin-left: -10px; }
@@ -390,8 +390,8 @@
   /* ===== Settings and events ===== */
   .settings, .events { max-width: 640px; margin: 0 auto; color: var(--text-primary); }
   .settings section, .events section { margin-top: 20px; }
-  .settings h3 { margin: 0 4px 8px; font-size: 0.875rem; color: var(--text-muted); letter-spacing: 0; }
-  .events h3 { margin: 26px 4px 10px; font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
+  .settings h3 { margin: 0 0 8px; font-size: 0.875rem; color: var(--text-muted); letter-spacing: 0; }
+  .events h3 { margin: 26px 0 10px; font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
   .events h3 span { font-weight: 400; color: var(--text-muted); }
   .settings-list { overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 20px; box-shadow: var(--shadow-card); }
   .settings-list > button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; font-size: 0.9375rem; cursor: pointer; }
@@ -404,7 +404,7 @@
   .settings-list span > small { display: block; }
   .date-block { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; background: color-mix(in srgb, var(--own, var(--text-muted)) 15%, transparent); font-size: 0.75rem; line-height: 1.2; color: var(--text-muted); }
   .date-block b { font-size: 1.125rem; font-weight: 700; line-height: 1.1; color: var(--own, var(--text-primary)); }
-  .filters { display: flex; gap: 8px; margin: 0 -14px; padding: 2px 14px 12px; overflow-x: auto; scrollbar-width: none; }
+  .filters { display: flex; gap: 8px; margin: 0 calc(var(--edge) * -1); padding: 2px var(--edge) 12px; overflow-x: auto; scrollbar-width: none; }
   .filters::-webkit-scrollbar { display: none; }
   .filters button { display: flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 38px; padding: 0 14px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 999px; cursor: pointer; }
   .filters i { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
@@ -855,7 +855,7 @@
   .sky-air { position: relative; display: flex; flex-direction: column; overflow: hidden; padding-top: 12px; color: #fff; background: linear-gradient(var(--high) 38%, var(--low)); }
   .sky-stars { position: absolute; inset: 0; pointer-events: none; }
   .sky-stars i { position: absolute; border-radius: 50%; background: #fff; }
-  .phone-page > .day-page > .sky { margin: 0 -14px; }
+  .phone-page > .day-page > .sky { margin: 0 calc(var(--edge) * -1); }
   .phone-page .day-details header { border-top: 0; padding-top: 8px; }
   .sky-date { position: relative; display: flex; align-items: center; gap: 14px; min-height: 98px; padding: 8px 18px 0; }
   .sky-day { font-size: 5.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: lining-nums; }
@@ -935,7 +935,7 @@
   .details-card, .day-details header { padding: 20px 0 0; border-radius: 0; background: none; border-top: 1px solid var(--border-accent); }
   .settings-list, .settings-card { padding-inline: 0; background: none; border-radius: 0; border-top: 1px solid var(--border-accent); }
   .settings-list > button { padding-inline: 2px; }
-  .settings h3 { margin-inline: 2px; }
+  .settings h3 { margin-inline: 0; }
   .next-up { padding: 16px; background: var(--well); border-radius: 12px; }
   .next-up > b { border-radius: 8px; }
   .filters [aria-checked='true'] { color: var(--on-accent); background: var(--accent-fill); }

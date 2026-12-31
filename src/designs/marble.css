@@ -56,12 +56,12 @@
 
 /* ---------- the day ---------- */
 [data-design='marble'] .day-marble { padding-top: calc(var(--status-bar, 0px) + 50px); }
-.marble-day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 58px; padding: 0 8px; }
+.marble-day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 58px; }
 .marble-day-head h2 { font-size: 2.25rem; font-weight: 500; line-height: 1.12; letter-spacing: -0.035em; color: var(--text-primary); }
 .marble-day-head p { display: grid; justify-items: end; padding-top: 5px; white-space: nowrap; font-size: 0.8125rem; line-height: 1.4; }
 .marble-day-head p b { font-size: 0.9375rem; font-weight: 500; }
 .marble-day-head i { font-style: normal; font-weight: 500; }
-.bench { position: relative; margin: 0 -14px; }
+.bench { position: relative; margin: 0 calc(var(--edge) * -1); }
 .bench > img { position: absolute; left: 0; width: 100%; max-width: none; pointer-events: none; }
 .bench .bench-rail { bottom: calc(-36px * var(--k)); }
 .bench .bench-drop { bottom: calc(-28px * var(--k)); }
@@ -69,7 +69,7 @@
 .bench .big-stone { position: absolute; left: 50%; top: calc(6px * var(--k)); transform: translateX(-50%); }
 .bench .turn { position: absolute; top: calc(92px * var(--k)); width: 48px; height: 48px; color: var(--text-primary); }
 .bench-back { left: 14px; } .bench-next { right: 14px; }
-.hours { margin: 22px 8px 0; }
+.hours { margin: 22px 0 0; }
 .hours p { display: flex; align-items: baseline; gap: 10px; min-height: 28px; white-space: nowrap; }
 .hours p b { font-size: 1.3125rem; font-weight: 500; letter-spacing: -0.02em; color: var(--text-primary); }
 .hours p span { overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; color: var(--text-muted); }
@@ -85,17 +85,17 @@
 .rod small { position: absolute; top: 45px; font-size: 0.6875rem; line-height: 1; color: var(--text-muted); transform: translateX(-50%); white-space: nowrap; }
 .rod small:first-of-type { transform: translateX(-26%); }
 .rod small:last-of-type { transform: translateX(-74%); }
-[data-design='marble'] .day-times { margin: 14px 8px 16px; }
-.bench-moon { display: flex; align-items: center; gap: 12px; margin: 16px 8px 4px; }
+[data-design='marble'] .day-times { margin: 14px 0 16px; }
+.bench-moon { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; }
 .bench-moon b, .bench-moon small { display: block; line-height: 1.3; }
 .bench-moon b { font-size: 1.0625rem; font-weight: 500; }
 .bench-moon small { font-size: 0.8125rem; color: var(--text-muted); }
 
 /* ---------- a week, events ---------- */
-[data-design='marble'] .week-list { padding: 4px 14px 0; }
+[data-design='marble'] .week-list { padding: 4px var(--edge) 0; }
 [data-design='marble'] .week-line { height: var(--row); border-bottom: 1px solid var(--border-subtle); }
 [data-design='marble'] .week-line.today { background: var(--sky-soft); border-radius: 18px; border-color: transparent; }
-.marble-next { position: relative; display: flex; align-items: center; gap: 20px; width: calc(100% + 28px); height: 168px; margin: -6px -14px 6px; padding: 0 24px 34px 26px; overflow: hidden; text-align: left; color: var(--text-primary); cursor: pointer; }
+.marble-next { position: relative; display: flex; align-items: center; gap: 20px; width: calc(100% + 2 * var(--edge)); height: 168px; margin: -6px calc(var(--edge) * -1) 6px; padding: 0 24px 34px 26px; overflow: hidden; text-align: left; color: var(--text-primary); cursor: pointer; }
 .marble-next > img { position: absolute; left: 0; bottom: -42px; width: 100%; max-width: none; }
 .marble-next > span:last-child { display: grid; gap: 3px; min-width: 0; }
 .marble-next strong { font-size: 1.375rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
@@ -106,10 +106,10 @@
 /* ---------- the calendars in Settings, as three stones on a rail ---------- */
 .stage-marble .stage-floor { height: 214px; margin-bottom: 4px; background: url(../assets/marble/bench.webp) 0 100% / 100% auto no-repeat; }
 .stage-marble .stage-middle { top: 74px; }
-.stage-marble .stage-item { --w: 92px; --h: 92px; --y: 86px; color: #24241f; background: url(../assets/marble/shade.webp) 0 0 / 100% 100%, #f0e9da; border-radius: 50%; }
-.stage-marble .stage-item.middle { --x: 50%; --y: 67px; --w: 130px; --h: 130px; background-color: #dea04a; }
-.stage-marble .stage-item.left { --x: 17%; }
-.stage-marble .stage-item.right { --x: 83%; }
+.stage-marble .stage-item { --w: min(92px, 23vw); --h: min(92px, 23vw); --y: 86px; color: #24241f; background: url(../assets/marble/shade.webp) 0 0 / 100% 100%, #f0e9da; border-radius: 50%; }
+.stage-marble .stage-item.middle { --x: 50%; --y: 67px; --w: min(130px, 33vw); --h: min(130px, 33vw); background-color: #dea04a; }
+.stage-marble .stage-item.left { --x: calc(var(--edge) + var(--w) / 2); }
+.stage-marble .stage-item.right { --x: calc(100% - var(--edge) - var(--w) / 2); }
 .stage-marble .stage-item.hijri:not(.middle) { color: #f8f1e6; background-color: #4f7156; }
 .stage-marble .stage-item.panchang:not(.middle) { color: #f8f1e6; background-color: #76607f; }
 .stage-marble .stage-item b { font-size: 1.875rem; font-weight: 500; }
