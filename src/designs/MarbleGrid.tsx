@@ -180,7 +180,7 @@ export function MarbleGrid({ page, before, after, settings, others, width, turne
   const place = { width, row, scale };
   return (
     <div className="month-grid marble-grid" {...fingers}>
-      <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i, c) => <span key={i} className={i === 0 ? 'sunday' : ''} style={{ left: columnX(c, width), top: c * 0.7 }}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
+      <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i, c) => <span key={i} className={i === 0 ? 'sunday' : ''} style={{ left: columnX(c, width) }}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <div className="grid-days" style={{ height: weeks * row + TAIL }}>
         <Stones ref={stage} sheet={sheet} before={prior} after={later} width={width} theme={settings.theme} />
         <div ref={track} className="marble-days">

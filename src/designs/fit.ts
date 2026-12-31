@@ -14,7 +14,7 @@ export const TIDE_TITLE = 80, TIDE_NAMES = 34;
 /** Poster: the month's name and the weekdays, on the sheet itself, and the line at the foot. */
 export const POSTER_TITLE = 58, POSTER_NAMES = 30;
 export const NEXT = 44;
-export const MARBLE_NAMES = 24, NOTE = 82, TAIL = 26, PITCH = 98.1;
+export const MARBLE_NAMES = 24, NOTE = 82, TAIL = 38, PITCH = 98.1;
 
 const between = (x: number, least: number, most: number) => Math.round(Math.min(most, Math.max(least, x)));
 
