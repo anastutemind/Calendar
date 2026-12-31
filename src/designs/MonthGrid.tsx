@@ -13,10 +13,10 @@ import { Shape } from './marks';
 import { usePager } from './usePager';
 import { namesOf, printable } from './words';
 
-const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
+export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
 /** A tap does one thing; keeping the finger still for a moment does another. A right click or the menu key counts as holding. */
-function useHold(onTap: () => void, onHold: () => void) {
+export function useHold(onTap: () => void, onHold: () => void) {
   const from = useRef<{ x: number; y: number; timer: number } | null>(null), done = useRef(false);
   const stop = () => { if (from.current) clearTimeout(from.current.timer); from.current = null; };
   const fire = () => { stop(); if (!done.current) { done.current = true; onHold(); } };

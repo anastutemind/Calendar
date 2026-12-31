@@ -7,6 +7,9 @@ import drop from '../assets/marble/drop.webp';
 import rail4 from '../assets/marble/rail4.webp';
 import rail5 from '../assets/marble/rail5.webp';
 import rail6 from '../assets/marble/rail6.webp';
+import soft4 from '../assets/marble/rail4-shadow.webp';
+import soft5 from '../assets/marble/rail5-shadow.webp';
+import soft6 from '../assets/marble/rail6-shadow.webp';
 
 /*
  * The marbles. The light on them, their shadows and the track were rendered once, from a model of the real thing, and are
@@ -18,7 +21,7 @@ export type Stone = 'past' | 'ahead' | 'today' | 'holiday' | 'other' | (string &
 export interface Print { text: string; language: string; ink?: string }
 export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; moon?: 'new' | 'first-quarter' | 'full' | 'last-quarter'; /** Turns the grain, so that no two stones are the same. */ seed: number }
 
-const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6 };
+const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6 };
 export type Pictures = Record<keyof typeof PICTURES, HTMLImageElement>;
 let kept: Promise<Pictures> | null = null;
 const fetchOne = (src: string) => new Promise<HTMLImageElement>((done, failed) => { const i = new Image(); i.onload = () => done(i); i.onerror = failed; i.src = src; });
@@ -39,12 +42,12 @@ export function asStone(hex: string): string {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#6b7480';
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), most = Math.max(r, g, b), least = Math.min(r, g, b), d = most - least;
   const hue = d === 0 ? 0 : most === r ? ((g - b) / d + 6) % 6 : most === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  const s = d < 0.06 ? 0.06 : 0.27, l = 0.46 - (hue > 0.7 && hue < 3.2 ? 0.04 : 0), c = s * 2 * Math.min(l, 1 - l), top = l + c / 2, low = l - c / 2;
+  const s = d < 0.06 ? 0.05 : 0.18, l = 0.46 - (hue > 0.7 && hue < 3.2 ? 0.04 : 0), c = s * 2 * Math.min(l, 1 - l), top = l + c / 2, low = l - c / 2;
   const at = (n: number) => { const k = (n + hue + 6) % 6, v = Math.min(1, Math.max(0, Math.abs(k - 3) - 1)); return Math.round((low + (top - low) * v) * 255).toString(16).padStart(2, '0'); };
   return `#${at(0)}${at(4)}${at(2)}`;
 }
 
-const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'plain', ink: string, sub: string]> = {
+export const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'plain', ink: string, sub: string]> = {
   past: ['#565753', 'dark', '#f4f0e7', '#c4d6bf'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
 };
 const TAU = Math.PI * 2, round = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
@@ -65,15 +68,15 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
     if (w > width) { s *= width / w; font(); m = c.measureText(text); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     c.fillStyle = own ?? fallback; c.fillText(text, x - w / 2 + m.actualBoundingBoxLeft, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
-  const { subs, over } = look, few = subs.length > 0, y = few ? -0.17 : over ? 0.06 : 0;
+  const { subs, over } = look, few = subs.length > 0, y = few ? -0.16 : over ? 0.06 : 0;
   set(look.main, 0, (y + (over && few ? 0.03 : 0)) * r, (few ? 0.88 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
-  if (subs.length === 1) set(subs[0], 0, 0.47 * r, 0.5 * r, 600, 1.2 * r, sub);
+  if (subs.length === 1) set(subs[0], 0, 0.5 * r, 0.46 * r, 600, 1.2 * r, sub);
   else subs.forEach((s, i) => set(s, (i ? 0.38 : -0.38) * r, 0.43 * r, 0.44 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
   const marks = look.dots.length, d = 0.075 * r, gap = 0.24 * r;
   look.dots.forEach((dot, i) => { c.fillStyle = dot; round(c, (i - (marks - 1) / 2) * gap, 0.8 * r, d); c.fill(); });
   if (look.moon && !over) {
-    const m = 0.105 * r, my = -0.74 * r;
+    const m = 0.085 * r, my = -0.77 * r;
     c.strokeStyle = c.fillStyle = sub; c.lineWidth = 0.04 * r;
     round(c, 0, my, m); if (look.moon === 'full') c.fill(); c.stroke();
     if (look.moon === 'first-quarter' || look.moon === 'last-quarter') { c.beginPath(); c.arc(0, my, m, -TAU / 4, TAU / 4, look.moon === 'last-quarter'); c.fill(); }
@@ -104,7 +107,7 @@ export function railAt(x: number, week: number, { width, row }: Place): number {
   return top(row, width) + (week * PITCH_UNITS + down) * ky;
 }
 /** The first line of the track, so that the first stone just clears the top. */
-export const top = (row: number, width: number) => 0.24 * (row / PITCH_UNITS) + 0.2 * (width / 412) * UNIT + 6;
+export const top = (row: number, width: number) => 0.93 * (width / 412) * UNIT - 0.2 * (row / PITCH_UNITS) + 3;
 export const railTop = (row: number, width: number) => top(row, width) - TOP * (row / PITCH_UNITS);
 export const columnX = (column: number, width: number) => width / 2 + (column - 3) * STEP * (width / 412) * UNIT;
 /** The middle of a stone above the place where it stands. */

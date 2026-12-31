@@ -13,21 +13,33 @@ const across = (e: HTMLElement) => { const m = /matrix(3d)?\(([^)]+)\)/.exec(get
  * only an animation that ends at nothing, on an element whose own place is always zero. Whatever cuts it short, such as
  * a call, a second finger or another swipe, leaves the page where it belongs.
  */
-export function usePager({ page, onTurn, beside, onStart }: {
+/** Something that moves with the pages, or in place of them. */
+export interface Follower {
+  /** Where the page stands now, across. */ at?: () => number;
+  /** The finger has moved the page to here. */ move: (x: number) => void;
+  /** It was let go here and goes back to nothing. True when the follower shows that by itself. */ settle: (from: number, timing: { duration: number; easing: string }) => boolean;
+}
+
+export function usePager({ page, onTurn, beside, onStart, follow }: {
   /** Changes with the page on show. */ page: string | number; onTurn: (by: 1 | -1) => void;
-  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; onStart?: () => void;
+  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; onStart?: () => void; follow?: Follower;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const finger = useRef<{ id: number; x: number; y: number; moving: boolean; from: number; last: { x: number; t: number }[] } | null>(null);
   const pulled = useRef(-1e9);
   const made = useRef<{ from: number; by: 1 | -1 } | null>(null);
+  const led = useRef(follow);
+  useLayoutEffect(() => { led.current = follow; });
+  const place = (e: HTMLElement) => led.current?.at?.() ?? across(e);
 
   const slide = useCallback((from: number, fade = false) => {
     const e = track.current;
     if (!e) return;
     e.style.transform = '';
+    const timing = { duration: 250 + Math.min(150, Math.abs(from) * 0.4), easing: EASE };
+    if (led.current?.settle(prefersStill() ? 0 : from, timing)) return;
     if (Math.abs(from) < 1 || prefersStill() || !e.animate) return;
-    e.animate([{ transform: `translate3d(${from}px,0,0)`, ...(fade && { opacity: 0 }) }, { transform: 'translate3d(0,0,0)', ...(fade && { opacity: 1 }) }], { duration: 250 + Math.min(150, Math.abs(from) * 0.4), easing: EASE });
+    e.animate([{ transform: `translate3d(${from}px,0,0)`, ...(fade && { opacity: 0 }) }, { transform: 'translate3d(0,0,0)', ...(fade && { opacity: 1 }) }], timing);
   }, []);
 
   // The new page is in its place. Show it coming from where the finger left it.
@@ -43,7 +55,7 @@ export function usePager({ page, onTurn, beside, onStart }: {
     const e = track.current, f = finger.current;
     finger.current = null;
     if (!e || !f?.moving) return;
-    const at = across(e);
+    const at = place(e);
     e.style.transform = '';
     if (by) {
       made.current = { from: at, by };
@@ -54,7 +66,7 @@ export function usePager({ page, onTurn, beside, onStart }: {
   }, [onTurn, slide]);
 
   /** Turns the page without a finger, in the same way. */
-  const turn = useCallback((by: 1 | -1) => { made.current = { from: track.current ? across(track.current) : 0, by }; onTurn(by); }, [onTurn]);
+  const turn = useCallback((by: 1 | -1) => { made.current = { from: track.current ? place(track.current) : 0, by }; onTurn(by); }, [onTurn]);
 
   // Leaving the app in the middle of a swipe counts as taking it back.
   useEffect(() => {
@@ -77,13 +89,15 @@ export function usePager({ page, onTurn, beside, onStart }: {
         if (Math.hypot(dx, dy) < 9) return;
         if (Math.abs(dx) <= Math.abs(dy)) { finger.current = null; return; }
         onStart?.();
-        f.moving = true; f.from = across(sheet); f.x += Math.sign(dx) * 9;
+        f.moving = true; f.from = place(sheet); f.x += Math.sign(dx) * 9;
         sheet.getAnimations?.().forEach((a) => a.cancel());
         e.currentTarget.setPointerCapture?.(e.pointerId);
       }
       f.last.push({ x: e.clientX, t: e.timeStamp });
       if (f.last.length > 6) f.last.shift();
-      sheet.style.transform = `translate3d(${f.from + (e.clientX - f.x) * (beside ? 1 : 0.4)}px,0,0)`;
+      const x = f.from + (e.clientX - f.x) * (beside ? 1 : 0.4);
+      sheet.style.transform = `translate3d(${x}px,0,0)`;
+      led.current?.move(x);
     },
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       const f = finger.current;

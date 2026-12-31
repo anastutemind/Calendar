@@ -65,3 +65,23 @@
   --dock: #17142e; --dock-off: #b9b5d6; --track: #dcd8ed; --arc: #17142e;
   --moon-lit: #fff; --moon-dark: #2c2850; --moon-rim: rgb(23 20 46 / 0.3); --moon-tone: #625e7d; --shadow-elevation: 0 18px 50px rgb(40 32 90 / 0.28);
 }
+
+/* ---------- Marbles: stone and steel against a plain wall, in daylight; in the evening the wall is dark. ---------- */
+[data-design='marble'] {
+  --font: 'Geist', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Geist', 'Noto Sans Arabic', serif;
+  --title-weight: 500; --r-card: 18px; --r-field: 12px; --r-pill: 14px;
+  --bg-deep: #2b2926; --bg-surface: #2b2926; --bg-glass: #2b2926; --backdrop: #2b2926; --bg-elevated: #45413b; --bg-card: #383530; --sheet: #383530; --hero: #383530; --face: #45413b; --well: #45413b;
+  --text-primary: #efe9dc; --text-secondary: #d3ccbe; --text-muted: #b3ab9d; --border-subtle: #4d4942; --border-accent: #6b655b;
+  --gold-primary: #d9a75c; --gold-light: #e8bf80; --gold-dark: #bd8a40; --accent-fill: #e4ddcd; --on-accent: #24241f; --accent-soft: #45413b; --sun: #d9a75c;
+  --gregorian: #efe9dc; --gregorian-soft: #45413b; --hijri: #a9cbab; --hijri-soft: #37433a; --panchang: #ceb6d8; --panchang-soft: #453c49; --holiday: #eda28c; --sky: #d9a75c; --sky-soft: #4a4030;
+  --hijri-fill: #46644b; --panchang-fill: #6b5374; --gregorian-fill: #55534c; --holiday-fill: #96493a; --track: #5a554c; --arc: #d9a75c; --dock: #2b2926; --dock-off: #c9c2b4;
+  --moon-lit: #e8e0cf; --moon-dark: #4a463f; --moon-rim: rgb(239 233 220 / 0.3); --moon-tone: #b3ab9d; --shadow-elevation: 0 18px 50px rgb(10 8 5 / 0.55);
+}
+[data-design='marble'][data-theme='light'] {
+  --bg-deep: #e6dfd2; --bg-surface: #e6dfd2; --bg-glass: #e6dfd2; --backdrop: #e6dfd2; --bg-elevated: #d9d1c2; --bg-card: #f1ece1; --sheet: #f1ece1; --hero: #f1ece1; --face: #dad2c4; --well: #dad2c4;
+  --text-primary: #24241f; --text-secondary: #45443b; --text-muted: #5c5a50; --border-subtle: #cdc4b3; --border-accent: #a9a08f;
+  --gold-primary: #8a5a1c; --gold-light: #6e4614; --gold-dark: #5b390f; --accent-fill: #33332e; --on-accent: #f3efe6; --accent-soft: #dad2c4; --sun: #cf9541;
+  --gregorian: #24241f; --gregorian-soft: #dad2c4; --hijri: #2f5c3f; --hijri-soft: #d3dccb; --panchang: #694a73; --panchang-soft: #e0d3df; --holiday: #8f3b29; --sky: #8a5a1c; --sky-soft: #ead9ba;
+  --hijri-fill: #46644b; --panchang-fill: #6b5374; --gregorian-fill: #4a4a44; --holiday-fill: #96493a; --track: #c4bbaa; --arc: #33332e; --dock: #e6dfd2; --dock-off: #45443b;
+  --moon-lit: #fffaf0; --moon-dark: #56534a; --moon-rim: rgb(36 36 31 / 0.4); --moon-tone: #5c5a50; --shadow-elevation: 0 18px 50px rgb(60 48 30 / 0.28);
+}

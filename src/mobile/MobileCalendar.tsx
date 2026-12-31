@@ -19,7 +19,8 @@ import { DOCK, fitDesign } from '../designs/fit';
 import { MonthGrid, type MonthPage } from '../designs/MonthGrid';
 import { usePager } from '../designs/usePager';
 import { MonthHead } from '../designs/MonthHead';
-import { OpenDay, Strip } from '../designs/OpenDay';
+import { MarbleGrid } from '../designs/MarbleGrid';
+import { MarbleNote, OpenDay, Strip } from '../designs/OpenDay';
 import { WeekList } from '../designs/WeekList';
 import { DayCard } from './DayCard';
 import { DayGlance } from './DayGlance';
@@ -153,9 +154,11 @@ export function MobileCalendar() {
           <main>
             {week
               ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? statusBar() + 90 : fit.head)} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
+              : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
           {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
+          {design === 'marble' && !week && <MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} />}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>
 

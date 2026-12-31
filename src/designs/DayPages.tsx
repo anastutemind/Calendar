@@ -2,18 +2,30 @@ import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useStat
 import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
-import { DayPage, type DayActs, type Torn } from './DayPage';
+import { DayPage } from './DayPage';
+import type { DayActs, Torn } from './dayParts';
 import { prefersStill } from './motion';
-import { usePager } from './usePager';
+import { usePager, type Follower } from './usePager';
 
 /** One day, drawn once and then left alone: coming in, being on show and going out only change where it stands. */
 const Side = memo(function Side({ day, today, at, acts, torn }: { day: number; today: Date; /** -1 before, 0 on show, 1 after. */ at: number; acts: DayActs; torn: Torn | null }) {
   // A page that was drawn beside the one on show is already there when it is turned to, so nothing on it makes an entrance.
   const [calm] = useState(at !== 0), date = useMemo(() => dateOf(day), [day]);
-  return <div className={`day-side ${calm ? 'calm' : ''}`} inert={at !== 0} aria-hidden={at !== 0} style={at ? { transform: `translateX(${at * 100}%)` } : undefined}><DayPage date={date} today={today} acts={acts} torn={torn} calm={calm} /></div>;
+  return <div data-side={at} className={`day-side ${calm ? 'calm' : ''}`} inert={at !== 0} aria-hidden={at !== 0} style={at ? { transform: `translateX(${at * 100}%)` } : undefined}><DayPage date={date} today={today} acts={acts} torn={torn} calm={calm} /></div>;
 });
 /** The date with this day number. */
 const START = new Date(2000, 0, 1), dateOf = (n: number) => addDays(START, n - dayNumber(START));
+
+/** Under a finger the big stone of each day rolls as far as its page moves, and is upright again when the page is in its place. */
+const turnOf = (x: number, side: number, wide: number, r: number) => (x + side * wide) / r;
+const roll = (then: (face: HTMLElement, turn: (x: number) => string) => void) => document.querySelectorAll<HTMLElement>('.day-track .big-stone').forEach((b) => {
+  const side = Number(b.closest<HTMLElement>('.day-side')?.dataset.side ?? 0), face = b.querySelector<HTMLElement>('.stone-face'), r = b.offsetWidth / 2 || 107, wide = window.innerWidth;
+  if (face) then(face, (x) => `rotate(${turnOf(x, side, wide, r).toFixed(4)}rad)`);
+});
+const rolling: Follower = {
+  move: (x) => roll((face, turn) => { face.getAnimations?.().forEach((a) => a.cancel()); face.style.transform = turn(x); }),
+  settle: (from, timing) => { roll((face, turn) => { face.style.transform = ''; if (Math.abs(from) > 1) face.animate?.([{ transform: turn(from) }, { transform: turn(0) }], timing); }); return false; },
+};
 
 /** The day on show between the one before and the one after, so that a finger pulls in the real page and never an empty one. */
 export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }: { /** The day to open on. */ start: Date; today: Date; /** Told of every turn. */ onDate: (d: Date) => void; onPlace: () => void; onAdd: (d: Date) => void; onEdit: (e: CalendarEvent) => void; /** Goes up to the top of the page. */ onTop: () => void }) {
@@ -26,7 +38,7 @@ export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }
   // A leaf of the wall calendar is torn off by a button; a finger slides the pages.
   const [torn, setTorn] = useState<Torn | null>(null);
   const go = (by: 1 | -1) => { setTorn(null); show(addDays(date, by)); };
-  const { track, fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here) });
+  const { track, fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here), follow: design === 'marble' ? rolling : undefined });
   const leave = (to: Date) => { setTorn(design === 'wall' && !prefersStill() && dayNumber(to) !== here ? { date, by: to > date ? 1 : -1, to: dayNumber(to) } : null); show(to); };
 
   // The pages are handed the same functions for good, and need not be drawn again when a day is turned.

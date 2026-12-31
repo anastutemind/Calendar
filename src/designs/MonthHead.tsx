@@ -21,7 +21,7 @@ interface HeadProps {
 /** The heading of the month page. Each design has its own; all of them do the same things. */
 export function MonthHead(props: HeadProps) {
   const { settings: { design } } = useSettings();
-  return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : <MatterHead {...props} />;
+  return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : design === 'marble' ? <MarbleHead {...props} /> : <MatterHead {...props} />;
 }
 
 /** Week or month, today, and the pages either side. Today shows only when it is somewhere else. */
@@ -96,6 +96,20 @@ function WallHead(props: HeadProps) {
         <b className={own.language}>{own.months}</b><em className={`${own.language} ${own.year.includes(' – ') ? 'two' : ''}`}>{own.year}</em>
       </button>
       <Spans others={others} onPick={onPick} />
+    </header>
+  );
+}
+
+/** The name of the month on the wall above the track, and beside it the year and the other months. */
+function MarbleHead(props: HeadProps) {
+  const { own, others, height, onPick, onPlace, week } = props, latin = !/urdu|arabic|hindi/.test(own.language), shown = own.months.length;
+  return (
+    <header className="marble-head" style={{ height, '--size': `${Math.min(40, Math.round((others.length || !week ? 330 : 420) / Math.max(5, shown * (latin ? 0.62 : 0.6))))}px` } as CSSProperties}>
+      <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
+      <div className="marble-title">
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
+        <p><b className={own.language}>{own.year}</b>{others.map((o) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{o.months} {o.year}</button>)}</p>
+      </div>
     </header>
   );
 }

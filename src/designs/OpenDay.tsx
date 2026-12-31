@@ -5,7 +5,7 @@ import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Icon } from '../components/ui';
 import { clock } from '../utils/astro';
 import { clockText, inDays, nextEvent } from '../utils/alerts';
-import { dayNumber } from '../utils/hijriCalendar';
+import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { toISODateString } from '../utils/monthView';
 import { Shape } from './marks';
 import { mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
@@ -27,6 +27,23 @@ export function OpenDay({ day, height = 226, onOpen, onAdd, onEdit }: Props) {
       {height > 192 && <div className="open-dates">{mainOthers(settings).map((c) => <span key={c}><Shape of={c} size={15} /><i className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i></span>)}</div>}
       {own ? <button type="button" className="open-event" onClick={() => onEdit(day.date, own)}><b>{own.time ? clockText(own.time) : 'All day'}</b><span>{own.emoji} {own.title}</span><Icon name="next" size={18} /></button>
         : <button type="button" className="open-event" onClick={() => onAdd(day.date)}><b><Icon name="add" size={18} /></b><span>Add an event</span></button>}
+    </section>
+  );
+}
+
+/** Marbles: the chosen day in words, under the end of the track, with what comes next. */
+export function MarbleNote({ day, today, events, onOpen, onEdit }: { day: DayData; today: Date; events: CalendarEvent[] } & Pick<Props, 'onOpen' | 'onEdit'>) {
+  const { settings } = useSettings(), names = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings), { moon, sun, rise } = skyOf(day.date, settings), place = settings.userLocation, n = dayNumber(day.date) - dayNumber(today);
+  const lines: { key: string; name: string; when: string; strong?: boolean; color?: string; act: () => void }[] = [...day.events].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '')).map((e) => ({ key: e.id, name: e.title, when: e.time ? clockText(e.time) : e.holiday ? 'Day off' : 'All day', strong: true, color: e.holiday ? 'var(--holiday)' : undefined, act: () => onEdit(day.date, e) }));
+  for (const k of names.filter((x) => x.of !== 'yours')) lines.push({ key: k.name, name: k.name, when: '', strong: true, color: k.color, act: () => onOpen(day.date) });
+  const next = nextEvent(events, addDays(day.date > today ? day.date : today, 1), settings);
+  if (settings.dayTimes) lines.splice(1, 0, { key: 'sky', name: `Sun ${clock(sun.sunrise, place)} to ${clock(sun.sunset, place)}`, when: rise.rise !== null ? `Moon up ${clock(rise.rise, place)}` : `Moon sets ${clock(rise.set, place)}`, act: () => onOpen(day.date) });
+  if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: inDays(k).toLowerCase(), act: () => onOpen(next.date) }); }
+  if (!lines.length) lines.push({ key: 'moon', name: moon.name, when: `${moon.illumination}% lit`, act: () => onOpen(day.date) });
+  return (
+    <section key={toISODateString(day.date)} className="marble-note">
+      <button type="button" onClick={() => onOpen(day.date)} aria-label="Open the day"><strong>{day.date.toLocaleDateString('en-US', { weekday: 'long' })} {day.date.getDate()}</strong><span>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`}</span></button>
+      {lines.slice(0, 2).map((l) => <button key={l.key} type="button" className={l.strong ? 'strong' : ''} onClick={l.act}><b style={{ color: l.color }}>{l.name}</b><span>{l.when}{l === lines[1] && lines.length > 2 ? `${l.when && ', '}+${lines.length - 2} more` : ''}</span></button>)}
     </section>
   );
 }
