@@ -73,14 +73,6 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
   if (subs.length === 1) set(subs[0], 0, 0.5 * r, 0.46 * r, 600, 1.2 * r, sub);
   else subs.forEach((s, i) => set(s, (i ? 0.38 : -0.38) * r, 0.43 * r, 0.44 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
-  const marks = look.dots.length, d = 0.075 * r, gap = 0.24 * r;
-  look.dots.forEach((dot, i) => { c.fillStyle = dot; round(c, (i - (marks - 1) / 2) * gap, 0.8 * r, d); c.fill(); });
-  if (look.moon && !over) {
-    const m = 0.085 * r, my = -0.77 * r;
-    c.strokeStyle = c.fillStyle = sub; c.lineWidth = 0.04 * r;
-    round(c, 0, my, m); if (look.moon === 'full') c.fill(); c.stroke();
-    if (look.moon === 'first-quarter' || look.moon === 'last-quarter') { c.beginPath(); c.arc(0, my, m, -TAU / 4, TAU / 4, look.moon === 'last-quarter'); c.fill(); }
-  }
   // The print takes the grain of the stone it is on.
   grained(0.3);
   c.restore();
@@ -95,7 +87,7 @@ export const evening = (theme: ThemeMode) => theme === 'dark';
 
 /** Sizes of the model, in its own measure. 66 to the inch of the drawing, which is 412 wide. */
 const A = 2.86, B = 1.45, P = 1.5, TILT = (7.6 * Math.PI) / 180, UNIT = 66, STEP = 0.845, TOP = 0.55, RAIL = 0.062, HALF = 0.2;
-export const R = 0.392, R_TODAY = 0.455, R_OTHER = 0.255;
+export const R = 0.385, R_TODAY = 0.455, R_OTHER = 0.255;
 export const PITCH_UNITS = P * Math.cos(TILT);
 export const railHeight = (weeks: number) => (weeks * P + 1.3) * Math.cos(TILT);
 

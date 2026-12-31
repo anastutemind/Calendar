@@ -4,7 +4,7 @@ import { DEFAULT_LOCATION } from './locations';
 const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
   ({ fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
 
-export const DESIGNS: Design[] = ['matter', 'wall', 'tiles', 'marble'];
+export const DESIGNS: Design[] = ['matter', 'wall', 'tiles', 'marble', 'tide', 'poster'];
 
 export const defaultSettings: Settings = {
   design: 'matter',

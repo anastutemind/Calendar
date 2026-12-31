@@ -21,7 +21,7 @@ interface HeadProps {
 /** The heading of the month page. Each design has its own; all of them do the same things. */
 export function MonthHead(props: HeadProps) {
   const { settings: { design } } = useSettings();
-  return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : design === 'marble' ? <MarbleHead {...props} /> : <MatterHead {...props} />;
+  return design === 'wall' ? <WallHead {...props} /> : design === 'tiles' ? <TilesHead {...props} /> : design === 'marble' ? <MarbleHead {...props} /> : design === 'tide' ? <TideHead {...props} /> : design === 'poster' ? <PosterHead {...props} /> : <MatterHead {...props} />;
 }
 
 /** Week or month, today, and the pages either side. Today shows only when it is somewhere else. */
@@ -96,6 +96,31 @@ function WallHead(props: HeadProps) {
         <b className={own.language}>{own.months}</b><em className={`${own.language} ${own.year.includes(' – ') ? 'two' : ''}`}>{own.year}</em>
       </button>
       <Spans others={others} onPick={onPick} />
+    </header>
+  );
+}
+
+/** Only the bar at the very top: the month's name lies on the page itself, and is turned with it. A week has its name here. */
+function TideHead(props: HeadProps) {
+  const { own, height, onPick, onPlace, week } = props;
+  return (
+    <header className="tide-head" style={{ height: week ? height + 56 : height }}>
+      <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
+      {week && <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>}
+    </header>
+  );
+}
+
+/** Small and exact, since the number under it does the talking. */
+function PosterHead(props: HeadProps) {
+  const { own, others, height, onPick, onPlace } = props;
+  return (
+    <header className="poster-head" style={{ height }}>
+      <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
+      <div className="poster-title">
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
+        <span>{others.map((s) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{s.months} {s.year}</button>)}</span>
+      </div>
     </header>
   );
 }

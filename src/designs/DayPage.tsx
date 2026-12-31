@@ -16,6 +16,7 @@ import { tithisBetween } from '../utils/panchangCalculator';
 import { occasions } from '../utils/upcoming';
 import { clamp, easeOut, useStill } from './motion';
 import { NamesLine, Planned, Rows, stateAt, useDay, type Day, type DayActs, type DayProps } from './dayParts';
+import { PosterDayPage, TideDay } from './FlatDays';
 import { MarbleDay } from './MarbleDay';
 import { INK } from './palettes';
 import { Shape } from './marks';
@@ -26,7 +27,7 @@ const HOUR = 3_600_000;
 export function DayPage({ acts, ...own }: Omit<DayProps, keyof DayActs> & { acts: DayActs }) {
   const props = { ...own, ...acts };
   const { settings: { design } } = useSettings(), d = useDay(props.date);
-  const Head = design === 'wall' ? Leaves : design === 'tiles' ? Tiles : design === 'marble' ? MarbleDay : Dial;
+  const Head = design === 'wall' ? Leaves : design === 'tiles' ? Tiles : design === 'marble' ? MarbleDay : design === 'tide' ? TideDay : design === 'poster' ? PosterDayPage : Dial;
   return (
     <div className={`day-page day-${design}`}>
       <Head {...props} d={d} />

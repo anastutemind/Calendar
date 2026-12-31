@@ -10,6 +10,7 @@ import type { Occasion } from '../utils/upcoming';
 import bench from '../assets/marble/bench.webp';
 import { Ball } from './Ball';
 import { Halo } from './Halo';
+import { BigNumber } from './Poster';
 import { asStone } from './stone';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : many}`;
@@ -18,7 +19,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : 
 export function EventsHead({ settings, coming, events, today, onDay }: { settings: Settings; coming: Occasion[]; events: CalendarEvent[]; today: Date; onDay: (d: Date) => void }) {
   const { design } = settings, [skip, setSkip] = useState(0), touch = useRef<number | null>(null);
   // The ring counts days, so it counts to the next one ahead; today's own are at the top of the list.
-  const ahead = design === 'matter' ? coming.findIndex((o) => dayNumber(o.date) > dayNumber(today)) : -1, next = coming[ahead > -1 ? ahead : Math.min(skip, coming.length - 1)];
+  const ahead = design === 'matter' || design === 'tide' || design === 'poster' ? coming.findIndex((o) => dayNumber(o.date) > dayNumber(today)) : -1, next = coming[ahead > -1 ? ahead : Math.min(skip, coming.length - 1)];
   if (!next && design !== 'wall') return null;
   const n = next ? dayNumber(next.date) - dayNumber(today) : 0, when = next?.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), at = next?.event?.time && ` at ${clockText(next.event.time)}`;
   if (design === 'wall') {
@@ -45,6 +46,12 @@ export function EventsHead({ settings, coming, events, today, onDay }: { setting
       <img src={bench} alt="" />
       <Ball size={104} look={{ stone: holiday ? 'holiday' : n === 0 ? 'today' : next.family === 'yours' ? asStone(next.event?.color || '#6b7480') : 'ahead', main: { text: `${n}`, language: 'english' }, subs: [{ text: plural(n, 'day'), language: 'english' }], dots: [], seed: 4 }} />
       <span><strong>{next.event?.emoji && `${next.event.emoji} `}{next.name}</strong><small>{n === 0 ? 'Today' : when}{at}</small>{holiday && <em>Day off</em>}</span>
+    </button>
+  );
+  if (design === 'tide' || design === 'poster') return (
+    <button type="button" className={`count-head ${design} ${holiday ? 'off' : ''}`} onClick={() => onDay(next.date)}>
+      {design === 'tide' ? <b>{n}</b> : <BigNumber text={`${n}`} language="english" width={44 + 58 * `${n}`.length} height={104} />}
+      <span><small>{n === 0 ? 'Today' : `${plural(n, 'day')} to`}</small><strong className={holiday ? 'off' : ''}>{next.event?.emoji && `${next.event.emoji} `}{next.name}</strong><small>{when}{at}{holiday && ', day off'}</small></span>
     </button>
   );
   const swipe = { onTouchStart: (e: TouchEvent) => { touch.current = e.touches[0].clientX; }, onTouchEnd: (e: TouchEvent) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 60) setSkip((s) => Math.max(0, Math.min(coming.length - 1, s + (dx < 0 ? 1 : -1)))); } };

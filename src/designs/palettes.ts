@@ -20,6 +20,14 @@ export const INK: Record<Design, Record<ThemeMode, Ink>> = {
     dark: { page: '#2b2926', ink: '#efe9dc', soft: '#b3ab9d', card: '#383530', line: '#4d4942', main: '#d9a75c', hijri: '#a9cbab', panchang: '#ceb6d8', holiday: '#eda28c', accent: '#e4ddcd', onAccent: '#24241f' },
     light: { page: '#e6dfd2', ink: '#24241f', soft: '#5c5a50', card: '#f1ece1', line: '#cdc4b3', main: '#8a5a1c', hijri: '#2f5c3f', panchang: '#694a73', holiday: '#8f3b29', accent: '#33332e', onAccent: '#f3efe6' },
   },
+  tide: {
+    dark: { page: '#0a1512', ink: '#eaf3ec', soft: '#96ada2', card: '#12231d', line: '#21382f', main: '#0f6b52', hijri: '#8fd3b6', panchang: '#cbb3e6', holiday: '#ff8a68', accent: '#eaf3ec', onAccent: '#0a1512' },
+    light: { page: '#f3f5ef', ink: '#0c2f26', soft: '#4d6a5f', card: '#ffffff', line: '#d5ddd2', main: '#0d5b47', hijri: '#2f7a62', panchang: '#6b3f94', holiday: '#c93610', accent: '#0d5b47', onAccent: '#ffffff' },
+  },
+  poster: {
+    dark: { page: '#121212', ink: '#f5f3ee', soft: '#a19f99', card: '#1e1e1d', line: '#333230', main: '#ff4a24', hijri: '#6fcf9b', panchang: '#c8a5ee', holiday: '#ff6a48', accent: '#f5f3ee', onAccent: '#121212' },
+    light: { page: '#ffffff', ink: '#141414', soft: '#66645f', card: '#f5f4f0', line: '#e4e3df', main: '#f03a17', hijri: '#1d7a4f', panchang: '#7238a3', holiday: '#cf2c0d', accent: '#141414', onAccent: '#ffffff' },
+  },
 };
 
 export const PAGE = Object.fromEntries(Object.entries(INK).map(([d, v]) => [d, { dark: v.dark.page, light: v.light.page }])) as Record<Design, Record<ThemeMode, string>>;
@@ -29,6 +37,8 @@ export const DESIGN_NAME: Record<Design, { name: string; about: string }> = {
   wall: { name: 'Wall calendar', about: 'Big printed dates, and a leaf to tear off each day' },
   tiles: { name: 'Colour tiles', about: 'A colour and a shape for each calendar' },
   marble: { name: 'Marbles', about: 'Every day a stone, rolling along a steel track' },
+  tide: { name: 'Tide', about: 'One deep colour that comes in as the days go by' },
+  poster: { name: 'Poster', about: 'Today set huge, in the middle of its month' },
 };
 
 /** Each month of the wall calendar is printed in its own ink. January first. */

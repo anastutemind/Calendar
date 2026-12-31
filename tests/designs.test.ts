@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { Design, ThemeMode } from '../src/types';
+import type { DayData, Design, ThemeMode } from '../src/types';
 import { DESIGNS, defaultSettings, readSettings, startingSettings } from '../src/utils/settings';
 import { holidaysLeft } from '../src/utils/holidays';
 import { DOCK, fitDesign } from '../src/designs/fit';
+import { layNumber } from '../src/designs/bigNumber';
+import { levelOf, seaPath } from '../src/designs/sea';
 import { INK } from '../src/designs/palettes';
 
 const THEMES: ThemeMode[] = ['light', 'dark'];
@@ -38,7 +40,7 @@ test('the whole month is in view when the app opens, whatever its number of week
   for (const design of DESIGNS) for (const [width, height, bar] of [[360, 740, 24], [384, 784, 30], [393, 852, 40], [412, 915, 34], [430, 932, 44]]) for (const weeks of [4, 5, 6]) {
     // The wall calendar's own bar stands below the page; the other two float over it.
     const room = design === 'wall' ? height - 64 : height, f = fitDesign(design, { width, height: room, weeks, tall: false, bar, others: true });
-    const top = design === 'matter' ? f.head + 48 + 22 + 21 : design === 'wall' ? f.head + 30 : f.head, bottom = top + weeks * f.row + f.card;
+    const top = design === 'matter' ? f.head + 48 + 22 + 21 : design === 'wall' ? f.head + 30 : design === 'marble' ? f.head + 24 + 26 + 82 : design === 'tide' ? f.head + 80 + 34 + 82 : design === 'poster' ? f.head + 30 + 44 : f.head, bottom = top + weeks * f.row + f.card;
     assert.ok(bottom <= room - (design === 'wall' ? 0 : DOCK) + 2, `${design} ${width}x${height}, ${weeks} weeks: ${bottom} of ${room}`);
     assert.ok(f.row >= 50 && f.scale > 0.6, `${design} ${width}x${height}, ${weeks} weeks: rows of ${f.row}, scale ${f.scale}`);
   }
@@ -93,5 +95,24 @@ test('what is drawn uses the same page colour as what is styled', () => {
     const t = tokens(design, theme), long = (h: string) => (h.length === 4 ? `#${[...h.slice(1)].map((c) => c + c).join('')}` : h);
     assert.equal(INK[design][theme].page, long(t.backdrop));
     assert.equal(INK[design][theme].ink, t['text-primary']);
+  }
+});
+
+test('the water of Tide stands at today, covers a month that is over and leaves one to come dry', () => {
+  const month = (over: number, at: number) => Array.from({ length: 35 }, (_, i) => ({ isCurrentMonth: i > 1 && i < 33, isToday: i === at, isPast: i < over }) as unknown as DayData);
+  assert.equal(levelOf(month(20, 20)), 20 / 7);
+  assert.equal(levelOf(month(35, -1)), 6);
+  assert.equal(levelOf(month(0, -1)), -1);
+  // A day at the edge of the page that belongs to another month does not count as this one's.
+  assert.equal(levelOf(month(0, 0)), -1);
+  const shore = { width: 412, height: 915, top: 196, row: 98, rows: 5, columns: 7, side: 8 };
+  for (let l = -1.2; l < 6.2; l += 0.013) assert.ok(/^M0 0(Z|H[\d.]+V)/.test(seaPath(l, shore)) && !/NaN|-\d/.test(seaPath(l, shore)), `${l}: ${seaPath(l, shore)}`);
+});
+
+test('every date of the Poster fits its room, and its line meets the ink', () => {
+  for (const [language, first] of [['english', 48], ['hindi', 0x966], ['urdu', 0x6f0], ['arabic', 0x660]] as const) for (let n = 1; n <= 31; n++) for (let column = 0; column < 7; column++) {
+    const text = [...`${n}`].map((c) => String.fromCodePoint(first + Number(c))).join(''), from = 14 + (384 / 7) * (column + 0.5), g = layNumber(text, language, 412, 250, from, 30);
+    assert.ok(g.parts.length === text.length && g.left >= 10 && g.left + g.seen <= 402 && g.top >= 0 && g.top + g.tall <= 250.5, `${language} ${n}, column ${column}: ${g.left} ${g.seen}`);
+    assert.ok(from >= g.left - 1 && from <= g.left + g.seen + 1 && g.touch >= g.top && g.touch < g.top + g.tall, `${language} ${n}, column ${column}: line at ${from}`);
   }
 });

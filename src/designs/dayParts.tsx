@@ -1,14 +1,16 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { tick } from '../native';
 import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
 import { Icon } from '../components/ui';
-import { clock, dateAt, utcOffset, type SunDay } from '../utils/astro';
+import { clock, dateAt, sunAltitude, utcOffset, type SunDay } from '../utils/astro';
 import { clockText } from '../utils/alerts';
 import { hoursAndMinutes, placeInYear } from '../utils/dayFacts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { describeDay } from '../utils/monthView';
 import { limbEnds, rahuKaal, tithisBetween } from '../utils/panchangCalculator';
+import { clamp } from './motion';
 import { mainOthers, namesOf, skyOf } from './words';
 
 /* What the heads of the Day page share, whatever the design. */
@@ -78,3 +80,17 @@ export function stateAt(ms: number, sun: SunDay, altitude: number): { name: stri
   return { name: altitude > -18 ? 'Dusk' : 'Night', line: `${hoursAndMinutes(ms - sunset)} after sunset` };
 }
 
+
+/** The hour that is looked at: now on today's page and noon on every other, until another is chosen on a line from midnight to midnight. */
+export function useHour(d: Day, isToday: boolean) {
+  const { sun, place } = d, [now] = useState(() => { const t = new Date(); return t.getHours() + t.getMinutes() / 60; }), [picked, setPicked] = useState<number | null>(null), box = useRef<HTMLDivElement>(null), last = useRef(-1);
+  const hour = picked ?? (isToday ? now : 12), ms = sun.start + hour * HOUR, said = stateAt(ms, sun, sunAltitude(ms, place));
+  const turn = (h: number) => { const quarter = Math.round(clamp(h, 0, 23.99) * 12) / 12; if (Math.floor(quarter * 2) !== last.current) { last.current = Math.floor(quarter * 2); tick(); } setPicked(quarter); };
+  const from = (e: { clientX: number }) => { const b = box.current!.getBoundingClientRect(); turn(((e.clientX - b.left) / b.width) * 24); };
+  return {
+    now, hour, picked, setPicked, turn, time: clock(ms, place), said: `${said.name}, ${said.line.charAt(0).toLowerCase()}${said.line.slice(1)}`, name: said.name,
+    hours: (t: number) => (t - sun.start) / HOUR, at: (h: number) => `${((clamp(h, 0, 24) / 24) * 100).toFixed(2)}%`,
+    line: { ref: box, role: 'slider', tabIndex: 0, 'aria-label': 'Time of day', 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': Math.round(hour * 10) / 10, 'aria-valuetext': `${clock(ms, place)}, ${said.name}`, onClick: from, onKeyDown: (e: KeyboardEvent) => { const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]; if (by) { e.preventDefault(); turn(hour + by); } } } as const,
+    knob: { 'data-own-drag': true, onClick: (e: { stopPropagation: () => void }) => e.stopPropagation(), onPointerDown: (e: PointerEvent) => e.currentTarget.setPointerCapture(e.pointerId), onPointerMove: (e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); } } as const,
+  };
+}

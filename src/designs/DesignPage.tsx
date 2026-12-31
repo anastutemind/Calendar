@@ -16,6 +16,8 @@ import rail6 from '../assets/marble/rail6.webp';
 import { lookOf } from './MarbleGrid';
 import { columnX, lift, PITCH_UNITS, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, STONES } from './stone';
 import { prefersStill } from './motion';
+import { BigNumber } from './Poster';
+import { levelOf, seaPath } from './sea';
 import { mainOthers, namesOf } from './words';
 
 /** The new design spreads over the old one from where the finger was. Older phones simply change over. */
@@ -71,14 +73,42 @@ function MarblePreview({ days, settings, name, width, height }: { days: DayData[
   );
 }
 
+/** The month under water as far as today. */
+function TidePreview({ days, settings, name, width, height }: { days: DayData[]; settings: Settings; name: string; width: number; height: number }) {
+  const q = INK.tide[settings.theme], rows = days.length / 7, row = Math.min(22, (height - 68) / rows), top = 46, side = 4, cw = (width - 2 * side) / 7, level = levelOf(days), here = level * 7;
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="preview preview-tide" style={{ fontFamily: "'Familjen Grotesk', sans-serif" }} aria-hidden>
+      <rect width={width} height={height} fill={q.page} /><path d={seaPath(level, { width, height, top, row, rows, columns: 7, side })} fill={q.main} />
+      <text x="8" y="31" fontSize={Math.min(21, 150 / name.length)} fontWeight="600" letterSpacing="-0.9" fill="#fff">{name}</text>
+      {days.map((d, i) => { const x = side + cw * ((i % 7) + 0.5), y = top + row * (Math.floor(i / 7) + 0.5), off = d.events.some((e) => e.holiday), wet = i < here; return <g key={i} opacity={d.isCurrentMonth ? 1 : 0.34}>{d.isToday && <rect x={x - cw / 2 + 1} y={y - row / 2 + 1.5} width={cw - 2} height={row - 3} rx="5.500" fill="#ff6a45" />}<text x={x} y={y + 3} textAnchor="middle" fontSize="8.200" fontWeight="600" fill={d.isToday ? '#fff' : off ? (wet ? '#ffb39d' : q.holiday) : wet ? '#fff' : q.ink}>{d.date.getDate()}</text></g>; })}
+      <rect x="6" y={height - 17} width="26" height="12" rx="6" fill={q.accent} />{[2, 3, 4].map((i) => <rect key={i} x={i * 27 - 8} y={height - 12} width="11" height="2" rx="1" fill={q.ink} />)}
+    </svg>
+  );
+}
+
+/** Today, huge, with its month around it. */
+function PosterPreview({ days, settings, name, width, height }: { days: DayData[]; settings: Settings; name: string; width: number; height: number }) {
+  const q = INK.poster[settings.theme], at = Math.max(0, days.findIndex((d) => d.isToday)), week = Math.floor(at / 7), rows = days.length / 7, row = 13, cw = (width - 12) / 7, tall = height - 30 - rows * row - 22;
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="preview preview-poster" style={{ fontFamily: "'Instrument Sans', sans-serif" }} aria-hidden>
+      <rect width={width} height={height} fill={q.page} /><text x="9" y="19" fontSize="8.500" fontWeight="600" letterSpacing="-0.2" fill={q.ink}>{name} {days[10].date.getFullYear()}</text>
+      {days.map((d, i) => { const r = Math.floor(i / 7), x = 6 + cw * ((i % 7) + 0.5), y = 30 + r * row + (r > week ? tall : 0) + 8; return i === at ? null : <text key={i} x={x} y={y} textAnchor="middle" fontSize="7" fontWeight="500" fill={d.events.some((e) => e.holiday) ? q.holiday : d.isPast ? q.soft : q.ink} opacity={d.isCurrentMonth ? 1 : 0.3}>{d.date.getDate()}</text>; })}
+      <g transform={`translate(0 ${30 + (week + 1) * row})`}><BigNumber text={`${days[at].date.getDate()}`} language="english" width={width} height={tall} from={6 + cw * ((at % 7) + 0.5)} reach={7} color={q.main} /></g>
+      <rect x="6" y={height - 16} width="26" height="11" rx="2.500" fill={q.accent} />{[2, 3, 4].map((i) => <rect key={i} x={i * 27 - 8} y={height - 11.500} width="11" height="2" rx="1" fill={q.ink} />)}
+    </svg>
+  );
+}
+
 /** A month page in small, drawn from the same colours as the page itself. */
 function Preview({ design, days, settings }: { design: Design; days: DayData[]; settings: Settings }) {
   const q = INK[design][settings.theme], month = days[10].date, name = month.toLocaleDateString('en-US', { month: 'long' }), W = 132, H = 190, weeks = days.length / 7, dark = settings.theme === 'dark';
   const top = design === 'wall' ? 60 : design === 'tiles' ? 52 : 82, cw = (W - (design === 'wall' ? 0 : 12)) / 7, x0 = design === 'wall' ? 0 : 6, rh = Math.min(20, (H - top - (design === 'wall' ? 8 : 22)) / weeks);
   const shown = [settings.primaryCalendar, ...mainOthers(settings)];
-  const font = { matter: 'Sora', wall: 'Rozha', tiles: 'Bricolage Grotesque', marble: 'Geist' }[design], hue = MONTH_INK[month.getMonth()];
+  const font = { matter: 'Sora', wall: 'Rozha', tiles: 'Bricolage Grotesque', marble: 'Geist', tide: 'Familjen Grotesk', poster: 'Instrument Sans' }[design], hue = MONTH_INK[month.getMonth()];
   const today = days.find((d) => d.isToday) ?? days[0], moon = getMoonPhase(today.date, settings.userLocation);
   if (design === 'marble') return <MarblePreview days={days} settings={settings} name={name} width={W} height={H} />;
+  if (design === 'tide') return <TidePreview days={days} settings={settings} name={name} width={W} height={H} />;
+  if (design === 'poster') return <PosterPreview days={days} settings={settings} name={name} width={W} height={H} />;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={`preview preview-${design}`} style={{ fontFamily: `'${font}', sans-serif` }} aria-hidden>
       <rect width={W} height={H} fill={q.page} />

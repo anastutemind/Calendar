@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties, type Ref } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
-import { dayNumberOf, keyDays, monthNameOf, pakshaName, startsMonth, toISODateString } from '../utils/monthView';
+import { dayNumberOf, keyDays, pakshaName, toISODateString } from '../utils/monthView';
 import { getMoonPhase } from '../utils/moonPhase';
 import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
@@ -22,9 +22,8 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   const stone = day.isToday ? 'today' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = stone !== 'past' && stone !== 'ahead';
   const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || '');
   const subs = others.map((c) => {
-    const { language } = settings[`${c}Settings`], name = monthNameOf(day, c, language);
-    // The day a month begins is called by the month's name, where the stone has the room for it.
-    return { text: others.length === 1 && startsMonth(day, c, settings) && name.length < 9 ? name : dayNumberOf(day, c, language), language, ink: c === 'panchang' && !painted ? (stone === 'past' ? '#d3bfdc' : '#5f4569') : c === 'hijri' && stone === 'ahead' ? '#33593f' : undefined };
+    const { language } = settings[`${c}Settings`];
+    return { text: dayNumberOf(day, c, language), language, ink: c === 'panchang' && !painted ? (stone === 'past' ? '#d3bfdc' : '#5f4569') : c === 'hijri' && stone === 'ahead' ? '#33593f' : undefined };
   });
   // What the stone's own colour does not say: further events, and the days the calendars themselves mark.
   const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (e.holiday ? '#a6503f' : asStone(e.color || '#6b7480'))), ...keyDays(day, [main, ...others], settings).map((n) => DOT[n.calendar])];
@@ -111,6 +110,21 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
         ctx.globalAlpha = 1; ctx.lineWidth = 2.4; ctx.strokeStyle = theme === 'dark' ? '#d9ae66' : '#9a7233'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke();
         ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgb(255 240 205 / 0.75)'; ctx.beginPath(); ctx.arc(x, y, r + 3.6, 3.4, 5.2); ctx.stroke();
       }
+    }
+    ctx.globalAlpha = 1;
+    // What the colour of a stone does not say hangs under the rail as beads: further events, days the calendars mark, and the moon where it turns.
+    const bead = Math.max(2.1, 2.7 * scale);
+    for (const [b, x, y, r] of laid) {
+      const { dots, moon } = b.look, all: string[] = [...dots, ...(moon ? [moon] : [])], by = y + r + 15 * scale;
+      all.forEach((what, i) => {
+        const bx = x + (i - (all.length - 1) / 2) * bead * 3.1;
+        ctx.globalAlpha = b.fade; ctx.beginPath(); ctx.arc(bx, by, bead + 1.3, 0, 7); ctx.fillStyle = theme === 'dark' ? '#2b2926' : '#e6dfd2'; ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, bead, 0, 7);
+        if (what !== moon) { ctx.fillStyle = what; ctx.fill(); return; }
+        ctx.fillStyle = moon === 'new' ? '#33332e' : '#fffaf0'; ctx.fill();
+        if (moon === 'first-quarter' || moon === 'last-quarter') { ctx.fillStyle = '#33332e'; ctx.beginPath(); ctx.arc(bx, by, bead, Math.PI / 2, -Math.PI / 2, moon === 'last-quarter'); ctx.fill(); }
+        ctx.lineWidth = 0.8; ctx.strokeStyle = '#33332e'; ctx.beginPath(); ctx.arc(bx, by, bead, 0, 7); ctx.stroke();
+      });
     }
     ctx.globalAlpha = 1;
     if (hopping.current > 0 && t - hopping.current > 300) hopping.current = -1;

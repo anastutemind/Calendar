@@ -41,7 +41,7 @@ export function MarbleNote({ day, today, events, onOpen, onEdit }: { day: DayDat
   if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: inDays(k).toLowerCase(), act: () => onOpen(next.date) }); }
   if (!lines.length) lines.push({ key: 'moon', name: moon.name, when: `${moon.illumination}% lit`, act: () => onOpen(day.date) });
   return (
-    <section key={toISODateString(day.date)} className="marble-note">
+    <section key={toISODateString(day.date)} className={`marble-note note-${settings.design}`}>
       <button type="button" onClick={() => onOpen(day.date)} aria-label="Open the day"><strong>{day.date.toLocaleDateString('en-US', { weekday: 'long' })} {day.date.getDate()}</strong><span>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`}</span></button>
       {lines.slice(0, 2).map((l) => <button key={l.key} type="button" className={l.strong ? 'strong' : ''} onClick={l.act}><b style={{ color: l.color }}>{l.name}</b><span>{l.when}{l === lines[1] && lines.length > 2 ? `${l.when && ', '}+${lines.length - 2} more` : ''}</span></button>)}
     </section>
