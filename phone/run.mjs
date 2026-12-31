@@ -108,4 +108,41 @@ for (const design of ['matter', 'wall', 'tiles']) {
   await r.press(dock('Day'), 46); await r.press(dock('Events'), 34); await r.press(dock('Settings'), 30); await r.press(dock('Month'), 26); await r.end();
 }
 }
+
+// The three new designs: every screen as the phone draws it, months and days turned with real touches, and how long the page was busy.
+if (/^new-/.test(process.env.PART)) {
+const n = process.env.PART.slice(4), design = n;
+await pixels('1264x2780', 490); await use(two({ design, theme: 'light', hijriSettings: { language: 'urdu' } }), events, trackers); await awake();
+const S = (o) => two({ design, theme: 'light', hijriSettings: { language: 'urdu' }, ...o });
+const month = `(()=>{const g=document.querySelector('.grid-page:not([inert])'),t=[...document.querySelectorAll('.big-title')].find((e)=>!e.closest('[inert]')),r=g?g.getBoundingClientRect():null,m=document.querySelector('.month-page');return [t?.textContent.trim(),'page at',r?+r.x.toFixed(1):'none','too wide by',m.scrollWidth-m.clientWidth,'too tall by',m.scrollHeight-m.clientHeight].join(' ')})()`;
+const watch = 'window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1', slow = async () => 'busy ms ' + await js('JSON.stringify(window.__long.splice(0))');
+await use(S(), events, trackers); await settle(1500); await js(watch); shot(`${n}-month`);
+const say = async (what, want) => { const got = await js(month); log(got.includes(want) ? 'ok ' : 'BAD', n, what, '|', got, '|', await slow()); };
+await say('start', 'December');
+await drag(330, 520, 80, 525, 250); await say('a swipe on', 'January'); shot(`${n}-january`);
+await drag(80, 520, 330, 525, 250); await say('a swipe back', 'December');
+await drag(300, 500, 262, 505, 700); await say('a small slow pull', 'December');
+await drag(340, 500, 60, 500, 60); await say('a flick', 'January');
+await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500]], 700); shot(`${n}-held`); await touch([['MOVE', 120, 500], ['UP', 120, 500]]); await settle(); await say('held, then let go', 'February');
+await touch([['DOWN', 330, 500], ['MOVE', 250, 500], ['MOVE', 180, 500], ['MOVE', 320, 500], ['UP', 325, 500]]); await settle(); await say('pulled back', 'February');
+await drag(330, 520, 80, 525, 250); await say('on to March', 'March'); shot(`${n}-march`);
+// A date is tapped where it stands.
+const find = (d) => `(()=>{const e=[...document.querySelectorAll('.grid-page:not([inert]) button[aria-label]')].find((b)=>b.getAttribute('aria-label').includes('March ${d}'));if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`;
+for (const d of [9, 25, 7]) { const b = await js(find(d)); if (!b) { log('BAD', n, 'no date', String(d)); continue; } await touch([['DOWN', b.x, b.y], ['UP', b.x, b.y]], 120); if (d === 7) shot(`${n}-tap-midway`); await settle(900); shot(`${n}-tap-${d}`); log(n, 'tapped', String(d), await slow()); }
+await use(S(), events, trackers); await tab('Day', 2600); shot(`${n}-day`);
+const day = () => js('document.querySelector(".day-side:not([inert])")?.textContent.replace(/\\s+/g," ").slice(0,70)');
+const d0 = await day(); await js(watch); await drag(330, 700, 80, 705, 250); const d1 = await day(); log(d0 !== d1 ? 'ok ' : 'BAD', n, 'day on', d0, '->', d1, await slow()); shot(`${n}-day-next`);
+await drag(80, 700, 330, 705, 250); log((await day()) === d0 ? 'ok ' : 'BAD', n, 'day back', await day(), await slow());
+await touch([['DOWN', 330, 700], ['MOVE', 280, 700], ['MOVE', 200, 700]], 700); shot(`${n}-day-held`); await touch([['MOVE', 320, 700], ['UP', 325, 700]]); await settle();
+await tab('Events'); await wait(800); shot(`${n}-events`);
+await tab('Settings'); await wait(500); shot(`${n}-settings`);
+await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/^Design/.test(b.textContent)).click()'); await settle(2500); shot(`${n}-designs`);
+await use(S(), events, trackers); await tap('.dock-add', 0, 1500); shot(`${n}-new-event`);
+await use(S(), events, trackers); await js('(()=>{const t=[...document.querySelectorAll(".big-title")].find((e)=>!e.closest("[inert]"));t.click()})()'); await settle(900); shot(`${n}-pick`);
+await use(S({ monthView: 'week' }), events, trackers); shot(`${n}-week`);
+await use(S({ theme: 'dark' }), events, trackers); await settle(1500); shot(`${n}-dark-month`); await tab('Day', 2600); shot(`${n}-dark-day`);
+await use(S({ primaryCalendar: 'hijri', enabledCalendars: ['hijri', 'gregorian'] }), events, trackers); await settle(900); shot(`${n}-hijri`);
+await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' } }), events, trackers); await settle(900); shot(`${n}-three`);
+log(n, 'pictures done');
+}
 close(); process.exit(0);

@@ -18,6 +18,11 @@ export function namesOf(day: DayData, calendars: CalendarType[], s: Settings): N
 const breakable = (text: string) => text.replace(/\bIndependence\b/, 'Indepen\u00addence').replace(/[a-z]{12,}/gi, (w) => `${w.slice(0, Math.ceil(w.length / 2))}\u00ad${w.slice(Math.ceil(w.length / 2))}`);
 export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? breakable(text) : null; };
 
+type Beside = { months: string; year: string | number; language: string };
+/** The other months beside the name of the month. A long pair, such as Jumada al-Thani and Rajab, takes a line for each. */
+export const besideLines = ({ months, year }: Beside, long = 16) => { const text = `${months} ${year}`, [from, to] = months.split(' – '); return to && text.length > long ? [`${from} –`, `${to} ${year}`] : [text]; };
+/** How much of the line they take, so that the two never meet. */
+export const besideWidth = (others: Beside[], px: number, long = 16) => Math.max(0, ...others.flatMap((o) => besideLines(o, long).map((l) => l.length * px * (/urdu|arabic/.test(o.language) ? 0.52 : 0.56))));
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */
 export function readsOn(day: DayData, c: CalendarType, s: Settings): string {

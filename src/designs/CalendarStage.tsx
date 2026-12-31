@@ -46,7 +46,7 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
         {design === 'matter' && <Halo x={0.5} y={132} r={60} height={270} stir={main} strength={0.9} />}
         <i className="stage-middle" data-middle aria-hidden />
         {ALL_CALENDARS.map((c) => {
-          const on = enabledCalendars.includes(c), { language } = settings[`${c}Settings`], held = drag?.c === c;
+          const on = enabledCalendars.includes(c), language = on ? settings[`${c}Settings`].language : 'english', held = drag?.c === c;
           return (
             <button key={c} type="button" {...hold(c)} className={`stage-item ${c} ${slot(c)} ${on ? '' : 'off'} ${held ? 'held' : ''}`} style={held ? { '--dx': `${drag.x}px`, '--dy': `${drag.y}px` } as CSSProperties : undefined}
               aria-label={`${CALENDAR_LABEL[c]}, ${c === main ? 'main' : on ? 'alongside' : 'hidden'}. Open its settings`}>
