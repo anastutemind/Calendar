@@ -74,11 +74,19 @@ export interface WeekdayHeaderSettings {
   format: WeekdayFormat;
 }
 
-/** The three looks of the app. Each has a light and a dark side. */
+/** The looks of the app. Each has a light and a dark side. */
 export type Design = 'matter' | 'wall' | 'tiles' | 'marble' | 'tide' | 'poster';
+
+/** The lettering of each script, wherever the app writes in it. */
+export interface FontChoices {
+  english: 'own' | 'Figtree' | 'Manrope' | 'Literata' | 'Fraunces';
+  hindi: 'Mukta' | 'Baloo' | 'Laila' | 'Martel' | 'Tiro';
+  urdu: 'Nastaliq' | 'Gulzar' | 'Naskh' | 'Kitab' | 'Jadeed';
+}
 
 export interface Settings {
   design: Design;
+  fonts: FontChoices;
   theme: ThemeMode;
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */

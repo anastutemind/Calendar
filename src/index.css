@@ -56,8 +56,8 @@
     --hero: var(--sheet);
 
     /* Sans serif, with the classic styles for Hindi everywhere and for Urdu where it is marked */
-    --font: 'Schibsted Grotesk', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', system-ui, sans-serif;
-    --font-urdu: 'Schibsted Grotesk', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+    --font: var(--latin, 'Schibsted Grotesk'), 'Noto Sans Arabic', var(--hindi, 'Mukta'), system-ui, sans-serif;
+    --font-urdu: var(--latin, 'Schibsted Grotesk'), var(--urdu, 'Nastaliq'), serif;
 
     --moon-lit: #eeeae0;
     --moon-dark: #2b334f;

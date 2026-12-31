@@ -8,6 +8,7 @@ import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TAIL } from './fit';
 import { useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
+import { fonts } from './fonts';
 import { asStone, columnX, drawFace, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
 import { usePager, type Follower } from './usePager';
 
@@ -16,8 +17,8 @@ const DOT: Record<CalendarType, string> = { hijri: '#3f7a52', panchang: '#76508a
 /** What a day looks like as a stone. */
 export function lookOf(day: DayData, settings: Settings, others: CalendarType[], plain = false): MarbleLook {
   const { primaryCalendar: main } = settings, own = settings[`${main}Settings`], holiday = day.events.some((e) => e.holiday), yours = day.events.filter((e) => !e.holiday);
-  const seed = day.date.getDate() + day.date.getMonth() * 3, number = { text: dayNumberOf(day, main, own.language), language: own.language };
-  if (plain) return { stone: 'other', main: number, subs: [], dots: [], seed };
+  const type = Object.values(settings.fonts).join(), seed = day.date.getDate() + day.date.getMonth() * 3, number = { text: dayNumberOf(day, main, own.language), language: own.language };
+  if (plain) return { stone: 'other', type, main: number, subs: [], dots: [], seed };
   const stone = day.isToday ? 'today' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = stone !== 'past' && stone !== 'ahead';
   const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || '');
   const subs = others.map((c) => {
@@ -27,7 +28,7 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   // What the stone's own colour does not say: further events, and the days the calendars themselves mark.
   const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (e.holiday ? '#a6503f' : asStone(e.color || '#6b7480'))), ...keyDays(day, [main, ...others], settings).map((n) => DOT[n.calendar])];
   return {
-    stone, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined },
+    stone, type, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined },
     over: main === 'panchang' ? { text: pakshaName(day.panchang.tithi.paksha, own.language), language: own.language } : undefined,
   };
 }
@@ -67,7 +68,7 @@ interface Stage { follower: Follower; hop: () => void; roll: (from: number) => v
 
 /** The track and the stones on it, on one canvas. It draws only while something moves. */
 function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; before: Sheet | null; after: Sheet | null; width: number; theme: string; ref: Ref<Stage> }) {
-  const canvas = useRef<HTMLCanvasElement>(null), got = useRef<Pictures | null>(null), frame = useRef(0), first = useRef(true);
+  const type = Object.values(fonts()).join(), canvas = useRef<HTMLCanvasElement>(null), got = useRef<Pictures | null>(null), frame = useRef(0), first = useRef(true);
   const now = useRef({ sheet, before, after }), move = useRef<{ x: number; from: number; start: number; long: number; how: 'glide' | 'roll' | '' ; alone: boolean }>({ x: 0, from: 0, start: 0, long: 0, how: '', alone: false }), hopping = useRef(-1);
   const height = Math.max(...[sheet, before, after].filter((s) => !!s).map((s) => s.weeks * s.row)) + TAIL + 60 + ABOVE;
 
@@ -147,7 +148,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
       first.current = false;
     }).catch(() => undefined);
     return () => { on = false; };
-  }, [go, run, width]);
+  }, [go, run, width, type]);
   // The stones of the months either side are made while nothing moves.
   useEffect(() => {
     const t = setTimeout(() => { const p = got.current, dpr = Math.min(3, window.devicePixelRatio || 1); if (p && !move.current.how) for (const s of [before, after]) s?.balls.forEach((b) => faceOf(p, b, radius(b.r, s.scale), dpr)); }, 120);
