@@ -32,6 +32,7 @@ const DEVANAGARI = 'U+0900-097F,U+200C-200D,U+25CC,U+A8FB';
 const READY = [
   { file: 'Sora', family: 'Sora', weights: { 200: 200, 300: 300, 400: 400, 500: 500, 600: 600, 700: '700 800' }, range: LATIN },
   { file: 'Bricolage', family: 'Bricolage Grotesque', weights: { 500: '400 500', 600: 600, 700: 700, 800: 800 }, range: LATIN },
+  { file: 'Geist', family: 'Geist', weights: { 400: 400, 500: 500, 600: '600 700' }, range: LATIN },
   { file: 'AnekLatin', family: 'Anek', weights: { 500: '400 500', 600: 600, 700: '700 800' }, range: LATIN },
   { file: 'AnekDevanagari', family: 'Anek Hindi', weights: { 600: '400 600', 700: '700 800' }, range: DEVANAGARI },
   { file: 'RozhaLatin', family: 'Rozha', weights: { 400: '400 800' }, range: LATIN },

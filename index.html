@@ -13,7 +13,7 @@
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem('calendar-settings-v4')) || {}; } catch (e) { /* nothing saved yet */ }
         document.documentElement.setAttribute('data-theme', saved.theme === 'light' ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-design', saved.design === 'wall' || saved.design === 'tiles' ? saved.design : 'matter');
+        document.documentElement.setAttribute('data-design', /^(wall|tiles|marble)$/.test(saved.design) ? saved.design : 'matter');
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>

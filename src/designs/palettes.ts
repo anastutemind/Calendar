@@ -16,6 +16,10 @@ export const INK: Record<Design, Record<ThemeMode, Ink>> = {
     dark: { page: '#100e20', ink: '#f6f4ff', soft: '#aaa5cc', card: '#221f3b', line: '#3b3660', main: '#5262ff', hijri: '#1fc897', panchang: '#9a55ff', holiday: '#f04a2c', accent: '#ffc928', onAccent: '#17142e' },
     light: { page: '#eceaf6', ink: '#17142e', soft: '#625e7d', card: '#ffffff', line: '#d5d1e8', main: '#3a4bff', hijri: '#12b886', panchang: '#8b3dff', holiday: '#e63d20', accent: '#ffc928', onAccent: '#17142e' },
   },
+  marble: {
+    dark: { page: '#2b2926', ink: '#efe9dc', soft: '#b3ab9d', card: '#383530', line: '#4d4942', main: '#d9a75c', hijri: '#a9cbab', panchang: '#ceb6d8', holiday: '#eda28c', accent: '#e4ddcd', onAccent: '#24241f' },
+    light: { page: '#e6dfd2', ink: '#24241f', soft: '#5c5a50', card: '#f1ece1', line: '#cdc4b3', main: '#8a5a1c', hijri: '#2f5c3f', panchang: '#694a73', holiday: '#8f3b29', accent: '#33332e', onAccent: '#f3efe6' },
+  },
 };
 
 export const PAGE = Object.fromEntries(Object.entries(INK).map(([d, v]) => [d, { dark: v.dark.page, light: v.light.page }])) as Record<Design, Record<ThemeMode, string>>;
@@ -24,6 +28,7 @@ export const DESIGN_NAME: Record<Design, { name: string; about: string }> = {
   matter: { name: 'Dark matter', about: 'Matte black, with light bending round the moon' },
   wall: { name: 'Wall calendar', about: 'Big printed dates, and a leaf to tear off each day' },
   tiles: { name: 'Colour tiles', about: 'A colour and a shape for each calendar' },
+  marble: { name: 'Marbles', about: 'Every day a stone, rolling along a steel track' },
 };
 
 /** Each month of the wall calendar is printed in its own ink. January first. */

@@ -5,6 +5,7 @@ import './index.css'
 import './designs/tokens.css'
 import './designs/month.css'
 import './designs/pages.css'
+import './designs/marble.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

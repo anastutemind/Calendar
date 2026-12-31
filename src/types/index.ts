@@ -75,7 +75,7 @@ export interface WeekdayHeaderSettings {
 }
 
 /** The three looks of the app. Each has a light and a dark side. */
-export type Design = 'matter' | 'wall' | 'tiles';
+export type Design = 'matter' | 'wall' | 'tiles' | 'marble';
 
 export interface Settings {
   design: Design;
