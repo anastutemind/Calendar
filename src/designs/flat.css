@@ -113,7 +113,8 @@
 .poster-head { position: relative; }
 .month-grid.poster-grid { z-index: 2; overflow: visible; overflow-x: clip; }
 .poster-sheet { position: absolute; top: 0; left: calc(var(--at) * (100% + 28px)); width: 100%; height: 100%; background: var(--backdrop); }
-.poster-sheet .grid-page { top: 88px; height: calc(100% - 88px); }
+.poster-sheet .grid-page { top: 88px; height: calc(100% - 132px); }
+.poster-sheet > .poster-next { position: absolute; bottom: 0; left: 0; }
 /* While a sheet is turned the two lie on one another; see useCurl. */
 [data-curl] { z-index: 1; left: 0 !important; transform: none !important; background: var(--backdrop); }
 [data-curl='top'] { z-index: 2; will-change: clip-path; }

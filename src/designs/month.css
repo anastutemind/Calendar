@@ -45,8 +45,8 @@
 .day-side[inert] { position: absolute; inset: 0 0 auto; }
 .day-side.calm :not(.leaf-gone, .leaf.back) { animation: none; }
 /* A date in Urdu or Arabic is read from the right: the day, the month, then the year. */
-:is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { direction: rtl; unicode-bidi: isolate; }
-:is(.tile, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { text-align: left; }
+:is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-others) :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
+.tile :is(.urdu, .arabic) { text-align: left; }
 .grid-page { position: absolute; top: 0; left: calc(var(--side) * (100% + var(--gap, 0px))); width: 100%; height: 100%; }
 [data-design]:not([data-design='wall']) .grid-page { --gap: 28px; }
 .grid-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
@@ -67,8 +67,7 @@
 .cell-others .gregorian { color: var(--gregorian); }
 .cell-others i { font-weight: 600; font-variant-numeric: lining-nums; }
 /* Every script brought to the same height to the eye: Nastaliq digits are drawn small in their line. */
-.cell-others i.urdu { font-size: 1.2em; line-height: 1; }
-.cell-others i.hindi { font-size: 1.08em; }
+.cell-others i:is(.urdu, .hindi) { font-size: 1.04em; line-height: inherit; }
 .cell-opens { display: block; }
 .cell-opens i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 .cell-opens .hijri { background: var(--hijri-fill); }
@@ -288,29 +287,26 @@
 .tiles-head { position: relative; padding: 0 16px; }
 .tiles-head .tiles-place { position: absolute; top: calc(var(--status-bar, 0px) - 2px); left: 17px; color: var(--text-muted); }
 .tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
-.tiles-top { position: absolute; inset: auto 6px 88px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.tiles-top { position: absolute; inset: auto 6px 63px 14px; display: flex; align-items: center; }
+.tiles-top > .big-title { flex: 1 1 0; min-width: 0; text-align: left; }
+.tiles-top > :not(.big-title) { flex: none; }
 .tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
 .tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-top .to-today { padding: 0 11px; background: var(--bg-card); }
-.tiles-calendars { position: absolute; inset: auto 16px 38px; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: 8px; }
-.tiles-calendars button { display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 9px; text-align: left; color: #fff; border-radius: 16px; cursor: pointer; animation: pop 460ms var(--spring) both; }
-.tiles-calendars button:nth-child(2) { animation-delay: 60ms; }
-.tiles-calendars button:nth-child(3) { animation-delay: 120ms; }
-.tiles-calendars svg { flex-shrink: 0; }
-.tiles-calendars span { display: grid; min-width: 0; line-height: 1.2; }
-.tiles-calendars b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 700; }
-.tiles-calendars .urdu b { font-size: 0.75rem; line-height: 1.75; overflow: visible; }
-.tiles-calendars.of-2 button { padding: 0 13px; gap: 10px; }
-.tiles-calendars.of-2 b { font-size: 0.9375rem; }
-.tiles-calendars.of-2 .urdu b { font-size: 0.875rem; line-height: 1.5; }
-.tiles-calendars .gregorian { background: var(--gregorian-fill); }
-.tiles-calendars .hijri { color: var(--on-hijri); background: var(--hijri-fill); }
-.tiles-calendars .panchang { background: var(--panchang-fill); }
+.tiles-others { position: absolute; inset: auto 16px 27px; display: flex; gap: 18px; height: 28px; }
+.tiles-others .urdu { font-size: 0.8125rem; }
+.tiles-others button { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 0.875rem; font-weight: 700; line-height: 28px; cursor: pointer; }
+.tiles-others button::after { content: ''; position: absolute; inset: -8px -9px; }
+.tiles-others svg { flex-shrink: 0; }
+.tiles-others .hijri { color: var(--hijri); }
+.tiles-others .panchang { color: var(--panchang); }
+.tiles-others .gregorian { color: var(--gregorian); }
+.tiles-head.alone .tiles-top { bottom: 32px; }
 [data-design='tiles'] .month-grid { margin-top: -24px; padding: 0 14px; }
 [data-design='tiles'] .grid-names { height: 24px; font-size: 0.8125rem; font-weight: 600; line-height: 20px; color: var(--text-muted); }
-[data-design='tiles'] .cell { height: calc(100% - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
+[data-design='tiles'] .cell { height: calc(var(--row) - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
 [data-design='tiles'] .cell.tint { background: var(--hijri-soft); }
 [data-design='tiles'] .cell.outside { animation-name: pop-faint; }
 @keyframes pop-faint { from { opacity: 0; transform: scale(0.7); } to { opacity: 0.38; } }
@@ -318,50 +314,54 @@
 [data-design='tiles'] :is(.from-right, .from-left) { animation: none; }
 [data-design='tiles'] :is(.from-right, .from-left) .cell { animation: flip 480ms var(--glide) both; animation-delay: calc(var(--at) * 26ms); }
 @keyframes flip { from { transform: rotateY(90deg); } }
-[data-design='tiles'] .cell-main { font-size: calc(22px * var(--u)); font-weight: 800; line-height: calc(33px * var(--u)); letter-spacing: -0.02em; }
-[data-design='tiles'] .cell-main.urdu { font-size: calc(27px * var(--u)); }
+/* The number, the other dates and the marks each have a place of their own, counted from the top of the tile. */
+[data-design='tiles'] .cell { display: block; align-self: start; }
+[data-design='tiles'] .cell > * { position: absolute; left: 0; right: 0; margin: 0; }
+[data-design='tiles'] .cell-main { top: 33.5%; height: 26px; margin-top: -13px !important; font-size: calc(22px * var(--u)); font-weight: 800; line-height: 26px; letter-spacing: -0.02em; text-indent: -0.02em; }
+[data-design='tiles'] .cell-main.urdu { font-size: calc(24px * var(--u)); }
 [data-design='tiles'] .cell.sunday:not(.holiday) .cell-main { color: var(--text-primary); }
-[data-design='tiles'] .cell-others { gap: calc(6px * var(--u)); font-size: max(11px, calc(13.5px * var(--u))); font-weight: 700; line-height: calc(20px * var(--u)); }
-[data-design='tiles'] .cell-opens { padding: 0 2px; }
-[data-design='tiles'] .cell-opens i { height: calc(17px * var(--u) + 1px); font-size: max(9.5px, calc(10.6px * var(--u))); font-weight: 700; letter-spacing: -0.02em; line-height: calc(17px * var(--u) + 1px); border-radius: 9px; }
+[data-design='tiles'] .cell-others { top: 66%; height: 20px; margin-top: -10px !important; gap: calc(7px * var(--u)); font-size: max(11.5px, calc(14px * var(--u))); font-weight: 700; }
+[data-design='tiles'] .cell-others i { font-size: 1em; line-height: 20px; }
+[data-design='tiles'] .cell-opens { top: 66%; height: calc(20px * var(--u) - 2px); margin-top: calc(1px - 10px * var(--u)) !important; padding: 0 3px; }
+[data-design='tiles'] .cell-opens i { height: calc(20px * var(--u) - 2px); padding: 0 2px; font-size: max(8.5px, calc(10.6px * var(--u))); font-weight: 700; letter-spacing: -0.02em; line-height: calc(20px * var(--u) - 2px); border-radius: 9px; }
 [data-design='tiles'] .cell-opens i.hijri { background: #0a7a58; }
-[data-design='tiles'] .cell-opens i.urdu { line-height: 1.25; }
-[data-design='tiles'] .cell-marks { top: 4px; right: 3px; flex-direction: column; gap: 1px; }
-[data-design='tiles'] .cell-marks em:nth-child(n + 3) { display: none; }
-/* A badge on the corner of its tile, clear of the number. */
-[data-design='tiles'] .cell-moon { position: absolute; z-index: 1; top: -3px; left: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--backdrop); }
-[data-design='tiles'] .cell > .cell-icon { position: absolute; z-index: 1; top: -4px; left: -3px; font-size: 0.75rem; }
-[data-design='tiles'] .cell:has(> .cell-icon) .cell-moon { display: none; }
-[data-design='tiles'] .cell-half { margin-top: -5px; }
+[data-design='tiles'] .cell-opens i.urdu { font-size: calc(9.2px * var(--u)); letter-spacing: 0; line-height: calc(21.6px * var(--u)); }
+.cell-foot { display: flex; align-items: center; justify-content: center; gap: 3px; }
+[data-design='tiles'] .cell-foot { top: 88%; height: 10px; margin-top: -5px !important; }
+.cell-foot em { display: grid; }
+.cell-foot .cell-icon { font-size: 9.5px; line-height: 10px; }
+.cell-foot .cell-icon img { display: block; width: 10px; height: 10px; }
+/* With the Panchang as the main calendar, the half of the month stands over the number. */
+[data-design='tiles'] .cell-half { top: 13%; height: 12px; margin-top: -6px !important; line-height: 12px; }
+[data-design='tiles'] .cell:has(> .cell-half) .cell-main { top: 40%; }
+[data-design='tiles'] .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: 69%; }
 [data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }
 [data-design='tiles'] .cell.today:not(.chosen) { box-shadow: 0 0 0 2.5px var(--text-primary); }
 [data-design='tiles'] .cell.chosen { background: var(--gregorian-fill); }
 [data-design='tiles'] .cell.chosen.holiday { background: var(--holiday-fill); }
+[data-design='tiles'] .grid-joined ~ .grid-weeks .cell.chosen { background: none !important; box-shadow: none; }
+.grid-joined { position: absolute; left: 0; overflow: visible; pointer-events: none; fill: var(--gregorian-fill); animation: open-in 380ms var(--glide) both; transition: fill 260ms ease; }
+.grid-joined.holiday { fill: var(--holiday-fill); }
+.grid-joined.hijri { fill: #0a7a58; }
+.grid-joined.panchang { fill: var(--panchang-fill); }
 [data-design='tiles'] .cell:is(.chosen, .holiday) :is(.cell-main, .cell-others i, .cell-half, .in-day-times) { color: #fff !important; }
-[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-marks { display: none; }
+[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-foot em { color: #fff !important; }
 [data-design='tiles'] .cell:is(.chosen, .holiday) .cell-opens i { background: rgb(0 0 0 / 0.28); }
 [data-design='tiles'] .grid-puck { display: none; }
-[data-design='tiles'] .grid-opened { left: 2px; right: 2px; padding-bottom: 5px; }
-.open-day { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 12px 14px 13px; color: #fff; background: var(--gregorian-fill); border-radius: 22px; animation: open-in 380ms var(--glide) both; }
-/* The tab that joins the opened day to its date above. */
-.open-day::before { content: ''; position: absolute; top: -7px; left: calc((100% + 4px) / 7 * var(--column) + 9px); width: calc((100% + 4px) / 7 - 22px); height: 14px; background: inherit; border-radius: 4px 4px 0 0; }
-.open-day.holiday { background: var(--holiday-fill); }
-.open-day.hijri { background: #0a7a58; }
-.open-day.panchang { background: var(--panchang-fill); }
-[data-design='tiles'] .grid-days:has(.open-day.hijri) .cell.chosen:not(.holiday) { background: #0a7a58; }
-[data-design='tiles'] .grid-days:has(.open-day.panchang) .cell.chosen:not(.holiday) { background: var(--panchang-fill); }
+[data-design='tiles'] .grid-opened { left: 2px; right: 2px; padding-bottom: 4px; }
+.open-day { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 100%; padding: 12px 14px 13px; color: #fff; animation: open-in 380ms var(--glide) both; }
 @keyframes open-in { from { opacity: 0; clip-path: inset(0 0 100% 0 round 22px); } to { clip-path: inset(-8px 0 0 0 round 0); } }
 .open-top { display: flex; justify-content: space-between; gap: 10px; padding: 0 4px; text-align: left; cursor: pointer; }
-.open-top > span:first-child { display: grid; align-content: center; min-width: 0; }
+.open-top > span:first-child { flex: 1 1 0; display: grid; align-content: center; min-width: 0; }
 .open-top strong { font-size: clamp(22px, calc(460px / var(--long)), 46px); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; }
 .open-top small { font-size: 0.9375rem; font-weight: 600; }
-.open-moon { display: grid; justify-items: center; flex-shrink: 0; }
+.open-moon { display: grid; justify-items: center; align-items: start; align-content: center; flex-shrink: 0; }
 .open-moon small { font-size: 0.8125rem; }
 .open-dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .open-dates:empty { display: none; }
 .open-dates span { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 10px; font-size: 0.875rem; font-weight: 700; background: rgb(255 255 255 / 0.2); border-radius: 13px; }
 .open-dates i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
-.open-dates i.urdu { overflow: visible; line-height: 1.7; }
+.open-dates i.urdu { overflow: visible; font-size: 0.8125rem; line-height: 38px; }
 .open-dates svg { flex-shrink: 0; }
 .open-event { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; text-align: left; font-size: 0.9375rem; font-weight: 700; color: #fff; background: #17142e; border-radius: 15px; cursor: pointer; }
 .open-event b { flex-shrink: 0; color: #ffc928; }
@@ -383,3 +383,7 @@
 /* Under the month: moons to come and what else the month holds. */
 .glance { margin: 18px 0 0; padding: 0 18px; }
 .glance-moons button { border-radius: var(--r-field); background: var(--bg-card); }
+
+/* What is under the month runs out before the floating bar, and is never half behind it. */
+[data-design='tiles'] .phone-stage::after { height: 97px !important; background: linear-gradient(transparent, var(--backdrop) 7%) !important; }
+[data-design='tiles'] .month-page .glance { padding-top: 22px; }

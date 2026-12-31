@@ -49,8 +49,9 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
     const row = between((free - 270) / weeks, 50, 61), room = free - weeks * row;
     return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 54, wide * 1.06) };
   }
-  const head = 200 + least, free = height - DOCK - 2 - head;
+  // The month's name, and under it one line for the other calendars.
+  const head = (o.others ? 174 : 146) + least, free = height - DOCK - 2 - head;
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }
-  const card = between(free - weeks * 60, 152, 226), row = between((free - card) / weeks, 50, 66);
+  const card = between(free - weeks * 65, 152, 240), row = between((free - card) / weeks, 50, 86);
   return { head, row, card, scale: Math.min(1, (row - 4) / 58, wide * 1.03) };
 }

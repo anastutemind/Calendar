@@ -25,6 +25,7 @@ import { PosterGrid } from '../designs/PosterGrid';
 import { tideOf } from '../designs/sea';
 import { TideGrid } from '../designs/TideGrid';
 import { MarbleNote, OpenDay, Strip } from '../designs/OpenDay';
+import { mainOthers, namesOf, tileOf } from '../designs/words';
 import { WeekList } from '../designs/WeekList';
 import { DayCard } from './DayCard';
 import { DayGlance } from './DayGlance';
@@ -148,8 +149,8 @@ export function MobileCalendar() {
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
     const day = focusIn(list), size = fitFor(list.length / 7), last = list.filter((d) => d.isCurrentMonth).at(-1)!.date;
     const spans = design === 'tide' || design === 'poster' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis) })) : undefined;
-    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, opened: design === 'poster' && !tall ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
-  }, [focusIn, fitFor, design, tall, room.width, openDay, add, edit, main, others, settings, basis]);
+    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 28 } : undefined, opened: design === 'poster' && !tall ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
+  }, [focusIn, fitFor, design, tall, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
     <div className="phone-app" data-tide={tide}>
@@ -167,7 +168,6 @@ export function MobileCalendar() {
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
           {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
-          {design === 'poster' && !week && <PosterNext day={focus} today={today} events={events} onOpen={openDay} />}
           {(design === 'marble' || design === 'tide') && !week && <MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} />}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>

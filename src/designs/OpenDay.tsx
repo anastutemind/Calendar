@@ -24,7 +24,7 @@ export function OpenDay({ day, height = 226, onOpen, onAdd, onEdit }: Props) {
         <span className="open-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={62} south={place.latitude < 0} />
           <small>{rise.rise !== null ? `Up ${clock(rise.rise, place)}` : `${moon.illumination}% lit`}</small></span>
       </button>
-      {height > 192 && <div className="open-dates">{mainOthers(settings).map((c) => <span key={c}><Shape of={c} size={15} /><i className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i></span>)}</div>}
+      {height > 209 && <div className="open-dates">{mainOthers(settings).map((c) => <span key={c}><Shape of={c} size={15} /><i className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i></span>)}</div>}
       {own ? <button type="button" className="open-event" onClick={() => onEdit(day.date, own)}><b>{own.time ? clockText(own.time) : 'All day'}</b><span>{own.emoji} {own.title}</span><Icon name="next" size={18} /></button>
         : <button type="button" className="open-event" onClick={() => onAdd(day.date)}><b><Icon name="add" size={18} /></b><span>Add an event</span></button>}
     </section>

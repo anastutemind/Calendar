@@ -1,3 +1,4 @@
+import { joinedPath } from './joined';
 import { memo, useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
@@ -70,29 +71,30 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
       {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(34 * scale)} south={south} />}</span>}
-      {design === 'tiles' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={13} south={south} /></span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
-      {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && badge}</small>}
+      {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
         ? <span className="cell-opens">{opens.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{monthNameOf(day, c, settings[`${c}Settings`].language)}</i>)}</span>
-        : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && badge}</span>}
+        : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && design !== 'tiles' && badge}</span>}
       {label ? <span className="cell-label" style={{ color: label.color }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
-      {marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => (design === 'tiles' ? <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em> : <em key={m.key} style={{ background: m.color }} />))}</span>}
-      {line === 'corner' && badge}
+      {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" aria-hidden>
+        {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em>)}
+      </span>
+        : marks.length > 0 && <span className="cell-marks" aria-hidden>{marks.map((m) => <em key={m.key} style={{ background: m.color }} />)}</span>}
     </button>
   );
 });
 
-export interface MonthPage { key: string; days: DayData[]; focus: DayData; fit: Fit; opened?: ReactNode; /** The month's names, where they are part of the page that is turned: the main calendar's first. */ spans?: { calendar: CalendarType; language: string; months: string; year: string }[] }
+export interface MonthPage { /** Colour tiles: what the chosen day and its card are coloured by, and how wide the days are. */ joined?: { tone: string; width: number }; key: string; days: DayData[]; focus: DayData; fit: Fit; opened?: ReactNode; /** Poster: the line at the foot of the sheet, turned over with it. */ foot?: ReactNode; /** The month's names, where they are part of the page that is turned: the main calendar's first. */ spans?: { calendar: CalendarType; language: string; months: string; year: string }[] }
 interface PageProps { page: MonthPage; settings: Settings; others: CalendarType[]; at: number; how: string; onSelect: (d: Date) => void; onHold: (d: Date) => void }
 
 const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.length / 7) * (fit.row + (times ? TIMES : 0)) + (opened ? fit.card : 0);
 
 /** The month's weeks. The chosen day can open below its own week, which moves the weeks after it down. */
-export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, settings, others, at, how, onSelect, onHold }: PageProps) {
+export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened, joined }, settings, others, at, how, onSelect, onHold }: PageProps) {
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7)), place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
   const tall = fit.row + (settings.dayTimes ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.
@@ -100,6 +102,7 @@ export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened }, s
   return (
     <div className="grid-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--u': fit.scale.toFixed(3), '--row': `${tall}px`, '--card': `${card}px`, '--side': at } as CSSProperties}>
       <i className={`grid-puck ${focus.events.some((e) => e.holiday) ? 'holiday' : ''}`} aria-hidden style={{ transform: `translate(${column * 100}%, ${top(row)}px)` }} />
+      {joined && opened && <svg className={`grid-joined ${joined.tone}`} aria-hidden width="100%" height={tall + card} style={{ top: top(row) }}><path d={joinedPath({ width: joined.width, column, row: tall, card, gap: 4, corner: Math.min(14, fit.row * 0.23) })} /></svg>}
       <div className={`grid-weeks ${how}`}>
         {weeks.map((w, i) => (
           <div key={toISODateString(w[0].date)} className="grid-week" style={{ transform: `translateY(${top(i)}px)` }}>

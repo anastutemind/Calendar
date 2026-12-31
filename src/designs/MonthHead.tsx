@@ -145,28 +145,19 @@ function MarbleHead(props: HeadProps) {
   );
 }
 
-/** Two months too long for one line, such as Ramadan and Shawwal, take a line each; otherwise the year is the second line. */
-const chipLines = ({ months, year, language }: Span, of: number) => {
-  // Two calendars leave each a wide block; Urdu and Arabic are written closer together than Latin letters.
-  const fits = of > 2 ? 13 : /urdu|arabic/.test(language) ? 26 : 17, [from, to] = months.split(' – ');
-  return months.length > fits && to ? [`${from} –`, of > 2 ? to : `${to} ${year}`] : [months, year];
-};
-
+/** The month's name in full colour, and one small line for the other calendars. Tapping any of them chooses a month of that calendar. */
 function TilesHead(props: HeadProps) {
-  const { own, month, others, height, week, onPick, onPlace } = props;
-  const shown = [month, ...others], name = own.months.split(' – ')[0], 
+  const { own, others, height, week, onPick, onPlace } = props, name = own.months.split(' – ')[0],
     // The way back to today takes room from the name, which is then set smaller and never cut.
-    size = Math.min(props.here ? 56 : 44, Math.round((week ? 400 : props.here ? 300 : 232) / Math.max(5, week ? own.months.length : name.length)));
+    size = Math.min(props.here ? 52 : 44, Math.round((week ? 400 : props.here ? 300 : 232) / Math.max(5, week ? own.months.length : name.length)));
   return (
-    <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
+    <header className={`tiles-head ${others.length ? '' : 'alone'}`} style={{ height, '--size': `${size}px` } as CSSProperties}>
       <div className="tiles-place"><PlaceName onOpen={onPlace} /></div>
       <div className="tiles-top">
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{week ? own.months : name}</button>
         <Turns {...props} /><ThemeButton />
       </div>
-      <div className={`tiles-calendars of-${shown.length}`} style={{ '--of': shown.length } as CSSProperties}>
-        {shown.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={17} /><span className={o.language}>{chipLines(o, shown.length).map((t) => <b key={t}>{t}</b>)}</span></button>)}
-      </div>
+      {others.length > 0 && <p className="tiles-others">{others.map((o) => <button key={o.calendar} type="button" className={o.calendar} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={11} /><span className={o.language}>{o.months} {o.year}</span></button>)}</p>}
     </header>
   );
 }
