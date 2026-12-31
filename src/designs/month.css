@@ -323,6 +323,7 @@
 [data-design='tiles'] :is(.from-right, .from-left) .cell { animation: flip 480ms var(--glide) both; animation-delay: calc(var(--at) * 26ms); }
 @keyframes flip { from { transform: rotateY(90deg); } }
 /* The number, the other dates and the marks each have a place of their own, counted from the top of the tile. */
+[data-design='tiles'] .grid-week { perspective: 620px; }
 [data-design='tiles'] .cell { display: block; align-self: start; }
 [data-design='tiles'] .cell > * { position: absolute; left: 0; right: 0; margin: 0; }
 [data-design='tiles'] .cell-main { top: 33.5%; height: 26px; margin-top: -13px !important; font-size: calc(22px * var(--u)); font-weight: 800; line-height: 26px; letter-spacing: -0.02em; text-indent: -0.02em; }

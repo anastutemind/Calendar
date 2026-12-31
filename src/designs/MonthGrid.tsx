@@ -1,5 +1,5 @@
 import { joinedPath } from './joined';
-import { memo, useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { SkyTimes } from '../components/Calendar/SkyTimes';
@@ -12,7 +12,9 @@ import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TIMES, type Fit } from './fit';
 import { Shape } from './marks';
 import { Marks, saidOf } from './TideGrid';
-import { usePager } from './usePager';
+import { field, isFelt } from './field';
+import { feel, play, tiles } from './sound';
+import { usePager, type Grab } from './usePager';
 import { fitsDay, fitsStrip, namesOf, printable, tinyMonth } from './words';
 
 export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
@@ -126,10 +128,28 @@ export function MonthGrid({ page, before, after, settings, others, turned, onSel
   page: MonthPage; before: MonthPage | null; after: MonthPage | null; settings: Settings; others: CalendarType[];
   /** How the month came to be on show: turned by a button, or slid in by a finger. */ turned: 'from-left' | 'from-right' | ''; onSelect: (d: Date) => void; onHold: (d: Date) => void; onTurn: (by: 1 | -1) => void; onReach: () => void;
 }) {
-  const { track, fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach });
+  // The days feel the finger: a tap for a moment, and a finger that rests and then moves for as long as it stays down.
+  const root = useRef<HTMLDivElement>(null), held = useRef<{ f: ReturnType<typeof field>; day: string } | null>(null), { design } = settings;
+  const heard = useMemo(() => () => { if (design === 'tiles') tiles(); else if (design === 'matter') play('glow', 'light-touch', 0.6); else if (design === 'wall') play('press', 'press', 0.7); }, [design]);
+  const grab = useMemo<Grab>(() => ({
+    take: (x, y) => { if (!root.current || !isFelt(design)) return false; const f = field(root.current, design); held.current = { f, day: '' }; f.at(x, y, true); feel(); return true; },
+    pull: (_, x, y) => {
+      const h = held.current;
+      if (!h) return;
+      h.f.at(x, y);
+      const day = document.elementFromPoint?.(x, y)?.closest('.cell')?.getAttribute('aria-label') ?? '';
+      if (day !== h.day) { if (h.day) feel(); h.day = day; }
+    },
+    free: () => { held.current?.f.rest(); held.current = null; },
+  }), [design]);
+  const { track, fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach, grab });
+  const touch = (e: MouseEvent) => {
+    if (!root.current || !isFelt(design) || !(e.target as Element).closest('.cell') || !e.clientX) return;
+    const f = field(root.current, design, false); f.at(e.clientX, e.clientY, true); setTimeout(f.rest, 120); feel(); heard();
+  };
   const sheets = [before && { page: before, at: -1 }, { page, at: 0 }, after && { page: after, at: 1 }].filter((s) => !!s);
   return (
-    <div className="month-grid" {...fingers}>
+    <div ref={root} className="month-grid" {...fingers} onClick={touch}>
       <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{settings.design === 'wall' ? weekdayNames.english.short[i] : weekdayNames.english.short[i].slice(0, settings.design === 'tiles' ? 1 : 3)}</span>)}</div>
       <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
         {sheets.map((s) => <Weeks key={s.page.key} page={s.page} at={s.at} how={s.at === 0 ? turned : ''} settings={settings} others={others} onSelect={onSelect} onHold={onHold} />)}

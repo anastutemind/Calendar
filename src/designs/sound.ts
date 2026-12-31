@@ -20,7 +20,10 @@ let chosen: SoundChoices | null = null, context: AudioContext | null = null, out
 const files = new Map<File, Promise<AudioBuffer | null>>();
 export const setSounds = (s: SoundChoices) => { chosen = s; };
 
+/** The movements whose recording has been listened to and kept. The others move without a sound until theirs is chosen. */
+const HEARD = new Set<Movement>([]);
 const wanted = (m: Movement) => {
+  if (!HEARD.has(m)) return false;
   if (!chosen?.on || !chosen[m] || typeof AudioContext === 'undefined' || document.hidden) return false;
   const now = Date.now();
   if (now - quiet.at > 1000) quiet = { at: now, is: isQuiet() };
