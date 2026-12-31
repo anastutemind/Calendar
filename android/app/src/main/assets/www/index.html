@@ -13,12 +13,12 @@
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem('calendar-settings-v4')) || {}; } catch (e) { /* nothing saved yet */ }
         document.documentElement.setAttribute('data-theme', saved.theme === 'light' ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-design', saved.design === 'wall' || saved.design === 'tiles' ? saved.design : 'matter');
+        document.documentElement.setAttribute('data-design', /^(wall|tiles|marble|tide|poster)$/.test(saved.design) ? saved.design : 'matter');
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-DMcpzwhb.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DlzCfbav.css">
+    <script type="module" crossorigin src="/assets/index-Cmh1v8vF.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BJZV7mIA.css">
   </head>
   <body>
     <div id="root"></div>
