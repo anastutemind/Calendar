@@ -1,3 +1,4 @@
+import { setSounds } from '../designs/sound';
 import { setLettering } from '../designs/fonts';
 import { createContext, useCallback, useContext, useLayoutEffect, useEffect, useMemo, type ReactNode } from 'react';
 import type {
@@ -56,6 +57,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Known before anything is drawn: canvases and outlines cannot read it from the page.
   useMemo(() => setLettering(settings.fonts), [settings.fonts]);
+  useMemo(() => setSounds(settings.sounds), [settings.sounds]);
 
   // Before the paint, so that a design never shows for a moment in another one's colours.
   useLayoutEffect(() => {

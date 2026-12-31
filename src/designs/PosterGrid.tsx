@@ -27,20 +27,20 @@ export function PosterGrid({ page, before, after, settings, others, turned, onSe
   page: MonthPage; before: MonthPage | null; after: MonthPage | null; settings: Settings; others: CalendarType[]; turned: 'from-left' | 'from-right' | '';
   onSelect: (d: Date) => void; onHold: (d: Date) => void; onTurn: (by: 1 | -1) => void; onReach: () => void; onPick: (c: CalendarType) => void;
 }) {
-  const track = useRef<HTMLDivElement>(null), height = POSTER_TITLE + POSTER_NAMES + (page.days.length / 7) * (page.fit.row + (settings.dayTimes ? TIMES : 0)) + (page.opened ? page.fit.card : 0);
-  const follow = useCurl({ track, theme: settings.theme, sheetOf: (e) => ({ width: e.clientWidth || window.innerWidth, top: 0, bottom: e.clientHeight || height }) });
-  const { fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach, follow, track });
+  const pad = useRef<HTMLDivElement>(null), height = POSTER_TITLE + POSTER_NAMES + (page.days.length / 7) * (page.fit.row + (settings.dayTimes ? TIMES : 0)) + (page.opened ? page.fit.card : 0);
+  const follow = useCurl({ pad, theme: settings.theme, sheetOf: (e) => ({ width: e.clientWidth || window.innerWidth, top: 0, bottom: e.clientHeight || height }) });
+  const { track, fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach, follow });
   // A button turns the same sheet over.
   const was = useRef(page.key);
   useLayoutEffect(() => {
     if (was.current === page.key) return;
     was.current = page.key;
-    if (turned) follow.settle((turned === 'from-right' ? 1 : -1) * (track.current?.clientWidth || window.innerWidth), { duration: 0, easing: '' });
+    if (turned) follow.settle((turned === 'from-right' ? 1 : -1) * (pad.current?.clientWidth || window.innerWidth), { duration: 0, easing: '' });
   }, [page.key, turned, follow]);
   const sheets = [before && { page: before, at: -1 as const }, { page, at: 0 as const }, after && { page: after, at: 1 as const }].filter((s) => !!s);
   return (
-    <div className="month-grid poster-grid" {...fingers}>
-      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height }}>
+    <div ref={pad} className="month-grid poster-grid" {...fingers}>
+      <div ref={track} data-pad className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height }}>
         {sheets.map((s) => <Page key={s.page.key} page={s.page} at={s.at} settings={settings} others={others} onSelect={onSelect} onHold={onHold} onPick={onPick} />)}
       </div>
     </div>

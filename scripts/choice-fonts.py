@@ -22,7 +22,7 @@ PART = {'hindi': 'devanagari', 'urdu': 'arabic', 'english': 'latin'}
 CHOICES = {
     'hindi': [('Mukta', 'mukta', 500, 700), ('Baloo', 'baloo-2', 500, 700), ('Laila', 'laila', 500, 700), ('Martel', 'martel', 600, 800), ('Tiro', 'tiro-devanagari-hindi', 400, 400)],
     'urdu': [('Nastaliq', 'noto-nastaliq-urdu', 500, 700), ('Gulzar', 'gulzar', 400, 400), ('Naskh', 'noto-naskh-arabic', 500, 700), ('Kitab', 'scheherazade-new', 500, 700), ('Jadeed', 'vazirmatn', 500, 700)],
-    'english': [('Figtree', 'figtree', 500, 600), ('Manrope', 'manrope', 500, 700), ('Literata', 'literata', 400, 600), ('Fraunces', 'fraunces', 400, 600)],
+    'english': [('Figtree', 'figtree', 500, 600), ('Barlow', 'barlow-semi-condensed', 500, 700), ('Literata', 'literata', 400, 600), ('Fraunces', 'fraunces', 400, 600)],
 }
 LETTER = {'hindi': ('क', 0.655), 'urdu': ('ا', 0.70), 'english': ('H', 0.70)}
 OWN = {'Nastaliq': 1.0, 'Gulzar': 1.12}  # the sloping hands have no upright letter to measure

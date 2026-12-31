@@ -14,7 +14,7 @@ root = Path(__file__).resolve().parent.parent
 src = Path(sys.argv[1])
 of = lambda pkg, part, weight: src / pkg / 'files' / f'{pkg}-{part}-{weight}-normal.woff2'
 SETS = {'latin': (root / 'scripts/fonts/web/Bodoni-500.woff2', 0x30), 'arabic': (root / 'public/fonts/UrduDigits-Bold.woff2', 0x660),
-        **{n: (of(p, 'latin', w), 0x30) for n, p, w in [('Figtree', 'figtree', 800), ('Manrope', 'manrope', 800), ('Literata', 'literata', 700), ('Fraunces', 'fraunces', 600)]},
+        **{n: (of(p, 'latin', w), 0x30) for n, p, w in [('Figtree', 'figtree', 800), ('Barlow', 'barlow-semi-condensed', 700), ('Literata', 'literata', 700), ('Fraunces', 'fraunces', 600)]},
         **{n: (of(p, 'devanagari', w), 0x966) for n, p, w in [('Mukta', 'mukta', 800), ('Baloo', 'baloo-2', 800), ('Laila', 'laila', 700), ('Martel', 'martel', 900), ('Tiro', 'tiro-devanagari-hindi', 400)]},
         **{n: (of(p, 'arabic', w), 0x6F0) for n, p, w in [('Nastaliq', 'noto-nastaliq-urdu', 700), ('Gulzar', 'gulzar', 400), ('Naskh', 'noto-naskh-arabic', 700), ('Kitab', 'scheherazade-new', 700), ('Jadeed', 'vazirmatn', 800)]}}
 

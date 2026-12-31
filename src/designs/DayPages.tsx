@@ -43,8 +43,8 @@ export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }
   const [torn, setTorn] = useState<Torn | null>(null);
   const go = (by: 1 | -1) => { setTorn(null); show(addDays(date, by)); };
   // In Poster the whole screen is the sheet, wherever the page has been scrolled to.
-  const track = useRef<HTMLDivElement>(null), curl = useCurl({ track, theme, sheetOf: (e) => { const { top } = e.getBoundingClientRect(); return { width: e.clientWidth || window.innerWidth, top: -top, bottom: window.innerHeight - top }; } });
-  const { fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here), follow: design === 'marble' ? rolling : design === 'poster' ? curl : undefined, track });
+  const pad = useRef<HTMLDivElement>(null), curl = useCurl({ pad, theme, sheetOf: (e) => { const { top } = e.getBoundingClientRect(); return { width: e.clientWidth || window.innerWidth, top: -top, bottom: window.innerHeight - top }; } });
+  const { track, fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here), follow: design === 'marble' ? rolling : design === 'poster' ? curl : undefined });
   const leave = (to: Date) => { setTorn(design === 'wall' && !prefersStill() && dayNumber(to) !== here ? { date, by: to > date ? 1 : -1, to: dayNumber(to) } : null); show(to); };
 
   // The pages are handed the same functions for good, and need not be drawn again when a day is turned.
@@ -54,8 +54,8 @@ export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }
   const step = useCallback((by: 1 | -1) => live.current.step(by), []);
   const acts = useMemo<DayActs>(() => ({ onStep: step, onToday: () => live.current.today(), onDay: (d) => live.current.day(d), onPlace: () => live.current.place(), onAdd: () => live.current.add(), onEdit: (e) => live.current.edit(e), onTorn: () => live.current.untear() }), [step]);
   return (
-    <div className="turning days" {...fingers}>
-      <div ref={track} className="day-track">
+    <div ref={pad} className="turning days" {...fingers}>
+      <div ref={track} data-pad className="day-track">
         {([-1, 0, 1] as const).filter((by) => by === 0 || Math.abs(here + by - warm) <= 1).map((by) => <Side key={here + by} day={here + by} today={today} at={by} acts={acts} torn={torn?.to === here + by ? torn : null} />)}
       </div>
     </div>

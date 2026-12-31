@@ -28,7 +28,7 @@ export function dayPath(index: number, shore: Shore, dpr?: number): string {
 
 /** The water's edge as an outline, with round corners that open and close as it moves. */
 export function seaPath(level: number, shore: Shore, dpr?: number): string {
-  const { width: w, height, top, row, rows, columns, side } = shore, { half, radius, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
+  const { width: w, height, rows, columns, side } = shore, { half, radius, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
   if (level <= -1) return 'M0 0Z';
   if (level < 0) return slab((lineY(0) - half) * (1 + level));
   const last = lineY(rows) - half;

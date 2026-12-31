@@ -10,6 +10,7 @@ export const DESIGNS: Design[] = ['matter', 'wall', 'tiles', 'marble', 'tide', '
 export const defaultSettings: Settings = {
   design: 'matter',
   fonts: { english: 'own', hindi: 'Mukta', urdu: 'Nastaliq' },
+  sounds: { on: true, touch: true, roll: true, knock: true, water: true, drop: true, page: true, pin: true, light: true, glow: true, tear: true, press: true, tile: true },
   theme: 'dark',
   layout: 'horizontal',
   cellShape: 'square',

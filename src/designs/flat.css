@@ -64,6 +64,11 @@
 .tide-day small { top: calc(var(--row) * 0.16 - 7px); height: 14px; font-size: 0.625rem; font-weight: 500; line-height: 14px; opacity: 0.85; }
 .tide-day .flat-others { top: calc(var(--row) * 0.655 - 9px); height: 18px; min-height: 0; font-size: calc(15px * var(--u)); line-height: 18px; }
 .tide-day .flat-marks { top: calc(var(--row) * 0.815 - 3px); height: 6px; margin: 0; }
+/* With the half of the lunar month above it, everything makes room: its letters hang below their line. */
+.tide-day small { top: calc(var(--row) * 0.135 - 7px); font-size: clamp(8.5px, calc(var(--row) * 0.118), 10px); }
+.tide-day small ~ b { top: calc(var(--row) * 0.41 - var(--n) * 0.6); }
+.tide-day small ~ .flat-others { top: calc(var(--row) * 0.678 - 9px); }
+.tide-day small ~ .flat-marks { top: calc(var(--row) * 0.83 - 3px); }
 .tide-day .flat-marks i { background: var(--gold-primary); }
 .tide-day .hijri { color: var(--hijri); }
 .tide-day .panchang { color: var(--panchang); }
@@ -130,8 +135,8 @@
 /* Everything in a day has its own place, so that nothing in it can touch: the date, the other date, and the marks. */
 [data-design='poster'] .cell > * { position: absolute; left: 0; right: 0; text-align: center; }
 [data-design='poster'] .cell .cell-main { top: calc(50% - 28px * var(--u)); height: calc(24px * var(--u)); font-size: calc(21px * var(--u)); font-weight: 500; line-height: calc(24px * var(--u)); letter-spacing: -0.02em; }
-[data-design='poster'] .cell .flat-others { top: calc(50% - 5px * var(--u)); height: calc(16px * var(--u)); font-size: calc(14.5px * var(--u)); line-height: calc(16px * var(--u)); }
-[data-design='poster'] .cell .flat-marks { top: calc(50% + 22.5px * var(--u)); height: 4px; }
+[data-design='poster'] .cell .flat-others { top: calc(50% - 2.5px * var(--u)); height: calc(16px * var(--u)); font-size: calc(14.5px * var(--u)); line-height: calc(16px * var(--u)); }
+[data-design='poster'] .cell .flat-marks { top: calc(50% + 19px * var(--u)); height: 4px; }
 [data-design='poster'] .cell .flat-marks i { width: 12px; height: 3px; border-radius: 0; }
 [data-design='poster'] .cell .flat-marks i:not(:only-of-type) { width: 8px; }
 /* Red is for days off. A Sunday is only named in it. */

@@ -211,6 +211,7 @@ class MainActivity : Activity() {
         path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
         path.endsWith(".webp") -> "image/webp"
         path.endsWith(".woff2") -> "font/woff2"
+        path.endsWith(".ogg") -> "audio/ogg"
         path.endsWith(".woff") -> "font/woff"
         path.endsWith(".ttf") -> "font/ttf"
         path.endsWith(".ico") -> "image/x-icon"
@@ -366,6 +367,10 @@ class MainActivity : Activity() {
         /** A light tick as the sun or a date is passed while the sky is dragged. */
         @JavascriptInterface
         fun tick() = runOnUiThread { window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) }
+
+        /** Whether the phone is on silent or vibrate: the page's sounds follow it, though they play as media. */
+        @JavascriptInterface
+        fun isQuiet(): Boolean = (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
 
         /** Every alert still to come, soonest first. */
         @JavascriptInterface

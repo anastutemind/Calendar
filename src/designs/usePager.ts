@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { prefersStill } from './motion';
 
 const EASE = 'cubic-bezier(0.22, 0.9, 0.3, 1)';
@@ -21,11 +21,11 @@ export interface Follower {
   /** It was let go here and goes back to nothing. True when the follower shows that by itself. */ settle: (from: number, timing: { duration: number; easing: string }) => boolean;
 }
 
-export function usePager({ page, onTurn, beside, onStart, follow, track: given }: {
+export function usePager({ page, onTurn, beside, onStart, follow }: {
   /** Changes with the page on show. */ page: string | number; onTurn: (by: 1 | -1) => void;
-  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; onStart?: () => void; follow?: Follower; /** What moves, where the caller already holds it. */ track?: RefObject<HTMLDivElement | null>;
+  /** Whether the pages either side are drawn next to this one. Without them the page gives way a little and the new one comes in after it. */ beside: boolean; onStart?: () => void; follow?: Follower;
 }) {
-  const own = useRef<HTMLDivElement>(null), track = given ?? own;
+  const track = useRef<HTMLDivElement>(null);
   const finger = useRef<{ id: number; x: number; y: number; moving: boolean; from: number; last: { x: number; t: number }[] } | null>(null);
   const pulled = useRef(-1e9);
   const made = useRef<{ from: number; by: 1 | -1 } | null>(null);
@@ -41,7 +41,7 @@ export function usePager({ page, onTurn, beside, onStart, follow, track: given }
     if (led.current?.settle(prefersStill() ? 0 : from, timing)) return;
     if (Math.abs(from) < 1 || prefersStill() || !e.animate) return;
     e.animate([{ transform: `translate3d(${from}px,0,0)`, ...(fade && { opacity: 0 }) }, { transform: 'translate3d(0,0,0)', ...(fade && { opacity: 1 }) }], timing);
-  }, [track]);
+  }, []);
 
   // The new page is in its place. Show it coming from where the finger left it.
   useLayoutEffect(() => {
@@ -50,7 +50,7 @@ export function usePager({ page, onTurn, beside, onStart, follow, track: given }
     if (!m || !e) return;
     const wide = e.parentElement?.clientWidth || window.innerWidth;
     if (beside) slide(m.from + m.by * wide); else slide(m.by * wide * 0.3, true);
-  }, [page, beside, slide, track]);
+  }, [page, beside, slide]);
 
   const letGo = useCallback((by: 1 | -1 | 0) => {
     const e = track.current, f = finger.current;
@@ -64,17 +64,17 @@ export function usePager({ page, onTurn, beside, onStart, follow, track: given }
       // There may be no page that way.
       requestAnimationFrame(() => requestAnimationFrame(() => { if (made.current) { made.current = null; slide(at); } }));
     } else slide(at);
-  }, [onTurn, slide, track]);
+  }, [onTurn, slide]);
 
   /** Turns the page without a finger, in the same way. */
-  const turn = useCallback((by: 1 | -1) => { made.current = { from: track.current ? place(track.current) : 0, by }; onTurn(by); }, [onTurn, track]);
+  const turn = useCallback((by: 1 | -1) => { made.current = { from: track.current ? place(track.current) : 0, by }; onTurn(by); }, [onTurn]);
 
   // Leaving the app in the middle of a swipe counts as taking it back.
   useEffect(() => {
     const drop = () => { finger.current = null; made.current = null; if (track.current) track.current.style.transform = ''; led.current?.settle(0, { duration: 0, easing: '' }); };
     window.addEventListener('blur', drop); document.addEventListener('visibilitychange', drop);
     return () => { window.removeEventListener('blur', drop); document.removeEventListener('visibilitychange', drop); };
-  }, [track]);
+  }, []);
 
   const fingers = {
     onPointerDown: (e: PointerEvent<HTMLElement>) => {

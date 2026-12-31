@@ -17,6 +17,7 @@ interface AndroidBridgeShape {
   setStatusIcons?(dark: boolean): void;
   holdFeedback?(): void;
   tick?(): void;
+  isQuiet?(): boolean;
   setWidgets?(json: string): void;
   setAlerts?(json: string): void;
   alertStatus?(): string;
@@ -45,6 +46,8 @@ export const holdFeedback = () => window.AndroidBridge?.holdFeedback?.();
 
 /** A light tick, felt as something is passed while dragging. */
 export const tick = () => window.AndroidBridge?.tick?.();
+/** Whether the phone is set to be silent or only to vibrate. */
+export const isQuiet = () => window.AndroidBridge?.isQuiet?.() ?? false;
 /** The coming days, for the home-screen widgets. */
 export const setWidgets = (json: string) => window.AndroidBridge?.setWidgets?.(json);
 export const setAlerts = (json: string) => window.AndroidBridge?.setAlerts?.(json);

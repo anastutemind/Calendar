@@ -26,11 +26,11 @@ const ABOVE = 96;
  * lying under it all along. Going back, the sheet comes over again from the left.
  * Everything here follows one number, x: how far the finger has pulled, or how much of the turn is left.
  */
-export function useCurl({ track, theme, sheetOf }: { track: RefObject<HTMLElement | null>; theme: 'light' | 'dark'; /** Where the sheet is now, against what `track` holds. */ sheetOf: (page: HTMLElement) => Sheet }) {
+export function useCurl({ pad, theme, sheetOf }: { /** What holds the element with the pages in it. */ pad: RefObject<HTMLElement | null>; theme: 'light' | 'dark'; /** Where the sheet is now, in the page's own measures. */ sheetOf: (page: HTMLElement) => Sheet }) {
   const live = useRef({ x: 0, frame: 0, slant: 0, last: 0, when: 0, canvas: null as HTMLCanvasElement | null, ghosts: new WeakMap<HTMLElement, ReturnType<typeof ghostOf>>(), sheet: null as Sheet | null }), args = useRef({ theme, sheetOf });
   useEffect(() => { args.current = { theme, sheetOf }; });
   const follow = useMemo<Follower & { stop: () => void }>(() => {
-    const s = live.current, pages = () => [...(track.current?.querySelectorAll<HTMLElement>(':scope > [data-side]') ?? [])];
+    const s = live.current, track = { get current() { return pad.current?.querySelector<HTMLElement>(':scope > [data-pad]') ?? null; } }, pages = () => [...(track.current?.querySelectorAll<HTMLElement>(':scope > [data-side]') ?? [])];
     const clear = () => { cancelAnimationFrame(s.frame); s.frame = 0; s.x = 0; s.sheet = null; s.slant = 0; s.canvas?.remove(); pages().forEach((e) => { delete e.dataset.curl; e.style.clipPath = ''; }); rustle(0); };
     const draw = (x: number) => {
       const all = pages(), one = all.find((e) => e.dataset.side === '0'), wide = track.current?.clientWidth || window.innerWidth;
@@ -78,7 +78,7 @@ export function useCurl({ track, theme, sheetOf }: { track: RefObject<HTMLElemen
       },
       stop: clear,
     };
-  }, [track]);
+  }, [pad]);
   useEffect(() => follow.stop, [follow]);
   return follow;
 }

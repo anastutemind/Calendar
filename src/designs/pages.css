@@ -592,3 +592,18 @@ button.plan { width: 100%; cursor: pointer; }
   .leaf-gone { display: none; }
   .preview-moves ellipse { animation: none !important; }
 }
+
+/* ---------- fonts, sounds ---------- */
+.font-choices h3, .sound-choices h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 600; color: var(--text-primary); }
+.font-choices > button { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; cursor: pointer; }
+.font-choices > button + button, .sound-choice + .sound-choice { border-top: 1px solid var(--border-subtle); }
+.font-choices b { display: block; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.font-choices small { display: block; font-size: 0.8125rem; line-height: 1.3; color: var(--text-muted); }
+.font-sample { display: flex; align-items: center; gap: 12px; height: 48px; white-space: nowrap; font-size: 1.375rem; font-weight: 600; line-height: 48px !important; letter-spacing: 0; color: var(--text-primary); }
+.font-sample i { font-style: normal; }
+.font-sample.urdu { direction: ltr; flex-direction: row-reverse; }
+.font-tick { color: var(--gold-primary); }
+.sound-choice { display: flex; align-items: center; gap: 12px; }
+.sound-choice .toggle { flex: 1; }
+.sound-choice .round { flex-shrink: 0; width: 36px; height: 36px; }
+.sound-choice .round:disabled { opacity: 0.3; }

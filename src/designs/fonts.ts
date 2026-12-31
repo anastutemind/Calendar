@@ -5,7 +5,7 @@ interface FontChoice { value: string; name: string; about: string }
 export const FONTS: { [K in keyof FontChoices]: (FontChoice & { value: FontChoices[K] })[] } = {
   english: [
     { value: 'own', name: 'Made for the design', about: 'Each design in its own lettering' },
-    { value: 'Figtree', name: 'Clean', about: 'Simple and friendly' }, { value: 'Manrope', name: 'Modern', about: 'Wide and even' },
+    { value: 'Figtree', name: 'Clean', about: 'Simple and friendly' }, { value: 'Barlow', name: 'Narrow', about: 'Tall and slim, like a timetable' },
     { value: 'Literata', name: 'Book', about: 'Like a printed page' }, { value: 'Fraunces', name: 'Classic', about: 'Soft, with thick and thin strokes' },
   ],
   hindi: [
