@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
@@ -20,7 +20,10 @@ import { Shape } from './marks';
 import { inDigits, mainOthers, namesOf, otherScript, readsOn, skyOf } from './words';
 
 const HOUR = 3_600_000;
-interface Props { date: Date; today: Date; onStep: (by: 1 | -1) => void; onToday: () => void; onPlace: () => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onDay: (d: Date) => void }
+export interface DayActs { onStep: (by: 1 | -1) => void; onToday: () => void; onPlace: () => void; onAdd: () => void; onEdit: (e: CalendarEvent) => void; onDay: (d: Date) => void; /** The torn leaf is out of sight. */ onTorn: () => void }
+/** The leaf that was on top, for as long as it takes to tear it off or put it back. */
+export interface Torn { date: Date; by: 1 | -1; to: number }
+interface Props extends DayActs { date: Date; today: Date; torn: Torn | null; /** Already there, so without an entrance. */ calm: boolean }
 
 /** "8:09 to 9:40 AM": the half of the day is said once when both times are in it. */
 const between = (a: string, b: string) => `${a.slice(-3) === b.slice(-3) ? a.slice(0, -3) : a} to ${b}`;
@@ -50,7 +53,8 @@ function useDay(date: Date) {
 type Day = ReturnType<typeof useDay>;
 
 /** The Day page. Its head is the design's own; under it the same facts follow for all three. */
-export function DayPage(props: Props) {
+export function DayPage({ acts, ...own }: Omit<Props, keyof DayActs> & { acts: DayActs }) {
+  const props = { ...own, ...acts };
   const { settings: { design } } = useSettings(), d = useDay(props.date);
   const Head = design === 'wall' ? Leaves : design === 'tiles' ? Tiles : Dial;
   return (
@@ -98,11 +102,11 @@ function stateAt(ms: number, sun: SunDay, altitude: number): { name: string; lin
   return { name: altitude > -18 ? 'Dusk' : 'Night', line: `${hoursAndMinutes(ms - sunset)} after sunset` };
 }
 
-function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props & { d: Day }) {
+function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }: Props & { d: Day }) {
   const { settings, sun, moon, rise, place, rahu, day } = d, isToday = dayNumber(date) === dayNumber(today), still = useStill();
   const [now] = useState(() => { const t = new Date(); return t.getHours() + t.getMinutes() / 60; });
   const [picked, setPicked] = useState<number | null>(null), hour = picked ?? now, ms = sun.start + hour * HOUR;
-  const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), opened = useRef(false), last = useRef(-1);
+  const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), opened = useRef(calm), last = useRef(-1);
   const light = useMemo(() => Array.from({ length: 97 }, (_, i) => sunAltitude(sun.start + (i * HOUR) / 4, place)), [sun, place]);
   const ink = INK.matter[settings.theme];
 
@@ -146,7 +150,10 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
   }, [hour, light, sun, rise, rahu, day, ink, settings.theme, still]);
 
   const turn = (h: number) => { const quarter = Math.round(clamp(h, 0, 23.99) * 12) / 12; if (Math.floor(quarter * 2) !== last.current) { last.current = Math.floor(quarter * 2); tick(); } setPicked(quarter); };
-  const from = (e: PointerEvent<HTMLDivElement>) => { const b = e.currentTarget.getBoundingClientRect(), a = Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); turn((((a - TOP) / (2 * Math.PI)) * 24 + 36) % 24); };
+  const middle = () => { const b = box.current!.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, k: Math.min(1, b.width / 412) }; };
+  const from = (e: { clientX: number; clientY: number }) => { const m = middle(); turn((((Math.atan2(e.clientY - m.y, e.clientX - m.x) - TOP) / (2 * Math.PI)) * 24 + 36) % 24); };
+  // The knob is dragged and any hour on the band can be tapped. Everywhere else on the ring a finger turns the day or scrolls, as on the rest of the page.
+  const onBand = (e: MouseEvent) => { const m = middle(), r = Math.hypot(e.clientX - m.x, e.clientY - m.y) / m.k; if (r > 92 && r < 172) from(e); };
   const keys = (e: KeyboardEvent) => { const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]; if (by) { e.preventDefault(); turn(hour + by); } };
   const said = stateAt(ms, sun, sunAltitude(ms, place)), [time, half] = clock(ms, place).split(' ');
   // Each calendar reads what it reads at this very hour: the Islamic date turns at sunset, the lunar day when it ends.
@@ -159,7 +166,7 @@ function Dial({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props
       <p className="dial-dates">{reads.map((r) => <i key={r.c} className={`${r.c} ${r.language}`}>{r.text}</i>)}</p>
       <div ref={box} className="dial" role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(hour * 10) / 10} aria-valuetext={`${time} ${half}, ${said.name}`} onKeyDown={keys}>
         <canvas ref={canvas} aria-hidden />
-        <div className="dial-ring" data-own-drag onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} />
+        <div className="dial-ring" onClick={onBand}><i className="dial-knob" data-own-drag style={{ left: `${50 + (128 / 372) * 100 * Math.cos(angle(hour))}%`, top: `${50 + (128 / 372) * 100 * Math.sin(angle(hour))}%` }} onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={(e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} /></div>
         <i className="dial-12">12 PM</i><i className="dial-6">6 PM</i><i className="dial-0">12 AM</i><i className="dial-18">6 AM</i>
         <div className="dial-now"><small>{said.name}</small><b>{time}</b><em>{half}</em><small>{said.line}</small>
           {picked !== null && <button type="button" onClick={() => setPicked(null)}>Back to now</button>}</div>
@@ -186,10 +193,7 @@ function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }
 
 /* ---------- Wall calendar: a pad with a leaf for each day ---------- */
 
-function Leaves({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Props & { d: Day }) {
-  const [pad, setPad] = useState<{ date: Date; leaving: Date | null; by: number }>({ date, leaving: null, by: 1 }), still = useStill();
-  // The leaf that was on top is kept for as long as it takes to tear off.
-  if (dayNumber(pad.date) !== dayNumber(date)) setPad({ date, leaving: still ? null : pad.date, by: date > pad.date ? 1 : -1 });
+function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit, onTorn }: Props & { d: Day }) {
   const isToday = dayNumber(date) === dayNumber(today);
   return (
     <>
@@ -197,8 +201,8 @@ function Leaves({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: Pro
         <button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button><button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button><ThemeButton /></div>
       <div className="pad">
         <span className="pad-under two" aria-hidden /><span className="pad-under" aria-hidden />
-        <Leaf key={toISODateString(date)} date={date} className={pad.leaving && pad.by < 0 ? 'back' : ''} onAdd={onAdd} onEdit={onEdit} onTear={() => onStep(1)} />
-        {pad.leaving && pad.by > 0 && <div key={`gone-${toISODateString(pad.leaving)}`} className="leaf-gone" aria-hidden inert onAnimationEnd={(e) => { if (e.target === e.currentTarget) setPad((p) => ({ ...p, leaving: null })); }}><Leaf date={pad.leaving} /></div>}
+        <Leaf key={toISODateString(date)} date={date} className={torn && torn.by < 0 ? 'back' : ''} onAdd={onAdd} onEdit={onEdit} onTear={() => onStep(1)} />
+        {torn && torn.by > 0 && <div key={`gone-${toISODateString(torn.date)}`} className="leaf-gone" aria-hidden inert onAnimationEnd={(e) => { if (e.target === e.currentTarget) onTorn(); }}><Leaf date={torn.date} /></div>}
         <span className="pad-binding" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</span>
       </div>
       <div className="almanac">

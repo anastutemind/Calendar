@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { sameOccasion } from '../src/utils/sameOccasion';
 import { occasions } from '../src/utils/upcoming';
 import { describeDay, keyDays } from '../src/utils/monthView';
@@ -40,4 +41,13 @@ test('the top of the month stands still while months are turned', () => {
     const heads = [4, 5, 6].map((weeks) => fitDesign(design, { height, width: 412, weeks, tall: false, bar: 44, others: true }).head);
     assert.equal(new Set(heads).size, 1, `${design} at ${height}: ${heads}`);
   }
+});
+
+test('Hindi figures come from a typeface that draws them in Hindi', () => {
+  const css = readFileSync('src/fonts.css', 'utf8'), tokens = readFileSync('src/designs/tokens.css', 'utf8');
+  const covers = (family: string) => css.split('@font-face').filter((f) => f.includes(`'${family}'`)).some((f) => /U\+0966-096F|U\+0900-097F/.test(f));
+  // Rozha One has English figures where the Hindi ones belong.
+  assert.equal(covers('Rozha Hindi'), false);
+  assert.equal(covers('Hindi Digits'), true);
+  for (const stack of tokens.match(/--(?:title|font): '[^;]+/g) ?? []) assert.ok([...stack.matchAll(/'([^']+)'/g)].some((m) => covers(m[1])), stack);
 });
