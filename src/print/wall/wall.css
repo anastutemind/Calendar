@@ -65,7 +65,7 @@
 .phone-page .settings:has(> .print-room.wide) > .page-head { right: calc(clamp(330px, 50%, 420px) + 20px); }
 .print-room.wide .print-parts { --most: clamp(100px, calc(var(--room) - 350px), 420px); }
 .print-room.wide .choices button { font-size: min(0.8125rem, 12.5px); } .print-room.wide .print-what small { font-size: min(0.75rem, 11.5px); } .print-room.wide .print-what b { font-size: min(0.8125rem, 12.5px); } .print-room.wide .print-go .main-button { font-size: min(1.0625rem, 15.5px); }
-.print-room.wide.tight .print-parts { --most: clamp(72px, calc(var(--room) - 222px), 420px); }
+.print-room.wide.tight .print-parts { --most: clamp(72px, calc(var(--room) - 236px), 420px); }
 .phone-page .settings:has(> .print-room.wide) > .page-head h2 { font-size: min(1.75rem, 3vw); }
 /* With the keyboard up, only what is being typed stays under the sheet. */
 .print-room.low:has(.field:focus) .print-clip > div > :is(.sheet-head, .print-go, .choices), .phone-app:has(.print-room.low .field:focus) .dock { display: none; } .print-room.low:has(.field:focus) .print-parts { --most: 130px; } .print-room.low:has(.field:focus) .print-fade::before, .print-room.low:has(.field:focus) .print-fade::after { left: 14px; right: 14px; } .phone-page .print-room.low:has(.field:focus) { padding-top: calc(4px + var(--status-bar, 0px)); padding-bottom: 12px; } .phone-page .settings:has(> .print-room.low .field:focus) > .page-head { display: none; }
