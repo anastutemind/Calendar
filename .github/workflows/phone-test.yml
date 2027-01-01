@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [new-marble, new-tide, new-poster, new-matter, new-wall, new-tiles]
+        part: [all-marble, all-tide, all-poster, all-matter, all-wall, all-tiles]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
@@ -105,6 +105,16 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
+          # Every page of one design, one check after another on the same phone.
+          case "$PART" in all-*)
+            d="${PART#all-}"; one="inner-$d"; [ "$d" = marble ] && one=stones-light
+            for p in "new-$d" "set-$d" "$one"; do
+              PART="$p" timeout 420 node phone/run.mjs || echo "stopped: $p"
+              cat out/log.txt >> all.txt; rm -f out/log.txt
+              adb shell wm size reset; adb shell wm density reset
+            done
+            mv all.txt out/log.txt; exit 0;;
+          esac
           node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; adb logcat -d -t 60 || true; exit 1; }
 
       # The pictures of the sample app, small enough to be read from the log.

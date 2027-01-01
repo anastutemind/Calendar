@@ -14,6 +14,8 @@ import { EventFace, StonesFor, WeekPick } from '../../designs/EventParts';
 import { LEADS, nextEvent } from '../../utils/alerts';
 
 interface EventModalProps {
+  /** On a phone the form opens with the day, drawn as the design draws it. */
+  phone?: boolean;
   isOpen: boolean;
   onClose: () => void;
   selectedDate: Date | null;
@@ -35,7 +37,7 @@ export function EventModal(props: EventModalProps) {
   return props.isOpen ? <EventForm key={props.editEvent?.id ?? 'new'} {...props} /> : null;
 }
 
-function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
+function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventModalProps) {
   const { settings } = useSettings();
   const { addEvent, updateEvent, deleteEvent } = useEvents();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -145,7 +147,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
       <div className="event-form" role="dialog" aria-modal="true" aria-label={editEvent ? 'Change event' : 'New event'}>
         <header className="form-top">
           <div className="form-bar"><button type="button" className="round" onClick={onClose} aria-label="Close without saving"><Icon name="close" size={24} /></button><h2>{editEvent ? 'Change event' : 'New event'}</h2><button type="submit" form="event-form" className="form-save">Save</button></div>
-          <EventFace day={day} time={time} color={color} holiday={holiday} onStep={step} picture={emoji ?? (imageUrl && <img src={imageUrl} alt="" />)}>
+          <EventFace phone={phone} day={day} time={time} color={color} holiday={holiday} onStep={step} picture={emoji ?? (imageUrl && <img src={imageUrl} alt="" />)}>
           <label><span>What is it?</span><input form="event-form" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dad’s birthday" required /></label>
           </EventFace>
         </header>
@@ -153,14 +155,14 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
         <form id="event-form" onSubmit={handleSubmit}>
           <section>
             <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
-            <WeekPick week={week} date={date} onDate={setDate} onStep={step} />
+            <WeekPick phone={phone} week={week} date={date} onDate={setDate} onStep={step} />
           </section>
 
-          <AlertFields day={day} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+          <AlertFields day={phone ? day : undefined} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
 
           <section className="repeat">
             <h3>Comes back</h3>
-            <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />
+            {phone && <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />}
             <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={setRecurring} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
             {recurring !== 'none' && recurring !== 'weekly' && <div className="repeat-by" role="radiogroup" aria-label="By which calendar">
               {ALL_CALENDARS.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}

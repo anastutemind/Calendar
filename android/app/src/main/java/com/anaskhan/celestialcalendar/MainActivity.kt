@@ -338,6 +338,16 @@ class MainActivity : Activity() {
             showTheme(light, clock = false)
         }
 
+        /** The strip behind the phone's own bar at the foot, where the page above it ends in another colour. */
+        @JavascriptInterface
+        fun setFoot(color: String, light: Boolean) = runOnUiThread {
+            val foot = try { android.graphics.Color.parseColor(color) } catch (e: IllegalArgumentException) { return@runOnUiThread }
+            frame.setBackgroundColor(foot)
+            val icons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+        }
+
         /** The page's own colour in the chosen design, such as "#000000", shown behind it now and at the next start. */
         @JavascriptInterface
         fun setPage(color: String) = runOnUiThread {

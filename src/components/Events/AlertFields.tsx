@@ -7,7 +7,7 @@ import { useAlertStatus } from '../useAlerts';
 
 /** When an event is, and how and when to be told about it. */
 export function AlertFields({ day, time, alerts, ring, onTime, onAlerts, onRing }: {
-  day: Date; time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
+  /** Given on a phone, where the time is also set on the light of that day. */ day?: Date; time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
 }) {
   const status = useAlertStatus();
   const leads = LEADS.filter((l) => time || l.allDay), on = alerts.filter((a) => leads.some((l) => l.minutes === a));
@@ -23,7 +23,7 @@ export function AlertFields({ day, time, alerts, ring, onTime, onAlerts, onRing 
           <WhenField id="event-time" type="time" value={time} onValue={onTime} />
           {time ? <button type="button" className="soft-button" onClick={() => onTime('')}>All day</button> : <span>All day</span>}
         </div>
-        <DaySlider day={day} time={time} onTime={onTime} />
+        {day && <DaySlider day={day} time={time} onTime={onTime} />}
       </div>
       <div role="group" aria-label="Alert me">
         <p className="form-label">Alert me</p>
