@@ -14,7 +14,7 @@ export function usePlaces(): (Seat & { first?: boolean })[] {
   const { google: { live, shelves, sync } } = useEvents();
   if (!live) return [];
   const open = shelves.filter((s) => s.write && sync.shown.includes(s.key)), all = open.map((s) => s.account);
-  return [...open.map((s) => ({ id: s.key, name: s.name, sub: accountOf(s.account, all), color: s.color, first: s.key === sync.to })), { id: HERE, name: 'This phone', sub: 'Not in Google' }];
+  return [...open.map((s) => ({ id: s.key, name: s.name, sub: accountOf(s.account, all), color: s.color, first: s.key === sync.to })), { id: HERE, name: 'This app', sub: 'Not synced' }];
 }
 
 const long = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

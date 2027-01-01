@@ -27,7 +27,7 @@ import { HolidaysPage } from './HolidaysPage';
 import { LOOKS, PAGES, type SettingsPage } from './pages';
 import { GooglePage } from './GooglePage';
 import { PrintPage } from './PrintPage';
-import { Hub, Lettering, Movements } from '../../designs/Hub';
+import { Hub, Lettering, Movements, PolicyLink } from '../../designs/Hub';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
 const WEIGHT_LABEL = { light: 'Light', normal: 'Regular', semibold: 'Semi-bold', bold: 'Bold' };
@@ -79,7 +79,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
     place: settings.userLocation.name,
     holidays: holidays ? `${holidays} added` : 'None added yet',
     alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',
-    google: !google.sync.on ? 'Off. Your events stay on this phone' : !google.allowed ? 'Needs to be allowed again' : `On, ${google.sync.shown.length === 1 ? '1 calendar' : `${google.sync.shown.length} calendars`}`,
+    google: !google.sync.on ? 'Off' : !google.allowed ? 'Needs to be allowed again' : `On, ${google.sync.shown.length === 1 ? '1 calendar' : `${google.sync.shown.length} calendars`}`,
     save: phone ? 'A month or the year' : 'One month or the whole year',
   };
   const list = (pages: SettingsPage[]) => (
@@ -103,7 +103,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
         <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
         <section><h3>Events and printing</h3>{list([...(hasCalendar() ? ['google' as const] : []), 'holidays', 'alerts', 'save'])}</section>
       </>}
-      {!phone && <button type="button" className="reset" onClick={reset}>Reset all settings</button>}
+      {!phone && <><button type="button" className="reset" onClick={reset}>Reset all settings</button><PolicyLink /></>}
     </div>
   );
 }

@@ -27,7 +27,7 @@ function Shelves({ shelves, shown, onChange }: { shelves: Shelf[]; shown: string
 /** Where new events can go, given the calendars on show. */
 function seatsFor(shelves: Shelf[], shown: string[]): Seat[] {
   const open = shelves.filter((s) => s.write && shown.includes(s.key)), all = open.map((s) => s.account);
-  return [...open.map((s) => ({ id: s.key, name: s.name, sub: accountOf(s.account, all), color: s.color })), { id: HERE, name: 'This phone', sub: 'Not in Google' }];
+  return [...open.map((s) => ({ id: s.key, name: s.name, sub: accountOf(s.account, all), color: s.color })), { id: HERE, name: 'This app', sub: 'Not synced' }];
 }
 const Alerting = () => <section className="sync-note"><Icon name="bell" size={21} /><p><b>One alert for each event</b><span>This app alerts you for events made here, and Google Calendar for the others.</span></p></section>;
 
@@ -69,9 +69,9 @@ function Start() {
       <ul className="sync-says">
         <Say icon="account">Uses the Google account already on this phone</Say>
         <Say icon="sync">Add, change or delete in either app, and the other follows</Say>
-        <Say icon="lock">Nothing you have goes to Google until you choose it</Say>
+        <Say icon="lock">Your events go to Google Calendar only if you choose it</Say>
       </ul>
-      {said && !allowed && <p className="sync-stop" role="status">{shut ? 'Android no longer asks. Allow “Calendar” under Permissions in the settings of this app.' : 'Without this the app cannot see your Google calendars. Your events stay on this phone.'}</p>}
+      {said && !allowed && <p className="sync-stop" role="status">{shut ? 'Android no longer asks. Allow “Calendar” under Permissions in the settings of this app.' : 'Without this the app cannot see your Google calendars. Your events stay in this app.'}</p>}
       <button type="button" className="sync-go" onClick={() => void turnOn()}>{shut && !allowed ? 'Open settings' : sync.on ? 'Allow' : 'Turn on'}</button>
     </div>
   );
@@ -95,7 +95,7 @@ function Start() {
     <div className="sync-page" ref={page}>
       <section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to} onChange={setWhere} /><p className="form-hint">You can choose again on each event.</p></section>
       {here.length > 0 && to !== HERE && <section><h3>{here.length === 1 ? 'The event you already have' : `The ${here.length} events you already have`}</h3>
-        <Seats one label="The events you already have" options={[{ id: 'keep', name: 'Keep on this phone' }, { id: 'move', name: `Move to ${goal.name}, in Google`, color: goal.color }]} value={old} onChange={setOld} /></section>}
+        <Seats one label="The events you already have" options={[{ id: 'keep', name: 'Keep in this app' }, { id: 'move', name: `Move to ${goal.name}, in Google`, color: goal.color }]} value={old} onChange={setOld} /></section>}
       <Alerting />
       <button type="button" className="sync-go" disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Start syncing'}</button>
       <button type="button" className="sync-back" data-back disabled={busy} onClick={() => go('calendars')}>Back</button>
@@ -113,7 +113,7 @@ function On() {
       <h3 className="sync-lead">Shown in this app</h3>
       <Shelves shelves={shelves} shown={sync.shown} onChange={(shown) => setSync((s) => ({ ...s, shown }))} />
       <section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to.id} onChange={(id) => setSync((s) => ({ ...s, to: id }))} /></section>
-      {here.length > 0 && <section><h3>{count(here.length)} only on this phone</h3>
+      {here.length > 0 && <section><h3>{count(here.length)} only in this app</h3>
         {to.id === HERE ? <p className="form-hint">To move them to Google, first choose a Google calendar above.</p> : <button type="button" className="sync-move" disabled={busy} onClick={() => setAsking('move')}>{busy ? 'Moving them' : `Move to ${to.name}, in Google`}</button>}</section>}
       <Alerting />
       <button type="button" className="reset" onClick={() => setAsking('stop')}>Stop syncing</button>

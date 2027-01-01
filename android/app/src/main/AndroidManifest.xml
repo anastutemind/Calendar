@@ -13,7 +13,7 @@
     <!-- Events in the Google calendars on this phone, only once someone turns that on. Android's own sync carries them. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
-    <!-- Roughly where the phone is, only when asked for. With no INTERNET permission it cannot leave the phone. -->
+    <!-- Roughly where the phone is, only when asked for. With no INTERNET permission the app cannot send it anywhere. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />

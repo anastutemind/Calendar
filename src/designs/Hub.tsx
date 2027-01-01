@@ -51,9 +51,12 @@ export function Hub({ pages, now, onPage, onReset }: { pages: SettingsPage[]; no
       </div>
       {!tiles && <English on={settings.englishOnly} set={(englishOnly) => updateSettings({ englishOnly })} />}
       <button type="button" className="reset" onClick={onReset}>Reset all settings</button>
+      <PolicyLink />
     </div>
   );
 }
+/** Opens in the browser of the phone, since this app has no way to the internet. */
+export const PolicyLink = () => <a className="policy-link" href="https://anastutemind.github.io/celestial-calendar-privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>;
 const English = ({ on, set, short = false }: { on: boolean; set: (on: boolean) => void; short?: boolean }) => (
   <label className="toggle hub-english">
     <span className="min-w-0 flex-1"><span className="form-label">{short ? 'All in English' : 'Everything in English'}</span><span className="form-hint">{short ? (on ? 'On' : 'Off') : 'English month names, and 0 to 9 in every calendar'}</span></span>

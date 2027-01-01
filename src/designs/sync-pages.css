@@ -80,3 +80,7 @@
 
 /* ---------- a narrow phone ---------- */
 @media (max-width: 389px) { .settings:has(.sync-page) .page-head h2 { white-space: nowrap; } :is([data-design='wall'], [data-design='tiles']) .settings:has(.sync-page) .page-head h2 { font-size: 1.625rem; } .seats:not(.one) button > svg { display: none; } }
+
+/* The privacy policy, at the very end of Settings, in line with the button above it. */
+.policy-link { display: flex; align-items: center; justify-content: center; width: max-content; min-height: 48px; margin: 0 auto; padding: 0 16px; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); text-decoration: none; }
+.hub .policy-link { margin: -8px 0 0; padding: 0; font-size: 0.9375rem; } .hub-tide .policy-link { margin-left: var(--edge); color: #bfe0d1; } .hub-matter .policy-link { margin-left: 38px; } .hub-tiles .policy-link { margin: -4px auto 0; }
