@@ -16,7 +16,7 @@ export const TileMoons = ({ moons, south }: { moons: Moon[]; south: boolean }) =
 function Blocks({ items, foot, corner }: { items: Item[]; foot: (i: Item) => ReactNode; corner?: (i: Item) => ReactNode }) {
   const wide = bento(items.map((i) => i.off || i.own));
   return (
-    <div className="day-tiles">
+    <div className="bento">
       {items.map((i, n) => (
         <button key={i.key} type="button" className={`day-tile w${wide[n]} ${kinds(i)}`} aria-label={i.say} onClick={i.onPick}>
           <span className="tile-top"><span className={`tile-day ${i.language}`}>{i.number}</span>{i.emoji && (i.off || i.own) ? <i className="emoji">{i.emoji}</i> : corner && <small>{corner(i)}</small>}<Evening of={i} /></span>
@@ -45,7 +45,7 @@ export function TileLight({ light }: { light: DayLight }) {
         <div className="sun-tile"><p><span>Sunrise</span><b>{light.sunrise}</b></p><p><span>Sunset</span><b>{light.sunset}</b></p><p><b>{light.length}</b></p></div>
       </div>
       <p className="light-length">{light.change}</p>
-      <div className="stage-tiles"><Stages light={light} day /></div>
+      <div className="reach-tiles"><Stages light={light} day /></div>
     </section>
   );
 }

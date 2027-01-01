@@ -1,6 +1,5 @@
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CalendarEvent } from '../types';
-import { setStatusIcons } from '../native';
 import { useSettings } from '../context/SettingsContext';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { DayPage } from './DayPage';
@@ -30,12 +29,12 @@ const rolling: Follower = {
 };
 
 /** The day on show between the one before and the one after, so that a finger pulls in the real page and never an empty one. */
-export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }: { /** The day to open on. */ start: Date; today: Date; /** Told of every turn. */ onDate: (d: Date) => void; onPlace: () => void; onAdd: (d: Date) => void; onEdit: (e: CalendarEvent) => void; /** Goes up to the top of the page. */ onTop: () => void }) {
+export function DayPages({ start, onWater, today, onDate, onPlace, onAdd, onEdit, onTop }: { /** The day to open on. */ start: Date; /** Told whether the top of the day on show is under water. */ onWater: (is: boolean) => void; today: Date; /** Told of every turn. */ onDate: (d: Date) => void; onPlace: () => void; onAdd: (d: Date) => void; onEdit: (e: CalendarEvent) => void; /** Goes up to the top of the page. */ onTop: () => void }) {
   // The day is kept here, so that turning it moves this page and nothing else.
   const [date, setDate] = useState(start), { settings: { design, theme } } = useSettings(), here = dayNumber(date);
   const show = (d: Date) => { setDate(d); onDate(d); };
   // White icons for the clock while the day on show is under water at the top.
-  useEffect(() => { if (design === 'tide') setStatusIcons(theme === 'light' && here > dayNumber(today)); }, [design, theme, here, today]);
+  useEffect(() => onWater(design === 'tide' && here <= dayNumber(today)), [design, here, today, onWater]);
   // The day whose neighbours are drawn. It follows once the page has settled, or as soon as a finger moves.
   const [warm, setWarm] = useState(0);
   useEffect(() => { const t = setTimeout(() => startTransition(() => setWarm(here)), 450); return () => clearTimeout(t); }, [here]);

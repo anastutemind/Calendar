@@ -2,11 +2,12 @@ import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'r
 import type { DayLight, Item, Moon } from './inner';
 import { along, BackTo, Evening, FlatMoon, kinds, LightHead, Stages } from './InnerParts';
 
-const STARS = [[8, 20], [45, 9], [83, 22], [95, 46], [27, 88], [66, 78], [4, 62], [56, 92], [90, 90], [35, 30]];
+// Between the moons, and never on a word.
+const FOUR = [[2, 14], [25, 11], [50, 34], [75, 12], [98, 30], [25, 47], [75, 45], [50, 8], [1.5, 62], [98.5, 64]], TWO = [[5, 20], [49, 10], [53, 42], [95, 16], [9, 52], [91, 50], [42, 24], [60, 22]];
 /** The moons printed in yellow on the night. */
 export const WallMoons = ({ moons, south }: { moons: Moon[]; south: boolean }) => (
   <div className="wall-moons">
-    {STARS.map(([x, y]) => <i key={x} style={{ left: `${x}%`, top: `${y}%` }} />)}
+    {(moons.length > 2 ? FOUR : TWO).map(([x, y]) => <i key={`${x} ${y}`} style={{ left: `${x}%`, top: `${y}%` }} />)}
     {moons.map((m) => <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick}><span><FlatMoon angle={m.angle} size={60} south={south} /></span><b>{m.name}</b><small>{m.sub}</small></button>)}
   </div>
 );

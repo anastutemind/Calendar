@@ -18,7 +18,7 @@ export function FlatMoon({ angle, size, south = false }: { angle: number; size: 
 export function Figure({ text, language, size }: { text: string; language: string; size: number }) {
   // Laid out in far more room than it needs, so that only the height decides its size.
   const { parts, at, k, line, top, seen, tall } = layNumber(text, language, 9999, size, undefined, 0), px = (n: number) => Math.round(n * 100) / 100;
-  return <svg className="figure" width={px(seen)} height={size} aria-hidden><g transform={`translate(0 ${px(line + Math.min(0, size - top - tall))}) scale(${k.toFixed(4)})`}>{parts.map((f, i) => <path key={i} d={f.d} transform={`translate(${at[i].toFixed(2)} 0)`} />)}</g></svg>;
+  return <svg className="big-figure" width={px(seen)} height={size} aria-hidden><g transform={`translate(0 ${px(line + Math.min(0, size - top - tall))}) scale(${k.toFixed(4)})`}>{parts.map((f, i) => <path key={i} d={f.d} transform={`translate(${at[i].toFixed(2)} 0)`} />)}</g></svg>;
 }
 
 /** Days one under the other: the number, what it is, and when. */
@@ -55,7 +55,7 @@ export function Stages({ light, day = false, children }: { light: DayLight; /** 
   return (
     <>
       {light.stages.filter((s) => day || s.id !== 'day').map((s, i) => (
-        <button key={s.id} type="button" className={`stage ${s.id} ${light.stage === s.id ? 'on' : ''}`} aria-label={`${s.name}: ${s.id === 'night' ? `until ${s.early.from}, from ${s.late.from}` : `${s.early.from} ${s.early.to}, ${s.late.from} ${s.late.to}`}`} onClick={(e) => light.toStage(s.id, lateHalf(e))}>
+        <button key={s.id} type="button" className={`reach ${s.id} ${light.stage === s.id ? 'on' : ''}`} aria-label={`${s.name}: ${s.id === 'night' ? `until ${s.early.from}, from ${s.late.from}` : `${s.early.from} ${s.early.to}, ${s.late.from} ${s.late.to}`}`} onClick={(e) => light.toStage(s.id, lateHalf(e))}>
           {children?.(s.id, i)}
           <span className="early"><b>{s.early.from}</b><small>{s.early.to}</small></span>
           <span className="what"><b>{s.name}</b><small>{s.looks}</small></span>

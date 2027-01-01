@@ -137,12 +137,13 @@ export function MobileCalendar() {
   // Once the top of a page has scrolled away, a plain strip keeps the rest from running through the phone's own clock.
   const [covered, setCovered] = useState(false);
   // Where a page goes on down into the night, the bar at the foot lies over that and has its colours.
-  const [deep, setDeep] = useState(false);
+  const [deep, setDeep] = useState<false | 'foot' | 'whole'>(false);
   const measure = useCallback((at: Element | null | undefined) => {
     if (!at) return;
     setCovered(at.scrollTop > 4);
     const night = [...at.querySelectorAll('[data-deep]')].find((e) => !e.closest('[inert]'));
-    setDeep(!!night && night.getBoundingClientRect().top < at.getBoundingClientRect().bottom - 84);
+    const top = night?.getBoundingClientRect().top ?? Infinity, seen = at.getBoundingClientRect();
+    setDeep(top < seen.top + 24 ? 'whole' : top < seen.bottom - 84 && 'foot');
   }, []);
   useEffect(() => {
     const frame = requestAnimationFrame(() => measure(stage.current?.querySelector(tab === 'month' ? '.month-page' : '.phone-page')));
@@ -151,8 +152,11 @@ export function MobileCalendar() {
   // Dark icons on a light page. The wall calendar's red and navy tops want white ones, whatever the theme.
   const tide = design === 'tide' && tab === 'month' && !week ? tideOf(days) : undefined;
   const printedTop = tide === 'full' || (tide === 'part' && !covered) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
-  const dayUnderWater = design === 'tide' && tab === 'day';
-  useEffect(() => { if (!dayUnderWater) setStatusIcons(settings.theme === 'light' && !printedTop); }, [settings.theme, printedTop, dayUnderWater]);
+  // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
+  const water = useRef(false), clock = useRef(() => {});
+  useLayoutEffect(() => { clock.current = () => setStatusIcons(settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
+  useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered]);
+  const underWater = useCallback((is: boolean) => { water.current = is; clock.current(); }, []);
 
   // The months either side are drawn just as they will be once they are here.
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
@@ -162,7 +166,7 @@ export function MobileCalendar() {
   }, [focusIn, fitFor, design, tall, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
-    <div className="phone-app" data-tide={tide} data-deep-bar={deep || undefined}>
+    <div className="phone-app" data-tide={tide} data-deep-bar={!!deep || undefined} data-deep-top={deep === 'whole' || undefined}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''}`} inert={tab !== 'month'}>
@@ -184,7 +188,7 @@ export function MobileCalendar() {
         {tab !== 'month' && (
           <div key={tab === 'settings' ? `settings-${page}` : tab} className={`phone-page page-${tab}`}>
             {tab === 'day' && (
-              <DayPages key={asked} start={date} today={today} onDate={noteDay} onPlace={openPlace} onAdd={add} onEdit={setEvent} onTop={() => stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 })} />
+              <DayPages onWater={underWater} key={asked} start={date} today={today} onDate={noteDay} onPlace={openPlace} onAdd={add} onEdit={setEvent} onTop={() => stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 })} />
             )}
             {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
             {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} />}

@@ -31,7 +31,7 @@ export function PosterLight({ light, width }: { light: DayLight; width: number }
         <i className="grip" {...light.slider} style={{ left: width / 2 - d / 2, width: d }} onPointerDown={(e) => { held.current = { x: e.clientX, at: light.at }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={move} onPointerUp={() => { held.current = null; }} onPointerCancel={() => { held.current = null; }} />
       </div>
       <div className="blinds"><Stages light={light} /></div>
-      <p className="light-length"><b>{light.length}</b><span>from sunrise to sunset, {light.change.replace(/^S/, 's')}</span></p>
+      <p className="light-length"><b>{light.length}</b><span>of sun, {light.change.replace(/^S/, 's')}</span></p>
     </section>
   );
 }
@@ -39,7 +39,7 @@ export function PosterLight({ light, width }: { light: DayLight; width: number }
 export function PosterYear({ months, next, width }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; width: number }) {
   return (
     <div className="poster-year">
-      {next && <button type="button" className={`poster-next ${next.off ? 'off' : ''}`} aria-label={next.say} onClick={next.onPick}><Figure text={next.number} language={next.language} size={Math.min(208, width * 0.5)} /><span><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small><b><Evening of={next} />{next.away}</b></span></button>}
+      {next && <button type="button" className={`poster-soon ${next.off ? 'off' : ''}`} aria-label={next.say} onClick={next.onPick}><Figure text={next.number} language={next.language} size={Math.min(208, width * 0.5)} /><span><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small><b><Evening of={next} />{next.away}</b></span></button>}
       {months.map((m) => <section key={m.key}><div className="poster-month">{m.title}</div><Lines items={m.items} className="poster-lines" number={Big} far={(i) => <>{i.sub !== '' && <i>{i.sub}</i>}<b>{i.away}<Evening of={i} /></b></>} /></section>)}
     </div>
   );
