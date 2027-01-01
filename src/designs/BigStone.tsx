@@ -31,7 +31,7 @@ function useRoom(most: number, tall: number) {
 
 const SEA = stillBall('past', 3), PIN = 26;
 /** It grows dark by small steps, from a little before the sun has set until the sky is black. */
-const DUSK = Array.from({ length: 16 }, (_, i) => 3 - i * 1.4), STEP = 0.032;
+const DUSK = Array.from({ length: 16 }, (_, i) => 3 - i * 1.4), STEP = 0.021;
 
 function paint(c: CanvasRenderingContext2D, p: Pictures, view: View, r: number, sun: ReturnType<typeof sunOverhead>) {
   c.clearRect(0, 0, 2 * r, 2 * r); drawFace(c, p, SEA, r);

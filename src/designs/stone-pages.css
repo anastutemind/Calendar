@@ -39,7 +39,7 @@
 .bell > span:last-child { position: absolute; inset: 0; display: grid; align-content: start; justify-items: center; gap: 10px; color: #2b1a07; }
 .bell > .pale { color: #f4f0e7; }
 .bell .cut { position: static; color: inherit; }
-.bell .cut svg { stroke-width: 1.15; }
+.bell .cut svg { stroke-width: 0.95; }
 .bell .pale .cut svg { filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6)); }
 .bell b { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 .bell.rung .cut svg { transform-origin: 50% 12%; animation: bell-swing 900ms ease-in-out infinite; }
