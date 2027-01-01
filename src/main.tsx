@@ -10,8 +10,16 @@ import './designs/marble.css'
 import './designs/flat.css'
 import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+function begin() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+// A phone that is busy can run the page before it has given it any room, and nothing can be laid out in none.
+if (window.innerWidth > 0) begin();
+else {
+  const look = setInterval(() => { if (window.innerWidth > 0) { clearInterval(look); begin(); } }, 30);
+}
