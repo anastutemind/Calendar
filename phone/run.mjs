@@ -8,6 +8,7 @@ const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n)
 if (/^first/.test(process.env.PART)) { await boot(); if (!/fresh/.test(process.env.PART)) install('before'); await import('./first.mjs'); }
 if (process.env.PART === 'cards') { await boot(); await install(); await import('./cards.mjs'); }
 if (process.env.PART === 'probe') { await boot(); await install(); await import('./probe.mjs'); }
+if (/^stone/.test(process.env.PART)) { await boot(); await install(); await import('./stone.mjs'); }
 if (/^every/.test(process.env.PART)) { await boot(); await install(); await import('./every.mjs'); }
 if (/^look/.test(process.env.PART)) { await boot(); await install(); await import('./look.mjs'); }
 if (/design$/.test(process.env.PART)) { await boot(); await install(); await import('./design.mjs'); }
