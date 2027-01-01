@@ -1346,7 +1346,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .now-colouring { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 0.875rem; color: var(--text-secondary); }
 .now-colouring b { margin-left: 4px; margin-right: auto; color: var(--text-primary); }
 .now-colouring button { min-height: 44px; font-weight: 600; color: var(--gold-primary); cursor: pointer; }
-.swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.swatches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .form-hint + .picker { margin-top: 12px; }
 .swatches button { display: grid; place-items: center; height: 42px; color: #fff; border-radius: 8px; cursor: pointer; transition: scale 120ms ease; }
 .swatches button:active { scale: 0.93; }
