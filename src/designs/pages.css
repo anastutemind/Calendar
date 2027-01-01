@@ -532,12 +532,14 @@ button.plan { width: 100%; cursor: pointer; }
 .day-card-number { display: block; margin: 2px 0 6px -4px; font-family: var(--title); font-size: 6.5rem; font-weight: var(--title-weight); line-height: 0.86; letter-spacing: -0.06em; }
 .day-card-number:is(.urdu, .hindi, .arabic) { font-size: 5rem; line-height: 1.15; letter-spacing: 0; }
 [data-design='matter'] .day-card-number { font-weight: 200; }
-.day-card-sky strong { display: block; max-width: 62%; font-family: var(--title); font-size: 1.5rem; font-weight: var(--title-weight); line-height: 1.15; }
+/* The moon and its two lines keep their own side of the card: the day's name and dates end before them. */
+.day-card-sky :is(strong, .day-card-dates) { max-width: calc(76% - 50px); }
+.day-card-sky strong { display: block; overflow-wrap: anywhere; font-family: var(--title); font-size: 1.5rem; font-weight: var(--title-weight); line-height: 1.15; }
 .day-card-dates { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; font-weight: 600; }
 [data-design='matter'] .day-card-dates .hijri { color: var(--hijri); }
 [data-design='matter'] .day-card-dates .panchang { color: var(--panchang); }
 .day-card-sky > .day-card-moon { position: absolute; right: calc(24% - 46px); top: 46px; bottom: auto; }
-.day-card-sky > small { position: absolute; top: 148px; right: calc(24% - 90px); width: 180px; white-space: nowrap; text-align: center; font-size: 0.8125rem; color: inherit; }
+.day-card-sky > small { position: absolute; top: 148px; right: calc(24% - 90px); width: 180px; white-space: nowrap; text-align: center; font-size: 0.8125rem; line-height: 1.35; color: inherit; }
 .day-card-sky > button { position: absolute; z-index: 2; top: 4px; right: 4px; color: inherit; }
 .day-card-body { padding: 4px 18px 18px; }
 .day-card-none { margin: 0 0 14px 4px; font-size: 0.9375rem; color: var(--text-muted); }

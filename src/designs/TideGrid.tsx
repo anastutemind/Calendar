@@ -79,10 +79,14 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
         if (i !== on) { if (on >= 0) feel(); on = i; leadTo(days[i]); }
       };
       const step = (t: number) => {
-        const dt = Math.min(0.034, (t - last) / 1000), was = level.current; last = t;
+        const dt = Math.min(0.25, Math.max(0, t - last) / 1000), was = level.current, parts = Math.ceil(dt / 0.017); last = t;
         let l = was;
-        if (held) l += (aim - l) * Math.min(1, dt * 18);
-        else { speed += (-70 * (l - rest) - 11 * speed) * dt; l += speed * dt; }
+        // In short steps, so that a phone with few pictures a second sees the same water, not a slower one.
+        for (let i = 0; i < parts; i++) {
+          const d = dt / parts;
+          if (held) l += (aim - l) * Math.min(1, d * 18);
+          else { speed += (-70 * (l - rest) - 11 * speed) * d; l += speed * d; }
+        }
         washing(clamp(Math.abs(l - was) / Math.max(dt, 0.008) / 5));
         if (!held && Math.abs(l - rest) < 0.012 && Math.abs(speed) < 0.08) { flood(rest, true); busy = false; root.current?.removeAttribute('data-led'); if (here >= 0) play('drop', 'water-drop', 0.7); return; }
         flood(clamp(l, -1, weeks + 1), true);
