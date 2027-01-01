@@ -15,7 +15,7 @@ import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { occasions } from '../../utils/upcoming';
 import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
-import { Days, Light, Moons } from '../../designs/Inner';
+import { Days, Light, Moons } from '../../designs/InnerPages';
 import { hasEveryLight, itemOf } from '../../designs/inner';
 import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
 

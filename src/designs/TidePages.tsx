@@ -72,7 +72,7 @@ export function TideYear({ months, next }: { months: { key: string; title: React
   return (
     <div className="tide-year">
       {next && <button type="button" className={`tide-next ${next.off ? 'off' : ''}`} aria-label={next.say} onClick={next.onPick}><b className={next.language}>{next.number}</b><span><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small><em>{next.away}<Evening of={next} /></em></span></button>}
-      <div className="depth-list" data-floor-end>
+      <div className="depth-list">
         {months.map((m, i) => (
           <section key={m.key}>
             <div className={`depth-title ${wet(starts[i]) ? 'wet' : ''}`} style={{ background: deep[at(starts[i])] }}>{m.title}</div>
