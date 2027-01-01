@@ -12,8 +12,10 @@
       (function () {
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem('calendar-settings-v4')) || {}; } catch (e) { /* nothing saved yet */ }
-        document.documentElement.setAttribute('data-theme', saved.theme === 'light' ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-design', /^(wall|tiles|marble|tide|poster)$/.test(saved.design) ? saved.design : 'matter');
+        // A new install opens in Marbles, in the light. One that was here before keeps the look it had.
+        var fresh = !Object.keys(saved).length && !(window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated());
+        document.documentElement.setAttribute('data-theme', fresh || saved.theme === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-design', fresh ? 'marble' : /^(wall|tiles|marble|tide|poster)$/.test(saved.design) ? saved.design : 'matter');
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>

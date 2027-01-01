@@ -8,4 +8,13 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
+    <!-- The phone's own screen while the app starts. The app says which of the two fits the look in use. -->
+    <style name="Theme.CelestialCalendar.Dark" />
+    <style name="Theme.CelestialCalendar.Light">
+        <item name="android:windowBackground">@color/stone</item>
+        <item name="android:colorBackground">@color/stone</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- Before Android 12 the app has no say in it later on, so it stays as it was. -->
+    <style name="Theme.CelestialCalendar.Start" parent="Theme.CelestialCalendar.Dark" />
 </resources>
