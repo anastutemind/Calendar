@@ -187,7 +187,7 @@ export function PrintPage() {
         {wall.tight && !busy && <><button type="button" className="print-side" onClick={() => step(-1)} aria-label="Page before"><Icon name="back" size={22} /></button><button type="button" className="print-side next" onClick={() => step(1)} aria-label="Next page"><Icon name="next" size={22} /></button></>}
       </div>
 
-      <div className="print-panel" style={{ height: tall }}><div className="print-card"><div ref={body}>
+      <div className="print-panel" style={{ height: tall }}><div className="print-card"><div className="print-clip"><div ref={body}>
         {busy ? <div className="print-now">
           <h3>Printing {page ? year : `${month.title} ${month.year}`}</h3>
           <p>{page ? `Page ${page} of ${printing!.pages}` : `${paper.name}, ${paper.note}`}</p>
@@ -204,7 +204,7 @@ export function PrintPage() {
           <button type="button" onClick={() => step(1)} aria-label="Next page"><Icon name="next" size={20} /></button>
         </div>}
         <ButtonGroup label="What to change" options={PARTS} value={part as (typeof PARTS)[number]} onChange={to} labels={PART_NAMES} />
-        <div className="print-parts" ref={scroller}>
+        <div className="print-fade"><div className="print-parts" ref={scroller}>
       {part === 'style' && <>
       {plan.photo ? <div ref={row} className="design-row" role="radiogroup" aria-label={style === 'same' ? 'Style of every month' : `Style of ${month.title}`}>
         {DESIGNS.map((d) => (
@@ -283,13 +283,13 @@ export function PrintPage() {
       <button type="button" className="soft-button w-full" disabled={!ready} onClick={() => save('pictures')}>Save as {all === 'all' ? 'pictures' : 'a picture'} instead</button>
       <p className="form-hint">The PDF is full size, in CMYK colours for a printing press. Colours here are shown about as they will print.</p>
       </>}
-        </div>
+        </div></div>
         <div className="print-go">
           <button type="button" className="print-what" aria-expanded={part === 'paper'} onClick={() => to('paper')}><small>{all === 'all' ? `All ${months.length} months` : only}</small><b>{paper.name}, {paper.note.replace(/ (cm|inches)$/, '')}</b><Icon name="open" size={18} /></button>
           <button type="button" className="main-button" disabled={!ready} onClick={() => save('pdf')}><Icon name="print" size={20} />Print as a PDF</button>
         </div>
         </>}
-      </div></div></div>
+      </div></div></div></div>
     </div>
   );
 }
