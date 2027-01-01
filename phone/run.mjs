@@ -52,7 +52,8 @@ if (/^speed/.test(process.env.PART)) {
   for (const d of mine) log('TIMES', d, Object.keys(times[`${d} after`]).map((k) => `${k} ${mid(times[`${d} before`]?.[k] ?? [0])} now ${mid(times[`${d} after`][k])}`).join(', '));
   close(); process.exit(0);
 }
-if (/^event$/.test(process.env.PART)) {
+if (/^event/.test(process.env.PART)) {
+  const some = { a: ['matter', 'marble'], b: ['tide', 'poster'], c: ['wall', 'tiles'] }[process.env.PART.split('-')[1]] ?? ['matter', 'marble', 'tide', 'poster', 'wall', 'tiles'];
   await start(); await wait(4000);
   const hit = (text) => js(`(()=>{const b=[...document.querySelectorAll('.event-form button')].find((e)=>e.textContent.trim()===${JSON.stringify(text)});b?.click();return !!b})()`);
   const type = (sel, v) => js(`(()=>{const e=document.querySelector('${sel}');const p=e.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement;Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(e,${JSON.stringify(v)});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`);
@@ -63,8 +64,8 @@ if (/^event$/.test(process.env.PART)) {
   const kept = () => sh("cat /data/data/com.anaskhan.celestialcalendar.debug/shared_prefs/alerts.xml | sed 's/&quot;/\"/g'"), due = {};
   const check = (ok, ...what) => log(ok ? 'ok ' : 'BAD', ...what);
   let all = [...events];
-  for (const design of ['matter', 'marble', 'tide', 'poster', 'wall', 'tiles']) {
-    await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), all, trackers); if (design === 'matter') await awake(); await tab('Month', 900);
+  for (const design of some) {
+    await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), all, trackers); if (design === some[0]) await awake(); await tab('Month', 900);
     const title = `Made in ${design}`; check(await open(), design, 'the form opens');
     // The name through the phone's own keys, as a person would.
     await tap('.form-top input', 0, 1500); sh(`input text '${title.replace(/ /g, '%s')}'`); await wait(1200); sh('input keyevent 111'); await settle(900); let got = await js("document.querySelector('.form-top input').value"); check(got === title, design, 'name typed', got); if (got !== title) await type('.form-top input', title);
@@ -87,7 +88,7 @@ if (/^event$/.test(process.env.PART)) {
   }
   // One is deleted again.
   await tab('Events', 1500); await js(`[...document.querySelectorAll('.page-events button')].find((b)=>/^(All|Yours)$/.test(b.textContent.trim()))?.click()`); await settle(900);
-  const before = (await js("JSON.parse(localStorage.getItem('calendar-events')).length")); check(before === events.length + 6, 'six more events than at the start', before);
+  const before = (await js("JSON.parse(localStorage.getItem('calendar-events')).length")); check(before === events.length + some.length, 'as many more events as were made', before);
   close(); process.exit(0);
 }
 if (/^(hang|newest|side)/.test(process.env.PART)) {

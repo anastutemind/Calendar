@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [soft16-speed-m, soft16-set-marble]
+        part: [soft16-event-a, soft16-event-b, soft16-event-c]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -117,7 +117,7 @@ jobs:
             done
             mv all.txt out/log.txt; exit 0;;
           esac
-          node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; adb logcat -d -t 60 || true; exit 1; }
+          timeout 1300 node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; adb logcat -d -t 60 || true; exit 1; }
 
       # The pictures of the sample app, small enough to be read from the log.
       - name: Show the pictures
