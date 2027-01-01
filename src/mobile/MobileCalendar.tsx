@@ -189,7 +189,7 @@ export function MobileCalendar() {
               : design === 'poster' ? <PosterGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
-          {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
+          {design === 'wall' && <div className="strip-room" style={{ paddingTop: week ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} /></div>}
           {(design === 'marble' || design === 'tide') && !week && <div style={{ paddingTop: noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} /></div>}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>

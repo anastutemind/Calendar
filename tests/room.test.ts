@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fitDesign, noteDrop, DOCK } from '../src/designs/fit';
+import { sunOver } from '../src/designs/WallPages';
 import { DOTS, dotAt } from '../src/utils/smallMonth';
 
 test('the ring round today is whole in every place of a small month, and touches no other day', () => {
@@ -42,4 +43,16 @@ test('the lines about the chosen day are never cut by the bar', () => {
     const f = fitDesign(design, { height, width: 380, weeks, tall: false, bar: 30, others: true }), drop = noteDrop(design, { height, weeks }, f), above = f.head + weeks * f.row + (design === 'marble' ? 64 : 128);
     assert.ok(drop === 0 ? above + 72 <= height - DOCK || above >= height - DOCK : above + drop >= height - DOCK, `${design} ${height} ${weeks}`);
   }
+});
+
+test('the printed sun never touches the word below it, and the word never leaves the page', () => {
+  let most = 0;
+  for (const width of [320, 360, 384, 412, 480]) for (let k = 0; k <= 1; k += 0.005) {
+    // The sun's height at that part of a day of eleven or thirteen hours, as part of its highest.
+    const up = Math.max(0, Math.sin(Math.PI * k)), { x, y, aside } = sunOver(width, k, up), left = width / 2 + aside - 58, right = left + 116, top = 232 - 84;
+    const dx = Math.max(left - x, 0, x - right), dy = Math.max(top - y, 0);
+    if (y < 232 - 34) assert.ok(Math.hypot(dx, dy) >= 34, `${width}, ${k.toFixed(2)}: ${Math.hypot(dx, dy).toFixed(1)}`);
+    most = Math.max(most, Math.abs(aside) + 58 - width / 2 + 14);
+  }
+  assert.ok(most <= 0, `over the edge by ${most.toFixed(1)}`);
 });

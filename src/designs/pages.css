@@ -572,3 +572,5 @@ button.plan { width: 100%; cursor: pointer; }
 .sound-choice .toggle { flex: 1; }
 .sound-choice .round { flex-shrink: 0; width: 36px; height: 36px; }
 .sound-choice .round:disabled { opacity: 0.3; }
+/* The tallest Nastaliq letters stay inside the coloured tab. */
+[data-design='wall'] .month-choice > span.urdu { padding-top: 8px; }

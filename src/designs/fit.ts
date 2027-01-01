@@ -8,6 +8,7 @@ export const TIMES = 52;
 
 /** On a low screen a month of six weeks leaves no room for the lines about the chosen day. They then begin below the bar, and are not cut in half by it. */
 export function noteDrop(design: Design, o: { height: number; weeks: number }, { head, row }: Fit): number {
+  if (design === 'wall') { const room = o.height - head - WALL_NAMES - o.weeks * row; return room >= STRIP - 4 ? 0 : Math.max(0, room + 6); }
   const above = head + o.weeks * row + (design === 'marble' ? MARBLE_NAMES + TAIL + 2 : TIDE_TITLE + TIDE_NAMES + 14), room = o.height - DOCK - above;
   return room >= NOTE - 10 ? 0 : Math.max(0, room + 14);
 }
@@ -40,7 +41,7 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   }
   if (design === 'wall') {
     const free = height - WALL_NAMES - STRIP, head = between(free - 6 * 84, 154 + least, 236 + least);
-    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 62, 106);
+    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 68, 106);
     return { head, row, card: 0, scale: Math.min(1.04, row / 98, wide * 1.03) };
   }
   if (design === 'marble') {
