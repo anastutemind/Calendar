@@ -420,7 +420,10 @@ button.plan { width: 100%; cursor: pointer; }
 .sheet-overlay .sheet { border-radius: calc(var(--r-card) + 8px) calc(var(--r-card) + 8px) 0 0; }
 .picker-head { padding-left: 0; }
 .picker-head h3 { font-family: var(--title); font-size: 1.5rem; font-weight: var(--title-weight); letter-spacing: -0.02em; }
-.picker-year { background: none; margin-bottom: 4px; }
+.picker-year { align-items: flex-start; margin: 0 -13px; padding: 2px 0 0; background: none; }
+/* The cross and the arrows end where the months do. The arrows stand beside the year, not beside the line under it. */
+.picker-head .round { margin-right: -12px; }
+.picker-year .round { height: 2.4rem; }
 .year-open b { font-family: var(--title); font-size: 2rem; font-weight: var(--title-weight); }
 [data-design='matter'] .year-open b { font-weight: 300; }
 .month-picker .calendar-switch { padding: 4px 0 10px; }
@@ -430,7 +433,9 @@ button.plan { width: 100%; cursor: pointer; }
 .picker-calendars { background: var(--face); border-radius: calc(var(--r-field) + 4px); }
 .picker-calendars [aria-checked='true'], [data-theme='dark'] .picker-calendars [aria-checked='true'] { color: var(--on-accent); background: var(--accent-fill); box-shadow: none; border-radius: var(--r-field); }
 [data-design='tiles'] .picker-calendars [aria-checked='true'] { color: var(--on-chip) !important; background: var(--chip) !important; }
-.phone-app .picker-grid { max-height: 52vh; overflow-y: auto; }
+/* What is rolled out of sight fades, and is never cut through. */
+.phone-app .picker-grid { max-height: 52vh; padding: 8px 0 20px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); }
+.phone-app .picker-grid + .main-button { margin-top: 0; }
 .month-choice { padding: 8px 10px 9px; justify-content: flex-start; background: var(--face); border: 2px solid transparent; border-radius: var(--r-field); }
 [data-design='matter'] .month-choice { background: var(--bg-elevated); }
 [data-design='tiles'] .month-choice { background: var(--bg-card); }
@@ -438,7 +443,7 @@ button.plan { width: 100%; cursor: pointer; }
 .month-dots { display: block; width: calc(100% + 12px); margin: 4px -6px 0; fill: currentColor; }
 .month-dots circle { opacity: 0.45; }
 .month-dots .off circle { fill: var(--holiday); opacity: 1; }
-.month-dots .here { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 1; }
+.month-dots .here { fill: none; stroke: currentColor; opacity: 1; }
 .month-picker .month-choice.on, .month-picker .month-choice.on :is(span, small, em, .month-dots) { color: var(--on-accent); }
 .month-choice.on { background: var(--accent-fill); }
 .month-choice.on .off circle { fill: color-mix(in srgb, var(--holiday) 55%, var(--on-accent)); }
