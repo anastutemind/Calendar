@@ -209,7 +209,7 @@
 [data-design='matter'] .timed .grid-puck::before, [data-design='matter'] .timed .cell.today:not(.chosen)::before { inset: calc(3.5px * var(--u)) 2px 2.5px 3px; border-radius: calc(24px * var(--u)) calc(24px * var(--u)) 12px 12px; }
 [data-design='matter'] .timed .cell .in-day-times { bottom: 6px; }
 [data-design='matter'] .cell.chosen .in-day-times svg { color: inherit; }
-[data-design='matter'] .cell-opens { margin-top: calc(-1.5px * var(--u)); padding: 0 5px; }
+[data-design='matter'] .cell-opens { margin-top: calc(0.3px * var(--u)); padding: 0 5px; }
 [data-design='matter'] .cell:has(> .cell-half) .cell-opens { margin-top: calc(1px * var(--u)); }
 /* On the chosen day the name of the month stands on the day's own light, without a plate that would reach over its round end. */
 [data-design='matter'] .cell.chosen .cell-opens i { background: none; }
