@@ -50,7 +50,7 @@ export function DesignPage() {
           const on = settings.design === d;
           return (
             <button key={d} type="button" role="radio" aria-checked={on} className="design-choice" onClick={(e) => { if (!on) spread(e, () => updateSettings({ design: d })); }}>
-              <span className="design-face"><img src={FACE[d][settings.theme]} alt="" width="540" height="1128" decoding="async" draggable={false} /></span>
+              <span className="design-face"><img src={FACE[d][settings.theme]} alt="" width="540" height="1113" decoding="async" draggable={false} /></span>
               <strong>{on && <Icon name="tick" size={18} />}{DESIGN_NAME[d].name}</strong>
             </button>
           );
