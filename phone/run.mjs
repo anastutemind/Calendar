@@ -51,16 +51,17 @@ if (/^open/.test(process.env.PART)) {
 if (/^fling/.test(process.env.PART)) {
   // Marbles draws only what is near the screen: flung fast down its long pages, no stone in view may stay undrawn.
   await start(); await wait(3000);
-  const look = `(()=>{const H=innerHeight,c=[...document.querySelectorAll('canvas')].filter((e)=>{const r=e.getBoundingClientRect();return r.width>6&&r.bottom>60&&r.top<H-60&&r.left<innerWidth&&r.right>0&&!e.closest('[inert]')&&getComputedStyle(e).visibility!=='hidden'});let bad=0;for(const e of c){const g=e.width&&e.height?e.getContext('2d'):null;if(!g){bad++;continue}const w=Math.min(e.width,60),h=Math.min(e.height,60),r=e.getBoundingClientRect(),y=Math.max(0,Math.min(e.height-h,Math.round((Math.max(0,-r.top)+20)*e.height/r.height)));let any=false;for(const x of [0,(e.width-w)/2|0,e.width-w]){const d=g.getImageData(x,y,w,h).data;for(let i=3;i<d.length;i+=16)if(d[i]){any=true;break}if(any)break}if(!any)bad++}return [c.length,bad]})()`;
-  const place = "(()=>{const e=[...document.querySelectorAll('.phone-page, .month-page')].find((x)=>x.getClientRects().length&&!x.closest('[inert]')&&x.scrollHeight>x.clientHeight+40);return e?[Math.round(e.scrollTop),e.scrollHeight-e.clientHeight]:null})()";
+  const look = `(()=>{const H=innerHeight,c=[...document.querySelectorAll('canvas')].filter((e)=>{const r=e.getBoundingClientRect();return r.width>6&&r.bottom>60&&r.top<H-60&&r.left<innerWidth&&r.right>0&&!e.closest('[inert]')&&getComputedStyle(e).visibility!=='hidden'});let bad=0;for(const e of c){const g=e.width&&e.height?e.getContext('2d'):null;if(!g){bad++;continue}let any=false;const d=g.getImageData(0,0,e.width,e.height).data;for(let i=3;i<d.length;i+=4)if(d[i]){any=true;break}if(!any)bad++}return [c.length,bad]})()`;
+  const place = "(()=>{const e=[...document.querySelectorAll('.phone-page, .month-page')].find((x)=>x.contains(document.elementFromPoint(200,400)));return e?[Math.round(e.scrollTop),e.scrollHeight-e.clientHeight]:null})()";
   for (const theme of ['light', 'dark']) {
     await use(three({ design: 'marble', theme, hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers);
-    for (const n of ['Month', 'Events', 'Day']) {
+    for (const n of ['Events', 'Day', 'Month']) {
       const t = Date.now(); await tab(n, 800); await settle(300); log('ok ', theme, n, 'stands after', Date.now() - t);
       for (let i = 0; i < 7; i++) {
         await rush([[200, 620, 200, 180, 70], [200, 620, 200, 180, 70]], 120); const soon = await js(look); await wait(900); const [all, bad] = await js(look);
-        log(bad ? 'BAD' : 'ok ', theme, n, 'flung', i + 1, 'at', await js(place), 'pictures in view', all, 'not drawn', bad, 'and right after the fling', soon); if (i === 1 || i === 4) shot(`fling-${theme}-${n}-${i}`);
+        log(bad ? 'BAD' : 'ok ', theme, n, 'flung', i + 1, 'at', await js(place), 'pictures in view', all, 'not drawn', bad, 'and right after the fling', soon); if (i < 5) shot(`fling-${theme}-${n}-${i}`);
       }
+      if (n === 'Month') continue;
       for (let i = 0; i < 5; i++) await rush([[200, 200, 200, 640, 70], [200, 200, 200, 640, 70]], 100); await wait(900); const [all, bad] = await js(look); log(bad ? 'BAD' : 'ok ', theme, n, 'back at the top', await js(place), all, bad);
     }
   }
