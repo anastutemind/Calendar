@@ -15,7 +15,7 @@ import { PlaceQuestion } from '../components/PlaceChooser';
 import { useAskedDay, useAskedPage } from '../components/useAlerts';
 import { DayPages } from '../designs/DayPages';
 import { Dock, type Tab } from '../designs/Dock';
-import { DOCK, fitDesign } from '../designs/fit';
+import { DOCK, fitDesign, noteDrop } from '../designs/fit';
 import { MonthGrid, type MonthPage } from '../designs/MonthGrid';
 import { usePager } from '../designs/usePager';
 import { MonthHead } from '../designs/MonthHead';
@@ -190,7 +190,7 @@ export function MobileCalendar() {
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
           {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
-          {(design === 'marble' || design === 'tide') && !week && <MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} />}
+          {(design === 'marble' || design === 'tide') && !week && <div style={{ paddingTop: noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} /></div>}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>
 

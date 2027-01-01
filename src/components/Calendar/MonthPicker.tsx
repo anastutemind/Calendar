@@ -8,6 +8,7 @@ import { dayNumber } from '../../utils/hijriCalendar';
 import { holidayIn } from '../../utils/holidays';
 import { CalendarSwitch } from './CalendarSwitch';
 import { CALENDAR_LABEL } from '../../utils/labels';
+import { DOTS, dotAt } from '../../utils/smallMonth';
 import { Icon } from '../ui';
 
 const ERA = { gregorian: 'CE', hijri: 'AH', panchang: 'Vikram Samvat' };
@@ -46,16 +47,13 @@ function YearList({ language, year, now, least, say, onPick }: { language: Langu
   );
 }
 
-/** Where the days of a small month stand. A ring round today has room on every side, in the first row and the last, beside a day off and at the edge. */
-export const DOTS = { across: 14, down: 12, edge: 7, day: 2.4, off: 3.8, ring: 5.8, line: 1.4, width: 98, height: 74 };
-
 /** A month as a dot for each day, larger and red where it is a day off. */
 function Small({ first, calendar, basis, week, off }: { first: Date; calendar: CalendarType; basis: Basis; week: number; off: Set<number> }) {
   const from = dayNumber(first), length = dayNumber(monthAround(first, calendar, basis).last) - from + 1, lead = (first.getDay() - week + 7) % 7, today = dayNumber(new Date());
   return (
     <svg viewBox={`0 0 ${DOTS.width} ${DOTS.height}`} className="month-dots" aria-hidden>
       {Array.from({ length }, (_, i) => {
-        const at = lead + i, x = DOTS.edge + (at % 7) * DOTS.across, y = DOTS.edge + Math.floor(at / 7) * DOTS.down, free = off.has(from + i);
+        const { x, y } = dotAt(lead + i), free = off.has(from + i);
         return <g key={i} className={free ? 'off' : ''}><circle cx={x} cy={y} r={free ? DOTS.off : DOTS.day} />{from + i === today && <circle className="here" cx={x} cy={y} r={DOTS.ring} strokeWidth={DOTS.line} />}</g>;
       })}
     </svg>

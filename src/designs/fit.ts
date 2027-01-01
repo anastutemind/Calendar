@@ -6,6 +6,12 @@ const BAR = 48, SPANS = 22, NAMES = 21, STRIP = 80, WALL_NAMES = 30;
 /** What the four times of sun and moon add to a day. The month is then taller than the screen, and scrolls. */
 export const TIMES = 52;
 
+/** On a low screen a month of six weeks leaves no room for the lines about the chosen day. They then begin below the bar, and are not cut in half by it. */
+export function noteDrop(design: Design, o: { height: number; weeks: number }, { head, row }: Fit): number {
+  const above = head + o.weeks * row + (design === 'marble' ? MARBLE_NAMES + TAIL + 2 : TIDE_TITLE + TIDE_NAMES + 14), room = o.height - DOCK - above;
+  return room >= NOTE - 10 ? 0 : Math.max(0, room + 14);
+}
+
 export interface Fit { /** Height of the picture or the printed heading at the top. */ head: number; /** Height of one week. */ row: number; /** Height of the day that opens in place. */ card: number; /** Size of what is inside a day, against the drawing. */ scale: number }
 
 /** Marbles: the weekdays, the lines about the chosen day, the end of the track below the last week, and the height of one turn of the track as it was drawn. */

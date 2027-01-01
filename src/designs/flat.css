@@ -110,7 +110,7 @@
 .tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }
 .tide-page[data-there] .tide-day.today .flat-marks :is(i, .off, em:not(.moon)) { background: #fff; }
 .tide-page[data-there] .tide-day.today .moon { border-color: #fff; }
-[data-design='tide'] .glance { position: relative; z-index: 1; }
+[data-design='tide'] .glance { position: relative; z-index: 1; margin-top: 40px; }
 .turns-bar { flex-shrink: 0; }
 .note-tide { padding-top: 6px; }
 .note-tide strong { font-weight: 600; }
@@ -267,3 +267,5 @@
 [data-design='poster'] .form-top button[type='submit'] { color: var(--red); }
 [data-design='poster'] .form-top input { color: var(--text-primary); border-color: var(--text-primary); }
 [data-design='poster'] .form-top input::placeholder { color: var(--text-muted); opacity: 0.6; }
+/* These letters sit high in their line. */
+[data-design='poster'] :is(.main-button, .soft-button) { padding-top: 3px; }

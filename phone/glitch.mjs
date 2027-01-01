@@ -7,7 +7,7 @@ const design = process.env.PART.split('-')[1], only = process.env.PART.split('-'
 const AUDIT = readFileSync(new URL('./audit.js', import.meta.url), 'utf8');
 const look = async (where) => { const r = JSON.parse((await js(`(${AUDIT})()`)) ?? '{"bad":["no answer"]}'); log(r.bad.length ? 'BAD' : 'ok ', where, '| edges', r.edges ?? ''); for (const b of r.bad) log('    ', where, '-', b); };
 const both = async (name) => { await settle(500); await look(name); shot(name); };
-const scroller = `([...document.querySelectorAll('.modal-overlay .event-form, .modal-overlay .sheet, .modal-overlay .picker-grid, .modal-overlay .day-card, .phone-page, .month-page')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')&&e.scrollHeight>e.clientHeight+4)[0])`;
+const scroller = `([...document.querySelectorAll(document.querySelector('.modal-overlay') ? '.modal-overlay, .modal-overlay *' : '.phone-page, .month-page')].reverse().filter((e)=>e.getClientRects().length&&!e.closest('[inert]')&&e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY))[0])`;
 const down = async (name, most = 7) => { for (let i = 1; i <= most; i++) { const r = await js(`(()=>{const e=${scroller};if(!e)return 'none';const a=e.scrollTop;e.scrollTop+=Math.round(e.clientHeight*.68);return Math.round(e.scrollTop)===Math.round(a)?'end':String(Math.round(e.scrollTop))})()`); if (r === 'none' || r === 'end') break; await settle(700); await both(`${name}-${i}`); } };
 const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return b?'pressed '+${JSON.stringify(text ?? sel)}:'NOTHING '+${JSON.stringify(text ?? sel)}})()`).then((r) => log(r));
 const back = async () => { await js('window.__closeTopLayer?.()'); await settle(500); };
@@ -25,7 +25,7 @@ async function all(theme) {
   await tab('Day'); await both(`${n}-day`); await down(`${n}-day`);
   await tab('Events'); await both(`${n}-events`); await down(`${n}-events`, 6);
   await tab('Settings'); await both(`${n}-settings`); await down(`${n}-settings`, 6);
-  await tap('.dock-add, .strip button, .cal-add', 0, 1000); await both(`${n}-new`); await down(`${n}-new`, 4); await back();
+  if (design === 'wall') { await tab('Events'); await press('.page-events .page-head button', 'dd event'); await settle(900); } else await tap('.dock-add', 0, 1000); await both(`${n}-new`); await down(`${n}-new`, 4); await back();
 }
 const month = async (n, iso, o, cals = []) => { await today(iso); await use(set(o), more, trackers); await tab('Month'); await both(`${n}-month`); if (cals.length) await picker(n, cals); else { await press('.big-title, .wall-title, .spans button'); await both(`${n}-pick`); await back(); } };
 await start();

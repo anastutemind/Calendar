@@ -15,7 +15,7 @@ import { Marks, saidOf } from './TideGrid';
 import { field, isFelt } from './field';
 import { feel, play, tiles } from './sound';
 import { usePager, type Grab } from './usePager';
-import { fitsDay, fitsStrip, namesOf, printable, tinyMonth } from './words';
+import { fitsDay, fitsPlate, namesOf, printable, tinyMonth } from './words';
 
 export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
@@ -57,7 +57,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const opens = others.filter((c) => day.isCurrentMonth && startsMonth(day, c, settings)), icon = day.events.find((e) => e.emoji || e.imageUrl);
   const label = design === 'wall' && day.isCurrentMonth ? names.map((n) => ({ ...n, text: printable(n) })).find((n) => n.text) : undefined;
   const marks = [...day.events.slice(0, 3).map((e) => ({ key: e.id, color: e.holiday ? 'var(--holiday)' : softColor(e.color ?? '', settings.theme) || 'var(--gold-primary)', own: e.color, of: 'yours' as const })), ...notes.map((n) => ({ key: n.name, color: `var(--${n.calendar})`, own: undefined, of: n.calendar }))].slice(0, 3);
-  const mainPhase = MAIN_PHASES.has(moon.phase);
+  const mainPhase = MAIN_PHASES.has(moon.phase), small = main === 'panchang' ? 0.8 : 1;
   if (design === 'poster') return (
     <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined} aria-label={saidOf(day, settings, calendars)} className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday'].filter(Boolean).join(' ')}>
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
@@ -75,11 +75,11 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
-      {design === 'matter' && <span className="cell-moon" data-lit={(moon.angle % 360 < 180) === south ? 180 : 0}>{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * scale)} south={south} />}</span>}
+      {design === 'matter' && <span className="cell-moon" data-lit={(moon.angle % 360 < 180) === south ? 180 : 0}>{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * small * scale)} south={south} />}</span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
-        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: fitsStrip(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560) - (chosen && design === 'matter' ? 56 : 0)) }}>{name}</i>; })}</span>
+        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); const set = fitsPlate(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560) / 7 - (chosen && design === 'matter' ? 22 : 14), (design === 'matter' ? 15.5 : 20) * scale - (design === 'matter' ? 0 : 2)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: set.px }}><span style={{ translate: `0 ${set.down}px` }}>{name}</span></i>; })}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && design !== 'tiles' && badge}</span>}
       {label ? <span className="cell-label" style={{ color: label.color, fontSize: fitsDay(label.text ?? '', Math.max(9.5, 11.4 * scale), Math.min(window.innerWidth, 560)) }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
@@ -88,7 +88,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" aria-hidden>
         {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em>)}
       </span>
-        : marks.length > 0 && <svg className="cell-marks" width={2 * REACH * scale} height={2 * REACH * scale} viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`} style={{ margin: -REACH * scale }} aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
+        : marks.length > 0 && <svg className="cell-marks" width={2 * REACH * small * scale} height={2 * REACH * small * scale} viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`} style={{ margin: -REACH * small * scale }} aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
           const turn = Math.PI * (-0.25 + (i - (all.length - 1) / 2) * 0.13);
           return <circle key={m.key} className={m.of} style={{ fill: !chosen ? m.color : m.of === 'yours' ? softColor(m.own ?? '', settings.theme === 'dark' ? 'light' : 'dark') || 'var(--on-accent)' : m.of === 'gregorian' ? 'var(--on-accent)' : `var(--${m.of}-chosen)` }} cx={Math.cos(turn) * ORBIT} cy={Math.sin(turn) * ORBIT} r={BEAD} />;
         })}</svg>}
@@ -154,7 +154,7 @@ export function MonthGrid({ page, before, after, settings, others, turned, onSel
   return (
     <div ref={root} className="month-grid" {...fingers} onClick={touch}>
       <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{settings.design === 'wall' ? weekdayNames.english.short[i] : weekdayNames.english.short[i].slice(0, settings.design === 'tiles' ? 1 : 3)}</span>)}</div>
-      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
+      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.dayTimes ? 'timed' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
         {sheets.map((s) => <Weeks key={s.page.key} page={s.page} at={s.at} how={s.at === 0 ? turned : ''} settings={settings} others={others} onSelect={onSelect} onHold={onHold} />)}
       </div>
     </div>

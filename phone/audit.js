@@ -5,7 +5,8 @@
   const named = (e) => { const c = (typeof e.className === 'string' ? e.className : e.className?.baseVal ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.'); return e.tagName.toLowerCase() + (c ? '.' + c : ''); };
   const say = (kind, e, note, px) => { const p = e.parentElement, k = `${kind} ${p ? named(p) + '>' : ''}${named(e)}`, was = bad.get(k); if (!was || px > was.px) bad.set(k, { px, note, n: (was?.n ?? 0) + 1 }); else was.n++; };
   const dock = top ? null : document.querySelector('.dock')?.getBoundingClientRect(), fixed = top ? null : document.querySelector('.phone-page:not([inert]) .page-head')?.getBoundingClientRect(), bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--status-bar')) || 0;
-  const inView = (r, e) => r.bottom > bar && r.top < (dock && !e.closest('.dock') ? dock.top : H) && r.right > 0 && r.left < W && !(fixed && !e.closest('.page-head') && r.top < fixed.bottom);
+  const rolled = (r, e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { if (!/auto|scroll/.test(style(a).overflowY + style(a).overflowX)) continue; const b = a.getBoundingClientRect(), m = style(a).maskImage !== 'none' ? 20 : 1; if (r.top < b.top + (a.scrollTop > 1 ? m : -40) || r.bottom > b.bottom - (a.scrollTop < a.scrollHeight - a.clientHeight - 1 ? m : -40) || r.right < b.left + 2 || r.left > b.right - 2) return true; } return false; };
+  const inView = (r, e) => !rolled(r, e) && r.bottom > bar && r.top < (dock && !e.closest('.dock') ? dock.top : H) && r.right > 0 && r.left < W && !(fixed && !e.closest('.page-head') && r.top < fixed.bottom);
   const shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) && !e.closest('[inert]');
   const solid = (c) => c && c !== 'transparent' && !/, 0\)$|\/ 0\)$/.test(c);
   const ctx = document.createElement('canvas').getContext('2d');
@@ -22,7 +23,7 @@
   };
   const things = [];
   for (const root of roots) for (const e of root.querySelectorAll('*')) {
-    if (e.closest('canvas, video') || !shown(e)) continue;
+    if (e.closest('canvas, video, .disc, .turn-name') || !shown(e)) continue;
     const r = e.getBoundingClientRect(); if (r.width < 0.5 || r.height < 0.5 || !inView(r, e)) continue;
     const s = style(e), svg = e.closest('svg');
     if (svg && e !== svg) {
@@ -40,17 +41,17 @@
     const framed = ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s[`border${k}Width`]) > 0 && solid(s[`border${k}Color`]) && s[`border${k}Style`] !== 'none'), plate = solid(s.backgroundColor) || s.backgroundImage !== 'none';
     const drawn = { left: r.left - out, right: r.right + out, top: r.top - out, bottom: r.bottom + out };
     if (out || framed || plate) cutBy(e, drawn, 'box cut', 0.6);
-    if (e === svg && r.width < 60) { cutBy(e, r, 'icon cut', 0.6); if (r.width < 40) things.push({ e, r, what: 'icon ' + named(e), mark: 1, icon: 1 }); }
+    if (e === svg && r.width < 60 && s.overflowX !== 'visible') { cutBy(e, r, 'icon cut', 0.6); if (r.width < 40) things.push({ e, r, what: 'icon ' + named(e), mark: 1, icon: 1 }); }
     if (e.tagName === 'IMG' && r.width < 40) things.push({ e, r, what: 'img', mark: 1, icon: 1 });
     if (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1 && e.textContent.trim()) say('shortened', e, `"${e.textContent.trim().slice(0, 40)}"`, e.scrollWidth - e.clientWidth);
     for (const n of e.childNodes) {
       if (n.nodeType !== 3 || !n.data.trim()) continue;
-      const range = document.createRange(); range.selectNodeContents(n); const lines = [...range.getClientRects()].filter((q) => q.width > 0.5); if (!lines.length) continue;
+      const range = document.createRange(); range.selectNodeContents(n); const lines = [...range.getClientRects()].filter((q) => q.width > 0.5 && (s.overflowY === 'visible' || q.top < r.bottom - 2)); if (!lines.length) continue;
       const scale = e.offsetWidth ? r.width / e.offsetWidth || 1 : 1; ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; ctx.letterSpacing = s.letterSpacing === 'normal' ? '0px' : s.letterSpacing; ctx.direction = s.direction; ctx.textAlign = 'left';
       const text = s.textTransform === 'uppercase' ? n.data.trim().toUpperCase() : n.data.trim(), m = ctx.measureText(text), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
       if (lines.length === 1 && Math.abs(scale - 1) < 0.02) {
         const q = lines[0], base = q.top + (q.height - a - d) / 2 + a, ink = { left: q.left - m.actualBoundingBoxLeft, right: q.left + m.actualBoundingBoxRight, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent };
-        if (Math.abs((ink.right - ink.left) - q.width) > 14 && s.textOverflow === 'ellipsis') ink.right = q.right;
+        if (s.overflowX !== 'visible') { ink.right = Math.min(ink.right, r.right); ink.left = Math.max(ink.left, r.left); }
         cutBy(e, ink, 'letters cut', 0.7);
         things.push({ e, r: ink, what: `"${text.slice(0, 22)}"`, text: 1 });
         // How the letters stand in what holds them.

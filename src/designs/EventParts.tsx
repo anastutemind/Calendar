@@ -49,7 +49,7 @@ export function WeekPick({ phone, week, date, onDate, onStep }: { phone: boolean
         return (
           <button key={i} type="button" aria-pressed={on} className={i < at ? 'before' : ''} aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => onDate(iso)}>
             {stones ? <span className="week-stone" style={{ marginTop: seatOn(w, 54, 1, x, r) - r, width: 2 * r, height: 2 * r, translate: `${x - (w / 7) * (i + 0.5)}px 0` }}><Ball size={2 * r} look={{ ...stillBall(on ? 'today' : 'ahead', d.getDate()), type, main: { text: String(d.getDate()), language: 'english' } }} /></span> : <b>{d.getDate()}</b>}
-            <small>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small>
+            <small style={stones ? { translate: `${x - (w / 7) * (i + 0.5)}px 0` } : undefined}>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small>
           </button>
         );
       })}

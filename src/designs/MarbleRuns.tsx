@@ -47,6 +47,8 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
   /** Where a stone's middle is, so that it just rests in the track. */
   const seat = (x: number, r: number) => y(x) - Math.sqrt((r + REST) ** 2 - 49) + 0.5;
   const at = (i: number) => (width / per) * (i + 0.5) + ((per - 1) / 2 - i) * (per > 3 ? 7 : per > 2 ? 12 : 0);
+  // A name of two lines stays as far from the side of the page as everything else does.
+  const room = lines === 2 ? Math.min(width / per - 8, 2 * (at(0) - 22)) : width / per - 8;
   useEffect(() => {
     layTrack(canvas.current, width, tall, y, theme, from, `${top} ${lean}`);
     // The line is made of these and nothing else.
@@ -56,7 +58,7 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
     <div className={`stone-row ${posts ? 'held' : ''}`} style={{ '--w': `${width}px`, height: top + 15 + UNDER - 12 + WORDS + (lines - 1) * 17 } as CSSProperties}>
       <canvas ref={canvas} style={{ width, height: tall }} aria-hidden />
       {row.map((o, i) => (
-        <button key={o.key} type="button" aria-label={o.say} onClick={o.onClick} style={{ left: at(i) - width / per / 2 + 4, width: width / per - 8 }}>
+        <button key={o.key} type="button" aria-label={o.say} onClick={o.onClick} style={{ left: at(i) - room / 2, width: room }}>
           <span className="on-track" style={{ '--r': `${o.r}px`, top: seat(at(i), o.r) - o.r, marginLeft: -o.r } as CSSProperties}>{o.stone}</span>
           <span className="stone-words" style={{ top: top + 15 + UNDER - 12 }}><b className={o.off ? 'off' : ''} style={{ WebkitLineClamp: lines, fontSize: lines === 1 ? Math.max(11.5, Math.min(13.5, (width / per - 8) / inkWidth(o.name, 1, 'english'))) : undefined }}>{whole(o.name)}</b><small>{o.sub}</small></span>
         </button>
