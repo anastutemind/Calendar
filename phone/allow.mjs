@@ -26,7 +26,15 @@ sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS || true`);
 if (OLD) { sh(`appops set --uid ${APP} SCHEDULE_EXACT_ALARM deny || true`); await wait(1500); } else sh(`appops set --uid ${APP} USE_FULL_SCREEN_INTENT deny || true`);
 await start(); await use(set, events, []);
 await js(`window.__e=[];window.addEventListener('error',(e)=>window.__e.push(e.message));window.addEventListener('unhandledrejection',(e)=>window.__e.push(String(e.reason)));const c=console.error;console.error=(...a)=>{window.__e.push(a.map(String).join(' ').slice(0,300));c(...a)}`); log(await js('navigator.userAgent'));
-if (OLD) { await tap('.dock button[aria-label="Day"]', 0, 2500); log('after Day', await js('JSON.stringify([window.__e,document.querySelector(".phone-app")?.className,!!document.querySelector(".page-day"),document.querySelector(".dock [aria-current]")?.innerText])')); shot('old-day'); await js(`document.querySelector('.dock button[aria-label="Settings"]').click()`); await wait(2500); log('after Settings', await js('JSON.stringify([window.__e,!!document.querySelector(".to-alerts")])')); } else await awake();
+if (OLD) {
+  await js(`window.__t=[];for(const k of ['touchstart','touchend','touchcancel','pointerdown','pointerup','pointercancel','click'])window.addEventListener(k,(e)=>window.__t.push(k+' '+(e.target?.className?.baseVal??e.target?.className??'').toString().slice(0,30)+' '+Math.round(performance.now())),true)`);
+  const seen = async (n) => log('touch', n, await js('JSON.stringify(window.__t.splice(0))'));
+  sh('input tap 387 2634'); await wait(2500); await seen('a tap');
+  sh('input touchscreen swipe 387 2634 387 2634 90'); await wait(2500); await seen('a short press');
+  sh('input touchscreen swipe 900 1500 300 1500 200'); await wait(2500); await seen('a swipe');
+  log('windows', sh("dumpsys window windows | grep -E 'Window #|mCurrentFocus|touchable region' | head -40 || true")); log('input', sh("dumpsys input | grep -iE 'FocusedWindow|focusedDisplay|touchableRegion|name=|TouchStates|Dispatch' | cut -c1-260 | head -60 || true"));
+  log('said', sh("logcat -d | grep -iE 'InputDispatcher|untrusted|dropping' | tail -12 | cut -c1-260 || true")); shot('old-touch');
+  await tap('.dock button[aria-label="Day"]', 0, 2500); log('after Day', await js('JSON.stringify([window.__e,document.querySelector(".phone-app")?.className,!!document.querySelector(".page-day"),document.querySelector(".dock [aria-current]")?.innerText])')); shot('old-day'); await js(`document.querySelector('.dock button[aria-label="Settings"]').click()`); await wait(2500); log('after Settings', await js('JSON.stringify([window.__e,!!document.querySelector(".to-alerts")])')); } else await awake();
 await open(); log('the phone says', JSON.stringify(await state()));
 if (OLD) await page('exact', 'SCHEDULE_EXACT_ALARM');
 else {
