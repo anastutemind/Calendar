@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { ThemeMode } from '../types';
 import { useSettings } from '../context/SettingsContext';
+import { inkWidth } from './words';
 import { drawMoon, ladder, ready, REST, track, type Point } from './rails';
 
 /** The moon as one of the stones, as it is on an evening. */
@@ -42,7 +43,7 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
       {row.map((o, i) => (
         <button key={o.key} type="button" aria-label={o.say} onClick={o.onClick} style={{ left: at(i) - width / per / 2 + 4, width: width / per - 8 }}>
           <span className="on-track" style={{ '--r': `${o.r}px`, top: seat(at(i), o.r) - o.r, marginLeft: -o.r } as CSSProperties}>{o.stone}</span>
-          <span className="stone-words" style={{ top: top + 15 + UNDER - 12 }}><b className={o.off ? 'off' : ''} style={{ WebkitLineClamp: lines }}>{whole(o.name)}</b><small>{o.sub}</small></span>
+          <span className="stone-words" style={{ top: top + 15 + UNDER - 12 }}><b className={o.off ? 'off' : ''} style={{ WebkitLineClamp: lines, fontSize: lines === 1 ? Math.max(11.5, Math.min(13.5, (width / per - 8) / inkWidth(o.name, 1, 'english'))) : undefined }}>{whole(o.name)}</b><small>{o.sub}</small></span>
         </button>
       ))}
     </div>
