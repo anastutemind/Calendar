@@ -12,9 +12,8 @@ import type { IconName } from '../ui/Icon';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
 import { EventsHead } from '../../designs/EventsHead';
-import { MarbleYear } from '../../designs/MarbleYear';
 import { MONTH_INK } from '../../designs/palettes';
-import { inMain, occasions, type Family, type Occasion } from '../../utils/upcoming';
+import { occasions, type Family, type Occasion } from '../../utils/upcoming';
 
 const MONTHS = 12;
 const REPEATS = { none: 'Once', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
@@ -77,16 +76,13 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const belongs = (o: Occasion) => {
     // Full and new moons already stand for these two in the mixed list.
     if (picked === 'all') return o.name !== 'Purnima' && o.name !== 'Amavasya';
-    if (picked === 'main') return inMain(o, main);
+    if (picked === 'main') return o.family === main || o.also === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
     return o.family === picked || o.also === picked;
   };
   const year = useMemo(() => Array.from({ length: ready }, (_, i) => i).map(monthOf), [ready, monthOf]);
   const shown = year.map((all, i) => ({ span: spans[i], list: all.filter(belongs) }));
   const coming = shown.flatMap((m) => m.list).filter((o) => !o.regular && dayNumber(o.date) >= dayNumber(today)), next = coming[0];
 
-  const told = (o: Occasion) => { const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null]; return { name: name!, detail: [aside, o.note, other(o)].filter(Boolean).join(' · ').replace(/ (?=[AP]M\b)/g, '\u00a0') }; };
-  const number = (d: Date) => digits(main === 'gregorian' ? d.getDate() : main === 'hijri' ? hijriOf(d, settings).day : panchangOf(d, settings).tithi.number);
-  const stones = phone && settings.design === 'marble', first = coming.find((o) => dayNumber(o.date) > dayNumber(today)) ?? next;
   return (
     <div className="events">
       <div className="page-head"><h2>Events</h2>{(!phone || settings.design === 'wall') && <button type="button" className="main-button" onClick={onAdd}>Add event</button>}{phone && <ThemeButton />}</div>
@@ -102,7 +98,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
         })}
       </div>
 
-      {phone && settings.design !== 'wall' && !stones && <EventsHead key={picked} settings={settings} coming={coming} events={events} today={today} onDay={onDay} />}
+      {phone && settings.design !== 'wall' && <EventsHead key={picked} settings={settings} coming={coming} events={events} today={today} onDay={onDay} />}
       {!phone && next && (
         <button type="button" className="next-up" style={{ '--own': colorOf(next) } as CSSProperties} onClick={() => onDay(next.date)}>
           <span className="min-w-0 flex-1">
@@ -114,9 +110,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
         </button>
       )}
 
-      {stones && <MarbleYear months={shown.filter((m) => m.list.length).map(({ span, list }) => ({ key: `${span.first.getTime()}`, title: <MonthTitle span={span} settings={settings} />, list }))} next={first} today={today} settings={settings} onDay={onDay}
-        tell={(o) => ({ ...told(o), number: number(o.date), language, under: o.date.toLocaleDateString('en-US', main === 'gregorian' ? { weekday: 'short' } : { day: 'numeric', month: 'short' }), away: away(o.date) })} />}
-      {!stones && shown.map(({ span, list }) => {
+      {shown.map(({ span, list }) => {
         const big = list.filter((o) => !o.regular), regular = list.filter((o) => o.regular);
         if (!list.length) return null;
         return (
@@ -126,7 +120,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
               <div className="settings-list">
                 {big.map((o, i) => {
                   // A long name's second one, in brackets, goes to the line under it.
-                  const { name, detail } = told(o), past = dayNumber(o.date) < dayNumber(today);
+                  const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null], detail = [aside, o.note, other(o)].filter(Boolean).join(' · ').replace(/ (?=[AP]M\b)/g, '\u00a0'), past = dayNumber(o.date) < dayNumber(today);
                   return (
                     <button key={`${toISODateString(o.date)}${o.family}${o.event?.id ?? o.name}`} type="button" className={`occasion ${kindOf(o)} tone-${toneAt(big, i)} ${past ? 'past' : ''}`} style={{ '--own': colorOf(o) } as CSSProperties} onClick={() => onDay(o.date)}>
                       <span className="date-block">{block(o.date)}</span>

@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stones-light, stones-dark, hang-v4, hang-chain, hang-same]
+        part: [hang-431, hang-42, side-431, side-42, pick-urdu, pick-hindi, play, new-marble, swipes-tiles]
     env:
       PART: ${{ matrix.part }}
-      API: ${{ startsWith(matrix.part, 'newest') && 'newest' || startsWith(matrix.part, 'hang') && '36' || '35' }}
-      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest')) && '100000' || '60000' }}
+      API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
+      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
       GPU: swangle_indirect
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:

@@ -7,7 +7,18 @@ const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n)
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(process.env.PART === 'control' ? 'before' : '.');
-if (/^(hang|newest)/.test(process.env.PART)) { await start(); log('ok  first page answers', await js('!!document.querySelector(".dock")'), await js('performance.now()')); for (const design of ['matter', 'tiles', 'wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('ok ', design, 'opens', await js('performance.now()')); } close(); process.exit(0); }
+if (/^(hang|newest|side)/.test(process.env.PART)) {
+  await start(); log('ok  first page answers', await js('!!document.querySelector(".dock")'), await js('performance.now()'));
+  for (const design of ['matter', 'tiles', 'wall', 'marble', 'tide', 'poster']) { const t = Date.now(); await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers); log('ok ', design, 'opens', await js('performance.now()')); await tab('Day', 1200); log('ok ', design, 'day after', Date.now() - t); shot(`${design}-day`); }
+  close(); process.exit(0);
+}
+if (/^pick/.test(process.env.PART)) {
+  await start(); const kind = process.env.PART.split('-')[1];
+  for (const f of { urdu: ['Nastaliq', 'Naskh', 'Kitab', 'Jadeed', 'Gulzar'], hindi: ['Mukta', 'Laila', 'Martel', 'Tiro', 'Baloo'] }[kind]) {
+    const t = Date.now(); await use(three({ design: 'matter', theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, fonts: { english: 'own', hindi: 'Mukta', urdu: 'Nastaliq', [kind]: f } }), events, trackers); log('ok ', f, 'opens', await js('performance.now()')); await tab('Day', 1200); log('ok ', f, 'day after', Date.now() - t); shot(`pick-${f}`);
+  }
+  close(); process.exit(0);
+}
 if (/^stones/.test(process.env.PART)) {
   await start(); const roll = (to) => js(`(()=>{const e=[...document.querySelectorAll('.month-page, .phone-page')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).pop();e.scrollTop=${to};return [Math.round(e.scrollTop),e.scrollHeight,e.clientHeight].join(' ')})()`);
   const set = (theme, o = {}) => three({ design: 'marble', theme, hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, ...o });
