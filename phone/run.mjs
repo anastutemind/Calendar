@@ -5,7 +5,7 @@ const where = `(()=>{const m=document.querySelector('.month-page'),t=document.qu
 // The rounds below were written in December: what they expect moves on with the month it is now.
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], today = new Date(Date.now() + 19800000), gone = (today.getUTCFullYear() - 2026) * 12 + today.getUTCMonth() - 11;
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
-if (/^first/.test(process.env.PART)) { await boot(); install('before'); await import('./first.mjs'); }
+if (/^first/.test(process.env.PART)) { await boot(); if (!/fresh/.test(process.env.PART)) install('before'); await import('./first.mjs'); }
 if (/^look/.test(process.env.PART)) { await boot(); await install(); await import('./look.mjs'); }
 if (/design$/.test(process.env.PART)) { await boot(); await install(); await import('./design.mjs'); }
 if (process.env.PART === 'faces') {

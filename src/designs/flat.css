@@ -269,3 +269,5 @@
 [data-design='poster'] .form-top input::placeholder { color: var(--text-muted); opacity: 0.6; }
 /* These letters sit high in their line. */
 [data-design='poster'] :is(.main-button, .soft-button) { padding-top: 3px; }
+/* A colour of one's own is too dark for the faint days of the other month, where the water stands over them. */
+.tide-day.outside[data-wet].colored:not(.off) b { color: inherit; }

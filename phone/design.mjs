@@ -24,7 +24,7 @@ if (!slow) {
   }
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
-const dress = async (theme) => { for (const [d, n] of Object.entries(NAMES)) if (faces[`${d}-${theme}`]) await js(`(()=>{const i=[...document.querySelectorAll('.design-choice')].find((e)=>e.textContent.includes('${n}')).querySelector('img');i.src='data:image/webp;base64,${faces[`${d}-${theme}`]}';return i.decode().then(()=>1)})()`); };
+const dress = async (theme) => { for (const [d, n] of Object.entries(NAMES)) if (d === 'matter' && faces[`${d}-${theme}`]) await js(`(()=>{const i=[...document.querySelectorAll('.design-choice')].find((e)=>e.textContent.includes('${n}')).querySelector('img');i.src='data:image/webp;base64,${faces[`${d}-${theme}`]}';return i.decode().then(()=>1)})()`); };
 for (const design of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) for (const theme of ['light', 'dark']) {
   await use(set({ design, theme }), events, []); if (first) { await awake(); first = false; }
   log('opened', design, theme, await page()); await dress(theme); await both(`${design}-${theme}`);

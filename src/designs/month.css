@@ -17,7 +17,7 @@
 .halo { position: relative; overflow: hidden; pointer-events: none; }
 .halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The trails end before the words begin. */
-.matter-sky .halo canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
+.matter-sky .halo > canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
 .halo-body { position: absolute; left: 50%; display: block; transform: translateX(-50%); border-radius: 50%; }
 .turn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: inherit; cursor: pointer; }
 .turn:active { opacity: 0.55; }
@@ -455,3 +455,5 @@
 .poster-day > .in-day-times > span { height: 18px; }
 .poster-day > .in-day-times > span { gap: 4px; }
 .poster-day > .in-day-times svg { width: 15px; height: 9px; }
+/* On a low phone the dates of the other calendars keep clear of the number over them. */
+@media (max-height: 720px) { [data-design='matter'] .cell-others { transform: translateY(2px); } [data-design='matter'] .cell-opens { transform: translateY(1px); } }

@@ -72,3 +72,8 @@ test('the other calendar stands on one line beside the month when there is room 
   assert.equal(layOthers([hijri], 14, 200, { split: 16 }).lines[0].length, 1);
   assert.equal(layOthers([hijri], 14, 90, { split: 16 }).lines[0].length, 2);
 });
+
+test('the trails fade out above the words, and the big moon among them stays whole', () => {
+  const css = readFileSync('src/designs/month.css', 'utf8'), halo = css.split('\n').filter((l) => /\.halo\b.*mask-image/.test(l));
+  assert.ok(halo.length > 0 && halo.every((l) => l.includes('.halo > canvas')));
+});
