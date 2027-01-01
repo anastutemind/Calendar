@@ -1,4 +1,4 @@
-import type { SoundChoices } from '../types';
+import type { Design, SoundChoices } from '../types';
 import { isQuiet, tick } from '../native';
 
 /*
@@ -19,8 +19,12 @@ export const MOVEMENTS: { design: string; sounds: { id: Movement; name: string; 
 let chosen: SoundChoices | null = null, context: AudioContext | null = null, out: GainNode | null = null, rest = 0, quiet = { at: 0, is: false };
 const files = new Map<File, Promise<AudioBuffer | null>>();
 /** Nothing sounds, and the phone's audio is left alone, until the page has been touched: what moves by itself as the app opens is silent. */
-let touched = false;
-if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true, passive: true });
+let touched = false, needed: Design | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true, passive: true });
+  // The end of the first touch lets a page sound. What the design needs is fetched then, so that the next movement is heard.
+  document.addEventListener('pointerup', () => setTimeout(() => { if (chosen?.on && typeof AudioContext !== 'undefined' && !isQuiet()) { awake(); if (needed) ready(needed); } }, 0), { capture: true, once: true, passive: true });
+}
 export const setSounds = (s: SoundChoices) => { chosen = s; };
 
 const wanted = (m: Movement) => {
@@ -78,8 +82,12 @@ export const tiles = () => [0, 1, 2, 3, 4, 5].forEach((i) => play('tile', `tile-
 const LANDS = 0.5;
 /** A sheet that will have come down after so many seconds. The recording begins early enough to meet it there. */
 export const landing = (after: number, loud = 1) => play('page', 'paper-land', loud, 1, Math.max(0, after - LANDS), Math.max(0, LANDS - after));
-/** Fetches what a design is about to need, so that the first sound is on time. */
-export const ready = (names: File[]) => { if (chosen?.on && context) names.forEach((n) => void get(n)); };
+const NEEDS: Record<Design, File[]> = {
+  marble: ['stone-roll', 'stone-1', 'stone-2', 'stone-3'], tide: ['water-move', 'water-drop', 'water-in'], poster: ['paper-move', 'paper-land', 'pin'],
+  matter: ['light-bend', 'light-touch'], wall: ['paper-tear', 'press'], tiles: ['tile-1', 'tile-2', 'tile-3'],
+};
+/** Fetches what a design will need, so that its first sound is on time. Nothing is fetched before the page has been touched. */
+export const ready = (design: Design) => { needed = design; if (chosen?.on && context) NEEDS[design].forEach((n) => void get(n)); };
 
 let felt = 0;
 /** A light tick under the finger, never more than a few in a moment. */

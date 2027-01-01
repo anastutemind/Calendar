@@ -27,3 +27,8 @@ if part == "hang-norange": faces(change=lambda f: f if other(f) else re.sub(r"un
 if part == "hang-nosora": faces(lambda f: "'Sora'" not in f)
 if part == "hang-block": faces(change=lambda f: f.replace("font-display: swap", "font-display: block"))
 if part == "hang-auto": faces(change=lambda f: re.sub("font-display: (swap|block)", "font-display: optional", f))
+
+if part == "hang-nonastaliq": faces(lambda f: "Nastaliq" not in f and "Gulzar" not in f)
+if part == "hang-noarabic": faces(lambda f: "'Noto Sans Arabic'" not in f)
+if part == "hang-nohindi": faces(lambda f: not re.search(r"U\+09", f))
+if part == "hang-nochoice": faces(lambda f: "Choice-" not in f)
