@@ -43,7 +43,7 @@ if part == "hang-baloo": urdu(None, "Baloo")
 
 import shutil
 if part == "hang-v4":
-    for w in (500, 700): shutil.copy("phone/fonts/v4.woff2", f"public/fonts/Choice-Nastaliq-{w}.woff2")
+    for w in (500, 700): shutil.copy(f"phone/fonts/v4-{w}.woff2", f"public/fonts/Choice-Nastaliq-{w}.woff2")
 if part == "hang-chain":
     for f in ("src/index.css", "src/designs/tokens.css"):
         t = open(f).read(); n = t.count("var(--urdu, 'Nastaliq')"); open(f, "w").write(t.replace("var(--urdu, 'Nastaliq')", "'Urdu Digits', 'Noto Nastaliq Urdu'")); print(part, f, n)
