@@ -8,6 +8,21 @@
     <meta name="theme-color" content="#000000" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
     <script>
+      // Only on this test branch: says in the phone's log what the page last went into, to find where it can get stuck.
+      (function () {
+        var t0 = performance.now(), n = 0, say = function (x) { if (n++ < 4000) console.log('TRACE ' + Math.round(performance.now() - t0) + ' ' + x); };
+        var wrap = function (o, k, name) { var f = o && o[k]; if (typeof f !== 'function') return; o[k] = function () { var t = performance.now(); say('> ' + name); try { return f.apply(this, arguments); } finally { var d = performance.now() - t; say('< ' + name + (d > 30 ? ' SLOW ' + Math.round(d) : '')); } }; };
+        if (window.AndroidBridge) { var B = window.AndroidBridge, P = {}; Object.keys(B).concat(['statusBar','setTheme','setStatusIcons','setWidgets','setAlerts','alertStatus','takeStartDate','takeStartPage','isQuiet','tick']).forEach(function (k) { if (typeof B[k] === 'function') P[k] = function () { say('> bridge ' + k); var r = B[k].apply(B, arguments); say('< bridge ' + k); return r; }; }); try { window.AndroidBridge = P; } catch (e) { say('bridge kept'); } }
+        wrap(FontFaceSet.prototype, 'load', 'fonts.load'); wrap(CanvasRenderingContext2D.prototype, 'getImageData', 'getImageData'); wrap(window, 'getComputedStyle', 'computed');
+        wrap(Element.prototype, 'getBoundingClientRect', 'rect'); wrap(Element.prototype, 'animate', 'animate');
+        var mt = CanvasRenderingContext2D.prototype.measureText; CanvasRenderingContext2D.prototype.measureText = function (x) { var t = performance.now(), r = mt.call(this, x), d = performance.now() - t; if (d > 20) say('measure SLOW ' + Math.round(d) + ' ' + this.font + ' ' + x); return r; };
+        var raf = window.requestAnimationFrame; window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { var s = performance.now(); f(t); var d = performance.now() - s; if (d > 30) say('frame SLOW ' + Math.round(d) + ' ' + String(f).slice(0, 90)); }); };
+        new MutationObserver(function (m) { say('page changed ' + m.length + ' parts, ' + document.querySelectorAll('*').length + ' elements'); }).observe(document, { childList: true, subtree: true });
+        setInterval(function () { say('alive'); }, 1000); window.addEventListener('load', function () { say('load'); });
+        try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { say('busy ' + Math.round(e.duration) + ' from ' + Math.round(e.startTime - t0)); }); }).observe({ type: 'longtask' }); } catch (e) { say('no long tasks'); }
+      })();
+    </script>
+    <script>
       // The saved design and theme before the first paint, so the page never flashes another one.
       (function () {
         var saved = {};

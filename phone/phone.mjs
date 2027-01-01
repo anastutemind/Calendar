@@ -36,6 +36,7 @@ async function connect() {
 }
 /** Where the page is when it does not answer: its own script if that is running, and every thread of its process. */
 async function stuck() {
+  try { log('TRACE', sh("logcat -d -s chromium:V | grep TRACE | sed 's/.*TRACE/T/; s/., source.*//' | tail -150")); } catch (e) { log('no trace', e.message.slice(0, 200)); }
   ws.send(JSON.stringify({ id: 999991, method: 'Debugger.pause' })); await wait(4000);
   try { const pid = sh("ps -A -o PID,NAME | grep sandboxed_process").split(/\s+/)[0]; log('threads of', pid, sh(`debuggerd -b ${pid}`).split('\n').filter((l) => /^"|#0\d/.test(l)).slice(0, 260).join('\n')); } catch (e) { log('no threads', e.message.slice(0, 300)); }
   try { log('page says', sh("logcat -d | grep -iE 'chromium|CONSOLE|Celestial|ANR|JavaBridge|crash|cr_' | tail -60 | cut -c1-300")); } catch (e) { log('no log', e.message.slice(0, 200)); }

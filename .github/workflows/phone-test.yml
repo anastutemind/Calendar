@@ -20,10 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [play, control, swipes-wall]
+        part: [swipes-wall]
     env:
       PART: ${{ matrix.part }}
-      API: 35
+      API: 36
       GPU: swangle_indirect
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
