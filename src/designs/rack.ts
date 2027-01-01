@@ -5,11 +5,21 @@ import { clamp } from './motion';
  * stone beside it, which rolls on and knocks the next. Nothing here draws or sounds: it says where the stones are and how hard they met.
  */
 export interface Stone { /** Its own place across, and its radius. */ x: number; r: number; /** How far it is from that place, and how fast it goes. */ o: number; v: number }
-const PULL = 95, DRAG = 5.2, GIVE = 0.82, CREEP = 0.12;
+const PULL = 95, DRAG = 5.2, GIVE = 0.82, CREEP = 0.12, POLE = 0.45;
 
-/** One week of stones, a moment later. `held` is the stone under the finger, which goes where the finger goes. Returns how hard the hardest two met, from 0 to 1. */
-export function roll(row: Stone[], dt: number, held = -1): number {
+/** How far each stone can go either way, with the others packed against the pole. Its own place is always open to it. */
+function ends(row: Stone[], [left, right]: [number, number]): [number[], number[]] {
+  const least: number[] = [], most: number[] = [];
+  let a = left, b = right;
+  for (const s of row) { least.push(Math.min(s.x, a + s.r)); a += 2 * s.r; }
+  for (const s of [...row].reverse()) { most.unshift(Math.max(s.x, b - s.r)); b -= 2 * s.r; }
+  return [least, most];
+}
+/** One week of stones, a moment later. `held` is the stone under the finger, which goes where the finger goes. No stone goes past a pole, and none is
+ * pushed so far that the ones beyond it have no room. Returns how hard the hardest two met, from 0 to 1. */
+export function roll(row: Stone[], dt: number, held = -1, poles: [number, number] = [-Infinity, Infinity]): number {
   let hard = 0;
+  const [least, most] = ends(row, poles);
   const steps = Math.max(1, Math.ceil(dt / 0.005)), h = dt / steps;
   for (let n = 0; n < steps; n++) {
     row.forEach((s, i) => { if (i === held) return; s.v += (-PULL * s.o - DRAG * s.v) * h; s.o += s.v * h; });
@@ -24,6 +34,12 @@ export function roll(row: Stone[], dt: number, held = -1): number {
       if (i === held) b.v = a.v + GIVE * meet; else if (i + 1 === held) a.v = b.v - GIVE * meet;
       else { const mid = (a.v + b.v) / 2; a.v = mid - (GIVE * meet) / 2; b.v = mid + (GIVE * meet) / 2; }
     }
+    row.forEach((s, i) => {
+      const at = s.x + s.o, to = Math.min(most[i], Math.max(least[i], at));
+      if (to === at) return;
+      s.o = to - s.x;
+      if ((at - to) * s.v > 0) { hard = Math.max(hard, clamp((Math.abs(s.v) - 25) / 850)); s.v *= -POLE; }
+    });
   }
   return hard;
 }

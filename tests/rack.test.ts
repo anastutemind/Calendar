@@ -20,3 +20,11 @@ test('a stone in the hand pushes the whole week before it and never goes through
   assert.ok(t < 3, `still moving after ${t}`);
 });
 test('a slow phone gives the same end', () => { const r = week(); r[5].v = -900; let t = 0; for (; t < 6 && !rests(r); t += 0.034) roll(r, 0.034); assert.ok(t < 3.5); });
+test('no stone is pushed past a pole, and the week still goes home', () => {
+  for (const [held, by] of [[0, 900], [6, -900], [3, 900], [3, -900]] as const) {
+    const r = week(), poles: [number, number] = [7, 405];
+    for (let t = 0; t < 1; t += 1 / 60) { r[held].o += by / 60; r[held].v = by; roll(r, 1 / 60, held, poles); assert.ok(r[0].x + r[0].o - r[0].r > 6.9 && r[6].x + r[6].o + r[6].r < 405.1, `past a pole with ${held}`); assert.ok(apart(r) > -1.5, `overlap ${apart(r)}`); }
+    let t = 0; for (; t < 6 && !rests(r); t += 1 / 60) roll(r, 1 / 60, -1, poles);
+    assert.ok(t < 3.5, `still moving after ${t}`);
+  }
+});

@@ -129,7 +129,7 @@
 .poster-title span button { height: 20px; line-height: 20px; }
 .poster-title span button.urdu { height: 27px; line-height: 27px; }
 .poster-title button { cursor: pointer; }
-.poster-title .big-title { flex: 1 1 auto; letter-spacing: -0.03em; }
+.poster-title .big-title { flex: 1 1 auto; letter-spacing: -0.03em; word-spacing: 0.08em; }
 .poster-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-title .hijri, [data-design='poster'] .cell .hijri, .poster-line .hijri { color: var(--hijri); }
 .poster-title .panchang, [data-design='poster'] .cell .panchang, .poster-line .panchang { color: var(--panchang); }

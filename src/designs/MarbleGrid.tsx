@@ -37,6 +37,8 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   };
 }
 
+/** How far in the poles reach that hold the track up. */
+const POLE = 7;
 /** Room over the first week, for the end of the track. */
 const ABOVE = 18;
 
@@ -101,7 +103,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
       else {
         let hard = 0, quick = 0;
         if (hand && dt > 0) { const s = pushed.rows[hand.week][hand.column], to = s.o + (hand.to - s.o) * Math.min(1, dt * 28); s.v = (to - s.o) / dt; s.o = to; }
-        pushed.rows.forEach((r, w) => { if (dt > 0) hard = Math.max(hard, roll(r, dt, hand?.week === w ? hand.column : -1)); quick = Math.max(quick, ...r.map((s) => Math.abs(s.v))); });
+        pushed.rows.forEach((r, w) => { if (dt > 0) hard = Math.max(hard, roll(r, dt, hand?.week === w ? hand.column : -1, [POLE, width - POLE])); quick = Math.max(quick, ...r.map((s) => Math.abs(s.v))); });
         if (hard > 0) { knock(hard); if (hard > 0.12) feel(); }
         if (!m.how) rolling(clamp(quick / 900));
         // Every week is looked at, since resting puts its stones in place.

@@ -32,12 +32,15 @@ export function useLettering() {
   useEffect(() => { let on = true; document.fonts?.ready.then(() => { if (on) again(1); }); return () => { on = false; }; }, []);
 }
 
-/** Week or month, today, and the pages either side. Today shows only when it is somewhere else. */
-function Turns({ week, here, onStep, onToday, onWeek }: Pick<HeadProps, 'week' | 'here' | 'onStep' | 'onToday' | 'onWeek'>) {
+/** The way back to today. It shows only when today is somewhere else. */
+const ToToday = ({ here, onToday }: Pick<HeadProps, 'here' | 'onToday'>) => (here ? null : <button type="button" className="to-today" onClick={onToday}>Today</button>);
+
+/** Week or month, and the pages either side. Where the name of the month is in the same line, `bare` leaves the way back to today to the line above. */
+function Turns({ week, here, bare, onStep, onToday, onWeek }: Pick<HeadProps, 'week' | 'here' | 'onStep' | 'onToday' | 'onWeek'> & { bare?: boolean }) {
   const of = week ? 'week' : 'month';
   return (
     <div className="turns-bar">
-      {!here && <button type="button" className="to-today" onClick={onToday}>Today</button>}
+      {!bare && <ToToday here={here} onToday={onToday} />}
       <button type="button" className="turn" onClick={onWeek} aria-label={week ? 'Show the whole month' : 'Show the week'}><Icon name={week ? 'month' : 'rows'} size={21} /></button>
       <button type="button" className="turn" onClick={() => onStep(-1)} aria-label={`Previous ${of}`}><Icon name="back" size={23} /></button>
       <button type="button" className="turn" onClick={() => onStep(1)} aria-label={`Next ${of}`}><Icon name="next" size={23} /></button>
@@ -53,11 +56,14 @@ function MatterHead(props: HeadProps) {
   const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings();
   const { moon, rise } = skyOf(focus.date, settings), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], place = settings.userLocation;
   const k = Math.min(1, height / 306), r = Math.round(76 * k), y = Math.round(Math.min(height * 0.477, height - 78 - r)), named = namesOf(focus, [main, ...mainOthers(settings)], settings)[0], key = toISODateString(focus.date);
+  useLettering();
+  // A long name is set smaller beside the buttons, and never cut.
+  const fits = (text: string, taken: number) => Math.min(own.language === 'english' ? 23 : 24, (window.innerWidth - taken) / inkWidth(text, 1, own.language, 600, 'Sora'));
   // The week needs the room for its seven lines, each with its own moon.
   if (props.week) return (
     <header className="matter-head in-week">
       <div className="matter-bar">
-        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
+        <button type="button" className={`big-title ${own.language}`} style={{ fontSize: fits(own.months, props.here ? 202 : 272) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
         <Turns {...props} /><ThemeButton />
       </div>
       <Spans others={others} onPick={onPick} px={13} edge={22} />
@@ -69,7 +75,7 @@ function MatterHead(props: HeadProps) {
         <Halo x={0.5} y={y} r={r} height={height} floor={Math.round(height * 0.86)} stir={key}>
           <span className="halo-body" style={{ top: y - r, width: 2 * r, height: 2 * r }}><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={2 * r} south={place.latitude < 0} /></span>
         </Halo>
-        <div className="head-top"><PlaceName onOpen={onPlace} /><ThemeButton /></div>
+        <div className="head-top"><PlaceName onOpen={onPlace} /><ToToday {...props} /><ThemeButton /></div>
         <button key={key} type="button" className="matter-day" onClick={onOpen} aria-label={`${focus.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, open the day`}>
           <b className={language}>{dayNumberOf(focus, main, language)}</b>
           <span className="matter-named">
@@ -81,8 +87,8 @@ function MatterHead(props: HeadProps) {
         </button>
       </div>
       <div className="matter-bar">
-        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} <em>{own.year}</em></button>
-        <Turns {...props} />
+        <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} style={{ fontSize: fits(`${own.months} ${own.year}`, 160) }} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} <em>{own.year}</em></button>
+        <Turns {...props} bare />
       </div>
       <Spans others={others} onPick={onPick} px={13} edge={22} />
     </header>
@@ -161,15 +167,15 @@ function MarbleHead(props: HeadProps) {
 function TilesHead(props: HeadProps) {
   const { own, others, height, week, onPick, onPlace } = props, name = week ? own.months : own.months.split(' – ')[0], wide = window.innerWidth - 28;
   useLettering();
-  // The way back to today takes room from the name, which is then set smaller and never cut.
-  const size = Math.min(props.here ? 52 : 44, (wide - (props.here ? 152 : 222)) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
+  // A long name is set smaller beside the buttons, and never cut.
+  const size = Math.min(46, (wide - 152) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
   const laid = layOthers(others, 14, wide - year - 34 * others.length, { row: 0 });
   return (
     <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
-      <div className="tiles-place"><PlaceName onOpen={onPlace} /></div>
+      <div className="tiles-place"><PlaceName onOpen={onPlace} /><ToToday {...props} /></div>
       <div className="tiles-top">
         <button type="button" className={`big-title ${own.language}`} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{week ? own.months : name}</button>
-        <Turns {...props} /><ThemeButton />
+        <Turns {...props} bare /><ThemeButton />
       </div>
       <p className="tiles-others"><b className={own.language}>{own.year}</b>{others.map((o, i) => <button key={o.calendar} type="button" className={o.calendar} style={{ fontSize: laid.px }} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}><Shape of={o.calendar} size={11} /><span className={o.language}>{laid.lines[i].join(' ')}</span></button>)}</p>
     </header>
