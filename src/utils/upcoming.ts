@@ -14,9 +14,6 @@ export interface Occasion {
   regular: boolean;
 }
 
-/** What a list of one calendar shows: its own days, yours, and with the everyday calendar the rare things in the sky. */
-export const inMain = (o: Occasion, main: CalendarType) => o.family === main || o.also === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
-
 const SEASONS: [number, string, string][] = [
   [0, 'March equinox', 'Equal day and night'], [90, 'June solstice', 'Longest day in the north'],
   [180, 'September equinox', 'Equal day and night'], [270, 'December solstice', 'Shortest day in the north'],

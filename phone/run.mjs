@@ -8,18 +8,6 @@ const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, a
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(process.env.PART === 'control' ? 'before' : '.');
 if (/^hang/.test(process.env.PART)) { await start(); log('ok  first page answers', await js('!!document.querySelector(".dock")'), await js('performance.now()')); for (const design of ['matter', 'tiles', 'wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('ok ', design, 'opens', await js('performance.now()')); } close(); process.exit(0); }
-if (/^stones/.test(process.env.PART)) {
-  await start(); const roll = (to) => js(`(()=>{const e=[...document.querySelectorAll('.month-page, .phone-page')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).pop();e.scrollTop=${to};return [Math.round(e.scrollTop),e.scrollHeight,e.clientHeight].join(' ')})()`);
-  const set = (theme, o = {}) => three({ design: 'marble', theme, hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, ...o });
-  for (const theme of process.env.PART.endsWith('dark') ? ['dark'] : ['light']) {
-    await use(set(theme), events, trackers); await awake(); await tab('Month', 1500); shot(`s-${theme}-month`);
-    for (const [i, to] of [[1, 420], [2, 840], [3, 5000]]) { log(theme, 'month', i, await roll(to)); await settle(900); shot(`s-${theme}-month-${i}`); }
-    await tab('Day', 1500); await settle(1500); shot(`s-${theme}-day`); for (const [i, to] of [[1, 420], [2, 5000]]) { log(theme, 'day', i, await roll(to)); await settle(900); shot(`s-${theme}-day-${i}`); }
-    await js(`(()=>{const b=[...document.querySelectorAll('.page-day button, .phone-page button')].find((b)=>/^Light/.test(b.textContent.trim()));b?.click();return !!b})()`).then((x) => log('light page', x)); await settle(1600); shot(`s-${theme}-light`); for (const [i, to] of [[1, 420], [2, 5000]]) { log(theme, 'light', i, await roll(to)); await settle(900); shot(`s-${theme}-light-${i}`); }
-    await tab('Events', 1500); await settle(1500); shot(`s-${theme}-events`); for (const [i, to] of [[1, 640], [2, 1300], [3, 5000]]) { log(theme, 'events', i, await roll(to)); await settle(900); shot(`s-${theme}-events-${i}`); }
-  }
-  close(); process.exit(0);
-}
 if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
 // What opening the phone's audio costs the page, with and without a sound device.
 const audio = 'new Promise((r)=>{const t=performance.now(),c=new AudioContext(),a=performance.now()-t;c.resume().then(()=>r("made in "+Math.round(a)+" ms, running after "+Math.round(performance.now()-t)+" ms, "+c.state));setTimeout(()=>r("made in "+Math.round(a)+" ms, not running after 8 s, "+c.state),8000)})';
