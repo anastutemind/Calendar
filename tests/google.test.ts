@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AHEAD, accountOf, againOf, byMoon, canSplit, extraFor, fromGoogle, fromMade, named, nameFor, nearestColor, nextDates, partOf, plain, ruleFor, shelvesOf, windowAround, type PhoneCalendar, type PhoneEvent } from '../src/utils/google';
+import { AHEAD, accountOf, againOf, byMoon, canSplit, extraFor, fromGoogle, fromMade, named, nameFor, nearestColor, nextDates, onceEach, partOf, plain, ruleFor, shelvesOf, windowAround, type PhoneCalendar, type PhoneEvent } from '../src/utils/google';
 import { dueAlerts } from '../src/utils/alerts';
 import { addDays } from '../src/utils/hijriCalendar';
 import { describeDay, eventsOn, fallsOn, parseISODateString, toISODateString } from '../src/utils/monthView';
@@ -116,6 +116,11 @@ test('this app alerts for its own events in Google, at their new time if they ar
 test('an event made here comes back whole when the sync is stopped', () => {
   const back = fromMade({ event: 7, title: '🎂 Dad’s birthday', note: 'Cake', begin: day('1962-01-14'), allDay: true, rule: 'FREQ=YEARLY', dates: '', mine: 'k', calendar: 1 }, 'k', { event: 7, alerts: [1440] }, '#dcae58');
   assert.deepEqual({ ...back }, { id: 'k', title: 'Dad’s birthday', emoji: '🎂', date: '1962-01-14', time: undefined, recurring: 'yearly', calendarType: 'gregorian', description: 'Cake', color: '#dcae58', imageUrl: undefined, holiday: undefined, list: undefined, alerts: [1440], ring: undefined });
+});
+test('the list of your own events has each of them once, at its next date', () => {
+  const again = (d: string) => theirs({ begin: at(`${d}T07:00`), end: at(`${d}T08:00`), title: 'Yoga', rule: 'FREQ=WEEKLY;BYDAY=MO', mine: 'k' }), x = { k: { event: 7 } };
+  const all = [ours({}), ...fromGoogle([again('2026-12-28'), again('2027-01-04'), again('2027-01-11'), theirs({ event: 9 })], shelvesOf([phone({})]), x)];
+  assert.deepEqual(onceEach(all, '2027-01-02').map((e) => [e.title, e.date]), [['Event', '2027-01-15'], ['Yoga', '2027-01-04']]); assert.deepEqual(onceEach(all, '2027-02-01').map((e) => e.date), ['2027-01-15', '2027-01-11']);
 });
 test('a colour goes out as the nearest one Google has', () => {
   const colors = [['1', '#a4bdfc'], ['10', '#51b749'], ['11', '#dc2127']].map(([key, color]) => ({ account: 'one@example.com', key, color }));

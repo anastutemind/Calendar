@@ -158,6 +158,17 @@ export const spanOf = (g: GoogleLink) => (g.part?.[0] === 1 ? `${g.name}, ${g.pa
 /** Only Google's later dates, or this very one, can be changed alone. */
 export const canSplit = (e: CalendarEvent) => !!e.google?.again && !e.id.endsWith('@on');
 
+/** The events that are yours, each of them once: those of this phone, and those made here that live in Google, at their next date. */
+export function onceEach(events: CalendarEvent[], today: string): CalendarEvent[] {
+  const made = new Map<string, CalendarEvent>();
+  for (const e of events) {
+    if (!e.google?.mine || (e.google.part && e.google.part[0] > 1) || e.id.endsWith('@on')) continue;
+    const key = `${e.google.event}`, had = made.get(key);
+    if (!had || (had.date < today ? e.date > had.date : e.date >= today && e.date < had.date)) made.set(key, e);
+  }
+  return [...events.filter((e) => !e.google), ...made.values()];
+}
+
 /** An event that was made here, brought back whole from Google. */
 export function fromMade(m: MadeEvent, id: string, extra: Extra | undefined, color: string | undefined): CalendarEvent {
   const { emoji, title } = named(m.title), again = m.rule ? againOf(m.rule) : 'none', rule = m.dates ? extra?.rule : undefined;

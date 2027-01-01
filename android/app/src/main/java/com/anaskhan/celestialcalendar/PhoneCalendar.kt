@@ -155,10 +155,16 @@ object PhoneCalendar {
         return JSONObject().put("event", id)
     }
 
-    private class Whole(val begin: Long, val ms: Long, val allDay: Boolean, val rule: String?, val dates: String?, val calendar: Long)
+    private class Whole(val begin: Long, val ms: Long, val allDay: Boolean, val rule: String?, val dates: String?, val calendar: Long, val without: String?, known: String?) {
+        /**
+         * Android sets one occurrence of a rule apart only once the event has been to Google and has a name there.
+         * Before that, and out of a list of dates, the occurrence is taken out and a changed one put beside it.
+         */
+        val apart = !rule.isNullOrEmpty() && known != null
+    }
     private fun whole(c: Context, id: Long): Whole? = c.contentResolver.query(
-        ContentUris.withAppendedId(Events.CONTENT_URI, id), arrayOf(Events.DTSTART, Events.DTEND, Events.DURATION, Events.ALL_DAY, Events.RRULE, Events.RDATE, Events.CALENDAR_ID), "${Events.DELETED}=0", null, null,
-    ).all { val b = it.getLong(0); val day = it.getInt(3) == 1; Whole(b, lengthOf(it.getString(2)) ?: (it.getLong(1) - b).takeIf { n -> n > 0 } ?: if (day) DAY else 0, day, it.getString(4), it.getString(5), it.getLong(6)) }.firstOrNull()
+        ContentUris.withAppendedId(Events.CONTENT_URI, id), arrayOf(Events.DTSTART, Events.DTEND, Events.DURATION, Events.ALL_DAY, Events.RRULE, Events.RDATE, Events.CALENDAR_ID, Events.EXDATE, Events._SYNC_ID), "${Events.DELETED}=0", null, null,
+    ).all { val b = it.getLong(0); val day = it.getInt(3) == 1; Whole(b, lengthOf(it.getString(2)) ?: (it.getLong(1) - b).takeIf { n -> n > 0 } ?: if (day) DAY else 0, day, it.getString(4), it.getString(5), it.getLong(6), it.getString(7), it.getString(8)) }.firstOrNull()
 
     /**
      * Changes an event. Only what is named is touched, so that nothing of Google's that this app does not know gets lost.
@@ -179,6 +185,8 @@ object PhoneCalendar {
             // A rule of Google's own making stays as it is.
             // One that repeats is moved by as many days as the occurrence that was changed, so that its first day stays the first.
             val day = if (o.has("shift")) java.time.Instant.ofEpochMilli(was.begin).atZone(if (was.allDay) ZoneOffset.UTC else ZoneId.systemDefault()).toLocalDate().plusDays(o.getLong("shift")).toString() else o.getString("date")
+            // The dates that were taken out move along with the others.
+            if (!was.without.isNullOrBlank()) { val by = moment(day, time) - was.begin; runCatching { was.without.split(",").joinToString(",") { stamp(LocalDateTime.parse(it.trim(), STAMP).toInstant(ZoneOffset.UTC).toEpochMilli() + by) } }.onSuccess { v.put(Events.EXDATE, it) } }
             v.whenever(moment(day, time), ms, allDay, if (o.has("rule")) o.text("rule") else if (dates != null) null else was.rule, dates ?: if (o.has("rule")) null else was.dates)
         }
         if (v.size() > 0 && c.contentResolver.update(ContentUris.withAppendedId(Events.CONTENT_URI, id), v, null, null) < 1) return JSONObject().put("error", "not changed")
@@ -188,8 +196,7 @@ object PhoneCalendar {
     private fun changeOne(c: Context, o: JSONObject, id: Long, was: Whole, v: ContentValues): JSONObject {
         val begin = o.getLong("begin"); val time = o.text("time"); val allDay = time.isNullOrEmpty(); val ms = if (allDay == was.allDay) was.ms else if (allDay) DAY else HOUR
         val at = moment(o.getString("date"), time)
-        // Android can set one occurrence apart only from a rule. Out of a list of dates it is taken and put beside it.
-        if (was.rule.isNullOrEmpty()) {
+        if (!was.apart) {
             v.put(Events.CALENDAR_ID, was.calendar); v.whenever(at, ms, allDay, null, null); v.put(Events.HAS_ALARM, 0)
             if (!v.containsKey(Events.TITLE)) v.put(Events.TITLE, o.getString("named")); if (!v.containsKey(Events.DESCRIPTION)) v.put(Events.DESCRIPTION, o.text("noted").orEmpty())
             val made = c.contentResolver.insert(Events.CONTENT_URI, v)?.let(ContentUris::parseId) ?: return JSONObject().put("error", "not added")
@@ -197,19 +204,16 @@ object PhoneCalendar {
         }
         v.put(Events.ORIGINAL_INSTANCE_TIME, begin); v.put(Events.DTSTART, at); v.put(Events.DURATION, length(ms)); v.put(Events.ALL_DAY, if (allDay) 1 else 0); v.put(Events.EVENT_TIMEZONE, if (allDay) "UTC" else ZoneId.systemDefault().id)
         val made = c.contentResolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, id), v)?.let(ContentUris::parseId) ?: return JSONObject().put("error", "not changed")
-        again(c, id, was)
         return JSONObject().put("event", made)
     }
 
-    /** Until an event has been to Google, Android forgets its other dates when one is set apart. Told when it is once more, it lays them out again. */
-    private fun again(c: Context, id: Long, was: Whole) {
-        val uri = ContentUris.withAppendedId(Events.CONTENT_URI, id)
-        if (c.contentResolver.query(uri, arrayOf(Events._SYNC_ID), null, null, null).all { it.getString(0) }.firstOrNull() != null) return
-        c.contentResolver.update(uri, ContentValues().apply { whenever(was.begin, was.ms, was.allDay, was.rule, was.dates) }, null, null)
-    }
-
-    /** Takes one date out of an event's list. The last one takes the event with it. */
+    /** Takes one date out of an event: of a list by leaving it away, of a rule by naming it. The last one of a list takes the event with it. */
     private fun drop(c: Context, id: Long, was: Whole, begin: Long) {
+        if (!was.rule.isNullOrEmpty()) {
+            val out = listOfNotNull(was.without?.takeIf { it.isNotBlank() }, stamp(begin)).joinToString(",")
+            // Android lays the dates out again only if it is told when the event is.
+            c.contentResolver.update(ContentUris.withAppendedId(Events.CONTENT_URI, id), ContentValues().apply { whenever(was.begin, was.ms, was.allDay, was.rule, was.dates); put(Events.EXDATE, out) }, null, null); return
+        }
         val uri = ContentUris.withAppendedId(Events.CONTENT_URI, id); val left = was.dates!!.split(",").map { it.trim() }.filter { it.isNotEmpty() && it != stamp(begin) }
         if (left.isEmpty()) { c.contentResolver.delete(uri, null, null); return }
         val first = LocalDateTime.parse(left.min(), STAMP).toInstant(ZoneOffset.UTC).toEpochMilli()
@@ -218,11 +222,10 @@ object PhoneCalendar {
 
     private fun remove(c: Context, o: JSONObject): JSONObject {
         val id = o.getLong("event"); val was = whole(c, id) ?: return JSONObject().put("event", id)
-        if (o.optString("only") == "one" && !was.rule.isNullOrEmpty()) {
+        if (o.optString("only") == "one" && was.apart) {
             val v = ContentValues().apply { put(Events.ORIGINAL_INSTANCE_TIME, o.getLong("begin")); put(Events.STATUS, Events.STATUS_CANCELED) }
             c.contentResolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, id), v) ?: return JSONObject().put("error", "not removed")
-            again(c, id, was)
-        } else if (o.optString("only") == "one" && !was.dates.isNullOrEmpty()) drop(c, id, was, o.getLong("begin"))
+        } else if (o.optString("only") == "one" && !(was.rule.isNullOrEmpty() && was.dates.isNullOrEmpty())) drop(c, id, was, o.getLong("begin"))
         else if (c.contentResolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, id), null, null) < 1) return JSONObject().put("error", "not removed")
         return JSONObject().put("event", id)
     }
