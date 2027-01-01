@@ -25,7 +25,8 @@
 :is([data-design='tide'], [data-design='poster']) .glance { padding: 0 20px; }
 
 /* ---------- Tide: the month ---------- */
-[data-design='tide'] .phone-app, [data-design='tide'] .month-page { background: var(--backdrop); transition: background-color 420ms ease; }
+[data-design='tide'] .phone-app { background: var(--backdrop); }
+[data-design='tide'] .month-page { background: var(--backdrop); transition: background-color 420ms ease; }
 .tide-head { position: relative; z-index: 2; pointer-events: none; }
 .tide-head > * { pointer-events: auto; }
 .phone-app[data-tide][data-wet-bar] .tide-head { color: #fff; }

@@ -122,7 +122,7 @@
 .hub-wall .hub-english { margin-top: 8px; }
 
 .hub-tiles .hub-pages { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
-.hub-tiles button:not(.reset) { grid-column: span 6; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 122px; padding: 15px 14px 12px; background: var(--bg-card); border-radius: 24px; }
+.hub-tiles button:not(.reset) { grid-column: span 6; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 122px; gap: 9px; padding: 15px 14px 12px; background: var(--bg-card); border-radius: 24px; }
 .hub-tiles button > svg:last-child { display: none; }
 .hub-tiles .hub-words { flex: none; max-width: 100%; } .hub-tiles .hub-words b { display: block; font-size: 1rem; font-weight: 700; line-height: 20px; } .hub-tiles .hub-words small { display: block; font-size: 0.8125rem; line-height: 17px; color: inherit; opacity: 0.85; }
 .hub-tiles button.to-design { color: #fff; background: #17142e; } [data-theme='dark'] .hub-tiles button.to-design { background: #2a2547; } .hub-tiles button.to-fonts { color: #17142e; background: #ffc928; } .hub-tiles button.to-sounds { grid-column: span 4 !important; color: #fff; background: #7a2ff0; } .hub-tiles button.to-place { grid-column: span 8 !important; color: #17142e; background: #ffe08a; } .hub-tiles button.to-holidays { color: #fff; background: #d3330f; } .hub-tiles button:is(.to-look, .to-holidays, .to-alerts) { grid-column: span 4; }
