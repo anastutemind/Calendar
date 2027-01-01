@@ -21,6 +21,8 @@
 .dock-poster .dock-on::before { border-radius: 9px; }
 :is(.dock-tide, .dock-poster).dock .dock-add { width: 52px; height: 52px !important; color: var(--text-primary); background: none; }
 :is(.dock-tide, .dock-poster) .dock-add svg { width: 30px; height: 30px; }
+/* On a small phone a fifth of the bar is narrower than the mark: a smaller one leaves the words beside it alone. */
+@media (max-width: 379px) { :is(.dock-tide, .dock-poster).dock button { font-size: 0.8125rem; } :is(.dock-tide, .dock-poster) .dock-on::before { width: min(64px, 18vw); margin-left: max(-32px, -9vw); } }
 :is([data-design='tide'], [data-design='poster']) .phone-stage::after { height: 90px !important; background: linear-gradient(transparent, var(--backdrop) 16%) !important; }
 :is([data-design='tide'], [data-design='poster']) .glance { padding: 0 20px; }
 
@@ -110,7 +112,7 @@
 .tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }
 .tide-page[data-there] .tide-day.today .flat-marks :is(i, .off, em:not(.moon)) { background: #fff; }
 .tide-page[data-there] .tide-day.today .moon { border-color: #fff; }
-[data-design='tide'] .glance { position: relative; z-index: 1; }
+[data-design='tide'] .glance { position: relative; z-index: 1; margin-top: 40px; }
 .turns-bar { flex-shrink: 0; }
 .note-tide { padding-top: 6px; }
 .note-tide strong { font-weight: 600; }
@@ -143,7 +145,7 @@
 [data-design='poster'] .cell > * { position: absolute; left: 0; right: 0; text-align: center; }
 [data-design='poster'] .cell .cell-main { top: calc(50% - 28px * var(--u)); height: calc(24px * var(--u)); font-size: calc(21px * var(--u)); font-weight: 500; line-height: calc(24px * var(--u)); letter-spacing: -0.02em; }
 [data-design='poster'] .cell .flat-others { top: calc(50% - 2.5px * var(--u)); height: calc(16px * var(--u)); font-size: calc(14.5px * var(--u)); line-height: calc(16px * var(--u)); }
-[data-design='poster'] .cell .flat-marks { top: calc(50% + 19px * var(--u)); height: 4px; }
+[data-design='poster'] .cell .flat-marks { top: calc(50% + 17.5px * var(--u)); height: 4px; }
 [data-design='poster'] .cell .flat-marks i { width: 12px; height: 3px; border-radius: 0; }
 [data-design='poster'] .cell .flat-marks i:not(:only-of-type) { width: 8px; }
 /* Red is for days off. A Sunday is only named in it. */
@@ -267,3 +269,7 @@
 [data-design='poster'] .form-top button[type='submit'] { color: var(--red); }
 [data-design='poster'] .form-top input { color: var(--text-primary); border-color: var(--text-primary); }
 [data-design='poster'] .form-top input::placeholder { color: var(--text-muted); opacity: 0.6; }
+/* These letters sit high in their line. */
+[data-design='poster'] :is(.main-button, .soft-button) { padding-top: 3px; }
+/* A colour of one's own is too dark for the faint days of the other month, where the water stands over them. */
+.tide-day.outside[data-wet].colored:not(.off) b { color: inherit; }

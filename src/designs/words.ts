@@ -38,8 +38,11 @@ export interface Laid { lines: string[][]; px: number; width: number }
  * chosen day alone, and only then are the letters set smaller. In a column the widest counts, in a row all of them together.
  */
 export function layOthers(others: Beside[], px: number, room: number, o: { row?: number; split?: number; least?: number } = {}): Laid {
-  const lines = others.map((b) => besideLines(b, o.split ?? 99)), wide = (l: string[], i: number) => Math.max(0, ...l.map((t) => inkWidth(t, px, others[i].language)));
+  // Two lines only where one would not fit, even a little smaller.
+  let lines = others.map((b) => besideLines(b, 99));
+  const wide = (l: string[], i: number) => Math.max(0, ...l.map((t) => inkWidth(t, px, others[i].language)));
   const all = () => (o.row === undefined ? Math.max(0, ...lines.map(wide)) : lines.reduce((n, l, i) => n + wide(l, i) + (i ? o.row! : 0), 0));
+  if (o.split !== undefined && all() * 0.9 > room) lines = others.map((b) => besideLines(b, o.split!));
   const shorter = others.map((b, i) => i).filter((i) => others[i].one && others[i].months.includes(' – ')).sort((a, b) => wide(lines[b], b) - wide(lines[a], a));
   for (const i of shorter) { if (all() <= room) break; lines[i] = [others[i].one!]; }
   const width = all(), k = width > room ? Math.max(o.least ?? 0.8, room / width) : 1;
@@ -49,7 +52,16 @@ export function layOthers(others: Beside[], px: number, room: number, o: { row?:
 export const tinyMonth = (name: string) => name.replace(/[\u2009\u200a]/g, '').replace(/ الاول$/, ' ۱').replace(/ الثانی$/, ' ۲').replace(/ (الأول|الأولى)$/, ' ١').replace(/ (الثاني|الآخرة|الثانية)$/, ' ٢').replace(/ al-(Awwal|Ula)$/, ' I').replace(/ al-(Thani|Akhirah?|Akhir)$/, ' II').replace(/^(Dhu al-|Dhul )/, 'Dhul ');
 /** The size at which the longest word of a name stays inside a day of the wall calendar. */
 /** The same for the name of a month on the day it begins, in the strip it has there. */
-export const fitsStrip = (text: string, language: string, most: number, width: number) => Math.min(most, (width / 7 - 14) / inkWidth(text, 1, language, 700));
+/** A name on a low plate: as large as the plate is wide and tall, and moved so that its letters, and not their line, stand in the middle. Nastaliq needs this most. */
+export function fitsPlate(text: string, language: string, most: number, width: number, height: number): { px: number; down: number } {
+  const px = Math.min(most, width / inkWidth(text, 1, language, 700));
+  if (!pen?.measureText) return { px, down: 0 };
+  pen.font = `600 100px ${canvasFont(language, 'Geist')}`;
+  const m = pen.measureText(text), up = m.actualBoundingBoxAscent / 100, under = m.actualBoundingBoxDescent / 100;
+  if (!(up + under > 0)) return { px, down: 0 };
+  const fits = Math.min(px, (height - 2.5) / (up + under));
+  return { px: fits, down: (fits * (up - under - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 100)) / 2 };
+}
 export const fitsDay = (text: string, most: number, width: number) => { const word = Math.max(...text.split(/[\s\u00ad-]+/).map((w) => inkWidth(w, 1, 'english', 700))); return Math.max(7.5, Math.min(most, (width / 7 - 7) / word)); };
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */

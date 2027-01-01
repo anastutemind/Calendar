@@ -372,7 +372,7 @@
 
   .phone-app { position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .phone-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; }
-  .phone-page { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--edge, 14px) 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
+  .phone-page { position: absolute; z-index: 1; inset: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 var(--edge, 14px) 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
   .page-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -14px 8px; padding: 8px 6px 8px 14px; background: color-mix(in srgb, var(--bg-deep) 84%, transparent); backdrop-filter: blur(14px); }
   .page-head h2 { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
   .page-head .round:first-child { margin-left: -10px; }
@@ -438,7 +438,7 @@
   .choices button { flex: 1 1 auto; min-height: 40px; padding: 0 10px; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); white-space: nowrap; border-radius: 10px; cursor: pointer; }
   .choices [aria-checked='true'] { background: var(--gold-primary); color: var(--on-accent); font-weight: 600; }
   .field { width: 100%; min-height: 44px; padding: 0 14px; font-size: 0.9375rem; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-accent); border-radius: 12px; }
-  .toggle { display: flex; align-items: center; gap: 14px; min-height: 60px; cursor: pointer; }
+  .toggle { display: flex; align-items: center; gap: 14px; min-height: 60px; padding-block: 11px; cursor: pointer; }
   .toggle + .toggle { border-top: 1px solid var(--border-subtle); }
   .toggle input { position: absolute; opacity: 0; pointer-events: none; }
   .toggle i { position: relative; width: 48px; height: 28px; flex-shrink: 0; background: color-mix(in srgb, var(--text-primary) 18%, transparent); border-radius: 999px; transition: background var(--transition-fast); }
@@ -1247,6 +1247,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .lead-choices button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); border: 1.5px solid var(--border-accent); border-radius: 8px; cursor: pointer; }
 .lead-choices [aria-pressed='true'] { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-fill); }
 .alert-fields .form-hint { margin-top: -6px; }
+.print-said { margin: 8px 0 14px; }
 .allow-note { padding: 10px 12px; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gold-primary); border: 1.5px solid var(--gold-primary); border-radius: 8px; cursor: pointer; }
 .event-preview { flex: 1; min-width: 0; padding: 9px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 600; background: color-mix(in srgb, var(--own) 24%, var(--bg-surface)); border-bottom: 5px solid var(--own); border-radius: 8px; }
 .allow-list { margin-top: 6px; }
@@ -1345,6 +1346,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .now-colouring b { margin-left: 4px; margin-right: auto; color: var(--text-primary); }
 .now-colouring button { min-height: 44px; font-weight: 600; color: var(--gold-primary); cursor: pointer; }
 .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.form-hint + .picker { margin-top: 12px; }
 .swatches button { display: grid; place-items: center; height: 42px; color: #fff; border-radius: 8px; cursor: pointer; transition: scale 120ms ease; }
 .swatches button:active { scale: 0.93; }
 .swatches [aria-checked='true'], .swatches .own { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--text-primary); }
@@ -1544,7 +1546,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* The grid, when it is switched on */
 .month-lines .days { fill: none; stroke: color-mix(in srgb, var(--text-secondary) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 /* Rise and set times inside each day, when they are switched on: marks in one column, times ending in another */
-.in-day-times { display: grid; width: min(100% - 10px, 42px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
+.in-day-times { display: grid; width: min(100% - 6px, 46px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
 .in-day-times > span { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
 .in-day-times svg { flex: none; width: 11px; height: 7px; }
 .in-day-times .sun svg { color: #b45f00; }
@@ -1590,7 +1592,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .month-choice i.urdu { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
 .year-open .urdu { font-size: 1.625rem; line-height: 1.2; }
 .year-list.urdu { line-height: 1.2; }
-.year-list.urdu button { font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
+.year-list.urdu button { padding-right: 4px; font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
 /* The other months under the title open the same chooser: a full-size target around small words. */
 .month-spans button { position: relative; cursor: pointer; }
 .month-spans button::after { content: ''; position: absolute; inset: -4px -8px -14px; }

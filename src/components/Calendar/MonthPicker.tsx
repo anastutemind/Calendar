@@ -8,6 +8,7 @@ import { dayNumber } from '../../utils/hijriCalendar';
 import { holidayIn } from '../../utils/holidays';
 import { CalendarSwitch } from './CalendarSwitch';
 import { CALENDAR_LABEL } from '../../utils/labels';
+import { DOTS, dotAt } from '../../utils/smallMonth';
 import { Icon } from '../ui';
 
 const ERA = { gregorian: 'CE', hijri: 'AH', panchang: 'Vikram Samvat' };
@@ -50,10 +51,10 @@ function YearList({ language, year, now, least, say, onPick }: { language: Langu
 function Small({ first, calendar, basis, week, off }: { first: Date; calendar: CalendarType; basis: Basis; week: number; off: Set<number> }) {
   const from = dayNumber(first), length = dayNumber(monthAround(first, calendar, basis).last) - from + 1, lead = (first.getDay() - week + 7) % 7, today = dayNumber(new Date());
   return (
-    <svg viewBox="0 0 98 62" className="month-dots" aria-hidden>
+    <svg viewBox={`0 0 ${DOTS.width} ${DOTS.height}`} className="month-dots" aria-hidden>
       {Array.from({ length }, (_, i) => {
-        const at = lead + i, x = 7 + (at % 7) * 14, y = 6 + Math.floor(at / 7) * 10, free = off.has(from + i);
-        return <g key={i} className={free ? 'off' : ''}><circle cx={x} cy={y} r={free ? 4.4 : 2.4} />{from + i === today && <circle className="here" cx={x} cy={y} r="6.500" />}</g>;
+        const { x, y } = dotAt(lead + i), free = off.has(from + i);
+        return <g key={i} className={free ? 'off' : ''}><circle cx={x} cy={y} r={free ? DOTS.off : DOTS.day} />{from + i === today && <circle className="here" cx={x} cy={y} r={DOTS.ring} strokeWidth={DOTS.line} />}</g>;
       })}
     </svg>
   );

@@ -23,7 +23,7 @@ import { FontsPage } from './FontsPage';
 import { SoundsPage } from './SoundsPage';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
-import { PAGES, type SettingsPage } from './pages';
+import { LOOKS, PAGES, type SettingsPage } from './pages';
 import { PrintPage } from './PrintPage';
 import { Hub, Lettering, Movements } from '../../designs/Hub';
 
@@ -45,19 +45,20 @@ const FORMAT_LABEL: Record<CalendarType, Record<HeaderDateFormat, string>> = {
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** Settings as a short list of pages, one subject each. The parent holds which page is open, so Back works. */
-export function SettingsView({ page, onPage, phone = false }: { page: SettingsPage | null; onPage: (p: SettingsPage | null) => void; phone?: boolean }) {
+export function SettingsView({ page, onPage, onNear, phone = false }: { page: SettingsPage | null; onPage: (p: SettingsPage | null) => void; /** Brings the month in view up to the whole screen. */ onNear?: () => void; phone?: boolean }) {
   const { settings, updateSettings, resetSettings } = useSettings();
   const { events } = useEvents();
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
   if (page) {
+    const looking = phone && LOOKS.includes(page);
     return (
-      <div className="settings">
+      <div className={`settings ${looking ? 'looking' : ''}`}>
         <div className="page-head">
           <button type="button" className="round" onClick={() => onPage(null)} aria-label="Back to settings"><Icon name="back" /></button>
           <h2>{PAGES[page].title}</h2>
           {phone && <ThemeButton />}
         </div>
-        <Page page={page} phone={phone} />
+        {looking ? <><button type="button" className="look-slot" onClick={onNear} aria-label="See the calendar larger"><i aria-hidden /></button><div className="look-body"><Page page={page} phone /></div></> : <Page page={page} phone={phone} />}
       </div>
     );
   }
@@ -135,6 +136,8 @@ function LookPage({ phone }: { phone: boolean }) {
   const moon = getMoonPhase(week[3].date, place);
   // Only Dark matter draws the moon as a ring.
   const everyMoon = phone && settings.design === 'matter';
+  // Stones and the water have the one shape.
+  const shaped = !phone || (settings.design !== 'marble' && settings.design !== 'tide');
   const drawn = (style: MoonIconStyle) => <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={26} south={place.latitude < 0} />;
   return (<>
     <div className="settings-card">
@@ -164,13 +167,13 @@ function LookPage({ phone }: { phone: boolean }) {
           options={[{ value: 'realistic', name: 'Realistic', picture: drawn('realistic') }, { value: 'bw', name: 'Outline', picture: drawn('bw') }, { value: 'emoji', name: 'Emoji', picture: drawn('emoji') }]} />
         {everyMoon && <Toggle checked={settings.moonRing} onChange={(moonRing) => updateSettings({ moonRing })} label="A moon for every date" description="Without it, only the new, half and full moons show" />}
       </FormRow>
-      <FormRow label="Shape of each day" hint={phone ? 'Tall days give the other calendars more room.' : undefined}>
-        <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
-          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />
+      <FormRow label={shaped ? 'Shape of each day' : 'In each day'} hint={phone && shaped ? 'Tall days give the other calendars more room.' : undefined}>
+        {shaped && <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
+          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />}
         <Toggle checked={settings.fadePast} onChange={(fadePast) => updateSettings({ fadePast })} label="Grey out past dates" description="Days that are over fade back" />
         {(!phone || settings.design === 'matter') && <Toggle checked={settings.gridLines} onChange={(gridLines) => updateSettings({ gridLines })} label="Grid lines" description="Thin lines between the days, like a table" />}
-        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
-          description={phone ? 'Sunrise, sunset, moonrise and moonset. The month gets taller' : undefined} />
+        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone && ['marble', 'tide', 'poster'].includes(settings.design) ? 'Rise and set times of the chosen day' : phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
+          description={phone ? (['marble', 'tide', 'poster'].includes(settings.design) ? 'Of the sun and the moon, with the day under the month' : 'Sunrise, sunset, moonrise and moonset. The month gets taller') : undefined} />
       </FormRow>
       <FormRow label="Week starts on">
         <ButtonGroup options={['6', '0', '1'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />

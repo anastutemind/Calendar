@@ -4,4 +4,6 @@
     <color name="gold_primary">#E6BD6A</color>
     <color name="gold_light">#F6D998</color>
     <color name="surface">#141929</color>
+    <!-- The page of Marbles in the light, which a new install opens in. -->
+    <color name="stone">#E6DFD2</color>
 </resources>

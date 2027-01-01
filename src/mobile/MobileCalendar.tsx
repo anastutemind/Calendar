@@ -10,12 +10,12 @@ import { useMonth } from '../components/Calendar/useMonth';
 import { EventModal } from '../components/Events/EventModal';
 import { EventsView } from '../components/Events/EventsView';
 import { SettingsView } from '../components/Settings/SettingsView';
-import type { SettingsPage } from '../components/Settings/pages';
+import { LOOKS, type SettingsPage } from '../components/Settings/pages';
 import { PlaceQuestion } from '../components/PlaceChooser';
 import { useAskedDay, useAskedPage } from '../components/useAlerts';
 import { DayPages } from '../designs/DayPages';
 import { Dock, type Tab } from '../designs/Dock';
-import { DOCK, fitDesign } from '../designs/fit';
+import { DOCK, fitDesign, monthIn, noteDrop } from '../designs/fit';
 import { MonthGrid, type MonthPage } from '../designs/MonthGrid';
 import { usePager } from '../designs/usePager';
 import { MonthHead } from '../designs/MonthHead';
@@ -60,11 +60,13 @@ export function MobileCalendar() {
   const [held, setHeld] = useState<Date | null>(null);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
   const [stage, room] = useRoom();
+  // While the look is being changed the real month stands above the options, whole, and can be brought nearer.
+  const [near, setNear] = useState(false), looking = tab === 'settings' && page !== null && LOOKS.includes(page);
   // The bar answers a tap at once; the page behind it is drawn right after.
   const [, open] = useTransition();
 
   const main = settings.primaryCalendar, others = useMemo(() => settings.enabledCalendars.filter((c) => c !== main), [settings.enabledCalendars, main]);
-  const week = settings.monthView === 'week', tall = settings.cellShape === 'tall';
+  const week = settings.monthView === 'week', tall = settings.cellShape === 'tall' && design !== 'marble' && design !== 'tide';
 
   // The chosen day, or today, or the first when the page has turned.
   const focusIn = useCallback((list: DayData[]) => { const own = list.filter((d) => d.isCurrentMonth); return own.find((d) => dayNumber(d.date) === dayNumber(date)) ?? own.find((d) => d.isToday) ?? own[0]; }, [date]);
@@ -122,7 +124,8 @@ export function MobileCalendar() {
     host.__closeTopLayer = () => {
       // A form inside the page, such as a tracker, marks its own close button.
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
-      if (event) setEvent(null);
+      if (near) setNear(false);
+      else if (event) setEvent(null);
       else if (held) setHeld(null);
       else if (picking) setPicking(null);
       else if (openForm) openForm.click();
@@ -132,7 +135,7 @@ export function MobileCalendar() {
       return true;
     };
     return () => { delete host.__closeTopLayer; };
-  }, [event, held, picking, page, tab, catchUp]);
+  }, [near, event, held, picking, page, tab, catchUp]);
 
   // Once the top of a page has scrolled away, a plain strip keeps the rest from running through the phone's own clock.
   const [covered, setCovered] = useState(false);
@@ -150,8 +153,8 @@ export function MobileCalendar() {
     return () => cancelAnimationFrame(frame);
   }, [measure, stage, tab, page]);
   // Dark icons on a light page. The wall calendar's red and navy tops want white ones, whatever the theme.
-  const tide = design === 'tide' && tab === 'month' && !week ? tideOf(days) : undefined;
-  const printedTop = tide === 'full' || (tide === 'part' && !covered) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
+  const tide = design === 'tide' && (tab === 'month' || looking) && !week ? tideOf(days) : undefined;
+  const printedTop = tab === 'month' && (tide === 'full' || (tide === 'part' && !covered)) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
   const writing = event !== null;
@@ -160,11 +163,31 @@ export function MobileCalendar() {
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const app = stage.current?.parentElement, above = writing ? app?.querySelector('.event-form') : design === 'wall' ? app?.querySelector('.dock') : app;
+      const app = stage.current?.parentElement, above = writing ? app?.querySelector('.event-form') : design === 'wall' && !looking ? app?.querySelector('.dock') : app;
       if (above) setFoot(getComputedStyle(above).backgroundColor);
     });
     return () => cancelAnimationFrame(frame);
-  }, [stage, design, settings.theme, deep, tab, writing]);
+  }, [stage, design, settings.theme, deep, tab, writing, looking]);
+  useLayoutEffect(() => {
+    const box = stage.current, month = box?.querySelector<HTMLElement>('.month-page'), slot = box?.querySelector<HTMLElement>('.look-slot');
+    if (!box || !month || !looking || !slot) return;
+    month.scrollTop = 0;
+    const place = () => {
+      const at = box.getBoundingClientRect(), seat = slot.getBoundingClientRect(), bar = statusBar();
+      // Down to the last line about the chosen day, however many weeks the month has and whatever is added to them.
+      let end = month.querySelector<HTMLElement>('.strip, .marble-note') ?? month.querySelector('main')!, foot = end.offsetHeight + (design === 'wall' ? 0 : 12);
+      for (; end !== month && end; end = end.offsetParent as HTMLElement) foot += end.offsetTop;
+      const whole = { width: month.offsetWidth, height: month.offsetHeight, top: bar * 0.75, foot: Math.max(0, month.offsetHeight - foot) };
+      const f = monthIn(near ? { left: 12, top: bar + 12, width: at.width - 24, height: window.innerHeight - bar - 40 } : { left: seat.left - at.left, top: seat.top - at.top, width: seat.width, height: seat.height }, whole);
+      for (const [k, v] of Object.entries({ '--look': `translate(${f.x}px, ${f.y}px) scale(${f.scale})`, '--look-clip': `inset(${whole.top}px 0 ${whole.foot}px round ${f.round}px)` })) month.style.setProperty(k, v);
+      if (!near) { slot.style.setProperty('--w', `${f.width}px`); slot.style.setProperty('--h', `${f.height}px`); }
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(slot);
+    watch.observe(month);
+    return () => watch.disconnect();
+  }, [stage, looking, near, room, design, page]);
   const underWater = useCallback((is: boolean) => { water.current = is; clock.current(); }, []);
 
   // The months either side are drawn just as they will be once they are here.
@@ -178,7 +201,7 @@ export function MobileCalendar() {
     <div className="phone-app" data-tide={tide} data-deep-bar={!!deep || undefined} data-deep-top={deep === 'whole' || undefined}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
-        <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''}`} inert={tab !== 'month'}>
+        <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''} ${looking ? (near ? 'looked-at near' : 'looked-at') : ''}`} inert={tab !== 'month'}>
           <MonthHead focus={focus} own={own} month={span(main)} others={others.map((c) => span(c))} height={fit.head} week={week} here={hasToday && focus.isToday}
             onPick={setPicking} onStep={turn} onToday={goToday} onWeek={() => { setDate(focus.date); updateSettings({ monthView: week ? 'month' : 'week' }); }} onPlace={openPlace} onOpen={() => openDay(focus.date)} />
           <main>
@@ -189,23 +212,24 @@ export function MobileCalendar() {
               : design === 'poster' ? <PosterGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
-          {design === 'wall' && <Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} />}
-          {(design === 'marble' || design === 'tide') && !week && <MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} />}
+          {design === 'wall' && <div className="strip-room" style={{ paddingTop: week || looking ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} /></div>}
+          {(design === 'marble' || design === 'tide') && !week && <div style={{ paddingTop: looking ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} /></div>}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>
 
         {tab !== 'month' && (
-          <div key={tab === 'settings' ? `settings-${page}` : tab} className={`phone-page page-${tab}`}>
+          <div key={tab === 'settings' ? `settings-${page}` : tab} className={`phone-page page-${tab} ${looking ? 'look-page' : ''}`}>
             {tab === 'day' && (
               <DayPages onWater={underWater} key={asked} start={date} today={today} onDate={noteDay} onPlace={openPlace} onAdd={add} onEdit={setEvent} onTop={() => stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 })} />
             )}
             {tab === 'events' && <EventsView phone today={today} onDay={openDay} onAdd={() => setEvent('new')} onEdit={setEvent} onHolidays={() => { setPage('holidays'); setTab('settings'); }} />}
-            {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} />}
+            {tab === 'settings' && <SettingsView phone page={page} onPage={setPage} onNear={() => setNear(true)} />}
           </div>
         )}
+        {looking && near && <button type="button" className="look-scrim" onClick={() => setNear(false)} aria-label="Back to the options" />}
       </div>
 
-      <Dock design={design} tab={tab} onAdd={() => add(tab === 'month' ? focus.date : (behind.current ?? date))} onTab={(t) => open(() => { setPage(null); if (t === 'day' && tab === 'month') setDate(focus.date); if (t !== 'day') catchUp(); setTab(t); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); })} />
+      <Dock away={looking} design={design} tab={tab} onAdd={() => add(tab === 'month' ? focus.date : (behind.current ?? date))} onTab={(t) => open(() => { setPage(null); if (t === 'day' && tab === 'month') setDate(focus.date); if (t !== 'day') catchUp(); setTab(t); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); })} />
 
       {held && <DayCard date={held} onClose={letGo} onOpen={() => { setHeld(null); openDay(held); }}
         onAdd={() => { setHeld(null); add(held); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}

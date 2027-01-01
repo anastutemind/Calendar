@@ -25,10 +25,21 @@ test('a chosen design and the moon in the ring are kept; one that is not known f
   assert.equal(readSettings({ hijriRule: 'local', moonRing: false }).moonRing, false);
 });
 
-test('a new install starts on the matte black design', () => {
+test('a new install starts on Marbles, in the light', () => {
   const s = readSettings(startingSettings(false));
-  assert.deepEqual([s.design, s.theme], ['matter', 'dark']);
-  assert.equal(defaultSettings.design, 'matter');
+  assert.deepEqual([s.design, s.theme], ['marble', 'light']);
+  assert.equal(DESIGNS[0], 'marble');
+  assert.deepEqual([defaultSettings.design, defaultSettings.theme], ['marble', 'light']);
+});
+
+test('whoever had the app before keeps the look they had, also when they never chose one', () => {
+  const look = (x: unknown) => { const s = readSettings(x); return [s.design, s.theme]; };
+  assert.deepEqual(look(startingSettings(true)), ['matter', 'dark']);
+  assert.deepEqual(look({ hijriRule: 'local' }), ['matter', 'dark']);
+  assert.deepEqual(look({ hijriRule: 'local', theme: 'light' }), ['matter', 'light']);
+  // What 4.0 to 4.4.0 wrote down at their first start.
+  assert.deepEqual(look({ ...defaultSettings, design: 'matter', theme: 'dark' }), ['matter', 'dark']);
+  assert.deepEqual(look({ ...defaultSettings, design: 'tide', theme: 'dark' }), ['tide', 'dark']);
 });
 
 test('changing the design changes nothing else', () => {
