@@ -4,13 +4,13 @@ name: Try the Print page on a virtual phone
 # it builds the debug app, runs it on an emulator with sample events, and shows the pictures in the log.
 on:
   push:
-    branches: [print-list-check]
+    branches: [print-early-check]
 
 permissions:
   contents: read
 
 concurrency:
-  group: print-list-check
+  group: print-early-check
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [print-list, print-keep]
+        part: [print-early]
         api: ['35', '36']
     env:
       PART: ${{ matrix.part }}
@@ -56,13 +56,13 @@ jobs:
 
       # The version testers have (4.4.1), to put this one over it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: matrix.part == 'print-keep'
+        if: matrix.part == 'print-early'
         with:
           persist-credentials: false
           ref: acbaa8f1c4ec26fca48e41d184134dc65b53e89a
           path: before
       - name: Build the testers' version
-        if: matrix.part == 'print-keep'
+        if: matrix.part == 'print-early'
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |

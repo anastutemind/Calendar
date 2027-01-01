@@ -17,6 +17,24 @@ const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: {
 const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
 const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
 
+if (design === 'early') {
+  // Android starts the screen over while the page is still on its way, as it does for a new letter size or on a phone that was just switched on.
+  const pages = async () => { const pid = sh(`pidof ${APP}`).split(/\s+/)[0]; adb('forward', 'tcp:9223', `localabstract:webview_devtools_remote_${pid}`); return (await (await fetch('http://127.0.0.1:9223/json', { signal: AbortSignal.timeout(4000) })).json()).filter((p) => p.type === 'page').map((p) => p.url); };
+  await start(); await awake(); close(); let scale = 1; const sums = {};
+  for (const [name, dir] of [['before', 'before'], ['fixed', '.']]) {
+    sh(`pm uninstall ${APP}`); install(dir); log('version', name, sh(`dumpsys package ${APP} | grep -m1 versionName`).trim()); let blank = 0, over = 0;
+    for (let i = 0; i < 26; i++) {
+      sh(`am force-stop ${APP}`); await wait(900); sh('logcat -b events -c'); scale = scale === 1 ? 1.05 : 1; const late = (i * 0.08).toFixed(2);
+      sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep ${late}; settings put system font_scale ${scale}`); await wait(5000);
+      let u = []; for (let k = 0; k < 20; k++) { try { u = await pages(); if (u.some((x) => x.startsWith('http'))) break; } catch { /* not yet */ } await wait(500); }
+      const again = Number(sh("logcat -d -b events | grep -cE 'wm_relaunch_(resume_)?activity.*celestial|wm_on_create_called.*celestial'; true")), ok = u.some((x) => x.startsWith('http')); if (!ok) { blank++; if (blank < 3) shot(`early-${name}-${i}`); } if (again > 1) over++;
+      log(ok ? 'ok ' : 'BAD', name, `after ${late} s`, 'screen made', String(again), 'times', JSON.stringify(u));
+    }
+    sums[name] = `${blank} empty of 26, started over in ${over}`; log('SUM', name, sums[name]);
+    for (let i = 0; i < 3; i++) { scale = scale === 1 ? 1.05 : 1; sh(`settings put system font_scale ${scale}`); await wait(5000); let u = []; try { u = await pages(); } catch { /* none */ } log(u.some((x) => x.startsWith('http')) ? 'ok ' : 'BAD', name, 'started over once it was open', JSON.stringify(u)); } shot(`early-${name}-end`);
+  }
+  log('ALL', JSON.stringify(sums)); sh('settings put system font_scale 1.0'); process.exit(sums.fixed.startsWith('0 ') ? 0 : 1);
+}
 if (design === 'list') {
   // The names beside the dates: off at first, switched on and off in Extras, seen in every design, printed, and still on after a restart.
   await start(); await awake();
