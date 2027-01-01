@@ -66,7 +66,7 @@ export function MobileCalendar() {
   const [, open] = useTransition();
 
   const main = settings.primaryCalendar, others = useMemo(() => settings.enabledCalendars.filter((c) => c !== main), [settings.enabledCalendars, main]);
-  const week = settings.monthView === 'week', tall = settings.cellShape === 'tall';
+  const week = settings.monthView === 'week', tall = settings.cellShape === 'tall' && design !== 'marble' && design !== 'tide';
 
   // The chosen day, or today, or the first when the page has turned.
   const focusIn = useCallback((list: DayData[]) => { const own = list.filter((d) => d.isCurrentMonth); return own.find((d) => dayNumber(d.date) === dayNumber(date)) ?? own.find((d) => d.isToday) ?? own[0]; }, [date]);
@@ -153,8 +153,8 @@ export function MobileCalendar() {
     return () => cancelAnimationFrame(frame);
   }, [measure, stage, tab, page]);
   // Dark icons on a light page. The wall calendar's red and navy tops want white ones, whatever the theme.
-  const tide = design === 'tide' && tab === 'month' && !week ? tideOf(days) : undefined;
-  const printedTop = tide === 'full' || (tide === 'part' && !covered) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
+  const tide = design === 'tide' && (tab === 'month' || looking) && !week ? tideOf(days) : undefined;
+  const printedTop = tab === 'month' && (tide === 'full' || (tide === 'part' && !covered)) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
   const writing = event !== null;
@@ -174,7 +174,10 @@ export function MobileCalendar() {
     month.scrollTop = 0;
     const place = () => {
       const at = box.getBoundingClientRect(), seat = slot.getBoundingClientRect(), bar = statusBar();
-      const whole = { width: room.width, height: room.height, top: bar * 0.75, foot: design === 'wall' ? 0 : DOCK };
+      // Down to the last line about the chosen day, however many weeks the month has and whatever is added to them.
+      let end = month.querySelector<HTMLElement>('.strip, .marble-note') ?? month.querySelector('main')!, foot = end.offsetHeight + (design === 'wall' ? 0 : 12);
+      for (; end !== month && end; end = end.offsetParent as HTMLElement) foot += end.offsetTop;
+      const whole = { width: month.offsetWidth, height: month.offsetHeight, top: bar * 0.75, foot: Math.max(0, month.offsetHeight - foot) };
       const f = monthIn(near ? { left: 12, top: bar + 12, width: at.width - 24, height: window.innerHeight - bar - 40 } : { left: seat.left - at.left, top: seat.top - at.top, width: seat.width, height: seat.height }, whole);
       for (const [k, v] of Object.entries({ '--look': `translate(${f.x}px, ${f.y}px) scale(${f.scale})`, '--look-clip': `inset(${whole.top}px 0 ${whole.foot}px round ${f.round}px)` })) month.style.setProperty(k, v);
       if (!near) { slot.style.setProperty('--w', `${f.width}px`); slot.style.setProperty('--h', `${f.height}px`); }
@@ -182,6 +185,7 @@ export function MobileCalendar() {
     place();
     const watch = new ResizeObserver(place);
     watch.observe(slot);
+    watch.observe(month);
     return () => watch.disconnect();
   }, [stage, looking, near, room, design, page]);
   const underWater = useCallback((is: boolean) => { water.current = is; clock.current(); }, []);
@@ -208,8 +212,8 @@ export function MobileCalendar() {
               : design === 'poster' ? <PosterGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>
-          {design === 'wall' && <div className="strip-room" style={{ paddingTop: week ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} /></div>}
-          {(design === 'marble' || design === 'tide') && !week && <div style={{ paddingTop: noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} /></div>}
+          {design === 'wall' && <div className="strip-room" style={{ paddingTop: week || looking ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><Strip day={focus} today={today} events={events} onOpen={openDay} onAdd={add} /></div>}
+          {(design === 'marble' || design === 'tide') && !week && <div style={{ paddingTop: looking ? 0 : noteDrop(design, { height: room.height, weeks: days.length / 7 }, fit) }}><MarbleNote day={focus} today={today} events={events} onOpen={openDay} onEdit={edit} /></div>}
           <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />
         </div>
 

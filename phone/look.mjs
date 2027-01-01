@@ -16,7 +16,7 @@ if (large) { sh('settings put system font_scale 1.3'); await wait(2500); }
 await start(); let first = true;
 const round = async (n, o) => {
   await use(set(o), events, []); if (first) { await awake(); first = false; }
-  await go('fonts'); await both(`${n}-fonts`); log('font', await press('.letter-picks button', 'Devotional'), await press('.of-urdu .letter-picks button:nth-child(3)', '')); await both(`${n}-fonts-changed`);
+  await go('fonts'); await both(`${n}-fonts`); log('font', await press('.of-hindi .letter-picks button:nth-child(5)', ''), await press('.of-urdu .letter-picks button:nth-child(3)', '')); await both(`${n}-fonts-changed`);
   await js("document.querySelector('.look-body').scrollTop=9999"); await both(`${n}-fonts-end`);
   await go('look'); await both(`${n}-look`); log('colour', await js("(()=>{const b=document.querySelectorAll('.look-body .swatches button')[3];b?.click();return b?'pressed':'none'})()"), 'tall', await press('.look-body button', 'Tall')); await both(`${n}-look-changed`);
   await js("document.querySelector('.look-body').scrollTop=9999"); await both(`${n}-look-end`);
