@@ -46,15 +46,17 @@ export function tube(c: Pen, p: Point[], r: number, dim = 1) {
 const bell = (v: number) => 1 / (1 + Math.exp(-1.702 * v));
 /** The soft shadow a rail throws on the wall, built up on a sheet of its own from its faint edge to its middle, so it fades evenly on every phone. */
 export function thrown(c: Pen, p: Point[], thick: number, x: number, y: number, blur: number, [color, strength]: readonly [string, number]) {
-  const STEPS = 30, reach = thick / 2 + blur * 2.7, sheet = document.createElement('canvas'), g = sheet.getContext('2d'); let laid = 0;
-  sheet.width = c.canvas.width; sheet.height = c.canvas.height; if (!g) return;
-  g.setTransform(c.getTransform()); g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round'; line(g, p);
+  // A soft shadow needs no more than one dot to a unit of the page: on a long track that is a ninth of the work.
+  const STEPS = 18, reach = thick / 2 + blur * 2.5, { a: zoom } = c.getTransform(), wide = Math.ceil(c.canvas.width / zoom), tall = Math.ceil(c.canvas.height / zoom);
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d'); let laid = 0;
+  sheet.width = wide; sheet.height = tall; if (!g) return;
+  g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round'; line(g, p);
   const share = (d: number) => bell((d + thick / 2) / blur) - bell((d - thick / 2) / blur), most = share(0);
   for (let i = 1; i <= STEPS; i++) {
     const d = reach * (1 - i / STEPS), full = Math.min(0.99, share(d) / most), add = 1 - (1 - full) / (1 - laid);
     if (add > 0) { g.lineWidth = 2 * d + (2 * reach) / STEPS; g.strokeStyle = `rgb(${color} / ${add.toFixed(4)})`; g.stroke(); laid = full; }
   }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = strength * most; c.drawImage(sheet, 0, 0); c.restore();
+  c.save(); c.globalAlpha = strength * most; c.drawImage(sheet, 0, 0, wide, tall); c.restore();
 }
 
 /** How a theme lights steel, and the colour of a shadow on its wall. */
