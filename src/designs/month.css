@@ -4,7 +4,7 @@
 /* Its own layer, so that nothing of the month shows through the pages that open over it. */
 .month-page { position: relative; z-index: 0; display: block; height: 100%; padding: 0 0 116px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .month-page > :not(header) { margin-inline: 0; }
-.phone-page { padding: 0 14px 116px; background: var(--backdrop); animation: none; }
+.phone-page { padding: 0 var(--edge) 116px; background: var(--backdrop); animation: none; }
 /* A page is there at once, whole, and only what is on it brightens. */
 .phone-page > * { animation: page-up 200ms ease-out; }
 @keyframes page-up { from { opacity: 0.4; } }
@@ -18,10 +18,20 @@
 .turn:active { opacity: 0.55; }
 .turns-bar { display: flex; align-items: center; margin-left: auto; }
 .to-today { min-height: 32px; padding: 0 14px; margin-right: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); background: var(--face); border-radius: var(--r-pill); cursor: pointer; animation: pop 260ms var(--spring) both; }
-.head-top { position: absolute; z-index: 3; inset: calc(var(--status-bar, 0px) + 2px) 8px auto 14px; display: flex; align-items: center; min-height: 44px; }
+/* Every line of a design begins and ends at one edge. The pin and the last sign have air inside them, taken off here. */
+[data-design] { --edge: 20px; }
+[data-design='matter'] { --edge: 22px; }
+[data-design='wall'] { --edge: 18px; }
+[data-design='marble'] { --edge: 22px; }
+[data-design='tiles'] { --edge: 14px; }
+.head-top { position: absolute; z-index: 3; inset: calc(var(--status-bar, 0px) + 2px) calc(var(--edge) - 14px) auto calc(var(--edge) - 2.6px); display: flex; align-items: center; min-height: 44px; }
 .head-top .sky-place, .tiles-place .sky-place { min-height: 40px; margin: 0; font-size: 0.875rem; font-weight: 500; color: inherit; }
 .head-top .sky-place span, .tiles-place .sky-place span { text-decoration: none; }
 .head-top > :nth-child(2) { margin-left: auto; }
+.head-top > .sky-place, .tiles-place > .sky-place { flex: 0 1 auto; min-width: 0; }
+.head-top > :not(.sky-place), .tiles-place > .to-today { flex: none; }
+/* A small phone: the buttons stand a little closer, so that the place keeps its name. */
+@media (max-width: 389px) { .head-top .turn { width: 39px; } .head-top .to-today { padding: 0 11px; margin-right: 0; } }
 .head-top .theme-button, .page-head .theme-button, .tiles-top .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; border-radius: 50%; }
 .big-title { min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
 .big-title em { font-style: normal; }
@@ -37,16 +47,16 @@
 /* The months beside this one may have more weeks; what is under the grid is never drawn over. */
 .month-grid { position: relative; overflow: clip; touch-action: pan-y; }
 .turning { overflow-x: clip; touch-action: pan-y; }
-.phone-page > .turning { margin: 0 -14px; padding: 0 14px; }
+.phone-page > .turning { margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); }
 /* The days on either side stand next to the one on show, a whole page away, and end where it ends. */
 .phone-page > .turning.days { min-height: 100%; padding: 0; overflow: clip; }
 .day-track { position: relative; }
-.day-side { position: relative; padding: 0 14px; }
+.day-side { position: relative; padding: 0 var(--edge); }
 .day-side[inert] { position: absolute; inset: 0 0 auto; }
 .day-side.calm :not(.leaf-gone, .leaf.back) { animation: none; }
 /* A date in Urdu or Arabic is read from the right: the day, the month, then the year. */
-:is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { direction: rtl; unicode-bidi: isolate; }
-:is(.tile, .tiles-calendars) :is(.urdu, .arabic), .tiles-calendars :is(.urdu, .arabic) b { text-align: left; }
+:is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-others) :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
+.tile :is(.urdu, .arabic) { text-align: left; }
 .grid-page { position: absolute; top: 0; left: calc(var(--side) * (100% + var(--gap, 0px))); width: 100%; height: 100%; }
 [data-design]:not([data-design='wall']) .grid-page { --gap: 28px; }
 .grid-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
@@ -67,8 +77,7 @@
 .cell-others .gregorian { color: var(--gregorian); }
 .cell-others i { font-weight: 600; font-variant-numeric: lining-nums; }
 /* Every script brought to the same height to the eye: Nastaliq digits are drawn small in their line. */
-.cell-others i.urdu { font-size: 1.2em; line-height: 1; }
-.cell-others i.hindi { font-size: 1.08em; }
+.cell-others i:is(.urdu, .hindi) { font-size: 1.04em; line-height: inherit; }
 .cell-opens { display: block; }
 .cell-opens i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 .cell-opens .hijri { background: var(--hijri-fill); }
@@ -164,37 +173,37 @@
 [data-design='matter'] .grid-names { height: 21px; padding: 0 14px; font-size: 0.71875rem; line-height: 21px; color: var(--text-muted); }
 [data-design='matter'] .grid-days { margin: 0 14px; }
 /* Each date under the moon of its own evening. The chosen one stands on a light of its own. */
-[data-design='matter'] .grid-puck::before { content: ''; position: absolute; inset: 1px 4px; background: var(--accent-fill); border-radius: 22px; }
+/* The round end of the chosen day has its middle where the moon has its own, so that the beads run between the two with equal room on either side. */
+[data-design='matter'] .grid-puck::before { content: ''; position: absolute; inset: calc(-1.9px * var(--u)) max(1px, calc(50% - 24.9px * var(--u))) 0; background: var(--accent-fill); border-radius: 999px; }
 [data-design='matter'] .cell { padding-top: calc(6px * var(--u)); }
-[data-design='matter'] .cell-moon { display: grid; place-items: center; width: calc(34px * var(--u)); height: calc(34px * var(--u)); margin: 0 auto; border-radius: 50%; }
+[data-design='matter'] .cell-moon { display: grid; place-items: center; width: calc(30px * var(--u)); height: calc(30px * var(--u)); margin: calc(2px * var(--u)) auto; border-radius: 50%; }
 [data-design='matter'] .cell-moon:empty::before { content: ''; width: 5px; height: 5px; background: var(--border-accent); border-radius: 50%; }
-[data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 2px var(--backdrop), 0 0 0 3.5px var(--holiday); }
-[data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 2px var(--accent-fill), 0 0 0 3.5px var(--holiday-fill); }
+[data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 calc(4px * var(--u)) var(--backdrop), 0 0 0 calc(5.5px * var(--u)) var(--holiday); }
+[data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 calc(4px * var(--u)) var(--accent-fill), 0 0 0 calc(5.5px * var(--u)) var(--holiday-fill); }
 [data-design='matter'] .cell-main { margin-top: calc(3px * var(--u)); font-size: max(14px, calc(17px * var(--u))); font-weight: 500; line-height: calc(20px * var(--u)); letter-spacing: -0.02em; transition: color 200ms ease; }
 [data-design='matter'] .cell-main.urdu { font-size: max(16px, calc(21px * var(--u))); }
 [data-design='matter'] .cell.chosen .cell-main { font-weight: 700; color: var(--on-accent) !important; }
 [data-design='matter'] .cell.chosen .cell-others .hijri { color: var(--hijri-chosen); }
 [data-design='matter'] .cell.chosen .cell-others .panchang { color: var(--panchang-chosen); }
 [data-design='matter'] .cell.chosen .cell-others .gregorian, [data-design='matter'] .cell.chosen :is(.in-day-times, .cell-half) { color: var(--on-accent); }
-[data-design='matter'] .cell.today:not(.chosen)::before { content: ''; position: absolute; inset: 1px 4px; border: 1.5px solid var(--text-primary); border-radius: 22px; }
+[data-design='matter'] .cell.today:not(.chosen)::before { content: ''; position: absolute; inset: calc(-1.9px * var(--u)) max(1px, calc(50% - 24.9px * var(--u))) 0; border: 1.5px solid var(--text-primary); border-radius: 999px; }
 [data-design='matter'] .cell-others { gap: calc(8px * var(--u)); font-size: max(11.5px, calc(14px * var(--u))); line-height: calc(18px * var(--u)); }
 [data-design='matter'] .tall .cell-others { font-size: max(11.5px, calc(15px * var(--u))); }
 [data-design='matter'] .cell-half { line-height: 1.1; }
 [data-design='matter'] .cell-opens { padding: 1px 5px 0; }
 [data-design='matter'] .cell-opens i { height: calc(16px * var(--u)); font-size: max(9px, calc(10.4px * var(--u))); font-weight: 600; line-height: calc(16px * var(--u)); border-radius: 9px; }
-[data-design='matter'] .cell-opens i.urdu { line-height: 1.25; }
-[data-design='matter'] .cell-marks { top: calc(4px * var(--u)); left: calc(50% + 12px * var(--u)); }
-[data-design='matter'] .cell-marks em { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--backdrop); }
-[data-design='matter'] .cell.chosen .cell-marks em { box-shadow: 0 0 0 2px var(--accent-fill); }
-[data-design='matter'] .cell-marks em + em { margin-left: -4px; }
+[data-design='matter'] .cell-opens i.urdu { font-size: calc(8.6px * var(--u)); line-height: calc(17.4px * var(--u)); }
+[data-design='matter'] .cell-marks { top: calc(23px * var(--u)); left: 50%; overflow: visible; }
+[data-design='matter'] .cell.holiday .cell-marks circle { stroke: var(--backdrop); stroke-width: 3; paint-order: stroke; }
+[data-design='matter'] .cell.holiday.chosen .cell-marks circle { stroke: var(--accent-fill); }
 [data-design='matter'] .lined .grid-week { box-shadow: inset 0 1px var(--border-subtle); }
 [data-design='matter'] .lined .cell + .cell { box-shadow: inset 1px 0 var(--border-subtle); }
-[data-design='matter'] .week-list { padding: 4px 12px 0; }
+[data-design='matter'] .week-list { padding: 4px var(--edge) 0; }
 [data-design='matter'] .week-line { height: var(--row); padding-bottom: 7px; }
 [data-design='matter'] .week-open { padding-right: 12px; background: var(--bg-card); border: 2px solid transparent; border-radius: 20px; }
 [data-design='matter'] .week-line.today .week-open { border-color: var(--accent-fill); }
 [data-design='matter'] .week-event { right: 62px; }
-.dock-matter { border-radius: 26px; }
+.dock.dock-matter { left: clamp(10px, 20vw - 60px, var(--edge)); right: clamp(10px, 20vw - 60px, var(--edge)); border-radius: 26px; }
 .dock-matter button { gap: 4px; }
 .dock-matter .dock-on::before { top: -25px; width: 58px; height: 32px; margin-left: -29px; background: var(--dock-on); border-radius: 16px; }
 .dock-matter span { width: 58px; height: 32px; }
@@ -213,7 +222,7 @@
 /* Dark at the top for the phone's own clock, and at the foot for the name, where the page's blue comes up into the picture. */
 .wall-head::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgb(8 10 34 / 0.62), rgb(8 10 34 / 0.42) 40%, #0000 58%), linear-gradient(#0000 34%, color-mix(in srgb, var(--bar) 62%, #0000) 68%, var(--bar) 100%); }
 .wall-head > :not(.wall-scene) { z-index: 2; }
-.wall-head .head-top { right: 4px; filter: drop-shadow(0 1px 2px rgb(8 10 34 / 0.75)); }
+.wall-head .head-top { filter: drop-shadow(0 1px 2px rgb(8 10 34 / 0.75)); }
 .wall-head .to-today { color: #1c2466; background: #fff; }
 .wall-head .turn { width: 42px; }
 .wall-title { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 18px 0 15px; text-align: left; font-family: var(--title); color: inherit; cursor: pointer; }
@@ -224,7 +233,7 @@
 .wall-title em.two { font-size: 1.25rem; white-space: nowrap; }
 .wall-head .spans { position: relative; height: 36px; padding: 0 18px 4px; font-size: 1.0625rem; font-weight: 600; }
 .wall-head .spans button { color: #fff; }
-.wall-head .spans .urdu { font-size: 1.1875rem; font-weight: 400; }
+.wall-head .spans .urdu { font-weight: 400; }
 [data-design='wall'] .grid-names { height: 30px; font-size: 0.9375rem; font-weight: 700; line-height: 31px; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: var(--bar); }
 [data-design='wall'] .grid-names .sunday { color: #ffb700; }
 [data-design='wall'] .grid-days { background: var(--bg-surface); }
@@ -240,11 +249,13 @@
 [data-design='wall'] .cell-half + .cell-others { font-size: max(11px, calc(14px * var(--u))); line-height: calc(15px * var(--u)); }
 [data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
 [data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
-[data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 1px; overflow: hidden; font-size: max(10px, calc(12px * var(--u))); font-weight: 700; line-height: 1.04; hyphens: manual; }
+[data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 2px; overflow: hidden; font-size: max(9.5px, calc(11.4px * var(--u))); letter-spacing: -0.01em; font-weight: 700; line-height: 1.04; hyphens: manual; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
-[data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: -2px; overflow: visible; overflow-x: clip; line-height: 1.6; text-align: center; white-space: nowrap; }
+[data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: 0; overflow: visible; overflow-x: clip; line-height: 1.7; text-align: center; white-space: nowrap; }
 [data-design='wall'] .cell.opens::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--hijri); }
+[data-design='wall'] .cell.opens .cell-others { padding-left: 9px; }
+[data-design='wall'] .cell.opens .cell-main { padding-left: 4px; }
 [data-design='wall'] .cell.opens.panchang::before { background: var(--panchang); }
 [data-design='wall'] .cell.opens.gregorian::before { background: var(--gregorian); }
 [data-design='wall'] .cell-moon { position: absolute; left: 0; right: 0; bottom: calc(6px * var(--u)); display: grid; justify-items: center; }
@@ -280,37 +291,35 @@
 .dock-wall { display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; padding: 7px 6px max(9px, env(safe-area-inset-bottom)); background: var(--bar); }
 .dock-wall button { flex-direction: row; gap: 7px; min-height: 50px; font-size: 1.0625rem; font-weight: 600; color: #c6cbe8; }
 .dock-wall svg { width: 20px; height: 20px; }
+@media (max-width: 389px) { .dock-wall button { gap: 5px; font-size: 0.9375rem; } .dock-wall svg { width: 18px; height: 18px; } }
 .dock-wall [aria-current] { font-weight: 700; color: #1c2466; }
 .dock-wall .dock-on { top: 7px; left: 6px; width: calc((100% - 12px) / 4); height: 50px; transform: translateX(calc(var(--on) * 100%)); }
 .dock-wall .dock-on::before { inset: 0; background: #ffb700; border-radius: 5px; }
 
 /* ========== Colour tiles ========== */
-.tiles-head { position: relative; padding: 0 16px; }
-.tiles-head .tiles-place { position: absolute; top: calc(var(--status-bar, 0px) - 2px); left: 17px; color: var(--text-muted); }
+.tiles-head { position: relative; }
+.tiles-head .tiles-place { position: absolute; top: calc(var(--status-bar, 0px) - 2px); left: calc(var(--edge) - 2.6px); right: var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; color: var(--text-muted); }
 .tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
-.tiles-top { position: absolute; inset: auto 6px 88px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.tiles-top { position: absolute; inset: auto calc(var(--edge) - 12px) 63px var(--edge); display: flex; align-items: center; }
+.tiles-top > .big-title { flex: 1 1 0; min-width: 0; overflow: visible; text-align: left; }
+.tiles-top > :not(.big-title) { flex: none; }
 .tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
 .tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
-.tiles-top .to-today { padding: 0 11px; background: var(--bg-card); }
-.tiles-calendars { position: absolute; inset: auto 16px 38px; display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: 8px; }
-.tiles-calendars button { display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 9px; text-align: left; color: #fff; border-radius: 16px; cursor: pointer; animation: pop 460ms var(--spring) both; }
-.tiles-calendars button:nth-child(2) { animation-delay: 60ms; }
-.tiles-calendars button:nth-child(3) { animation-delay: 120ms; }
-.tiles-calendars svg { flex-shrink: 0; }
-.tiles-calendars span { display: grid; min-width: 0; line-height: 1.2; }
-.tiles-calendars b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 700; }
-.tiles-calendars .urdu b { font-size: 0.75rem; line-height: 1.75; overflow: visible; }
-.tiles-calendars.of-2 button { padding: 0 13px; gap: 10px; }
-.tiles-calendars.of-2 b { font-size: 0.9375rem; }
-.tiles-calendars.of-2 .urdu b { font-size: 0.875rem; line-height: 1.5; }
-.tiles-calendars .gregorian { background: var(--gregorian-fill); }
-.tiles-calendars .hijri { color: var(--on-hijri); background: var(--hijri-fill); }
-.tiles-calendars .panchang { background: var(--panchang-fill); }
-[data-design='tiles'] .month-grid { margin-top: -24px; padding: 0 14px; }
+.tiles-place .to-today { margin: 0; color: var(--text-primary); background: var(--bg-card); }
+.tiles-others { position: absolute; inset: auto var(--edge) 27px; display: flex; gap: clamp(9px, 3.6vw, 16px); height: 28px; white-space: nowrap; }
+.tiles-others > b { font-size: 0.9375rem; font-weight: 700; line-height: 28px; }
+.tiles-others .urdu { font-size: 0.93em; }
+.tiles-others button { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 0.875rem; font-weight: 700; line-height: 28px; cursor: pointer; }
+.tiles-others button::after { content: ''; position: absolute; inset: -8px -9px; }
+.tiles-others svg { flex-shrink: 0; }
+.tiles-others .hijri { color: var(--hijri); }
+.tiles-others .panchang { color: var(--panchang); }
+.tiles-others .gregorian { color: var(--gregorian); }
+[data-design='tiles'] .month-grid { margin-top: -24px; padding: 0 12px; }
 [data-design='tiles'] .grid-names { height: 24px; font-size: 0.8125rem; font-weight: 600; line-height: 20px; color: var(--text-muted); }
-[data-design='tiles'] .cell { height: calc(100% - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
+[data-design='tiles'] .cell { height: calc(var(--row) - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
 [data-design='tiles'] .cell.tint { background: var(--hijri-soft); }
 [data-design='tiles'] .cell.outside { animation-name: pop-faint; }
 @keyframes pop-faint { from { opacity: 0; transform: scale(0.7); } to { opacity: 0.38; } }
@@ -318,50 +327,55 @@
 [data-design='tiles'] :is(.from-right, .from-left) { animation: none; }
 [data-design='tiles'] :is(.from-right, .from-left) .cell { animation: flip 480ms var(--glide) both; animation-delay: calc(var(--at) * 26ms); }
 @keyframes flip { from { transform: rotateY(90deg); } }
-[data-design='tiles'] .cell-main { font-size: calc(22px * var(--u)); font-weight: 800; line-height: calc(33px * var(--u)); letter-spacing: -0.02em; }
-[data-design='tiles'] .cell-main.urdu { font-size: calc(27px * var(--u)); }
+/* The number, the other dates and the marks each have a place of their own, counted from the top of the tile. */
+[data-design='tiles'] .grid-week { perspective: 620px; }
+[data-design='tiles'] .cell { display: block; align-self: start; }
+[data-design='tiles'] .cell > * { position: absolute; left: 0; right: 0; margin: 0; }
+[data-design='tiles'] .cell-main { top: 33.5%; height: 26px; margin-top: -13px !important; font-size: calc(22px * var(--u)); font-weight: 800; line-height: 26px; letter-spacing: -0.02em; text-indent: -0.02em; }
+[data-design='tiles'] .cell-main.urdu { font-size: calc(24px * var(--u)); }
 [data-design='tiles'] .cell.sunday:not(.holiday) .cell-main { color: var(--text-primary); }
-[data-design='tiles'] .cell-others { gap: calc(6px * var(--u)); font-size: max(11px, calc(13.5px * var(--u))); font-weight: 700; line-height: calc(20px * var(--u)); }
-[data-design='tiles'] .cell-opens { padding: 0 2px; }
-[data-design='tiles'] .cell-opens i { height: calc(17px * var(--u) + 1px); font-size: max(9.5px, calc(10.6px * var(--u))); font-weight: 700; letter-spacing: -0.02em; line-height: calc(17px * var(--u) + 1px); border-radius: 9px; }
+[data-design='tiles'] .cell-others { top: 66%; height: 20px; margin-top: -10px !important; gap: calc(7px * var(--u)); font-size: max(11.5px, calc(14px * var(--u))); font-weight: 700; }
+[data-design='tiles'] .cell-others i { font-size: 1em; line-height: 20px; }
+[data-design='tiles'] .cell-opens { top: 66%; height: calc(20px * var(--u) - 2px); margin-top: calc(1px - 10px * var(--u)) !important; padding: 0 3px; }
+[data-design='tiles'] .cell-opens i { height: calc(20px * var(--u) - 2px); padding: 0 2px; font-size: max(8.5px, calc(10.6px * var(--u))); font-weight: 700; letter-spacing: -0.02em; line-height: calc(20px * var(--u) - 2px); border-radius: 9px; }
 [data-design='tiles'] .cell-opens i.hijri { background: #0a7a58; }
-[data-design='tiles'] .cell-opens i.urdu { line-height: 1.25; }
-[data-design='tiles'] .cell-marks { top: 4px; right: 3px; flex-direction: column; gap: 1px; }
-[data-design='tiles'] .cell-marks em:nth-child(n + 3) { display: none; }
-/* A badge on the corner of its tile, clear of the number. */
-[data-design='tiles'] .cell-moon { position: absolute; z-index: 1; top: -3px; left: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--backdrop); }
-[data-design='tiles'] .cell > .cell-icon { position: absolute; z-index: 1; top: -4px; left: -3px; font-size: 0.75rem; }
-[data-design='tiles'] .cell:has(> .cell-icon) .cell-moon { display: none; }
-[data-design='tiles'] .cell-half { margin-top: -5px; }
+[data-design='tiles'] .cell-opens i.urdu { font-size: calc(9.2px * var(--u)); letter-spacing: 0; line-height: calc(21.6px * var(--u)); }
+.cell-foot { display: flex; align-items: center; justify-content: center; gap: 3px; }
+[data-design='tiles'] .cell-foot { top: 88%; height: 10px; margin-top: -5px !important; }
+.cell-foot em { display: grid; }
+.cell-foot .cell-icon { font-size: 9.5px; line-height: 10px; }
+.cell-foot .cell-icon img { display: block; width: 10px; height: 10px; }
+/* With the Panchang as the main calendar, the half of the month stands over the number. */
+[data-design='tiles'] .cell-half { top: 13%; height: 12px; margin-top: -6px !important; line-height: 12px; }
+[data-design='tiles'] .cell:has(> .cell-half) .cell-main { top: 40%; }
+[data-design='tiles'] .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: 69%; }
 [data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }
 [data-design='tiles'] .cell.today:not(.chosen) { box-shadow: 0 0 0 2.5px var(--text-primary); }
 [data-design='tiles'] .cell.chosen { background: var(--gregorian-fill); }
 [data-design='tiles'] .cell.chosen.holiday { background: var(--holiday-fill); }
+[data-design='tiles'] .grid-joined ~ .grid-weeks .cell.chosen { background: none !important; box-shadow: none; }
+.grid-joined { position: absolute; left: 0; overflow: visible; pointer-events: none; fill: var(--gregorian-fill); animation: open-in 380ms var(--glide) both; transition: fill 260ms ease; }
+.grid-joined.holiday { fill: var(--holiday-fill); }
+.grid-joined.hijri { fill: #0a7a58; }
+.grid-joined.panchang { fill: var(--panchang-fill); }
 [data-design='tiles'] .cell:is(.chosen, .holiday) :is(.cell-main, .cell-others i, .cell-half, .in-day-times) { color: #fff !important; }
-[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-marks { display: none; }
+[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-foot em { color: #fff !important; }
 [data-design='tiles'] .cell:is(.chosen, .holiday) .cell-opens i { background: rgb(0 0 0 / 0.28); }
 [data-design='tiles'] .grid-puck { display: none; }
-[data-design='tiles'] .grid-opened { left: 2px; right: 2px; padding-bottom: 5px; }
-.open-day { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 12px 14px 13px; color: #fff; background: var(--gregorian-fill); border-radius: 22px; animation: open-in 380ms var(--glide) both; }
-/* The tab that joins the opened day to its date above. */
-.open-day::before { content: ''; position: absolute; top: -7px; left: calc((100% + 4px) / 7 * var(--column) + 9px); width: calc((100% + 4px) / 7 - 22px); height: 14px; background: inherit; border-radius: 4px 4px 0 0; }
-.open-day.holiday { background: var(--holiday-fill); }
-.open-day.hijri { background: #0a7a58; }
-.open-day.panchang { background: var(--panchang-fill); }
-[data-design='tiles'] .grid-days:has(.open-day.hijri) .cell.chosen:not(.holiday) { background: #0a7a58; }
-[data-design='tiles'] .grid-days:has(.open-day.panchang) .cell.chosen:not(.holiday) { background: var(--panchang-fill); }
+[data-design='tiles'] .grid-opened { left: 2px; right: 2px; padding-bottom: 4px; }
+.open-day { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 100%; padding: 12px 14px 13px; color: #fff; animation: open-in 380ms var(--glide) both; }
 @keyframes open-in { from { opacity: 0; clip-path: inset(0 0 100% 0 round 22px); } to { clip-path: inset(-8px 0 0 0 round 0); } }
-.open-top { display: flex; justify-content: space-between; gap: 10px; padding: 0 4px; text-align: left; cursor: pointer; }
-.open-top > span:first-child { display: grid; align-content: center; min-width: 0; }
+.open-top { display: flex; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.open-top > span:first-child { flex: 1 1 0; display: grid; align-content: center; min-width: 0; }
 .open-top strong { font-size: clamp(22px, calc(460px / var(--long)), 46px); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; }
 .open-top small { font-size: 0.9375rem; font-weight: 600; }
-.open-moon { display: grid; justify-items: center; flex-shrink: 0; }
+.open-moon { display: grid; justify-items: center; align-items: start; align-content: center; flex-shrink: 0; }
 .open-moon small { font-size: 0.8125rem; }
 .open-dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .open-dates:empty { display: none; }
 .open-dates span { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 10px; font-size: 0.875rem; font-weight: 700; background: rgb(255 255 255 / 0.2); border-radius: 13px; }
 .open-dates i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
-.open-dates i.urdu { overflow: visible; line-height: 1.7; }
+.open-dates i.urdu { overflow: visible; font-size: 0.8125rem; line-height: 38px; }
 .open-dates svg { flex-shrink: 0; }
 .open-event { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; text-align: left; font-size: 0.9375rem; font-weight: 700; color: #fff; background: #17142e; border-radius: 15px; cursor: pointer; }
 .open-event b { flex-shrink: 0; color: #ffc928; }
@@ -383,3 +397,7 @@
 /* Under the month: moons to come and what else the month holds. */
 .glance { margin: 18px 0 0; padding: 0 18px; }
 .glance-moons button { border-radius: var(--r-field); background: var(--bg-card); }
+
+/* What is under the month runs out before the floating bar, and is never half behind it. */
+[data-design='tiles'] .phone-stage::after { height: 97px !important; background: linear-gradient(transparent, var(--backdrop) 7%) !important; }
+[data-design='tiles'] .month-page .glance { margin-top: 0; padding: 16px var(--edge) 0; }

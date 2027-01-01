@@ -74,11 +74,26 @@ export interface WeekdayHeaderSettings {
   format: WeekdayFormat;
 }
 
-/** The three looks of the app. Each has a light and a dark side. */
+/** The looks of the app. Each has a light and a dark side. */
 export type Design = 'matter' | 'wall' | 'tiles' | 'marble' | 'tide' | 'poster';
+
+/** The lettering of each script, wherever the app writes in it. */
+export interface FontChoices {
+  english: 'own' | 'Figtree' | 'Barlow' | 'Literata' | 'Fraunces';
+  hindi: 'Mukta' | 'Baloo' | 'Laila' | 'Martel' | 'Tiro';
+  urdu: 'Nastaliq' | 'Gulzar' | 'Naskh' | 'Kitab' | 'Jadeed';
+}
+
+/** What is heard and felt. One switch for all sounds, and one for each movement. */
+export interface SoundChoices {
+  on: boolean; touch: boolean;
+  roll: boolean; knock: boolean; water: boolean; drop: boolean; page: boolean; pin: boolean; light: boolean; glow: boolean; tear: boolean; press: boolean; tile: boolean;
+}
 
 export interface Settings {
   design: Design;
+  fonts: FontChoices;
+  sounds: SoundChoices;
   theme: ThemeMode;
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */

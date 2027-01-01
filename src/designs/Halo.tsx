@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import { drawHalo, type HaloFrame } from './trails';
 import { clamp, easeInOut, easeOut, useStill } from './motion';
+import { play } from './sound';
 
 const GATHER = 1900, SWIRL = 1500;
 
@@ -38,11 +39,12 @@ export function Halo({ x, y, r, height, floor = height, stir = '', strength = 1,
 
     // The month may still be sliding in, and has the phone to itself until it is there.
     const start = performance.now() + (opening ? 0 : 340), from = kept.turn, lasts = opening ? GATHER : SWIRL;
-    let slow = 0;
+    let slow = 0, heard = opening;
     const step = (now: number) => {
       if (!on) return;
       if (now < start) { frame = requestAnimationFrame(step); return; }
       const t = now - start, k = clamp(t / lasts);
+      if (!heard) { heard = true; play('light', 'light-bend', 0.9); }
       const turn = from + (opening ? 1.1 : 1.7) * easeOut(k);
       const began = performance.now();
       draw(opening ? easeOut(k) : 1, turn, opening ? 0 : Math.sin(Math.PI * easeInOut(k)));

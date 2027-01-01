@@ -1,9 +1,11 @@
 import type { IconName } from '../ui';
 
-export type SettingsPage = 'design' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'picture' | 'place' | 'holidays' | 'alerts' | 'save';
+export type SettingsPage = 'design' | 'fonts' | 'sounds' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'picture' | 'place' | 'holidays' | 'alerts' | 'save';
 
 export const PAGES: Record<SettingsPage, { title: string; icon: IconName }> = {
   design: { title: 'Design', icon: 'look' },
+  fonts: { title: 'Fonts', icon: 'letters' },
+  sounds: { title: 'Sound and touch', icon: 'sound' },
   gregorian: { title: 'Gregorian', icon: 'month' },
   hijri: { title: 'Hijri', icon: 'month' },
   panchang: { title: 'Panchang', icon: 'month' },

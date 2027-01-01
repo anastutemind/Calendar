@@ -19,6 +19,8 @@ import { ButtonGroup, Choice, ColorPicker, FormRow, Icon, NumberInput, Stepped, 
 import { CalendarStage } from '../../designs/CalendarStage';
 import { DesignPage } from '../../designs/DesignPage';
 import { DESIGN_NAME } from '../../designs/palettes';
+import { FontsPage } from './FontsPage';
+import { SoundsPage } from './SoundsPage';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
@@ -64,6 +66,8 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   const holidays = events.filter((e) => e.holiday).length;
   const now: Partial<Record<SettingsPage, string>> = {
     design: DESIGN_NAME[settings.design].name,
+    fonts: 'Panchang, Urdu and English',
+    sounds: settings.sounds.on ? (Object.values(settings.sounds).every(Boolean) ? 'All on' : 'Some on') : 'Sounds off',
     gregorian: `${standing('gregorian')}${language('gregorian')}`,
     hijri: `${standing('hijri')}${language('hijri')}${settings.hijriAdjustment ? `, ${signed(settings.hijriAdjustment)} days` : ''}`,
     panchang: `${standing('panchang')}${language('panchang')}${settings.panchangAdjustment ? `, ${signed(settings.panchangAdjustment)} days` : ''}`,
@@ -89,8 +93,8 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
       {phone ? <CalendarStage onPage={onPage} /> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
-      {phone ? <section>{list(['design', 'place', 'look', 'holidays', 'alerts', 'save'])}{english}</section> : <>
-        <section><h3>Look and place</h3>{list(['design', 'look', 'picture', 'place'])}</section>
+      {phone ? <section>{list(['design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save'])}{english}</section> : <>
+        <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
         <section><h3>Events and printing</h3>{list(['holidays', 'alerts', 'save'])}</section>
       </>}
       <button type="button" className="reset" onClick={() => { if (window.confirm('Put every setting back to how it came? Your events stay.')) resetSettings(); }}>Reset all settings</button>
@@ -102,6 +106,8 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   switch (page) {
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
     case 'design': return <DesignPage />;
+    case 'fonts': return <FontsPage />;
+    case 'sounds': return <SoundsPage />;
     case 'look': return <LookPage phone={phone} />;
     case 'place': return <PlacePage />;
     case 'alerts': return <AlertsPage />;

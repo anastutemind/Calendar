@@ -2,6 +2,7 @@ import type { CalendarType, DayData, Settings } from '../types';
 import { convertNumber, numeralsOf } from '../utils/numberSystems';
 import { dayNumberOf, keyDays, monthNameOf, pakshaName } from '../utils/monthView';
 import { phaseAt } from '../utils/moonPhase';
+import { canvasFont } from './fonts';
 import { moonRiseSet, sunDay } from '../utils/astro';
 
 /** What a day is called first: something of yours, then a festival. */
@@ -18,11 +19,38 @@ export function namesOf(day: DayData, calendars: CalendarType[], s: Settings): N
 const breakable = (text: string) => text.replace(/\bIndependence\b/, 'Indepen\u00addence').replace(/[a-z]{12,}/gi, (w) => `${w.slice(0, Math.ceil(w.length / 2))}\u00ad${w.slice(Math.ceil(w.length / 2))}`);
 export const printable = (n: Named) => { const text = n.name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, ''); return n.of === 'yours' || (text.length <= 22 && !/^(Purnima|Amavasya|Gurupushya)$/.test(text)) ? breakable(text) : null; };
 
-type Beside = { months: string; year: string | number; language: string };
+export interface Beside { months: string; year: string; language: string; /** Only the month the chosen day is in, for where the whole span has no room. */ one?: string }
 /** The other months beside the name of the month. A long pair, such as Jumada al-Thani and Rajab, takes a line for each. */
 export const besideLines = ({ months, year }: Beside, long = 16) => { const text = `${months} ${year}`, [from, to] = months.split(' – '); return to && text.length > long ? [`${from} –`, `${to} ${year}`] : [text]; };
-/** How much of the line they take, so that the two never meet. */
-export const besideWidth = (others: Beside[], px: number, long = 16) => Math.max(0, ...others.flatMap((o) => besideLines(o, long).map((l) => l.length * px * (/urdu|arabic/.test(o.language) ? 0.52 : 0.56))));
+
+let pen: CanvasRenderingContext2D | null | undefined;
+/** How wide a line is, as it is really lettered. */
+export function inkWidth(text: string, px: number, language: string, weight = 500, latin = 'Geist'): number {
+  pen ??= typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (!pen?.measureText) return text.length * px * (language === 'english' ? 0.58 : 0.52);
+  pen.font = `${weight} 100px ${canvasFont(language, latin)}`;
+  return (pen.measureText(text).width * px * 1.03) / 100;
+}
+
+export interface Laid { lines: string[][]; px: number; width: number }
+/**
+ * The other calendars' months in the room there is: the whole span where it fits, else the longest gives way to the month of the
+ * chosen day alone, and only then are the letters set smaller. In a column the widest counts, in a row all of them together.
+ */
+export function layOthers(others: Beside[], px: number, room: number, o: { row?: number; split?: number; least?: number } = {}): Laid {
+  const lines = others.map((b) => besideLines(b, o.split ?? 99)), wide = (l: string[], i: number) => Math.max(0, ...l.map((t) => inkWidth(t, px, others[i].language)));
+  const all = () => (o.row === undefined ? Math.max(0, ...lines.map(wide)) : lines.reduce((n, l, i) => n + wide(l, i) + (i ? o.row! : 0), 0));
+  const shorter = others.map((b, i) => i).filter((i) => others[i].one && others[i].months.includes(' – ')).sort((a, b) => wide(lines[b], b) - wide(lines[a], a));
+  for (const i of shorter) { if (all() <= room) break; lines[i] = [others[i].one!]; }
+  const width = all(), k = width > room ? Math.max(o.least ?? 0.8, room / width) : 1;
+  return { lines, px: px * k, width: width * k };
+}
+/** A month's name where it has only the width of a day: the two Rabis and Jumadas by their number, as they are often written. */
+export const tinyMonth = (name: string) => name.replace(/[\u2009\u200a]/g, '').replace(/ الاول$/, ' ۱').replace(/ الثانی$/, ' ۲').replace(/ (الأول|الأولى)$/, ' ١').replace(/ (الثاني|الآخرة|الثانية)$/, ' ٢').replace(/ al-(Awwal|Ula)$/, ' I').replace(/ al-(Thani|Akhirah?|Akhir)$/, ' II').replace(/^(Dhu al-|Dhul )/, 'Dhul ');
+/** The size at which the longest word of a name stays inside a day of the wall calendar. */
+/** The same for the name of a month on the day it begins, in the strip it has there. */
+export const fitsStrip = (text: string, language: string, most: number, width: number) => Math.min(most, (width / 7 - 14) / inkWidth(text, 1, language, 700));
+export const fitsDay = (text: string, most: number, width: number) => { const word = Math.max(...text.split(/[\s\u00ad-]+/).map((w) => inkWidth(w, 1, 'english', 700))); return Math.max(7.5, Math.min(most, (width / 7 - 7) / word)); };
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */
 export function readsOn(day: DayData, c: CalendarType, s: Settings): string {

@@ -1,4 +1,5 @@
 import type { ThemeMode } from '../types';
+import { canvasFont } from './fonts';
 import dark from '../assets/marble/tex-d.webp';
 import light from '../assets/marble/tex-l.webp';
 import plain from '../assets/marble/tex-p.webp';
@@ -19,7 +20,7 @@ import soft6 from '../assets/marble/rail6-shadow.webp';
 
 export type Stone = 'past' | 'ahead' | 'today' | 'holiday' | 'other' | (string & {});
 export interface Print { text: string; language: string; ink?: string }
-export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number }
+export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number; /** The lettering, so that a new choice is drawn anew. */ type?: string }
 
 const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6 };
 export type Pictures = Record<keyof typeof PICTURES, HTMLImageElement>;
@@ -28,14 +29,13 @@ const fetchOne = (src: string) => new Promise<HTMLImageElement>((done, failed) =
 /** The pictures and the typefaces that go on a canvas, fetched once. */
 export function pictures(): Promise<Pictures> {
   const names = Object.keys(PICTURES) as (keyof Pictures)[];
-  const type = [["500 24px Geist", '19'], ["600 24px 'Noto Sans Arabic'", 'شوال'], ["600 24px 'Urdu Sans'", '۱۴۶۷'], ["500 24px 'Urdu Sans'", '۱۴۶۷'], ["600 24px 'Anek Hindi'", '१९शुक्ल']].map(([f, t]) => document.fonts?.load(f, t).catch(() => []));
-  kept ??= Promise.all([Promise.all(names.map((n) => fetchOne(PICTURES[n]))), ...type]).then(([all]) => Object.fromEntries(names.map((n, i) => [n, (all as HTMLImageElement[])[i]])) as Pictures).catch((e) => { kept = null; throw e; });
-  return kept;
+  const type = [['english', '19'], ['urdu', 'شوال ۱۴۶۷'], ['arabic', 'شوال ١٤'], ['hindi', '१९ शुक्ल']].flatMap(([l, t]) => [500, 600].map((w) => document.fonts?.load(`${w} 24px ${canvasFont(l, 'Geist')}`, t).catch(() => [])));
+  kept ??= Promise.all(names.map((n) => fetchOne(PICTURES[n]))).then((all) => Object.fromEntries(names.map((n, i) => [n, all[i]])) as Pictures).catch((e) => { kept = null; throw e; });
+  const seen = kept; return Promise.all(type).then(() => seen);
 }
 
-const FONT = (language: string) => (/urdu|arabic/.test(language) ? "'Urdu Sans', 'Noto Sans Arabic', Geist, sans-serif" : language === 'hindi' ? "'Anek Hindi', Geist, sans-serif" : "Geist, 'Noto Sans Arabic', 'Anek Hindi', sans-serif");
-/** Arabic and Hindi figures are drawn small in their line. */
-const GROW = (language: string) => (/urdu|arabic/.test(language) ? 1.14 : language === 'hindi' ? 1.06 : 1);
+/** The other scripts' figures are cut a little lower than the Latin ones. */
+const GROW = (language: string) => (language === 'english' ? 1 : 1.045);
 
 /** The colour of an event as it would be in stone: the hue is theirs, the strength is that of a pigment. */
 export function asStone(hex: string): string {
@@ -48,7 +48,7 @@ export function asStone(hex: string): string {
 }
 
 export const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'plain', ink: string, sub: string]> = {
-  past: ['#565753', 'dark', '#f4f0e7', '#c4d6bf'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
+  past: ['#565753', 'dark', '#f4f0e7', '#dcebd8'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
 };
 const TAU = Math.PI * 2, round = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
@@ -63,18 +63,23 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   /** Set in the middle by what is seen of it, and smaller when it would run off the stone. */
   const set = ({ text, language, ink: own }: Print, x: number, y: number, size: number, weight: number, width: number, fallback: string) => {
-    let s = size * GROW(language); const font = () => { c.font = `${weight} ${s.toFixed(2)}px ${FONT(language)}`; };
+    let s = size * GROW(language); const font = () => { c.font = `${weight} ${s.toFixed(2)}px ${canvasFont(language, 'Geist')}`; };
     font(); let m = c.measureText(text), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
     if (w > width) { s *= width / w; font(); m = c.measureText(text); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     c.fillStyle = own ?? fallback; c.fillText(text, x - w / 2 + m.actualBoundingBoxLeft, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
-  const { subs, over } = look, few = subs.length > 0, y = few ? -0.16 : over ? 0.06 : 0;
-  set(look.main, 0, (y + (over && few ? 0.03 : 0)) * r, (few ? 0.88 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
-  if (subs.length === 1) set(subs[0], 0, 0.5 * r, 0.46 * r, 600, 1.2 * r, sub);
-  else subs.forEach((s, i) => set(s, (i ? 0.38 : -0.38) * r, 0.43 * r, 0.44 * r, 600, 0.62 * r, sub));
+  const { subs, over } = look, few = subs.length > 0, y = few ? -0.235 : over ? 0.06 : 0;
+  set(look.main, 0, (y + (over && few ? 0.05 : 0)) * r, (few ? 0.82 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
+  if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub);
+  else subs.forEach((s, i) => set(s, (i ? 0.36 : -0.36) * r, 0.425 * r, 0.51 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
+  // What the stone's colour does not say is let into it as small dots: a further event, or a day the calendars mark.
+  look.dots.forEach((dot, i, all) => {
+    const a = Math.PI * ((over ? 0.5 : -0.5) + (i - (all.length - 1) / 2) * (over ? -0.1 : 0.1)), x = Math.cos(a) * 0.77 * r, at = Math.sin(a) * 0.77 * r;
+    c.fillStyle = dot; round(c, x, at, 0.092 * r); c.fill();
+  });
   // The print takes the grain of the stone it is on.
-  grained(0.3);
+  grained(0.18);
   c.restore();
 }
 

@@ -1,3 +1,4 @@
+import { WhenField } from './WhenField';
 import { useState, type FormEvent } from 'react';
 import type { Tracker } from '../types';
 import { useEvents } from '../context/EventsContext';
@@ -53,7 +54,7 @@ function TrackerForm({ tracker, today, onClose }: { tracker: Tracker | null; tod
       <div className="card-head"><h4>{tracker ? 'Change tracker' : 'New tracker'}</h4><button type="button" className="round" onClick={onClose} aria-label="Close" data-back><Icon name="close" size={20} /></button></div>
       <ButtonGroup options={['up', 'down'] as const} value={kind} onChange={setKind} labels={{ up: 'Time since', down: 'Days until' }} />
       <label><span className="form-label">Name</span><input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'up' ? 'My age' : 'Trip to Goa'} required maxLength={60} /></label>
-      <label><span className="form-label">{kind === 'up' ? 'Date it began' : 'Date'}</span><input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
+      <label><span className="form-label">{kind === 'up' ? 'Date it began' : 'Date'}</span><WhenField type="date" value={date} onValue={setDate} required /></label>
       {early && <p className="form-hint">That date has not come yet. Choose “Days until” to count down to it.</p>}
       {kind === 'down' && <Toggle checked={yearly} onChange={setYearly} label="Comes round every year" description="Starts again after each one" />}
       <div className="emoji-row" role="group" aria-label="Icon">

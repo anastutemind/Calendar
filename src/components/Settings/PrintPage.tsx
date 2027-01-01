@@ -37,7 +37,7 @@ const LOGO = 100;
 const load = (src: string) => new Promise<HTMLImageElement>((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => fail(new Error('a picture could not be read')); i.src = src; });
 const fonts = () => Promise.all([
   ...[500, 600, 700].map((w) => document.fonts.load(face('english', 40, w), 'Ag 09')), document.fonts.load(face('english', 40, 400, true), 'Ag'),
-  ...[400, 700].flatMap((w) => [document.fonts.load(face('urdu', 40, w), 'رجب ۱'), document.fonts.load(face('arabic', 40, w), 'رجب')]), document.fonts.load(face('hindi', 40), 'पौष'), document.fonts.load("400 40px 'Noto Serif Devanagari'", '१'),
+  ...[400, 700].flatMap((w) => [document.fonts.load(face('urdu', 40, w), 'رجب ۱'), document.fonts.load(face('arabic', 40, w), 'رجب')]), ...[400, 700].map((w) => document.fonts.load(face('hindi', 40, w), 'पौष १')),
 ]);
 
 export function PrintPage() {

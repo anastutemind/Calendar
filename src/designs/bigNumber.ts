@@ -1,10 +1,14 @@
+import { fonts } from './fonts';
 import { FIGURES } from './numerals';
 
 /** A number set in the big figures: its parts side by side, and what is seen of the whole, at a size of 100. */
 function numberOf(text: string, language: string) {
-  const zero = { urdu: 0x6f0, arabic: 0x660, hindi: 0x966 }[language], script = zero && text.codePointAt(0)! >= zero ? (language as 'urdu') : 'latin', first = script === 'latin' ? 48 : zero!, figures = FIGURES[script], tight = { latin: -3, hindi: 0, urdu: -15, arabic: -15 }[script];
+  const zero = { urdu: 0x6f0, arabic: 0x660, hindi: 0x966 }[language], script = zero && text.codePointAt(0)! >= zero ? language : 'latin', first = script === 'latin' ? 48 : zero!, { english, hindi, urdu } = fonts();
+  const figures = FIGURES[script === 'hindi' ? hindi : script === 'urdu' ? urdu : script === 'arabic' || english === 'own' ? script : english];
+  // Set as close as big figures want to be, whatever room their typeface leaves around them.
+  const gap = (figures.reduce((most, f) => Math.max(most, f.up), 0)) * (script === 'latin' ? 0.075 : 0.1);
   const parts = [...text].map((c) => figures[c.codePointAt(0)! - first]).filter((f) => !!f), at: number[] = [];
-  let x = 0; parts.forEach((f, i) => { if (i) x += parts[i - 1].after + f.before + tight; at.push(x); x += f.wide; });
+  let x = 0; parts.forEach((f, i) => { if (i) x += gap; at.push(x); x += f.wide; });
   const up = Math.max(...parts.map((f) => f.up)), down = Math.max(...parts.map((f) => f.down));
   return { parts, at, wide: x, up, down };
 }

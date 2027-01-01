@@ -1,4 +1,5 @@
-import type { CalendarSettings, CalendarType, Design, Settings } from '../types';
+import type { CalendarSettings, CalendarType, Design, FontChoices, Settings } from '../types';
+import { FONTS } from '../designs/fonts';
 import { DEFAULT_LOCATION } from './locations';
 
 const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
@@ -8,6 +9,8 @@ export const DESIGNS: Design[] = ['matter', 'wall', 'tiles', 'marble', 'tide', '
 
 export const defaultSettings: Settings = {
   design: 'matter',
+  fonts: { english: 'own', hindi: 'Mukta', urdu: 'Nastaliq' },
+  sounds: { on: true, touch: true, roll: true, knock: true, water: true, drop: true, page: true, pin: true, light: true, glow: true, tear: true, press: true, tile: true },
   theme: 'dark',
   layout: 'horizontal',
   cellShape: 'square',
@@ -74,7 +77,7 @@ const OLD_COLOURS = new Set(['#000000', '#1f2937', '#059669', '#7c3aed', '#dc262
 /**
  * Turns whatever was saved, by this version or an earlier one, into complete settings.
  * Choices are kept; untouched old defaults give way to the theme. Typefaces are no longer a
- * choice, so any saved one is left behind.
+ * choice for each calendar, but one for each script; any saved the old way is left behind.
  */
 export function readSettings(saved: unknown): Settings {
   if (!isRecord(saved)) return defaultSettings;
@@ -105,6 +108,7 @@ export function readSettings(saved: unknown): Settings {
   const all = ALL_CALENDARS;
   const enabled = all.filter((c) => settings.enabledCalendars.includes(c));
   if (!all.includes(settings.primaryCalendar)) settings.primaryCalendar = 'gregorian';
+  settings.fonts = Object.fromEntries(Object.entries(FONTS).map(([k, all]) => [k, (all as { value: string }[]).some((f) => f.value === settings.fonts[k as keyof FontChoices]) ? settings.fonts[k as keyof FontChoices] : defaultSettings.fonts[k as keyof FontChoices]])) as unknown as FontChoices;
   if (!DESIGNS.includes(settings.design)) settings.design = defaultSettings.design;
   if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = defaultSettings.theme;
   // Version 2 hid the others with a separate switch.

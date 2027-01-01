@@ -1,6 +1,9 @@
 import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close } from './phone.mjs';
 import { two, three, events, trackers } from './samples.mjs';
 const where = `(()=>{const m=document.querySelector('.month-page'),t=document.querySelector('.big-title,.wall-title'),g=document.querySelector('.grid-days');return [t?.textContent.trim(),'left',m.scrollLeft,'too wide by',m.scrollWidth-m.clientWidth,'grid off by',+(g.getBoundingClientRect().x-(g.parentElement.clientWidth-g.clientWidth)/2).toFixed(2)].join(' ')})()`;
+// The rounds below were written in December: what they expect moves on with the month it is now.
+const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], today = new Date(Date.now() + 19800000), gone = (today.getUTCFullYear() - 2026) * 12 + today.getUTCMonth() - 11;
+const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); install();
@@ -13,7 +16,7 @@ for (const design of ['wall', 'matter', 'tiles'].filter((d) => process.env.PART.
   // What reached the page: a swipe Android took back itself is told by a cancel, and one it never delivered by its absence.
   await js('window.__ev=[];for(const t of ["pointerdown","pointerup","pointercancel"])addEventListener(t,(e)=>__ev.push(t.slice(7)+Math.round(e.clientX)+"@"+Math.round(e.timeStamp)),true);1');
   await js('window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1');
-  const say = async (what, want) => { const got = await js(where); const card = await js('!!document.querySelector(".day-card")'); if (card) { log(n, what, 'the finger was still for so long that the day opened'); await js('document.querySelector(".day-card button[aria-label=Close]")?.click()'); await settle(); } log(got.includes(want) && /left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', n, what, '|', got, '| slow', (await js('JSON.stringify(window.__long.splice(0))'))); };
+  const say = async (what, wish) => { const want = W(wish), got = await js(where); const card = await js('!!document.querySelector(".day-card")'); if (card) { log(n, what, 'the finger was still for so long that the day opened'); await js('document.querySelector(".day-card button[aria-label=Close]")?.click()'); await settle(); } log(got.includes(want) && /left 0 too wide by 0 grid off by 0$/.test(got) ? 'ok ' : 'BAD', n, what, '|', got, '| slow', (await js('JSON.stringify(window.__long.splice(0))'))); };
   await say('start', 'December');
   await drag(330, 520, 80, 525, 250); await say('a swipe on', 'January');
   await drag(80, 520, 330, 525, 250); await say('a swipe back', 'December');
@@ -117,7 +120,7 @@ const S = (o) => two({ design, theme: 'light', hijriSettings: { language: 'urdu'
 const month = `(()=>{const g=document.querySelector('.grid-page:not([inert])'),t=[...document.querySelectorAll('.big-title')].find((e)=>!e.closest('[inert]')),r=g?g.getBoundingClientRect():null,m=document.querySelector('.month-page');return [t?.textContent.trim(),'page at',r?+r.x.toFixed(1):'none','too wide by',m.scrollWidth-m.clientWidth,'too tall by',m.scrollHeight-m.clientHeight].join(' ')})()`;
 const watch = 'window.__long=[];new PerformanceObserver((l)=>{for(const e of l.getEntries())window.__long.push(Math.round(e.duration))}).observe({type:"longtask"});1', slow = async () => 'busy ms ' + await js('JSON.stringify(window.__long.splice(0))');
 await use(S(), events, trackers); await settle(1500); await js(watch); shot(`${n}-month`);
-const say = async (what, want) => { const got = await js(month); log(got.includes(want) ? 'ok ' : 'BAD', n, what, '|', got, '|', await slow()); };
+const say = async (what, want) => { const got = await js(month); log(got.includes(W(want)) ? 'ok ' : 'BAD', n, what, '|', got, '|', await slow()); };
 await say('start', 'December');
 await drag(330, 520, 80, 525, 250); await say('a swipe on', 'January'); shot(`${n}-january`);
 await drag(80, 520, 330, 525, 250); await say('a swipe back', 'December');
@@ -127,7 +130,7 @@ await touch([['DOWN', 330, 500], ['MOVE', 280, 500], ['MOVE', 200, 500]], 700); 
 await touch([['DOWN', 330, 500], ['MOVE', 250, 500], ['MOVE', 180, 500], ['MOVE', 320, 500], ['UP', 325, 500]]); await settle(); await say('pulled back', 'February');
 await drag(330, 520, 80, 525, 250); await say('on to March', 'March'); shot(`${n}-march`);
 // A date is tapped where it stands.
-const find = (d) => `(()=>{const e=[...document.querySelectorAll('.grid-page:not([inert]) button[aria-label]')].find((b)=>b.getAttribute('aria-label').includes('March ${d}'));if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`;
+const find = (d) => `(()=>{const e=[...document.querySelectorAll('.grid-page:not([inert]) button[aria-label]')].find((b)=>b.getAttribute('aria-label').includes('${W('March')} ${d}'));if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`;
 for (const d of [9, 25, 7]) { const b = await js(find(d)); if (!b) { log('BAD', n, 'no date', String(d)); continue; } await touch([['DOWN', b.x, b.y], ['UP', b.x, b.y]], 120); if (d === 7) shot(`${n}-tap-midway`); await settle(900); shot(`${n}-tap-${d}`); log(n, 'tapped', String(d), await slow()); }
 await use(S(), events, trackers); await tab('Day', 2600); shot(`${n}-day`);
 const day = () => js('document.querySelector(".day-side:not([inert])")?.textContent.replace(/\\s+/g," ").slice(0,70)');
@@ -144,5 +147,38 @@ await use(S({ theme: 'dark' }), events, trackers); await settle(1500); shot(`${n
 await use(S({ primaryCalendar: 'hijri', enabledCalendars: ['hijri', 'gregorian'] }), events, trackers); await settle(900); shot(`${n}-hijri`);
 await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' } }), events, trackers); await settle(900); shot(`${n}-three`);
 log(n, 'pictures done');
+}
+
+// Play: a finger that rests and then pulls, what is heard, and the line at the top with the way back to today, in all six.
+if (process.env.PART === 'play') {
+const { send, sh } = await import('./phone.mjs');
+await pixels('1264x2780', 490); const base = { hijriSettings: { language: 'urdu' } }, S = (design, o) => three({ design, theme: 'light', ...base, ...o });
+await use(S('wall'), events, trackers); await awake();
+const at = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+const ears = `(()=>{const p=AudioBufferSourceNode.prototype,s=p.start;window.__snd=[];p.start=function(...a){window.__snd.push((this.loop?'loop ':'')+this.buffer.duration.toFixed(2)+' '+this.context.state);return s.apply(this,a)};return 1})()`;
+const heard = () => js('JSON.stringify(window.__snd.splice(0))');
+const title = () => js(`[...document.querySelectorAll('.big-title,.wall-title')].find((e)=>!e.closest('[inert]')).textContent.trim()`);
+const left = `(()=>[...document.querySelectorAll('.cell, .grid-puck, .cell-moon')].filter((e)=>e.style.scale||e.style.rotate||e.style.filter).length+document.querySelectorAll('[data-led], .marble-note.led').length)()`;
+const pull = async (x1, y, x2, name) => { await at('touchStart', x1, y); await wait(290); for (let i = 1; i <= 10; i++) { await at('touchMove', x1 + ((x2 - x1) * i) / 10, y + i); await wait(28); } if (name) shot(name); await at('touchEnd'); await wait(3200); await settle(400); };
+const top = `(()=>{const w=innerWidth,bad=[];const l=[...document.querySelectorAll('.head-top > *, .tiles-place > *, .tiles-top > *, .matter-bar > *, .turns-bar > *')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')&&!e.matches('.turns-bar'));const R=l.map((e)=>[e.className.toString().slice(0,18),e.getBoundingClientRect(),e]);for(const [n,r] of R)if(r.left<-1||r.right>w+1)bad.push(n+' off the page '+Math.round(r.left)+'-'+Math.round(r.right));for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i][1],b=R[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>6)bad.push(R[i][0]+' over '+R[j][0])}for(const e of document.querySelectorAll('.big-title, .sky-place span, .dock b, .strip strong'))if(!e.closest('[inert]')&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow==='hidden')bad.push('cut: '+e.textContent.trim());return bad.join('; ')||'all clear'})()`;
+const day = (d) => `(()=>{const e=[...document.querySelectorAll('.grid-page:not([inert]) button[aria-label]')].find((b)=>new RegExp('\\b(December|January|September) ${d}\\b|\\b${d} (December|January|September)').test(b.getAttribute('aria-label')));if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`;
+for (const design of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) {
+  await use(S(design), events, trackers); await settle(1600); await js(ears);
+  const t0 = await title(), b = await js(day(9)); if (!b) log('BAD', design, 'no 9th'); else { await at('touchStart', b.x, b.y); await wait(40); await at('touchEnd'); await wait(1500); await settle(600); }
+  log(design, 'heard at a tap', await heard()); const line = await js(top); log(line === 'all clear' ? 'ok ' : 'BAD', design, 'top line', line); shot(`play-${design}-today`);
+  const c = (await js(day(16))) ?? { x: 180, y: 520 }; await pull(c.x, c.y, c.x + (c.x < 200 ? 130 : -130), `play-${design}-pull`);
+  const t1 = await title(), still = await js(left), card = await js('!!document.querySelector(".day-card")'); log(t1 === t0 && !still && !card ? 'ok ' : 'BAD', design, 'after a pull', t0, '->', t1, 'left over', still, card ? 'a day opened' : ''); log(design, 'heard at a pull', await heard()); shot(`play-${design}-after`);
+  await drag(330, 520, 80, 525, 260, 1600); log((await title()) !== t0 ? 'ok ' : 'BAD', design, 'a swipe still turns', await title(), 'heard', await heard());
+}
+log('audio focus', sh('dumpsys audio | grep -A4 -i "focus stack" | head -8'));
+// On silent, and with the switch off, nothing may sound.
+await use(S('tiles'), events, trackers); await settle(900); await js(ears); const quiet = async (why) => { const b = await js(day(9)); await at('touchStart', b.x, b.y); await wait(40); await at('touchEnd'); await wait(1400); const h = await heard(); log(h === '[]' ? 'ok ' : 'BAD', why, h); };
+sh('cmd audio set-ringer-mode SILENT || true'); log('ringer', sh('dumpsys audio | grep -m2 -i "mode (internal)\\|ringer mode" ')); await wait(1200); await quiet('on silent'); sh('cmd audio set-ringer-mode NORMAL || true'); await wait(1200);
+await use(S('tiles', { sounds: { on: false } }), events, trackers); await settle(900); await js(ears); await quiet('switched off');
+await use(S('tiles'), events, trackers); await settle(900); await js(ears); { const b = await js(day(9)); await at('touchStart', b.x, b.y); await wait(40); await at('touchEnd'); await wait(1400); const h = await heard(); log(h !== '[]' ? 'ok ' : 'BAD', 'back on', h); }
+await tab('Settings'); await js('[...document.querySelectorAll(".phone-page button")].find((b)=>/^Sound/.test(b.textContent)).click()'); await settle(1500); shot('play-sounds-page');
+// A small phone, where the line at the top is at its tightest.
+await pixels('1080x2220', 480);
+for (const design of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) { await use(S(design), events, trackers); await settle(900); const b = await js(day(9)); if (b) { await at('touchStart', b.x, b.y); await wait(40); await at('touchEnd'); await wait(1400); } const line = await js(top); log(line === 'all clear' ? 'ok ' : 'BAD', design, 'small phone', String(await js('innerWidth')), line); shot(`small-${design}`); }
 }
 close(); process.exit(0);

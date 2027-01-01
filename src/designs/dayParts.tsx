@@ -52,16 +52,16 @@ export function Planned({ d, onAdd, onEdit }: { d: Day } & Pick<DayProps, 'onAdd
   return (
     <section className="day-planned">
       {d.day.events.length === 0 && <button type="button" className="plan none" onClick={onAdd}><span><b>Nothing planned</b><small>Tap to add an event</small></span><i className="plan-add"><Icon name="add" size={20} /></i></button>}
-      {d.day.events.map((e, i) => (
+      {d.day.events.map((e) => (
         <div key={e.id} className="plan" style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
           <button type="button" onClick={() => onEdit(e)}>
             <i className="plan-time">{e.time ? clockText(e.time) : 'All day'}</i>
             <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
             {e.imageUrl && <img src={e.imageUrl} alt="" />}
           </button>
-          {i === 0 && <button type="button" className="plan-add" onClick={onAdd} aria-label="Add another event"><Icon name="add" size={20} /></button>}
         </div>
       ))}
+      {d.day.events.length > 0 && <button type="button" className="plan-more" onClick={onAdd}><Icon name="add" size={18} />Add an event</button>}
     </section>
   );
 }
@@ -88,7 +88,7 @@ export function useHour(d: Day, isToday: boolean) {
   const turn = (h: number) => { const quarter = Math.round(clamp(h, 0, 23.99) * 12) / 12; if (Math.floor(quarter * 2) !== last.current) { last.current = Math.floor(quarter * 2); tick(); } setPicked(quarter); };
   const from = (e: { clientX: number }) => { const b = box.current!.getBoundingClientRect(); turn(((e.clientX - b.left) / b.width) * 24); };
   return {
-    now, hour, picked, setPicked, turn, time: clock(ms, place), said: `${said.name}, ${said.line.charAt(0).toLowerCase()}${said.line.slice(1)}`, name: said.name,
+    now, hour, picked, setPicked, turn, time: clock(ms, place), said: `${said.name}, ${said.line.charAt(0).toLowerCase()}${said.line.slice(1)}`, name: said.name, sun: said.line,
     hours: (t: number) => (t - sun.start) / HOUR, at: (h: number) => `${((clamp(h, 0, 24) / 24) * 100).toFixed(2)}%`,
     line: { ref: box, role: 'slider', tabIndex: 0, 'aria-label': 'Time of day', 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': Math.round(hour * 10) / 10, 'aria-valuetext': `${clock(ms, place)}, ${said.name}`, onClick: from, onKeyDown: (e: KeyboardEvent) => { const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]; if (by) { e.preventDefault(); turn(hour + by); } } } as const,
     knob: { 'data-own-drag': true, onClick: (e: { stopPropagation: () => void }) => e.stopPropagation(), onPointerDown: (e: PointerEvent) => e.currentTarget.setPointerCapture(e.pointerId), onPointerMove: (e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); } } as const,
