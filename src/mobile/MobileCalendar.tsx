@@ -4,7 +4,7 @@ import { useEvents } from '../context/EventsContext';
 import type { CalendarEvent, CalendarType, DayData } from '../types';
 import { spanTitle } from '../utils/monthView';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
-import { holdFeedback, setStatusIcons } from '../native';
+import { holdFeedback, setFoot, setStatusIcons } from '../native';
 import { MonthPicker } from '../components/Calendar/MonthPicker';
 import { useMonth } from '../components/Calendar/useMonth';
 import { EventModal } from '../components/Events/EventModal';
@@ -154,8 +154,17 @@ export function MobileCalendar() {
   const printedTop = tide === 'full' || (tide === 'part' && !covered) || design === 'wall' && (tab === 'events' || (!covered && tab !== 'settings'));
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
-  useLayoutEffect(() => { clock.current = () => setStatusIcons(settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
-  useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered]);
+  const writing = event !== null;
+  useLayoutEffect(() => { clock.current = () => setStatusIcons(writing ? settings.theme === 'light' && design !== 'tide' : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
+  useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing]);
+  // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const app = stage.current?.parentElement, above = writing ? app?.querySelector('.event-form') : design === 'wall' ? app?.querySelector('.dock') : app;
+      if (above) setFoot(getComputedStyle(above).backgroundColor);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [stage, design, settings.theme, deep, tab, writing]);
   const underWater = useCallback((is: boolean) => { water.current = is; clock.current(); }, []);
 
   // The months either side are drawn just as they will be once they are here.
@@ -202,7 +211,7 @@ export function MobileCalendar() {
         onAdd={() => { setHeld(null); add(held); }} onEdit={(e) => { setHeld(null); setDate(held); setEvent(e); }} />}
       <PlaceQuestion />
       {picking && <MonthPicker phone settings={settings} basis={basis} span={{ first, last }} start={picking} onPick={(d, c) => (c === main ? jump : show)(d)} onClose={() => setPicking(null)} />}
-      <EventModal isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
+      <EventModal phone isOpen={event !== null} onClose={() => setEvent(null)} selectedDate={date} editEvent={event === 'new' ? null : event} />
     </div>
   );
 }

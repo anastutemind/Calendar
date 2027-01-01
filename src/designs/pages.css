@@ -491,7 +491,7 @@ button.plan { width: 100%; cursor: pointer; }
 .form-top { padding: calc(6px + var(--status-bar, 0px)) 10px 26px; color: #fff; background: #131315; }
 [data-design='wall'] .form-top { background: var(--holiday-fill); }
 [data-design='tiles'] .form-top { background: var(--panchang-fill); }
-.form-top > div { display: flex; align-items: center; justify-content: space-between; }
+.form-bar { display: flex; align-items: center; justify-content: space-between; }
 .form-top :is(h2, .round) { color: inherit; }
 .form-top h2 { white-space: nowrap; font-size: 1rem; font-weight: 600; }
 .form-save { min-width: 60px; min-height: 44px; padding: 0 10px; font-size: 1.125rem; font-weight: 700; color: #ffd24a; cursor: pointer; }

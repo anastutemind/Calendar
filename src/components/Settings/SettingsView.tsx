@@ -72,7 +72,7 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
     gregorian: `${standing('gregorian')}${language('gregorian')}`,
     hijri: `${standing('hijri')}${language('hijri')}${settings.hijriAdjustment ? `, ${signed(settings.hijriAdjustment)} days` : ''}`,
     panchang: `${standing('panchang')}${language('panchang')}${settings.panchangAdjustment ? `, ${signed(settings.panchangAdjustment)} days` : ''}`,
-    look: phone ? `Colours, moon, ${settings.cellShape} days` : `Colours, moon and ${settings.cellShape} days`,
+    look: phone ? 'Colours and moon' : `Colours, moon and ${settings.cellShape} days`,
     place: settings.userLocation.name,
     holidays: holidays ? `${holidays} added` : 'None added yet',
     alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',

@@ -70,7 +70,7 @@ export function Lettering() {
         const all = FONTS[of], chosen = all.find((f) => f.value === fonts[of])!, face = (f: string) => (f === 'own' ? undefined : { fontFamily: `'${f}'` }), at = (i: number) => (width / 5) * (i + 0.5) + (2 - i) * 4, r = (i: number) => (all[i].value === fonts[of] ? 31 : 23.5) * Math.min(1, width / 412);
         return (
           <section key={of} className={`letter-set of-${of}`}>
-            <header><h3>{title}</h3><p><b>{chosen.value === 'own' ? 'The design’s' : chosen.name}</b><span>{chosen.about}</span></p></header>
+            <header><h3>{title}</h3><p><b>{chosen.value === 'own' ? 'Its own' : chosen.name}</b><span>{chosen.about}</span></p></header>
             <p className={`letter-word ${language}`} lang={lang} style={face(chosen.value)}><span>{SAMPLE[of][0]}</span><span>{SAMPLE[of][1]}</span></p>
             <div className="letter-picks" role="radiogroup" aria-label={`${title} font`}>
               {design === 'marble' && <Bed width={width} top={62} lean={row % 2 ? -1 : 1} from={[22, 38, 30][row]} />}
@@ -82,7 +82,7 @@ export function Lettering() {
                     <span className={`letter-seat ${language}`} lang={lang} style={{ ...face(f.value), ...(design === 'marble' && { width: 2 * r(i), height: 2 * r(i), marginTop: seatOn(width, 62, row % 2 ? -1 : 1, at(i), r(i)) - r(i) }) }}>
                       {design === 'marble' && <Ball size={2 * r(i)} look={stillBall(on ? 'today' : 'ahead', i + row * 5)} />}<i>{SAMPLE[of][1]}</i>
                     </span>
-                    <small>{f.value === 'own' ? 'The design’s' : f.name}</small>
+                    <small>{f.value === 'own' ? 'Its own' : f.name}</small>
                   </button>
                 );
               })}
