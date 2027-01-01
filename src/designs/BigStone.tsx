@@ -108,7 +108,7 @@ export function StonePlace() {
       {trouble && <p role="status">{trouble}</p>}
       {asked && found.length === 0 && <p>No place by that name. Try the nearest town, or its latitude and longitude, such as 15.49, 73.83.</p>}
       {found.length > 0 && <ul className="found">{found.map((l) => <li key={l.id}><button type="button" onClick={() => take(l)}><span>{l.name}</span><small>{l.country}</small></button></li>)}</ul>}
-      {!asked && <p className="credit">Your place stays on this phone.<br />Indian towns from GeoNames, CC BY 4.0</p>}
+      {!asked && <p className="credit">This app never sends your place anywhere.<br />Indian towns from GeoNames, CC BY 4.0</p>}
     </div>
   );
 }
