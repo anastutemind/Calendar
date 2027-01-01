@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hang-jan, hang-dec, hang-still]
+        part: [new-marble, new-tide, new-poster, swipes-wall, swipes-matter, swipes-tiles, play, hang-jan, hang-nofonts, hang-plain]
     env:
       PART: ${{ matrix.part }}
-      API: 36
-      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || '45000' }}
+      API: ${{ startsWith(matrix.part, 'hang') && '36' || '35' }}
+      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || startsWith(matrix.part, 'hang') && '100000' || '60000' }}
       GPU: swangle_indirect
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
@@ -47,6 +47,7 @@ jobs:
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
+          python3 phone/vary.py
           npm ci --no-audit --no-fund
           npm run build:android
           cd android
@@ -77,11 +78,11 @@ jobs:
       - name: Show the pictures
         if: always()
         run: |
-          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1;; esac
+          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) sudo apt-get install -y -qq webp > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp > /dev/null 2>&1; };; esac
           mkdir -p small; cp out/log.txt small/ || true
           for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 82 "$f" -o "small/$(basename "${f%.png}").webp"; done
-          for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done
+          command -v ffmpeg > /dev/null && for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done
           # Pictures the app drew one after another, 30 to a second of its own time, put together as a clip.
-          for d in out/reel-*; do [ -d "$d" ] && ffmpeg -v error -y -framerate 30 -i "$d/%04d.png" -an -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -movflags +faststart "small/$(basename "$d").mp4"; done
+          command -v ffmpeg > /dev/null && for d in out/reel-*; do [ -d "$d" ] && ffmpeg -v error -y -framerate 30 -i "$d/%04d.png" -an -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -movflags +faststart "small/$(basename "$d").mp4"; done
           ls -la small | tail -80
           echo PICTURES-BEGIN; tar cf - small | base64 -w 8000; echo PICTURES-END

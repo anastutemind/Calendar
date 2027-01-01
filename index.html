@@ -8,22 +8,6 @@
     <meta name="theme-color" content="#000000" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
     <script>
-      // Only on this test branch: says in the phone's log what the page last went into, to find where it can get stuck.
-      (function () {
-        var t0 = performance.now(), n = 0, say = function (x) { if (n++ < 6000) console.log('TRACE ' + Math.round(performance.now() - t0) + ' ' + x); };
-        var wrap = function (o, k, name, quiet) { try { var f = o && o[k]; if (typeof f !== 'function') return; o[k] = function () { var t = performance.now(); if (!quiet) say('> ' + name); try { return f.apply(this, arguments); } finally { var d = performance.now() - t; if (!quiet || d > 20) say('< ' + name + (d > 20 ? ' SLOW ' + Math.round(d) : '')); } }; } catch (e) { say('not wrapped ' + name); } };
-        var C = CanvasRenderingContext2D.prototype, cb = function (host, k, name) { try { var f = host[k]; host[k] = function (fn, ms) { var a = [].slice.call(arguments); if (typeof fn === 'function') a[0] = function () { say('> ' + name + ' ' + (ms || '') + ' ' + String(fn).replace(/\s+/g, ' ').slice(0, 70)); try { return fn.apply(this, arguments); } finally { say('< ' + name); } }; return f.apply(host, a); }; } catch (e) { say('not wrapped ' + name); } };
-        cb(window, 'requestAnimationFrame', 'frame'); cb(window, 'setTimeout', 'timer');
-        ['getImageData', 'putImageData', 'createImageData', 'drawImage'].forEach(function (k) { wrap(C, k, k); }); wrap(C, 'measureText', 'measureText', 1); wrap(C, 'fillText', 'fillText', 1); wrap(C, 'stroke', 'stroke', 1);
-        wrap(window, 'getComputedStyle', 'computed', 1); wrap(Element.prototype, 'getBoundingClientRect', 'rect', 1); wrap(Element.prototype, 'animate', 'animate');
-        try { var R = window.ResizeObserver; window.ResizeObserver = function (f) { return new R(function () { say('> resized ' + String(f).slice(0, 60)); try { return f.apply(this, arguments); } finally { say('< resized'); } }); }; } catch (e) { say('no observer'); }
-        try { var P = window.MessagePort.prototype, d0 = Object.getOwnPropertyDescriptor(P, 'onmessage'); Object.defineProperty(P, 'onmessage', { get: d0.get, set: function (f) { d0.set.call(this, function () { say('> work'); try { return f.apply(this, arguments); } finally { say('< work'); } }); }, configurable: true }); } catch (e) { say('no ports'); }
-        try { new MutationObserver(function (m) { say('page changed ' + m.length + ' parts, ' + document.querySelectorAll('*').length + ' elements'); }).observe(document, { childList: true, subtree: true }); } catch (e) { say('no changes'); }
-        setInterval(function () { say('alive ' + window.innerWidth + 'x' + window.innerHeight + ' at ' + devicePixelRatio); }, 1000); window.addEventListener('load', function () { say('load'); }); window.addEventListener('resize', function () { say('resize ' + window.innerWidth + 'x' + window.innerHeight); });
-        say('start ' + window.innerWidth + 'x' + window.innerHeight + ' at ' + devicePixelRatio);
-      })();
-    </script>
-    <script>
       // The saved design and theme before the first paint, so the page never flashes another one.
       (function () {
         var saved = {};
