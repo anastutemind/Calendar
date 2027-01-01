@@ -4,6 +4,7 @@ const where = `(()=>{const m=document.querySelector('.month-page'),t=document.qu
 // The rounds below were written in December: what they expect moves on with the month it is now.
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], today = new Date(Date.now() + 19800000), gone = (today.getUTCFullYear() - 2026) * 12 + today.getUTCMonth() - 11;
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
+if (/^glitch/.test(process.env.PART)) { await boot?.(); await install?.(); await import('./glitch.mjs'); }
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(/^open.*after/.test(process.env.PART) ? 'after' : /^(control|.*update|speed.*|typing|open.*)$/.test(process.env.PART) ? 'before' : '.');

@@ -30,7 +30,7 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   if (design === 'matter') {
     const fixed = BAR + (o.others ? SPANS : 0) + NAMES, free = height - DOCK - fixed;
     const head = between(free - 6 * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
-    return { head, row, card: 0, scale: Math.min(1, row / 85, wide * 1.03) };
+    return { head, row, card: 0, scale: Math.min(1, row / 85, wide) };
   }
   if (design === 'wall') {
     const free = height - WALL_NAMES - STRIP, head = between(free - 6 * 84, 154 + least, 236 + least);

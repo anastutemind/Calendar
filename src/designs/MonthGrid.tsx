@@ -43,7 +43,7 @@ interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; 
 const Begins = ({ name, of }: { name: string; of: string }) => <span className={`cell-label begins ${of}`} style={name.length > 9 ? { fontSize: 'max(8.5px, calc(9.5px * var(--u)))' } : undefined}>{name}</span>;
 
 /** Dark matter: the moon of a day, and how far from its middle the beads circle that stand for what the day holds. */
-const MOON = 30, BEAD = 2.3, ORBIT = 15 + 2.5 + BEAD, REACH = 26;
+const MOON = 28, BEAD = 2.3, ORBIT = 14 + 2.7 + BEAD, REACH = 26;
 
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
@@ -79,7 +79,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
-        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: fitsStrip(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560)) }}>{name}</i>; })}</span>
+        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: fitsStrip(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560) - (chosen && design === 'matter' ? 56 : 0)) }}>{name}</i>; })}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && design !== 'tiles' && badge}</span>}
       {label ? <span className="cell-label" style={{ color: label.color, fontSize: fitsDay(label.text ?? '', Math.max(9.5, 11.4 * scale), Math.min(window.innerWidth, 560)) }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
