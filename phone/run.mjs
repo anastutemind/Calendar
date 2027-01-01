@@ -40,6 +40,21 @@ if (/^pick/.test(process.env.PART)) {
   }
   close(); process.exit(0);
 }
+if (/^set-/.test(process.env.PART)) {
+  await start(); const design = process.env.PART.split('-')[1], page = `[...document.querySelectorAll('.phone-page')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).pop()`, roll = (to) => js(`(()=>{const e=${page};e.scrollTop=${to};return [Math.round(e.scrollTop),e.scrollHeight,e.clientHeight].join(' ')})()`);
+  const look = (where) => js(`(()=>{const W=innerWidth,bad=[];const all=[...document.querySelectorAll('.cal-stage, .hub, .letters, .glasses')];for(const root of all)for(const e of root.querySelectorAll('b, small, span, p, h3')){if(e.childElementCount&&![...e.childNodes].some((n)=>n.nodeType===3&&n.data.trim()))continue;const b=e.getBoundingClientRect();if(!b.width||!b.height||!e.textContent.trim())continue;if(b.left<-0.5||b.right>W+0.5)bad.push('out '+e.textContent.slice(0,30)+' '+Math.round(b.left)+'-'+Math.round(b.right));if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')bad.push('cut '+e.textContent.slice(0,40))}
+    for(const row of document.querySelectorAll('.cal-floor, .hub-pages button, .letter-set, .glass')){const t=[...row.querySelectorAll('b, small, h3, .letter-word span, .letter-seat i, .form-label')].filter((e)=>{const b=e.getBoundingClientRect();return b.width&&b.height&&!e.querySelector('b')});for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(t[i].contains(t[j])||t[j].contains(t[i]))continue;const a=t[i].getBoundingClientRect(),c=t[j].getBoundingClientRect(),x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(x>1&&y>3)bad.push('over '+t[i].textContent.slice(0,20)+' / '+t[j].textContent.slice(0,20)+' '+x.toFixed(0)+'x'+y.toFixed(0))}}return JSON.stringify([...new Set(bad)].slice(0,24))})()`).then((r) => log(r === '[]' ? 'ok ' : 'BAD', where, r));
+  const press = (text) => js(`(()=>{const b=[...${page}.querySelectorAll('button')].find((e)=>e.className.includes(${JSON.stringify(text)})||e.getAttribute('aria-label')===${JSON.stringify(text)});b?.click();return !!b})()`);
+  const set = (theme, o = {}) => three({ design, theme, enabledCalendars: ['gregorian', 'hijri'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, sounds: { on: true, touch: true, roll: true, knock: true, water: true, drop: true, page: true, pin: false, light: true, glow: true, tear: true, press: false, tile: true }, ...o });
+  for (const theme of ['light', 'dark']) {
+    const n = (x) => `q-${theme}-${x}`; await use(set(theme), events, trackers); if (theme === 'light') await awake();
+    await tab('Settings', 1800); await settle(1500); shot(n('top')); await look(`${theme} settings`); log(theme, 'settings', await roll(5000)); await settle(700); shot(n('end'));
+    log('fonts', await press('to-fonts')); await settle(1800); shot(n('fonts')); await look(`${theme} fonts`); log(theme, 'fonts', await roll(5000)); await settle(700); shot(n('fonts-end'));
+    log('back', await press('Back to settings')); await settle(600); log('sounds', await press('to-sounds')); await settle(1500); shot(n('sounds')); await look(`${theme} sounds`); log(theme, 'sounds', await roll(5000)); await settle(700); shot(n('sounds-end')); await press('Back to settings'); await settle(500);
+  }
+  await pixels('1080x2000', 480); await use(set('light', { enabledCalendars: ['gregorian', 'hijri', 'panchang'] }), events, trackers); await tab('Settings', 1800); await settle(1200); shot('q-small-top'); await look('small settings'); await press('to-fonts'); await settle(1200); shot('q-small-fonts'); await look('small fonts'); await press('Back to settings'); await settle(500); await press('to-sounds'); await settle(1200); shot('q-small-sounds'); await look('small sounds');
+  close(); process.exit(0);
+}
 if (/^inner/.test(process.env.PART)) {
   await start(); const design = process.env.PART.split('-')[1], page = `[...document.querySelectorAll('.month-page, .phone-page')].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).pop()`, roll = (to) => js(`(()=>{const e=${page};e.scrollTop=${to};return [Math.round(e.scrollTop),e.scrollHeight,e.clientHeight].join(' ')})()`);
   // What is cut off, runs out of the page, or lies over something else it should not.

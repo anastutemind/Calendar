@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [inner-tide, inner-poster, inner-matter, inner-wall, inner-tiles, stones-light]
+        part: [set-marble, set-tide, set-poster, set-matter, set-wall, set-tiles]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}

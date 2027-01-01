@@ -20,7 +20,7 @@ export function MarbleYear({ months, next, today, settings, tell, onDay }: { mon
     { key, height: 46, children: title },
     ...list.map((o): Halt => {
       const n = dayNumber(o.date) - dayNumber(today), { name, detail, number, language, under, away } = tell(o), big = o === next, off = !!o.event?.holiday, emoji = o.event?.emoji && <><i className="emoji">{o.event.emoji}</i> </>;
-      const r = big ? 47 : o.regular ? 14.5 : n === 0 ? 27 : 25, lesser = o.regular && !big, long = name.length * (big ? 12.6 : lesser ? 7.5 : 8.9) > room - (big ? 0 : lesser ? 62 : 84);
+      const r = big ? 42 : o.regular ? 14.5 : n === 0 ? 27 : 25, lesser = o.regular && !big, long = name.length * (big ? 12.6 : lesser ? 7.5 : 8.9) > room - (big ? 0 : lesser ? 62 : 84);
       const stone = { r, node: <Ball size={2 * r} shadow={false} look={{ type, stone: stoneOf(o, n), main: { text: number, language }, subs: lesser ? [] : [{ text: under, language: 'english' }], dots: [], seed: o.date.getDate() + o.date.getMonth() * 3 }} /> };
       const moon = <MoonStone angle={getMoonPhase(o.date, place).angle} size={19} />, kind = `${big ? 'next' : lesser ? 'lesser' : ''} ${off ? 'off' : ''} ${n < 0 ? 'past' : ''}`;
       return {

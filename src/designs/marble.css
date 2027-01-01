@@ -99,21 +99,6 @@
 @media (max-width: 380px) { .marble-title p { font-size: 0.75rem; } .marble-day-head h2 { font-size: 1.875rem; } }
 
 /* ---------- the calendars in Settings, as three stones on a rail ---------- */
-.stage-marble .stage-floor { height: 214px; margin-bottom: 4px; background: url(../assets/marble/bench.webp) 0 100% / 100% auto no-repeat; }
-.stage-marble .stage-middle { top: 74px; }
-.stage-marble .stage-item { --w: min(92px, 23vw); --h: min(92px, 23vw); --y: 86px; color: #24241f; background: url(../assets/marble/shade.webp) 0 0 / 100% 100%, #f0e9da; border-radius: 50%; }
-.stage-marble .stage-item.middle { --x: 50%; --y: 67px; --w: min(130px, 33vw); --h: min(130px, 33vw); background-color: #dea04a; }
-.stage-marble .stage-item.left { --x: calc(var(--edge) + var(--w) / 2); }
-.stage-marble .stage-item.right { --x: calc(100% - var(--edge) - var(--w) / 2); }
-.stage-marble .stage-item.hijri:not(.middle) { color: #f8f1e6; background-color: #4f7156; }
-.stage-marble .stage-item.panchang:not(.middle) { color: #f8f1e6; background-color: #76607f; }
-.stage-marble .stage-item b { font-size: 1.875rem; font-weight: 500; }
-.stage-marble .stage-item.middle b { font-size: 3rem; }
-.stage-marble .stage-item span { font-size: 0.75rem; font-weight: 500; }
-.stage-marble .stage-item.middle span { font-size: 0.875rem; }
-.stage-marble .stage-item small { font-size: 0.6875rem; }
-.stage-marble .stage-item:not(.middle, .off) small { display: none; }
-[data-design='marble'][data-theme='dark'] .stage-item { filter: brightness(0.88); }
 
 [data-design='marble'] .form-top { color: #f3efe6; background: #3d3b36; }
 [data-design='marble'] .form-top button[type='submit'] { color: #e3b36b; }

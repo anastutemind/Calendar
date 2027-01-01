@@ -80,7 +80,7 @@ function streams(r: number, theme: ThemeMode): string {
   const tall = 2 * r + 46, mid = tall / 2, paths: string[] = [];
   for (let n = -11; n <= 11; n++) {
     const off = n * 5.6 || 0.01; let d = '';
-    for (let y = 0; y <= tall + 0.1; y += tall / 24) { const calm = Math.sin((Math.PI * y) / tall) ** 0.9; d += `${d ? 'L' : 'M'}${(74 + off + Math.sign(off) * (r + 4) * Math.exp(-((y - mid) ** 2) / (2 * (r * 0.9 + 5) ** 2)) * Math.exp(-Math.abs(off) / (r * 1.6 + 12)) * calm).toFixed(1)} ${y.toFixed(1)}`; }
+    for (let y = 0; y <= tall + 0.1; y += tall / 24) { const calm = Math.max(0, Math.sin((Math.PI * y) / tall)) ** 0.9; d += `${d ? 'L' : 'M'}${(74 + off + Math.sign(off) * (r + 4) * Math.exp(-((y - mid) ** 2) / (2 * (r * 0.9 + 5) ** 2)) * Math.exp(-Math.abs(off) / (r * 1.6 + 12)) * calm).toFixed(1)} ${y.toFixed(1)}`; }
     if (n) paths.push(`<path d='${d}' stroke-opacity='${(0.5 - 0.034 * Math.abs(n)).toFixed(2)}'/>`);
   }
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 148 ${tall}' preserveAspectRatio='none' width='148' height='${tall}'><g fill='none' stroke='rgb(${INKS[theme]})' stroke-width='.8'>${paths.join('')}</g></svg>`)}")`;

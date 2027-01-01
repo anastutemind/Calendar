@@ -43,7 +43,7 @@ export function WallLight({ light, width }: { light: DayLight; width: number }) 
     <section className="wall-light">
       <LightHead light={light}><p className="light-now" aria-live="polite"><b>{light.time}</b><span>{light.name}, {light.says}</span><BackTo light={light} /></p></LightHead>
       <div ref={box} className="printed" style={{ '--sky': `${sky}px`, '--row': `${ROW}px` } as CSSProperties}>
-        <div className="sky" onClick={move}>
+        <div className="air" onClick={move}>
           <svg width={width} height={sky + 60} aria-hidden><g style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }}>{Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, b = a + Math.PI / 28; return <path key={i} d={`M0 0L${(Math.cos(a) * 700).toFixed(1)} ${(Math.sin(a) * 700).toFixed(1)}L${(Math.cos(b) * 700).toFixed(1)} ${(Math.sin(b) * 700).toFixed(1)}Z`} />; })}</g></svg>
           <span className="peak"><small>Highest</small><b>{light.highest}</b></span>
           <span className="full"><b>Daylight</b><small>Full, clear light</small></span>

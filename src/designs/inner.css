@@ -32,6 +32,9 @@
 .phone-page:has(.deep), .month-page:has(.ahead-days[data-deep]) { padding-bottom: 0 !important; }
 /* The bar lies over the night as well, and has its colours. */
 [data-deep-bar] { --under: var(--night); }
+.phone-app[data-deep-bar] { background: var(--under) !important; }
+[data-design='wall'] [data-deep-bar] { --under: #0e1126; } [data-design='wall'][data-theme='light'] .phone-app[data-deep-bar] { background: #1c2466 !important; }
+.reach-tiles .reach.day .early { grid-row: 1 / span 2; align-self: center; }
 [data-deep-top] :is(.under-clock, .page-day) { background: var(--under) !important; }
 [data-design='tide'] [data-deep-bar]:has(.page-day) { --under: var(--night); } [data-design='tide'] [data-deep-bar]:not(:has(.phone-page)) { --under: var(--water); }
 :is([data-design='tide'], [data-design='poster']) [data-deep-bar] .phone-stage::after { background: linear-gradient(transparent, var(--under) 30%) !important; }
@@ -49,6 +52,8 @@
 
 /* A leaf of the wall calendar has a narrow frame round the page. */
 .day-wall > .day-details { --edge: 14px; }
+.day-wall > :is(.day-planned, .day-details) { margin-inline: -6px; padding-inline: 14px; }
+[data-design='wall'] .page-events .settings-list:not(.lines) { padding: 2px 14px; background: var(--bg-card); border: 0; }
 :is([data-design='poster'], [data-design='matter'], [data-design='wall']) .glance > .choices + .glance-list { margin-top: 12px; }
 
 /* ---------- Tide ---------- */
@@ -81,12 +86,12 @@
 .tide-light > :is(.light-head, .light-now) { margin-left: 20px; margin-right: 20px; }
 .tide-light .light-now b { font-weight: 600; }
 .tide-light-sky { position: relative; }
-.tide-light-sky .sky { position: relative; height: var(--ground); cursor: pointer; }
-.tide-light-sky .sky svg { position: absolute; left: 0; top: 0; }
+.tide-light-sky .air { position: relative; height: var(--ground); cursor: pointer; }
+.tide-light-sky .air svg { position: absolute; left: 0; top: 0; }
 .tide-light-sky .day { fill: color-mix(in srgb, var(--sea) 13%, var(--backdrop)); }
 .tide-light-sky .golden { fill: color-mix(in srgb, var(--now) 26%, var(--backdrop)); }
 .tide-light-sky .way { fill: none; stroke: var(--gold-primary); stroke-width: 2.5; stroke-linejoin: round; }
-.tide-light-sky .sky > span { position: absolute; display: grid; white-space: nowrap; pointer-events: none; }
+.tide-light-sky .air > span { position: absolute; display: grid; white-space: nowrap; pointer-events: none; }
 .tide-light-sky :is(small, .peak) { font-size: 0.875rem; line-height: 19px; color: var(--text-muted); }
 .tide-light-sky .peak { top: 12px; left: 0; right: 0; justify-content: center; }
 .tide-light-sky .rise { top: 42px; left: 20px; }
@@ -335,10 +340,10 @@
 .wall-light .light-now b { font-weight: 700; }
 .wall-light .light-now span { font-weight: 600; }
 .printed { position: relative; overflow: hidden; }
-.printed .sky { position: relative; height: var(--sky); background: var(--sky-paper); cursor: pointer; }
-.printed .sky > svg { position: absolute; left: 0; top: 0; display: block; }
-.printed .sky svg path { fill: var(--ray); }
-.printed .sky > :is(span, b) { position: absolute; display: grid; white-space: nowrap; color: var(--text-primary); pointer-events: none; }
+.printed .air { position: relative; height: var(--sky); background: var(--sky-paper); cursor: pointer; }
+.printed .air > svg { position: absolute; left: 0; top: 0; display: block; }
+.printed .air svg path { fill: var(--ray); }
+.printed .air > :is(span, b) { position: absolute; display: grid; white-space: nowrap; color: var(--text-primary); pointer-events: none; }
 .printed .peak { top: 12px; right: var(--edge); justify-items: end; }
 .printed :is(.peak, .full) small { font-size: 0.9375rem; line-height: 19px; }
 .printed .peak b { font-size: 1rem; font-weight: 700; line-height: 20px; }
@@ -346,7 +351,7 @@
 .printed .full b { font-family: var(--title); font-size: 1.5rem; font-weight: 400; line-height: 29px; }
 .printed .from, .printed .until { bottom: 24px; font-size: 1rem; font-weight: 700; line-height: 20px; }
 .printed .from { left: var(--edge); } .printed .until { right: var(--edge); }
-.printed .sky > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.printed .air > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .printed-sun { position: absolute; display: grid; place-items: center; font-family: var(--title); font-style: normal; font-size: 1.25rem; letter-spacing: -0.01em; color: #fff; background: #d3230f; border: 5px solid #fffef9; border-radius: 50%; box-sizing: border-box; touch-action: pan-y; cursor: grab; }
 .wall-light { overflow: clip; }
 .hills { position: relative; z-index: 1; margin-top: -14px; }
@@ -410,7 +415,7 @@
 .tile-top .emoji { margin-left: auto; font-size: 2rem; line-height: 40px; }
 .tile-day { font-size: 2.0625rem; font-weight: 800; line-height: 36px; letter-spacing: -0.045em; }
 .tile-day:is(.urdu, .arabic, .hindi) { letter-spacing: 0; line-height: 1.35; }
-.day-tile > b { margin-top: auto; padding-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 0.96875rem; font-weight: 700; line-height: 17px; letter-spacing: -0.015em; overflow-wrap: anywhere; hyphens: auto; }
+.day-tile > b { margin-top: auto; padding-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 0.96875rem; font-weight: 700; line-height: 17px; letter-spacing: -0.015em; overflow-wrap: anywhere; hyphens: auto; }
 .day-tile > small { margin-top: 2px; font-size: 0.84375rem; line-height: 17px; color: inherit; opacity: 0.85; }
 .day-tile > small > span { display: block; }
 .day-tile:is(.w3, .w4, .w6):is(.own, .off) .tile-day { font-size: 3.75rem; line-height: 56px; }
@@ -431,7 +436,7 @@
 .hour-tiles small { font-size: 0.6875rem; font-weight: 600; line-height: 13px; }
 .hour-tiles .soft { background: #ffe08a; } .hour-tiles .golden { background: #ffb04a; } .hour-tiles .civil { color: #fff; background: #c9482a; } .hour-tiles .nautical { color: #fff; background: #5a3fa8; } .hour-tiles .astronomical { color: #fff; background: #3a2f7a; } .hour-tiles .night { color: #fff; background: #17142e; }
 [data-theme='dark'] .hour-tiles .night { background: #262244; }
-.hour-tiles .on { touch-action: none; box-shadow: 0 0 0 3px var(--backdrop), 0 0 0 6px var(--text-primary); z-index: 1; }
+.hour-tiles .on { touch-action: none; box-shadow: 0 0 0 2px var(--backdrop), 0 0 0 4.5px var(--text-primary); z-index: 1; }
 .light-tiles { display: grid; grid-template-columns: 1.27fr 1fr; gap: 8px; margin-top: 12px; }
 .light-tiles > div { min-height: 92px; padding: 13px 15px; border-radius: 24px; }
 .now-tile { position: relative; display: grid; align-content: center; background: var(--bg-card); color: var(--text-primary); }
