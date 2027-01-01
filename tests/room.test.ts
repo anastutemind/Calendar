@@ -85,3 +85,11 @@ test('a chosen card that takes the accent as its ground takes the letters that g
     if (of('background: var(--accent-fill)').length) assert.ok(of(':is(b, small) { color: var(--on-accent)').length, design);
   }
 });
+
+test('on a small phone the mark under the chosen tab stays clear of the word beside it', () => {
+  const css = readFileSync('src/designs/flat.css', 'utf8'), small = css.slice(css.indexOf('@media (max-width: 379px) { :is(.dock-tide'));
+  const mark = (w: number) => (w <= 379 ? Math.min(Number(/width: min\((\d+)px/.exec(small)![1]), (Number(/, (\d+)vw\)/.exec(small)![1]) * w) / 100) : Number(/\.dock-on::before \{[^}]*width: (\d+)px/.exec(css)![1]));
+  // "Settings" is the widest word: 3.95 of its own size in the widest of the English letters.
+  const word = (w: number) => 3.95 * 16 * (w <= 379 ? Number(/font-size: ([\d.]+)rem/.exec(small)![1]) : 0.875);
+  for (const width of [320, 340, 360, 379, 380, 393, 412, 480]) assert.ok((width - 20) / 5 - mark(width) / 2 - word(width) / 2 > 4, `${width}`);
+});
