@@ -20,11 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [control, swipes-wall]
+        part: [play, sound, swipes-wall]
     env:
       PART: ${{ matrix.part }}
       API: 36
       GPU: swangle_indirect
+      AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

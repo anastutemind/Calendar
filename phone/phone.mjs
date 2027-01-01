@@ -10,7 +10,7 @@ export const log = (...a) => { const t = a.map((x) => (typeof x === 'string' ? x
 
 export async function boot() {
   for (let i = 0; i < 200; i++) { try { if (sh('getprop sys.boot_completed') === '1') break; } catch { /* not there yet */ } await wait(3000); }
-  await wait(4000);
+  await wait(4000); try { execFileSync('adb', ['root'], { timeout: 20000 }); await wait(4000); execFileSync('adb', ['wait-for-device'], { timeout: 60000 }); } catch (e) { log('not root', e.message.slice(0, 120)); }
   log('up', 'webview', sh('dumpsys webviewupdate | grep -m1 Current'));
   log('android', sh('getprop ro.build.version.release'), 'size', sh('wm size'), sh('wm density'));
   sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put global hide_error_dialogs 1; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
@@ -37,7 +37,7 @@ async function connect() {
 /** Where the page is when it does not answer: its own script if that is running, and every thread of its process. */
 async function stuck() {
   ws.send(JSON.stringify({ id: 999991, method: 'Debugger.pause' })); await wait(4000);
-  try { execFileSync('adb', ['root'], { timeout: 20000 }); await wait(4000); const pid = sh("ps -A -o PID,NAME | grep sandboxed_process").split(/\s+/)[0]; log('threads of', pid, sh(`debuggerd -b ${pid}`).split('\n').filter((l) => /^"|#0\d/.test(l)).slice(0, 260).join('\n')); } catch (e) { log('no threads', e.message.slice(0, 300)); }
+  try { const pid = sh("ps -A -o PID,NAME | grep sandboxed_process").split(/\s+/)[0]; log('threads of', pid, sh(`debuggerd -b ${pid}`).split('\n').filter((l) => /^"|#0\d/.test(l)).slice(0, 260).join('\n')); } catch (e) { log('no threads', e.message.slice(0, 300)); }
   try { log('page says', sh("logcat -d | grep -iE 'chromium|CONSOLE|Celestial|ANR|JavaBridge|crash|cr_' | tail -60 | cut -c1-300")); } catch (e) { log('no log', e.message.slice(0, 200)); }
 }
 /** Asks the page something. One that does not answer within a minute is stuck: what Android sees then is kept, and the test stops. */

@@ -20,4 +20,4 @@ hw.gpu.mode=swiftshader_indirect
 disk.dataPartition.size=2G
 C
 done
-"$ANDROID_HOME/emulator/emulator" -avd phone -no-metrics -no-window -partition-size 2048 -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} $MORE -camera-back none -camera-front none -timezone Asia/Kolkata
+"$ANDROID_HOME/emulator/emulator" -avd phone -no-metrics -no-window -partition-size 2048 ${AUDIO} -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} $MORE -camera-back none -camera-front none -timezone Asia/Kolkata
