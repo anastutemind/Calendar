@@ -1,0 +1,64 @@
+/* The Print page: the sheet hangs on the wall of the page itself, whole, and what can be changed about it is in a panel below. */
+.print-room { position: relative; z-index: 0; display: flex; flex-direction: column; height: min(calc(100dvh - 150px), 860px); min-height: 520px; margin: 0 -12px; overflow: hidden; background: var(--bg-deep) center top / cover no-repeat; border-radius: var(--r-card); }
+.phone-page:has(> .settings > .print-room) { overflow: hidden; padding: 0 !important; }
+.phone-page > .settings:has(> .print-room) { position: absolute; inset: 0; width: auto; max-width: none; margin: 0; }
+.phone-page .settings:has(> .print-room) > .page-head { position: absolute; inset: 0 0 auto; margin: 0; padding-right: 8px !important; background: none; backdrop-filter: none; }
+.phone-page .settings:has(> .print-room) > .page-head h2 { overflow: hidden; font-size: min(1.75rem, 8vw); white-space: nowrap; text-overflow: ellipsis; }
+.phone-page .print-room { position: absolute; inset: 0; height: auto; margin: 0; padding: calc(60px + var(--status-bar, 0px)) 0 calc(92px + env(safe-area-inset-bottom)); border-radius: 0; }
+[data-design='wall'] .phone-page .print-room { padding-bottom: 12px; }
+[data-design='marble'] .print-room { background-image: url(../../assets/wall/wall-marble-d.webp); } [data-design='marble'][data-theme='light'] .print-room { background-image: url(../../assets/wall/wall-marble-l.webp); }
+[data-design='tide'] .print-room { background-image: url(../../assets/wall/wall-tide-d.webp); } [data-design='tide'][data-theme='light'] .print-room { background-image: url(../../assets/wall/wall-tide-l.webp); }
+[data-design='poster'] .print-room { background-image: url(../../assets/wall/wall-poster-d.webp); } [data-design='poster'][data-theme='light'] .print-room { background-image: url(../../assets/wall/wall-poster-l.webp); }
+[data-design='matter'] .print-room { background-image: url(../../assets/wall/wall-matter-d.webp); } [data-design='matter'][data-theme='light'] .print-room { background-image: url(../../assets/wall/wall-matter-l.webp); }
+[data-design='tiles'] .print-room { background-image: url(../../assets/wall/wall-tiles-d.webp); } [data-design='tiles'][data-theme='light'] .print-room { background-image: url(../../assets/wall/wall-tiles-l.webp); }
+.print-wall { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.print-hang { position: relative; flex: 1 1 0; min-height: 96px; margin: 0 8px; }
+.print-turn, .print-turn > [role='img'] { position: absolute; inset: 0; touch-action: pan-y; }
+.print-photo { position: absolute; touch-action: none; cursor: grab; }
+.print-side { position: absolute; top: 50%; left: 0; display: grid; place-items: center; width: 44px; height: 64px; margin-top: -32px; color: var(--text-primary); cursor: pointer; } .print-side.next { left: auto; right: 0; }
+
+.print-panel { position: relative; z-index: 1; flex: none; box-sizing: content-box; width: calc(100% - 24px); max-width: 560px; margin: 0 auto; overflow: hidden; background: var(--bg-card); border: 1px solid rgb(0 0 0 / 0.05); border-radius: min(26px, calc(var(--r-card) + 4px)); box-shadow: 0 6px 18px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.14); transition: height 260ms cubic-bezier(0.22, 0.9, 0.3, 1); }
+[data-theme='dark'] .print-panel { border-color: rgb(255 255 255 / 0.08); }
+.print-panel > div { padding: 6px 14px 14px; }
+.print-room .sheet-head { grid-template-columns: 44px 1fr 44px; min-height: 40px; margin: 0 -8px 2px; }
+.print-room .sheet-head b { font-weight: 600; font-size: 1.0625rem; } .print-room .sheet-head button { height: 40px; color: var(--text-primary); }
+.print-room .choices { display: flex; flex-wrap: nowrap; } .print-room .choices button { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 0 4px; font-size: min(0.8125rem, 3.7vw); line-height: 1.15; white-space: nowrap; }
+.print-room .form-row .choices button { white-space: normal; min-height: 40px; }
+.print-parts { --most: clamp(calc(112px + 1.9rem), calc(var(--room) * 0.60 - 300px), 320px); max-height: var(--most); margin: 0 -14px; padding: 0 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(#0000, #000 10px calc(100% - 14px), #0000); mask: linear-gradient(#0000, #000 10px calc(100% - 14px), #0000); }
+.print-parts::before, .print-parts::after { content: ''; display: block; height: 10px; }
+.print-parts .toggle { padding: 4px 0; } .print-parts .form-row { margin: 0 0 12px; } .print-parts .owner { margin: 0; } .print-parts .photo-tools { margin: 4px 0 6px; }
+.print-room .design-row { position: relative; gap: 12px; margin: -4px -14px 0; padding: 6px 18px 6px; }
+.print-room .design-row button { flex: 0 0 auto; min-width: 58px; gap: 6px; font-size: 0.71875rem; line-height: 1.2; color: var(--text-muted); }
+.print-room .design-row span { white-space: nowrap; }
+.print-room .design-row canvas { width: 54px; border: 0; border-radius: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
+.print-room .design-row [aria-checked='true'] { font-weight: 600; color: var(--text-primary); } .print-room .design-row [aria-checked='true'] canvas { outline: 2.5px solid var(--accent-fill); outline-offset: 2px; }
+.print-each { display: flex; gap: 8px; margin-top: 4px; } .print-each .choices { flex: 1; } .print-each .soft-button { min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
+.print-room .tone-row { margin: 0 0 8px; }
+.print-go { display: flex; gap: 8px; margin-top: 2px; }
+.print-what { position: relative; flex: 0 1 42%; min-width: 0; min-height: 50px; padding: 6px 28px 6px 12px; text-align: left; color: var(--text-primary); background: var(--face); border-radius: var(--r-pill); cursor: pointer; }
+.print-what small { display: block; font-size: min(0.75rem, 3.5vw); line-height: 1.3; color: var(--text-muted); } .print-what b { display: block; font-size: min(0.8125rem, 3.7vw); font-weight: 600; line-height: 1.3; }
+.print-what svg { position: absolute; top: 50%; right: 8px; margin-top: -9px; color: var(--text-muted); transition: rotate 200ms ease; } .print-what[aria-expanded='true'] svg { rotate: 180deg; }
+.print-go .main-button { flex: 1 1 58%; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; font-size: min(1.0625rem, 4.7vw); line-height: 1.15; }
+/* On a small phone the month is turned beside the sheet, and the styles are drawn smaller, so the sheet keeps its room. */
+.print-room.tight .design-row canvas { width: 44px; } .print-room.tight .design-row button { min-width: 48px; } .print-room.tight .print-parts { --most: clamp(calc(96px + 1.9rem), calc(var(--room) * 0.60 - 262px), 320px); }
+.print-now { padding: 10px 4px 0; } .print-now h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); } .print-now p { margin-top: 2px; font-size: 0.875rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.print-now .print-progress { margin: 6px 0 8px; } .print-now .print-progress b { min-width: 3ch; font-weight: 600; text-align: right; color: var(--text-primary); } .print-last { display: flex; gap: 8px; margin-top: 14px; } .print-last > * { flex: 1; }
+.print-now .soft-button { min-height: 46px; } .print-now .print-progress progress::-webkit-progress-value { background: var(--accent-fill); border-radius: 4px; }
+
+/* What prints is the strongest thing in the panel. */
+[data-design='poster'] .print-go .main-button { color: #fff; background: #d8300f; } [data-design='wall'] .print-go .main-button { color: #fff; background: #c9281a; }
+[data-design='poster'] .print-now .print-progress progress::-webkit-progress-value { background: var(--red); }
+[data-design='wall'] .phone-page:has(.print-room) .page-head { color: #1c2466; } [data-design='wall'][data-theme='dark'] .phone-page:has(.print-room) .page-head { color: #ffb700; } [data-design='wall'] .phone-page:has(.print-room) .page-head h2 { color: inherit; } [data-design='wall'][data-theme='light'] .print-side { color: #1c2466; }
+/* The wall goes on behind the bar, so nothing fades out above it. */
+.phone-stage:has(.print-room)::after { display: none; }
+/* The sea is behind the bar at the foot of the page. */
+[data-design='tide'] .phone-app:has(.print-room) .dock { --dock-off: #e4efe8; --accent-fill: #fff; --on-accent: #0d5b47; --text-primary: #fff; }
+
+/* Lying down, the sheet hangs beside the panel, and the title keeps to the sheet's side. */
+.print-room.wide { --beside: min(420px, 50%); flex-direction: row; align-items: center; } .phone-page .print-room.wide { padding-top: var(--status-bar, 0px); padding-inline: max(12px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+.print-room.wide .print-hang { align-self: stretch; margin: 0 8px 0 0; } .phone-page .print-room.wide .print-hang { margin-top: 56px; } .print-room.wide .print-panel { width: var(--beside); margin: 8px 0; }
+.phone-page .settings:has(> .print-room.wide) > .page-head { right: calc(min(420px, 50%) + 20px); }
+.print-room.wide .print-parts { --most: clamp(100px, calc(var(--room) - 350px), 420px); } .print-room.wide.tight .print-parts { --most: clamp(96px, calc(var(--room) - 236px), 420px); }
+/* With the keyboard up, only what is being typed stays under the sheet. */
+.print-room.low:has(.field:focus) .print-panel > div > :is(.sheet-head, .print-go, .choices), .phone-app:has(.print-room.low .field:focus) .dock { display: none; } .print-room.low:has(.field:focus) .print-parts { --most: 130px; } .phone-page .print-room.low:has(.field:focus) { padding-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .print-panel { transition: none; } }

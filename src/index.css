@@ -1396,21 +1396,13 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .sheet-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 48px; text-align: center; }
 .sheet-head b { font-size: 1.0625rem; }
 .sheet-head button { display: grid; place-items: center; height: 44px; color: var(--gold-primary); cursor: pointer; }
-.print-sheet { display: block; width: 100%; background: #fff; border: 1px solid var(--border-accent); }
-.print-turn { overflow-x: clip; touch-action: pan-y; }
-.print-turn > div { position: relative; }
-.print-photo { position: absolute; inset: 0 0 auto; height: 56%; touch-action: none; cursor: grab; }
 .photo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 18px; }
 .photo-tools .form-hint { flex-basis: 100%; margin: 0; }
 .photo-tools .zoom { display: flex; flex: 1 1 130px; align-items: center; gap: 10px; min-height: 44px; font-size: 0.875rem; color: var(--text-secondary); }
 .photo-tools .zoom input { flex: 1; min-width: 0; accent-color: var(--gold-primary); }
-.print-page .main-button + .soft-button { margin-top: 10px; }
 .print-progress { display: flex; align-items: center; gap: 12px; min-height: 48px; font-variant-numeric: tabular-nums; }
 .print-progress progress { flex: 1; height: 8px; accent-color: var(--gold-primary); }
 .owner { margin: 14px 0 18px; }
-.owner summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
-.owner summary::after { content: ''; width: 8px; height: 8px; margin-right: 6px; border: solid var(--text-muted); border-width: 0 2px 2px 0; rotate: 45deg; }
-.owner[open] summary::after { rotate: 225deg; }
 .owner .field { margin-bottom: 8px; }
 
 /* ---------- the place everything is worked out for ---------- */
@@ -1445,7 +1437,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pick-row button[aria-pressed='true'] { border-color: var(--gold-primary); color: var(--text-primary); }
 .pick-row button[aria-pressed='true'] svg { color: var(--gold-primary); }
 .pick-row button[aria-pressed='true'] svg path { visibility: visible; color: var(--gold-primary); }
-.print-head { margin: 28px 0 4px; font-size: 1.0625rem; font-weight: 700; }
 /* The day's picture and its moon stand side by side, however narrow the phone. */
 .phone-day .phone-icon { right: 5px; font-size: 0.625rem; }
 .track-days .phone-icon { top: 6px; right: 7px; }
