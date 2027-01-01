@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [soft16-stone, soft16-stone-small, soft16-stone-large]
+        part: [soft16-every-marble, soft16-every-tide, soft16-every-poster, soft16-every-matter, soft16-every-wall, soft16-every-tiles, soft16-every-marble-small, soft16-every-wall-small, soft16-every-tiles-small, every-wall-small, every-marble]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
