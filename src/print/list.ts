@@ -37,11 +37,17 @@ function lay(ctx: Ctx, rows: Row[], wide: number, size: number): Laid {
   return { size, days, icon, rows: out, tall: out.reduce((a, r) => a + r.tall, 0) - size * 0.5 };
 }
 
-/** The names of the month down the side of its dates, all of them whole: with many they get smaller together. */
+/** With many names they all get smaller together, until every one of them is there. One very long word is narrowed by itself. */
+export function fitted(ctx: Ctx, rows: Row[], wide: number, tall: number): Laid {
+  let l = lay(ctx, rows, wide, 27);
+  const long = () => l.rows.some((r) => { ctx.font = face(r.script, l.size, 600); return r.lines.some((t) => ctx.measureText(t).width > wide - l.days - l.icon); });
+  while (l.size > 7 && (l.tall > tall || (l.size > 22 && long()))) l = lay(ctx, rows, wide, l.size - 0.5);
+  return l;
+}
+
+/** The names of the month down the side of its dates, all of them whole. */
 export function list(ctx: Ctx, rows: Row[], pictures: Map<string, HTMLImageElement>, b: Box, s: GridStyle): void {
-  let l = lay(ctx, rows, b.w, 27);
-  // One very long word is narrowed by itself rather than making the whole list small.
-  while (l.size > 9 && (l.tall > b.h || (l.size > 22 && l.rows.some((r) => { ctx.font = face(r.script, l.size, 600); return r.lines.some((t) => ctx.measureText(t).width > b.w - l.days - l.icon); })))) l = lay(ctx, rows, b.w, l.size - 0.5);
+  const l = fitted(ctx, rows, b.w, b.h);
   let y = b.y;
   for (const r of l.rows) {
     const { mark, language } = r.row, line = l.size * LEADING[r.script], mid = y + line / 2, color = mark.kind === 'holiday' ? s.holiday : mark.kind === 'event' ? s.event : s.ink;
