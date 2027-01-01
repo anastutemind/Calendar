@@ -109,7 +109,7 @@ function water(c: Ctx, s: Scene, level: number) {
     const [body, a, foam] = SEA[s.dark ? 'dark' : 'light'][i], at = (x: number) => level + deep * u + swell(x - room.width / 2, u, size, long, phase + time * speed), top = new Path2D(); top.moveTo(-step, at(-step));
     for (let x = 0; x <= room.width + step; x += step) top.lineTo(x, at(x));
     const all = new Path2D(top); all.lineTo(room.width + step, room.height + 4); all.lineTo(-step, room.height + 4); all.closePath();
-    c.save(); c.translate(0, -1.5 * u); for (const [wide, al] of [[9, 0.03], [5, 0.05]] as const) { c.strokeStyle = `rgba(0,20,14,${al * (s.dark ? 2 : 1)})`; c.lineWidth = wide * u; c.stroke(top); } c.restore();
+    c.save(); c.translate(0, -1.5 * u); c.strokeStyle = `rgba(0,20,14,${s.dark ? 0.034 : 0.017})`; for (let wide = 3; wide <= 11; wide += 2) { c.lineWidth = wide * u; c.stroke(top); } c.restore();
     c.fillStyle = rgba(body, a); c.fill(all); c.strokeStyle = foam; c.lineWidth = Math.max(1, 1.7 * u); c.lineJoin = 'round'; c.stroke(top);
   });
 }
