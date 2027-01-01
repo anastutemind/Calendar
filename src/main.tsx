@@ -9,6 +9,7 @@ import './designs/pages.css'
 import './designs/marble.css'
 import './designs/marble-pages.css'
 import './designs/flat.css'
+import './designs/inner.css'
 import App from './App.tsx'
 
 function begin() {

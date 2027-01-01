@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { CalendarEvent, UserLocation } from '../../types';
+import type { CalendarEvent, Design, UserLocation } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
 import { clock, dateAt, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
@@ -15,11 +15,17 @@ import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { occasions } from '../../utils/upcoming';
 import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
-import { hasEveryLight, MarbleLight } from '../../designs/MarbleLight';
+import { Days, Light, Moons } from '../../designs/Inner';
+import { hasEveryLight, itemOf } from '../../designs/inner';
 import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
+}
+
+/** What follows the light. In some designs it lies in the night that the light ended with, in that design's own dark colours. */
+function Below({ deep, design, children }: { deep: boolean; design: Design; children: ReactNode }) {
+  return deep ? <div className="deep" data-design={design} data-deep>{children}</div> : <>{children}</>;
 }
 
 /** From today a date is “in 3 days”; from any other day it is “3 days later”. */
@@ -66,8 +72,10 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
   const length = sun.sunrise && sun.sunset ? Math.round((sun.sunset - sun.sunrise) / 60000) : null;
   const rahu = sun.sunrise && sun.sunset ? rahuKaal(date.getDay(), sun.sunrise, sun.sunset) : null;
 
-  // On the phone, Marbles tells the light, the days ahead and the moon in stone.
-  const stones = brief && settings.design === 'marble', niche = stones && hasEveryLight(sun);
+  // On the phone every design tells the light, the days ahead and the moon in its own way. In three of them the page goes on down into the night.
+  const stones = brief && settings.design === 'marble', lit = brief && hasEveryLight(sun), night = lit && ['tide', 'poster', 'wall'].includes(settings.design);
+  const away = (o: { date: Date }) => later(dayNumber(o.date) - dayNumber(date), day.isToday), short = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', o);
+  const moons = [{ name: 'Next full moon', angle: 180, ms: sky.nextFull }, { name: 'Next new moon', angle: 4, ms: sky.nextNew }].sort((a, b) => a.ms - b.ms);
 
   return (
     <div className={`day-details ${brief ? 'brief' : ''}`}>
@@ -110,7 +118,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
         ))}
       </section>}
 
-      {niche ? <MarbleLight key={sun.start} date={date} sun={sun} place={place} isToday={day.isToday} /> : <section className="details-card">
+      {lit ? <Light key={sun.start} date={date} sun={sun} place={place} isToday={day.isToday} /> : <section className="details-card">
         <h4>{brief ? 'Light' : 'Rise and set'}</h4>
         {!brief && <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />}
         <div className="day-facts">
@@ -121,8 +129,10 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
         </div>
       </section>}
 
-      {stones && ahead.length > 0 && <MarbleComing list={ahead} onDay={onDay} away={(o) => later(dayNumber(o.date) - dayNumber(date), day.isToday)} />}
-      {!stones && showAhead && ahead.length > 0 && (
+      <Below deep={night} design={settings.design}>
+      {stones && ahead.length > 0 && <MarbleComing list={ahead} onDay={onDay} away={away} />}
+      {brief && !stones && showAhead && ahead.length > 0 && <section className="on-wall"><h4>Coming up</h4><Days items={ahead.map((o) => ({ ...itemOf(o, settings, date, () => onDay(o.date)), sub: settings.design === 'wall' ? `${short(o.date, { month: 'short' })}, ${away(o).toLowerCase()}` : away(o), detail: short(o.date, { weekday: 'long', day: 'numeric', month: 'short' }) }))} /></section>}
+      {!brief && showAhead && ahead.length > 0 && (
         <section className="details-card">
           <h4>Coming up</h4>
           <div className="coming">
@@ -138,7 +148,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
 
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}
 
-      <section className={stones ? 'on-wall' : 'details-card'}>
+      <section className={brief ? 'on-wall' : 'details-card'}>
         <div className="card-head"><h4>{moon.name}</h4><span className="quiet">{moon.waxing ? 'Growing' : 'Shrinking'}</span></div>
         {sighting && (
           <div className={`sighting-box ${sighting.band}`}>
@@ -147,13 +157,15 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        {stones ? <MoonRun width={Math.min(520, window.innerWidth)} bleed={22} onPick={onDay} phases={[{ name: 'Next full moon', angle: 180, ms: sky.nextFull }, { name: 'Next new moon', angle: 4, ms: sky.nextNew }].sort((a, b) => a.ms - b.ms).map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} /> : <div className="tiles">
+        {stones ? <MoonRun width={Math.min(520, window.innerWidth)} bleed={22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
+          : brief ? <Moons moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
+          : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>
         </div>}
       </section>
 
-      {!niche && <section className="details-card">
+      {!lit && <section className="details-card">
         <div className="card-head"><h4>Sun in {place.name}</h4>{length !== null && <span className="quiet">{Math.floor(length / 60)} h {length % 60} min of daylight</span>}</div>
         <SunChart key={sun.start} sun={sun} place={place} isToday={day.isToday} />
       </section>}
@@ -173,6 +185,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
           <Row label="Samvat">Vikram {panchang.samvat}, Shaka {panchang.samvat - 135}</Row>
         </section>
       )}
+      </Below>
     </div>
   );
 }
