@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [inner-tide, inner-poster, inner-matter, inner-wall, inner-tiles]
+        part: [update, hang-update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
@@ -84,7 +84,8 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
-          for d in before after; do (cd $d && npm ci --no-audit --no-fund && npm run build:android && cd android && ./gradlew --no-daemon --console=plain assembleDebug); done
+          (cd before && npm ci --no-audit --no-fund && npm run build:android) & (cd after && npm ci --no-audit --no-fund && npm run build:android) & wait
+          for d in before after; do (cd $d/android && ./gradlew --console=plain assembleDebug); done
 
       # The version the testers have, to see the difference on the same phone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

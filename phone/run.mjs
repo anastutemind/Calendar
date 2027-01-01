@@ -1,4 +1,4 @@
-import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close, sh } from './phone.mjs';
+import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close, sh, send } from './phone.mjs';
 import { two, three, events, trackers } from './samples.mjs';
 const where = `(()=>{const m=document.querySelector('.month-page'),t=document.querySelector('.big-title,.wall-title'),g=document.querySelector('.grid-days');return [t?.textContent.trim(),'left',m.scrollLeft,'too wide by',m.scrollWidth-m.clientWidth,'grid off by',+(g.getBoundingClientRect().x-(g.parentElement.clientWidth-g.clientWidth)/2).toFixed(2)].join(' ')})()`;
 // The rounds below were written in December: what they expect moves on with the month it is now.
