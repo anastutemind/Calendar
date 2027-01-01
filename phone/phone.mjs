@@ -28,7 +28,9 @@ export async function start() {
   await wait(3500); log('app started');
   // A phone that has just started may start the app over once: watch a bare line to the page until it has stayed a while.
   for (let i = 0; i < 5; i++) { let gone = false; try { await connect(() => { gone = true; }); } catch { gone = true; } for (let k = 0; k < 12 && !gone; k++) await wait(1000); if (!gone) break; log('the page started over'); await wait(3000); }
-  await connect(); log('page found');
+  await connect();
+  for (let i = 0; i < 60; i++) { const r = await send('Runtime.evaluate', { expression: "location.protocol.startsWith('http') && !!document.querySelector('.phone-app, #root > *')", returnByValue: true }); if (r.result?.result?.value) break; await wait(1500); if (i % 8 === 7) { log('no page in it yet'); ws.onclose = null; await connect(); } }
+  log('page found');
 }
 /** What Android itself says about the end of a process: a crash, too little memory, or the system starting the app anew. */
 function why() { for (const c of ["logcat -d -b crash | tail -40", "logcat -d -b events | grep -E 'am_crash|am_anr|am_kill|am_proc_died|wm_relaunch|wm_restart|wm_destroy|killinfo|am_low_memory' | tail -25", "logcat -d | grep -E 'lowmemorykiller|lmkd|FATAL|Fatal signal|has died|relaunch|installed|WebViewUpdate|configDiff' | cut -c1-240 | tail -30", "free -m; dumpsys meminfo com.anaskhan.celestialcalendar.debug | grep -E 'TOTAL|Graphics|Native Heap' | head"]) { try { log('WHY', sh(c)); } catch (e) { log('WHY failed', String(e.message).slice(0, 120)); } } }
