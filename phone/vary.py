@@ -10,3 +10,20 @@ if "plain" in part:
     # Everything but the system's own letters: no Urdu or Hindi, so no other letters have to be looked for.
     for f in ("src/index.css", "src/designs/tokens.css"):
         s = open(f).read(); open(f, "w").write(s.replace("system-ui, ", "").replace("'Noto Sans Arabic', ", ""))
+
+FILES = ("src/fonts.css", "src/choices.css")
+def faces(keep=lambda f: True, change=lambda f: f):
+    for name in FILES:
+        s = open(name).read(); n = [0, 0]
+        def one(m):
+            n[0] += 1
+            if not keep(m.group(0)): n[1] += 1; return ""
+            return change(m.group(0))
+        open(name, "w").write(re.sub(r"@font-face\s*\{[^}]*\}", one, s)); print(part, name, n)
+other = lambda f: re.search(r"U\+(06|09)", f) is not None
+if part == "hang-latin": faces(lambda f: not other(f))
+if part == "hang-other": faces(other)
+if part == "hang-norange": faces(change=lambda f: f if other(f) else re.sub(r"unicode-range:[^;}]*;?", "", f))
+if part == "hang-nosora": faces(lambda f: "'Sora'" not in f)
+if part == "hang-block": faces(change=lambda f: f.replace("font-display: swap", "font-display: block"))
+if part == "hang-auto": faces(change=lambda f: re.sub("font-display: (swap|block)", "font-display: optional", f))
