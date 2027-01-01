@@ -31,10 +31,12 @@ The first five are set in one go, on the computer that has the key:
 
 - `build.yml` runs the app's own code and outside libraries, and never sees a secret. `release.yml` signs in a separate job
   that runs none of that code.
-- This repository is private and on GitHub Free, which has no environment secrets, branch limits or rulesets for private
-  repositories. The workflow refuses any branch but `main`, and Google accepts uploads only from `release.yml` on
-  `main`. But anyone who can push a branch here could write a workflow that reads the signing key, so give write
-  access to nobody you would not hand the key to. GitHub Pro adds the environment limits.
+- This repository is public since January 2027, so its code, its history and the logs of its runs can be read by anyone.
+  Put no secret, private detail or unlicensed file in any of them. A pull request from a fork gets no secret and can't
+  start a release.
+- The workflow refuses any branch but `main`, and Google accepts uploads only from `release.yml` on `main`. But anyone who
+  can push a branch here could write a workflow that reads the signing key, so give write access to nobody you would not
+  hand the key to.
 - There is no Google key to steal. GitHub signs in to Google for each run with a pass that lasts an hour at most.
 - Signing stops unless the key's certificate is the one Google Play expects. The signed bundle is never kept as an artifact.
 - Actions are pinned to exact commits.
