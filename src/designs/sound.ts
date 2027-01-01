@@ -19,11 +19,11 @@ export const MOVEMENTS: { design: string; sounds: { id: Movement; name: string; 
 let chosen: SoundChoices | null = null, context: AudioContext | null = null, out: GainNode | null = null, rest = 0, quiet = { at: 0, is: false };
 const files = new Map<File, Promise<AudioBuffer | null>>();
 /** Nothing sounds, and the phone's audio is left alone, until the page has been touched: what moves by itself as the app opens is silent. */
-let touched = false, needed: Design | null = null;
+let touched = false;
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true, passive: true });
-  // The end of the first touch lets a page sound. What the design needs is fetched then, so that the next movement is heard.
-  document.addEventListener('pointerup', () => setTimeout(() => { if (chosen?.on && typeof AudioContext !== 'undefined' && !isQuiet()) { awake(); if (needed) ready(needed); } }, 0), { capture: true, once: true, passive: true });
+  // The end of the first touch lets a page sound, so the player is woken then and the next movement is heard.
+  document.addEventListener('pointerup', () => setTimeout(() => { if (chosen?.on && typeof AudioContext !== 'undefined' && !isQuiet()) awake(); }, 0), { capture: true, once: true, passive: true });
 }
 export const setSounds = (s: SoundChoices) => { chosen = s; };
 
@@ -40,7 +40,8 @@ function awake(): AudioContext {
   clearTimeout(rest); rest = window.setTimeout(() => { void context?.suspend(); }, 4000);
   return context;
 }
-const get = (name: File) => { let f = files.get(name); if (!f) { f = fetch(`${import.meta.env.BASE_URL}sounds/${name}.ogg`).then((r) => r.arrayBuffer()).then((b) => awake().decodeAudioData(b)).catch(() => { files.delete(name); return null; }); files.set(name, f); } return f; };
+/** Read and unpacked away from the phone's player, so that this can be done before anything may sound. */
+const get = (name: File) => { let f = files.get(name); if (!f) { f = fetch(`${import.meta.env.BASE_URL}sounds/${name}.ogg`).then((r) => r.arrayBuffer()).then((b) => new OfflineAudioContext(1, 1, 48000).decodeAudioData(b)).catch(() => { files.delete(name); return null; }); files.set(name, f); } return f; };
 
 /** Plays a sound once. A little is left to chance in its pitch, as no two knocks are alike. */
 export function play(m: Movement, name: File, loud = 1, pitch = 1, after = 0, skip = 0) {
@@ -86,8 +87,11 @@ const NEEDS: Record<Design, File[]> = {
   marble: ['stone-roll', 'stone-1', 'stone-2', 'stone-3'], tide: ['water-move', 'water-drop', 'water-in'], poster: ['paper-move', 'paper-land', 'pin'],
   matter: ['light-bend', 'light-touch'], wall: ['paper-tear', 'press'], tiles: ['tile-1', 'tile-2', 'tile-3'],
 };
-/** Fetches what a design will need, so that its first sound is on time. Nothing is fetched before the page has been touched. */
-export const ready = (design: Design) => { needed = design; if (chosen?.on && context) NEEDS[design].forEach((n) => void get(n)); };
+/** Fetches what a design will need once the page is at rest, so that its first sound is on time. */
+export const ready = (design: Design) => {
+  if (typeof OfflineAudioContext === 'undefined') return;
+  setTimeout(() => { if (chosen?.on) NEEDS[design].forEach((n) => void get(n)); }, 1200);
+};
 
 let felt = 0;
 /** A light tick under the finger, never more than a few in a moment. */

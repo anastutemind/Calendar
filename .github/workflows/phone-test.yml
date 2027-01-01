@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [play, new-marble, swipes-tiles, hang-nonastaliq, hang-noarabic, hang-nohindi, hang-nochoice]
+        part: [play, new-marble, swipes-tiles, swipes-wall, hang-light, hang-gulzar, hang-baloo]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'hang') && '36' || '35' }}

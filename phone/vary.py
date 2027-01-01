@@ -32,3 +32,11 @@ if part == "hang-nonastaliq": faces(lambda f: "Nastaliq" not in f and "Gulzar" n
 if part == "hang-noarabic": faces(lambda f: "'Noto Sans Arabic'" not in f)
 if part == "hang-nohindi": faces(lambda f: not re.search(r"U\+09", f))
 if part == "hang-nochoice": faces(lambda f: "Choice-" not in f)
+
+def urdu(name, hindi=None):
+    for f in ("src/index.css", "src/designs/tokens.css"):
+        t = open(f).read(); t = t.replace("var(--urdu, 'Nastaliq')", f"var(--urdu, '{name}')") if name else t
+        if hindi: t = t.replace("var(--hindi, 'Mukta')", f"var(--hindi, '{hindi}')")
+        open(f, "w").write(t); print(part, f, name in t if name else hindi in t)
+if part == "hang-gulzar": urdu("Gulzar")
+if part == "hang-baloo": urdu(None, "Baloo")
