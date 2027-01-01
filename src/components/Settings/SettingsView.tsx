@@ -25,6 +25,7 @@ import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
 import { PAGES, type SettingsPage } from './pages';
 import { PrintPage } from './PrintPage';
+import { Hub, Lettering, Movements } from '../../designs/Hub';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
 const WEIGHT_LABEL = { light: 'Light', normal: 'Regular', semibold: 'Semi-bold', bold: 'Bold' };
@@ -66,16 +67,16 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   const holidays = events.filter((e) => e.holiday).length;
   const now: Partial<Record<SettingsPage, string>> = {
     design: DESIGN_NAME[settings.design].name,
-    fonts: 'Panchang, Urdu and English',
+    fonts: phone ? 'Panchang, Urdu, English' : 'Panchang, Urdu and English',
     sounds: settings.sounds.on ? (Object.values(settings.sounds).every(Boolean) ? 'All on' : 'Some on') : 'Sounds off',
     gregorian: `${standing('gregorian')}${language('gregorian')}`,
     hijri: `${standing('hijri')}${language('hijri')}${settings.hijriAdjustment ? `, ${signed(settings.hijriAdjustment)} days` : ''}`,
     panchang: `${standing('panchang')}${language('panchang')}${settings.panchangAdjustment ? `, ${signed(settings.panchangAdjustment)} days` : ''}`,
-    look: `Colours, moon and ${settings.cellShape} days`,
+    look: phone ? 'Colours and moon' : `Colours, moon and ${settings.cellShape} days`,
     place: settings.userLocation.name,
     holidays: holidays ? `${holidays} added` : 'None added yet',
-    alerts: 'Notifications and alarms',
-    save: 'One month or the whole year',
+    alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',
+    save: phone ? 'A month or the year' : 'One month or the whole year',
   };
   const list = (pages: SettingsPage[]) => (
     <div className="settings-list">
@@ -88,16 +89,17 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
       ))}
     </div>
   );
+  const reset = () => { if (window.confirm('Put every setting back to how it came? Your events stay.')) resetSettings(); };
   const english = <Toggle checked={settings.englishOnly} onChange={(englishOnly) => updateSettings({ englishOnly })} label="Everything in English" description="English month names and 0 to 9 in every calendar" />;
   return (
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
-      {phone ? <CalendarStage onPage={onPage} /> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
-      {phone ? <section>{list(['design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save'])}{english}</section> : <>
+      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={['design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save']} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
+      {!phone && <>
         <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
         <section><h3>Events and printing</h3>{list(['holidays', 'alerts', 'save'])}</section>
       </>}
-      <button type="button" className="reset" onClick={() => { if (window.confirm('Put every setting back to how it came? Your events stay.')) resetSettings(); }}>Reset all settings</button>
+      {!phone && <button type="button" className="reset" onClick={reset}>Reset all settings</button>}
     </div>
   );
 }
@@ -106,8 +108,8 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   switch (page) {
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
     case 'design': return <DesignPage />;
-    case 'fonts': return <FontsPage />;
-    case 'sounds': return <SoundsPage />;
+    case 'fonts': return phone ? <Lettering /> : <FontsPage />;
+    case 'sounds': return phone ? <Movements /> : <SoundsPage />;
     case 'look': return <LookPage phone={phone} />;
     case 'place': return <PlacePage />;
     case 'alerts': return <AlertsPage />;

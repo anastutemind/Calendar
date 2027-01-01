@@ -113,7 +113,9 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
 
     // Between two months the track changes over with the stones, so that every stone is on it all the way.
     const other = m.x > 0 ? prior : later, share = m.alone || !other ? 0 : clamp(Math.abs(m.x) / width), row = here.row + ((other?.row ?? here.row) - here.row) * share, scale = here.scale + ((other?.scale ?? here.scale) - here.scale) * share;
-    const track = (s: Sheet, alpha: number) => { const n = clamp(s.weeks, 4, 6), at = [0, railTop(row, width), width, (railHeight(s.weeks) / PITCH_UNITS) * row] as const; ctx.globalAlpha = alpha; ctx.drawImage(p[`soft${n}` as 'soft5'], ...at); ctx.drawImage(p[`rail${n}` as 'rail5'], ...at); ctx.globalAlpha = 1; };
+    // The shadow of the track fades out on the wall below the month; the steel and the stones of a longer month beside it end with this one.
+    const field = c.parentElement!.clientHeight, within = (paint: () => void) => { ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip(); paint(); ctx.restore(); };
+    const track = (s: Sheet, alpha: number) => { const n = clamp(s.weeks, 4, 6), at = [0, railTop(row, width), width, (railHeight(s.weeks) / PITCH_UNITS) * row] as const, soft = () => ctx.drawImage(p[`soft${n}` as 'soft5'], ...at); ctx.globalAlpha = alpha; if (s.weeks > here.weeks) within(soft); else soft(); within(() => ctx.drawImage(p[`rail${n}` as 'rail5'], ...at)); ctx.globalAlpha = 1; };
     if (share > 0 && other && other.weeks !== here.weeks) { const [low, high, a] = here.weeks < other.weeks ? [here, other, share] : [other, here, 1 - share]; track(low, 1); track(high, a); } else track(here, 1);
 
     const lead = m.how === 'roll', laid: [Ball, number, number, number, number][] = [];
@@ -128,6 +130,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     };
     put(here, 0);
     if (m.x && !m.alone) { if (prior) put(prior, -width); if (later) put(later, width); }
+    ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip();
     for (const [b, x, y, r] of laid) { const d = r * DROP; ctx.globalAlpha = b.fade; ctx.drawImage(p.drop, x - d / 2, y - d / 2, d, d); }
     for (const [b, x, y, r, turn] of laid) {
       const face = faceOf(p, b, r, dpr), l = r * LIGHT;
@@ -140,7 +143,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
         ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgb(255 240 205 / 0.75)'; ctx.beginPath(); ctx.arc(x, y, r + 3.6, 3.4, 5.2); ctx.stroke();
       }
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
     ctx.globalAlpha = 1;
     if (hopping.current > 0 && t - hopping.current > 300) hopping.current = -1;
     return !!m.how || hopping.current > 0 || !!rack.current;

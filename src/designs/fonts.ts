@@ -4,7 +4,7 @@ interface FontChoice { value: string; name: string; about: string }
 /** The typefaces for each script. All are cut to one height (scripts/choice-fonts.py), so any of them fits any design. */
 export const FONTS: { [K in keyof FontChoices]: (FontChoice & { value: FontChoices[K] })[] } = {
   english: [
-    { value: 'own', name: 'Made for the design', about: 'Each design in its own lettering' },
+    { value: 'own', name: 'Made for the design', about: 'Each design’s own letters' },
     { value: 'Figtree', name: 'Clean', about: 'Simple and friendly' }, { value: 'Barlow', name: 'Narrow', about: 'Tall and slim, like a timetable' },
     { value: 'Literata', name: 'Book', about: 'Like a printed page' }, { value: 'Fraunces', name: 'Classic', about: 'Soft, with thick and thin strokes' },
   ],

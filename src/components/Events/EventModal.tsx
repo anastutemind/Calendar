@@ -10,9 +10,12 @@ import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { ButtonGroup, ColorPicker, Icon, Toggle } from '../ui';
 import { AlertFields } from './AlertFields';
+import { EventFace, StonesFor, WeekPick } from '../../designs/EventParts';
 import { LEADS, nextEvent } from '../../utils/alerts';
 
 interface EventModalProps {
+  /** On a phone the form opens with the day, drawn as the design draws it. */
+  phone?: boolean;
   isOpen: boolean;
   onClose: () => void;
   selectedDate: Date | null;
@@ -34,7 +37,7 @@ export function EventModal(props: EventModalProps) {
   return props.isOpen ? <EventForm key={props.editEvent?.id ?? 'new'} {...props} /> : null;
 }
 
-function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
+function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventModalProps) {
   const { settings } = useSettings();
   const { addEvent, updateEvent, deleteEvent } = useEvents();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -128,7 +131,8 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
   };
 
 
-  const day = parseISODateString(date || toISODateString(new Date())), shown = useMemo(() => describeDay(parseISODateString(date || toISODateString(new Date())), [], settings), [date, settings]);
+  // While the date is being changed it can be empty for a moment.
+  const [now] = useState(() => toISODateString(new Date())), iso = date || now, day = parseISODateString(iso), shown = describeDay(parseISODateString(iso), [], settings);
   const week = Array.from({ length: 7 }, (_, i) => addDays(day, i - ((day.getDay() - settings.firstDayOfWeek + 7) % 7)));
   const step = (by: number) => setDate(toISODateString(addDays(day, by)));
   // Shown before it is saved, since a date that follows the moon lands somewhere else every year.
@@ -142,24 +146,23 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
     <div className="modal-overlay form-overlay">
       <div className="event-form" role="dialog" aria-modal="true" aria-label={editEvent ? 'Change event' : 'New event'}>
         <header className="form-top">
-          <div><button type="button" className="round" onClick={onClose} aria-label="Close without saving"><Icon name="close" size={24} /></button><h2>{editEvent ? 'Change event' : 'New event'}</h2><button type="submit" form="event-form" className="form-save">Save</button></div>
+          <div className="form-bar"><button type="button" className="round" onClick={onClose} aria-label="Close without saving"><Icon name="close" size={24} /></button><h2>{editEvent ? 'Change event' : 'New event'}</h2><button type="submit" form="event-form" className="form-save">Save</button></div>
+          <EventFace phone={phone} day={day} time={time} color={color} holiday={holiday} onStep={step} picture={emoji ?? (imageUrl && <img src={imageUrl} alt="" />)}>
           <label><span>What is it?</span><input form="event-form" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dad’s birthday" required /></label>
+          </EventFace>
         </header>
 
         <form id="event-form" onSubmit={handleSubmit}>
           <section>
             <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
-            <div className="week-pick">
-              <button type="button" onClick={() => step(-7)} aria-label="A week earlier"><Icon name="back" size={20} /></button>
-              {week.map((d) => <button key={d.getTime()} type="button" aria-pressed={toISODateString(d) === date} aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setDate(toISODateString(d))}><small>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small><b>{d.getDate()}</b></button>)}
-              <button type="button" onClick={() => step(7)} aria-label="A week later"><Icon name="next" size={20} /></button>
-            </div>
+            <WeekPick phone={phone} week={week} date={date} onDate={setDate} onStep={step} />
           </section>
 
-          <AlertFields time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+          <AlertFields day={phone ? day : undefined} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
 
-          <section>
+          <section className="repeat">
             <h3>Comes back</h3>
+            {phone && <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />}
             <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={setRecurring} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
             {recurring !== 'none' && recurring !== 'weekly' && <div className="repeat-by" role="radiogroup" aria-label="By which calendar">
               {ALL_CALENDARS.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}
@@ -169,7 +172,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
 
           <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
 
-          <section>
+          <section className="own-look">
             <h3>Colour and picture</h3>
             <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
             <div className="icon-row">
