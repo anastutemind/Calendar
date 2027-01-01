@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stones-light, stones-dark]
+        part: [update, hang-update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
@@ -54,6 +54,7 @@ jobs:
         run: rm -r src public && cp -r before/src before/public . && cp before/index.html before/vite.config.ts . && rm -r before
 
       - name: Build the debug app
+        if: ${{ !endsWith(matrix.part, 'update') }}
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
@@ -63,6 +64,29 @@ jobs:
           cd android
           export JAVA_HOME="$JAVA_HOME_21_X64"
           ./gradlew --no-daemon --console=plain assembleDebug
+
+      # The version everyone has and the one that follows it, to see what an update keeps.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: endsWith(matrix.part, 'update')
+        with:
+          persist-credentials: false
+          ref: d0fa1c5
+          fetch-depth: 0
+          path: before
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: endsWith(matrix.part, 'update')
+        with:
+          persist-credentials: false
+          ref: 794420d
+          fetch-depth: 0
+          path: after
+      - name: Build both
+        if: endsWith(matrix.part, 'update')
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          for d in before after; do (cd $d && npm ci --no-audit --no-fund && npm run build:android && cd android && ./gradlew --no-daemon --console=plain assembleDebug); done
 
       # The version the testers have, to see the difference on the same phone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
