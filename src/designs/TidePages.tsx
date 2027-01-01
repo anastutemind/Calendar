@@ -48,7 +48,7 @@ export function TideLight({ light, width }: { light: DayLight; width: number }) 
     <section className="tide-light">
       <LightHead light={light} />
       <div className="tide-light-sky" style={{ '--ground': `${ground}px`, '--line': `${row}px`, '--low': `${low}px` } as CSSProperties}>
-        <div className="sky" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); light.go(light.moments[4] + ((e.clientX - b.left - side) / (width - 2 * side)) * (light.moments[7] - light.moments[4])); }}>
+        <div className="air" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); light.go(light.moments[4] + ((e.clientX - b.left - side) / (width - 2 * side)) * (light.moments[7] - light.moments[4])); }}>
           <svg width={width} height={ground + 2} aria-hidden>
             <clipPath id="tide-low"><rect x="0" y={ground - low} width={width} height={low} /></clipPath>
             <path className="day" d={`${way}Z`} /><path className="golden" d={`${way}Z`} clipPath="url(#tide-low)" /><path className="way" d={way} />

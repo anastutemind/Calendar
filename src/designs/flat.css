@@ -269,32 +269,6 @@
 @media (max-width: 380px) { .tide-day-head h2 { font-size: 2.375rem; } .hour b { font-size: 1.1875rem; } .poster-title span { font-size: 0.75rem; } }
 
 /* ---------- the calendars in Settings ---------- */
-.stage-tide .stage-floor { height: 236px; margin: 0; }
-.stage-tide .stage-item { --w: calc(50% - 5px); --h: 82px; --y: 194px; grid-template-columns: max-content 1fr; grid-template-rows: auto auto; place-content: center stretch; gap: 0 14px; padding: 0 18px; text-align: left; color: var(--text-primary); background: var(--bg-card); border-radius: 22px; }
-.stage-tide .stage-item > * { white-space: nowrap; }
-.stage-tide .stage-item b { grid-area: 1 / 1 / span 2; align-self: center; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.04em; }
-.stage-tide .stage-item span { grid-area: 1 / 2; justify-self: start; font-size: 1.0625rem; font-weight: 600; }
-.stage-tide .stage-item small { grid-area: 2 / 2; justify-self: start; font-size: 0.8125rem; opacity: 0.8; }
-.stage-tide .stage-item.middle { --x: 50%; --y: 72px; --w: 100%; --h: 142px; gap: 0 20px; padding: 0 26px; color: #fff; background: var(--sea); border-radius: 26px; }
-.stage-tide .stage-item.middle b { font-size: 5.5rem; line-height: 1; letter-spacing: -0.06em; }
-.stage-tide .stage-item.middle span { align-self: end; font-size: 1.5rem; letter-spacing: -0.02em; }
-.stage-tide .stage-item.middle small { align-self: start; font-size: 0.9375rem; }
-.stage-tide .stage-item.left { --x: calc(25% - 2.5px); }
-.stage-tide .stage-item.right { --x: calc(75% + 2.5px); }
-.stage-tide .stage-middle { top: 72px; }
-.stage-poster .stage-floor { height: 226px; margin: 0 6px; }
-.stage-poster .stage-item { --w: 45%; --h: 84px; --y: 178px; grid-template-columns: max-content 1fr; place-content: center stretch; gap: 0 12px; text-align: left; color: var(--text-primary); border-top: 1.5px solid; }
-.stage-poster .stage-item b { grid-area: 1 / 1 / span 2; align-self: center; font-size: 2.125rem; font-weight: 500; letter-spacing: -0.04em; }
-.stage-poster .stage-item span { grid-area: 1 / 2; align-self: end; justify-self: start; font-weight: 600; }
-.stage-poster .stage-item small { grid-area: 2 / 2; align-self: start; justify-self: start; font-size: 0.8125rem; color: var(--text-muted); }
-.stage-poster .stage-item.hijri:not(.middle) b { color: var(--hijri); }
-.stage-poster .stage-item.panchang:not(.middle) b { color: var(--panchang); }
-.stage-poster .stage-item.middle { --x: 50%; --y: 62px; --w: 100%; --h: 122px; gap: 0 18px; border: 0; }
-.stage-poster .stage-item.middle b { font-size: 6.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.07em; color: var(--red); }
-.stage-poster .stage-item.middle span { font-size: 1.5rem; letter-spacing: -0.03em; }
-.stage-poster .stage-item.left { --x: 22.5%; }
-.stage-poster .stage-item.right { --x: 77.5%; }
-.stage-poster .stage-middle { top: 62px; }
 
 /* ---------- a new event ---------- */
 [data-design='tide'] .form-top { background: var(--sea); }

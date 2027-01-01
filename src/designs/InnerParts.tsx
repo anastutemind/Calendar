@@ -59,7 +59,7 @@ export function Stages({ light, day = false, children }: { light: DayLight; /** 
           {children?.(s.id, i)}
           <span className="early"><b>{s.early.from}</b><small>{s.early.to}</small></span>
           <span className="what"><b>{s.name}</b><small>{s.looks}</small></span>
-          <span className="late"><b>{s.late.from}</b><small>{s.late.to}</small></span>
+          {s.id !== 'day' && <span className="late"><b>{s.late.from}</b><small>{s.late.to}</small></span>}
         </button>
       ))}
     </>
