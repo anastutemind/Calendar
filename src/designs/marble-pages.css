@@ -75,7 +75,7 @@
 .light-facts .long { display: grid; justify-items: end; }
 
 /* ---------- the year's events ---------- */
-.stone-way { position: relative; margin: 0 0 18px calc(var(--edge) * -1); padding-bottom: 30px; background-repeat: repeat-y; }
+.stone-way { position: relative; margin: 2px 0 18px calc(var(--edge) * -1); padding-bottom: 30px; background-repeat: repeat-y; }
 .stone-way::before, .stone-way::after { content: ''; position: absolute; left: 0; width: 120px; height: 28px; pointer-events: none; }
 .stone-way::before { top: 0; background: linear-gradient(var(--backdrop), transparent); }
 .stone-way::after { bottom: 0; background: linear-gradient(transparent, var(--backdrop)); }

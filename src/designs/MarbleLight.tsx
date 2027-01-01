@@ -5,6 +5,7 @@ import { clock, sunAltitude, type SunDay } from '../utils/astro';
 import { daylight, hoursAndMinutes } from '../utils/dayFacts';
 import { STAGES, stageAt, type StageName } from '../utils/skyColor';
 import { Ball } from './Ball';
+import { changes } from './inner';
 import { even, ladder, picture, ready, type Point } from './rails';
 import { clamp } from './motion';
 import { feel, rolling } from './sound';
@@ -22,13 +23,6 @@ const HEIGHT = ORDER.reduce((s, n) => s + TALL[n], 0), TOPS = ORDER.reduce<Recor
 const STONE: MarbleLook = { stone: 'ahead', main: { text: '', language: 'english' }, subs: [], dots: [], seed: 2 }, SIZE = 30;
 /** The lowest place a stone can stand, a hair above the floor of the niche. */
 const FLOOR = HEIGHT - SIZE / 2 - 4;
-
-/** The moments at which the kind of light changes, or null where the sun does not go that far down or up. */
-const changes = (sun: SunDay) => {
-  const all = [sun.start, sun.astronomical[0], sun.nautical[0], sun.civil[0], sun.sunrise, sun.golden[0], sun.golden[1], sun.sunset, sun.civil[1], sun.nautical[1], sun.astronomical[1], sun.start + 24 * 3_600_000];
-  return all.every((t): t is number => t !== null) ? all : null;
-};
-export const hasEveryLight = (sun: SunDay) => changes(sun) !== null;
 
 /** The whole day's light in a niche of coloured stone, with a stone that rolls along the day from night to night. */
 export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: SunDay; place: UserLocation; isToday: boolean }) {
