@@ -15,6 +15,8 @@ import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { occasions } from '../../utils/upcoming';
 import { RiseSet } from './RiseSet';
 import { SunChart } from './SunChart';
+import { hasEveryLight, MarbleLight } from '../../designs/MarbleLight';
+import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
@@ -64,6 +66,9 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
   const length = sun.sunrise && sun.sunset ? Math.round((sun.sunset - sun.sunrise) / 60000) : null;
   const rahu = sun.sunrise && sun.sunset ? rahuKaal(date.getDay(), sun.sunrise, sun.sunset) : null;
 
+  // On the phone, Marbles tells the light, the days ahead and the moon in stone.
+  const stones = brief && settings.design === 'marble', niche = stones && hasEveryLight(sun);
+
   return (
     <div className={`day-details ${brief ? 'brief' : ''}`}>
       {!brief && <header>
@@ -105,7 +110,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
         ))}
       </section>}
 
-      <section className="details-card">
+      {niche ? <MarbleLight key={sun.start} date={date} sun={sun} place={place} isToday={day.isToday} /> : <section className="details-card">
         <h4>{brief ? 'Light' : 'Rise and set'}</h4>
         {!brief && <RiseSet sun={sun} moon={moon} moonTimes={sky.rise} settings={settings} />}
         <div className="day-facts">
@@ -114,9 +119,10 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
           {evening && <span><small>Golden hour</small><b>{evening}</b>{morning && <em>Morning {morning}</em>}</span>}
           {sun.civil[0] !== null && sun.civil[1] !== null && <span><small>First and last light</small><b>{span(sun.civil[0], sun.civil[1])}</b>{sun.astronomical[1] !== null && <em>Fully dark from {time(sun.astronomical[1])}</em>}</span>}
         </div>
-      </section>
+      </section>}
 
-      {showAhead && ahead.length > 0 && (
+      {stones && ahead.length > 0 && <MarbleComing list={ahead} onDay={onDay} away={(o) => later(dayNumber(o.date) - dayNumber(date), day.isToday)} />}
+      {!stones && showAhead && ahead.length > 0 && (
         <section className="details-card">
           <h4>Coming up</h4>
           <div className="coming">
@@ -132,7 +138,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
 
       {calendars.length > 1 && <DayTimeline day={day} settings={settings} basis={settings} calendars={calendars} />}
 
-      <section className="details-card">
+      <section className={stones ? 'on-wall' : 'details-card'}>
         <div className="card-head"><h4>{moon.name}</h4><span className="quiet">{moon.waxing ? 'Growing' : 'Shrinking'}</span></div>
         {sighting && (
           <div className={`sighting-box ${sighting.band}`}>
@@ -141,16 +147,16 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        <div className="tiles">
+        {stones ? <MoonRun width={Math.min(520, window.innerWidth)} bleed={22} onPick={onDay} phases={[{ name: 'Next full moon', angle: 180, ms: sky.nextFull }, { name: 'Next new moon', angle: 4, ms: sky.nextNew }].sort((a, b) => a.ms - b.ms).map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} /> : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>
-        </div>
+        </div>}
       </section>
 
-      <section className="details-card">
+      {!niche && <section className="details-card">
         <div className="card-head"><h4>Sun in {place.name}</h4>{length !== null && <span className="quiet">{Math.floor(length / 60)} h {length % 60} min of daylight</span>}</div>
         <SunChart key={sun.start} sun={sun} place={place} isToday={day.isToday} />
-      </section>
+      </section>}
 
       {calendars.includes('panchang') && (
         <section className="details-card">
