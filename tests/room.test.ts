@@ -77,3 +77,11 @@ test('the trails fade out above the words, and the big moon among them stays who
   const css = readFileSync('src/designs/month.css', 'utf8'), halo = css.split('\n').filter((l) => /\.halo\b.*mask-image/.test(l));
   assert.ok(halo.length > 0 && halo.every((l) => l.includes('.halo > canvas')));
 });
+
+test('a chosen card that takes the accent as its ground takes the letters that go with it', () => {
+  const css = readFileSync('src/designs/event-pages.css', 'utf8');
+  for (const design of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) {
+    const of = (end: string) => css.split('\n').join(' ').split('}').filter((r) => r.includes(`[data-design='${design}']`) && r.includes(".repeat-by [aria-checked='true']") && r.includes(end));
+    if (of('background: var(--accent-fill)').length) assert.ok(of(':is(b, small) { color: var(--on-accent)').length, design);
+  }
+});

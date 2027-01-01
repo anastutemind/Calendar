@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first-fresh, design, look, glitch-matter-light, glitch-matter-dark, glitch-matter-odd, glitch-tide-odd, glitch-wall-light]
+        part: [cards]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'soft16') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look')) && 'swangle_indirect' || 'swiftshader_indirect' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look') || contains(matrix.part, 'cards')) && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
