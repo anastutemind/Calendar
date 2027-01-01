@@ -30,7 +30,7 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
   const y = (x: number) => { const u = (x + 14) / (width + 28); return top + down * (lean > 0 ? u : 1 - u) - 3 * Math.sin(Math.PI * u); };
   /** Where a stone's middle is, so that it just rests in the track. */
   const seat = (x: number, r: number) => y(x) - Math.sqrt((r + REST) ** 2 - 49) + 0.5;
-  const at = (i: number) => (width / per) * (i + 0.5) + ((per - 1) / 2 - i) * (per > 3 ? 6 : per > 2 ? 4 : 0);
+  const at = (i: number) => (width / per) * (i + 0.5) + ((per - 1) / 2 - i) * (per > 3 ? 7 : per > 2 ? 12 : 0);
   useEffect(() => {
     const g = ready(canvas.current, width, tall); if (!g) return;
     track(g, Array.from({ length: 121 }, (_, i): Point => { const x = -14 + (i / 120) * (width + 28); return [x, y(x)]; }), theme, from);
