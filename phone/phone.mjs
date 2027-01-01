@@ -65,7 +65,7 @@ export const send = (method, params = {}) => new Promise((r) => {
     for (const c of ['dumpsys window | grep -E "mCurrentFocus|mAwake|isKeyguardShowing|mScreenOn"', 'dumpsys power | grep -E "mWakefulness=|Display Power"', 'top -b -n 1 -m 12', 'dumpsys activity activities | grep -E "ResumedActivity|topResumed"', 'logcat -d -t 400 | grep -iE "chromium|webview|celestial|anr|gpu|egl" | cut -c1-260 | tail -40']) { try { log(c, '\n' + sh(c)); } catch (e) { log(c, e.message.slice(0, 200)); } }
     stuck().finally(() => process.exit(1));
   }, Number(process.env.PATIENCE) || 45000);
-  waiting.set(n, (d) => { clearTimeout(late); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
+  const t0 = Date.now(); waiting.set(n, (d) => { clearTimeout(late); if (Date.now() - t0 > 4000) log('SLOW', String(Date.now() - t0), method, String(params.expression ?? '').slice(0, 90)); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
 });
 export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
 export let dpr = 3;

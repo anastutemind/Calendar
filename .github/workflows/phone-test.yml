@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [design, cards, hang-design]
+        part: [soft16-glitch-marble-light, soft16-glitch-marble-dark, soft16-glitch-marble-odd, soft16-glitch-tide-light, soft16-glitch-tide-dark, soft16-glitch-tide-odd, soft16-glitch-poster-light, soft16-glitch-poster-dark, soft16-glitch-poster-odd, soft16-glitch-matter-light, soft16-glitch-matter-dark, soft16-glitch-matter-odd, soft16-glitch-wall-light, soft16-glitch-wall-dark, soft16-glitch-wall-odd, soft16-glitch-tiles-light, soft16-glitch-tiles-dark, soft16-glitch-tiles-odd, soft16-update, soft16-speed-a, soft16-speed-b, soft16-event-a, soft16-event-b, soft16-event-c, soft16-first-440]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -70,13 +70,13 @@ jobs:
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: 794420d6c88a641bf2d1c1bc0ad894907a1a9e05
+          ref: 5a374f4df36c585a136b2abafab0e9dd74a0e9ec
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: inner-pages
+          ref: tidy
           path: after
       - name: Build both
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
@@ -89,13 +89,13 @@ jobs:
 
       # An earlier version, to see that an update leaves the look as it was.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: startsWith(matrix.part, 'first-4')
+        if: contains(matrix.part, 'first-4')
         with:
           persist-credentials: false
           ref: ${{ matrix.part == 'first-431' && '794420d6c88a641bf2d1c1bc0ad894907a1a9e05' || '5a374f4df36c585a136b2abafab0e9dd74a0e9ec' }}
           path: before
       - name: Build the earlier version
-        if: startsWith(matrix.part, 'first-4')
+        if: contains(matrix.part, 'first-4')
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
