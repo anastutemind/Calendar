@@ -89,9 +89,10 @@ export function useHanging({ design, dark, aspect, blank, printing }: { design: 
       const n = now.current, turned = Math.abs(from) > 1 && Math.abs(from - n.shift) > 1;
       if (!turned) { const at = n.shift; if (duration && at) run(duration, (k) => { n.shift = at * (1 - k) ** 3; }); else { n.shift = 0; soon(); } return true; }
       if (n.press) { const p = n.press; n.press = null; cancelAnimationFrame(n.move); n.sheet = p.to; }
-      n.waits = { from };
+      // Off the wall altogether, however narrow the strip is that the finger moved on.
+      const far = Math.sign(from) * Math.max(Math.abs(from), room.current?.getBoundingClientRect().width ?? 0); n.waits = { from: far };
       if (look.current.design === 'wall' || !duration) { n.busy = false; if (n.next) enter(n.next); return true; }
-      const at = n.shift; n.busy = true; run(OUT, (k) => { n.shift = at + (-from - at) * k * k; }, () => { n.busy = false; if (n.next) enter(n.next); });
+      const at = n.shift; n.busy = true; run(OUT, (k) => { n.shift = at + (-far - at) * k * k; }, () => { n.busy = false; if (n.next) enter(n.next); });
       return true;
     },
   }), [run, soon, enter]);

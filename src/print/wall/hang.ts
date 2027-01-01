@@ -255,14 +255,14 @@ function tilePress(c: Ctx, s: Scene, press: Press) {
 /** Draws the wall with the sheet on it. The plaster itself is the page's background. */
 export function draw(c: Ctx, s: Scene) {
   const { design, press, place, room } = s; c.clearRect(0, 0, room.width, room.height); c.imageSmoothingQuality = 'high';
-  // Pulled aside by a finger, the sheet pales a little and the next one comes in the same way.
-  const aside = { ...place, x: place.x + s.shift }, rest = () => { if (s.sheet) sheetAt(c, s, s.sheet, aside, s.shift ? clamp(1 - Math.abs(s.shift) / (room.width * 0.34)) : 1); else sheetAt(c, s, null, place); };
+  // Pulled aside by a finger, the sheet goes all the way out, and the next one comes in from the other side.
+  const aside = { ...place, x: place.x + s.shift }, rest = () => { if (s.sheet) sheetAt(c, s, s.sheet, aside); else sheetAt(c, s, null, place); };
   if (design === 'marble') { rail(c, s); stones(c, s); if (press) stonePress(c, s, press); else rest(); for (const at of [113, 293]) piece(c, s.pieces.hook, place, at - 22, 100); }
   else if (design === 'tide') { rope(c, s); const level = press ? tidePress(c, s, press) : (rest(), lowest(s)); for (const at of [109, 297]) piece(c, s.pieces.peg, place, at - 16, 80); water(c, s, level); }
   else if (design === 'poster') { if (press) posterPress(c, s, press); else { rest(); } if (!press || press.p < NEW) clips(c, s); }
   else if (design === 'matter') { if (press) dustPress(c, s, press); else rest(); piece(c, s.pieces.moon, place, 70, 56); }
   else if (design === 'wall') { rays(c, s); leaves(c, s); if (press) leafPress(c, s, press); else if (s.shift) { blankOn(c, s, place.x, place.y, place.w, place.h); rest(); } else if (s.sheet) { c.drawImage(s.sheet, place.x, place.y, place.w, place.h); lit(c, s, place); } else blankOn(c, s, place.x, place.y, place.w, place.h); piece(c, s.pieces[s.dark ? 'barDark' : 'bar'], place, 54, 64); }
-  else { mount(c, s); if (press) tilePress(c, s, press); else if (s.sheet) { c.globalAlpha = s.shift ? clamp(1 - Math.abs(s.shift) / (room.width * 0.34)) : 1; c.drawImage(s.sheet, aside.x, aside.y, aside.w, aside.h); c.globalAlpha = 1; if (!s.shift) lit(c, s, place); } else blankOn(c, s, place.x, place.y, place.w, place.h); }
+  else { mount(c, s); if (press) tilePress(c, s, press); else if (s.sheet) { c.drawImage(s.sheet, aside.x, aside.y, aside.w, aside.h); lit(c, s, aside); } else blankOn(c, s, place.x, place.y, place.w, place.h); }
 }
 
 /** The page as it looks after the yellow, after the red and after the blue: each is what the inks so far would show on this paper. */

@@ -187,7 +187,7 @@ export function PrintPage() {
         {wall.tight && !busy && <><button type="button" className="print-side" onClick={() => step(-1)} aria-label="Page before"><Icon name="back" size={22} /></button><button type="button" className="print-side next" onClick={() => step(1)} aria-label="Next page"><Icon name="next" size={22} /></button></>}
       </div>
 
-      <div className="print-panel" style={{ height: tall }}><div ref={body}>
+      <div className="print-panel" style={{ height: tall }}><div className="print-card"><div ref={body}>
         {busy ? <div className="print-now">
           <h3>Printing {page ? year : `${month.title} ${month.year}`}</h3>
           <p>{page ? `Page ${page} of ${printing!.pages}` : `${paper.name}, ${paper.note}`}</p>
@@ -289,7 +289,7 @@ export function PrintPage() {
           <button type="button" className="main-button" disabled={!ready} onClick={() => save('pdf')}><Icon name="print" size={20} />Print as a PDF</button>
         </div>
         </>}
-      </div></div>
+      </div></div></div>
     </div>
   );
 }
