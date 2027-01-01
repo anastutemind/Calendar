@@ -19,7 +19,7 @@ export const PosterDays = ({ items }: { items: Item[] }) => <Lines items={items}
 export function PosterLight({ light, width }: { light: DayLight; width: number }) {
   const ground = 318, d = Math.min(300, width * 0.73), up = Math.max(-0.2, Math.min(1, (light.alt + 0.833) / (light.noonAlt + 0.833))), y = ground + d / 2 - up * d * 0.95, middle = ground - d * 0.44, held = useRef<{ x: number; at: number } | null>(null);
   const [clockNow, half] = light.time.split(' '), [h, m] = clockNow.split(':');
-  const words = <span className="sun-words" style={{ width }}><small>Highest {light.highest}</small><b><Figure text={h} language="english" size={70} /><i /><Figure text={m} language="english" size={70} /><em>{half}</em></b><small className="now">{light.name}, {light.says}</small></span>;
+  const words = <span className="sun-words" style={{ width }}><b><Figure text={h} language="english" size={62} /><i /><Figure text={m} language="english" size={62} /><em>{half}</em></b><small className="now">{light.name}, {light.says}</small></span>;
   const move = (e: PointerEvent) => { if (held.current) light.go(held.current.at + ((e.clientX - held.current.x) / width) * 20 * 3_600_000); };
   return (
     <section className="poster-light">
@@ -27,7 +27,7 @@ export function PosterLight({ light, width }: { light: DayLight; width: number }
       <div className="sunset" style={{ height: ground, '--d': `${d}px` } as CSSProperties}>
         <div className="in-ink" style={{ top: middle }}>{words}</div>
         <div className="disc" style={{ left: width / 2 - d / 2, top: y - d / 2, width: d, height: d }} aria-hidden><div style={{ left: d / 2 - width / 2, top: middle - (y - d / 2) }}>{words}</div></div>
-        <span className="rise"><small>Sunrise</small><b>{light.sunrise}</b></span><span className="set"><small>Sunset</small><b>{light.sunset}</b></span>
+        <small className="noon">Highest {light.highest}</small><span className="rise"><small>Sunrise</small><b>{light.sunrise}</b></span><span className="set"><small>Sunset</small><b>{light.sunset}</b></span>
         <i className="grip" {...light.slider} style={{ left: width / 2 - d / 2, width: d }} onPointerDown={(e) => { held.current = { x: e.clientX, at: light.at }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={move} onPointerUp={() => { held.current = null; }} onPointerCancel={() => { held.current = null; }} />
       </div>
       <div className="blinds"><Stages light={light} /></div>

@@ -361,17 +361,18 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='matter'] .page-settings .settings > section > .toggle { margin-top: 8px; background: var(--bg-card); border-radius: var(--r-card); }
 
 /* The three designs to choose from */
-.design-choices { display: grid; gap: 10px; }
-.design-choice { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px; text-align: left; background: var(--bg-card); border: 3px solid transparent; border-radius: var(--r-card); cursor: pointer; transition: transform 160ms ease; }
+.design-hint { margin: 2px 4px 14px; }
+.design-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.design-choice { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; cursor: pointer; transition: transform 160ms var(--glide); }
 .design-choice:active { transform: scale(0.98); }
-.design-choice[aria-checked='true'] { border-color: var(--text-primary); }
-.design-choice strong { display: flex; align-items: center; gap: 6px; font-family: var(--title); font-size: 1.3125rem; font-weight: var(--title-weight); line-height: 1.2; color: var(--text-primary); }
-.design-choice small { display: block; margin-top: 5px; font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
-.preview { display: block; width: 128px; border-radius: 14px; box-shadow: 0 0 0 1px var(--border-accent); }
-.design-choices + .form-hint { margin: 14px 4px; }
-.preview-moves ellipse { animation: orbit 9s linear infinite; }
-.preview-moves ellipse:nth-child(even) { animation-duration: 14s; }
-@keyframes orbit { to { stroke-dashoffset: -120; } }
+/* The ring stands off the picture by the same gap all round, and its corner is rounder by that much. */
+.design-face { display: block; width: 100%; padding: 3px; border: 2.5px solid transparent; border-radius: 29.5px; }
+.design-choice[aria-checked='true'] .design-face { border-color: var(--text-primary); }
+.design-face img { display: block; width: 100%; height: auto; border-radius: 24px; box-shadow: 0 0 0 1px var(--border-accent); background: var(--bg-card); }
+.design-choice strong { display: flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--title); font-size: 1.125rem; font-weight: var(--title-weight); line-height: 1.25; color: var(--text-primary); }
+.design-about { margin: 22px 4px 8px; }
+.design-about strong { font-family: var(--title); font-size: 1.3125rem; font-weight: var(--title-weight); line-height: 1.25; color: var(--text-primary); }
+.design-about p { margin-top: 5px; font-size: 0.9375rem; line-height: 1.45; color: var(--text-muted); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 .place-now { position: relative; margin-bottom: 10px; overflow: hidden; color: #fff; background: #161618; border-radius: var(--r-card); }
@@ -555,8 +556,7 @@ button.plan { width: 100%; cursor: pointer; }
 /* A design that spreads over another covers the whole page at once. */
 @media (prefers-reduced-motion: reduce) {
   .leaf-gone { display: none; }
-  .preview-moves ellipse { animation: none !important; }
-}
+  }
 
 /* ---------- fonts, sounds ---------- */
 .font-choices h3, .sound-choices h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 600; color: var(--text-primary); }
