@@ -9,6 +9,7 @@ import { clockText } from '../utils/alerts';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Trackers } from '../components/Trackers';
 import { ButtonGroup } from '../components/ui';
+import { MarbleGlance } from '../designs/MarbleGlance';
 
 /** Below the month: what the chosen day holds, the moons to come, and what else the month has. */
 export function DayGlance({ today, date, days, calendars, onPick, onEdit }: {
@@ -36,13 +37,14 @@ export function DayGlance({ today, date, days, calendars, onPick, onEdit }: {
       <ButtonGroup options={['day', 'trackers'] as const} value={settings.glance} onChange={(glance) => updateSettings({ glance })} labels={{ day: 'Day', trackers: 'My trackers' }} />
       {settings.glance === 'trackers' ? <Trackers today={today} /> : (<>
       {sighting && <p className={`sighting ${sighting.band}`}>{CRESCENT_TEXT[sighting.band].long}</p>}
-      {notes.length + day.events.length > 0 && <div className="glance-list">
+      {notes.length + day.events.length > (settings.design === 'marble' ? 1 : 0) && <div className="glance-list">
         {notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}
         {day.events.map((e) => (
           <button key={e.id} onClick={() => onEdit(e)} className={`glance-event ${e.holiday ? 'holiday' : ''}`} style={{ '--own': e.color || 'var(--gold-primary)' } as CSSProperties}>{e.emoji} {e.title}{e.time && `, ${clockText(e.time)}`}</button>
         ))}
       </div>}
 
+      {settings.design === 'marble' ? <MarbleGlance {...{ today, date, days, calendars, onPick, onEdit }} /> : (<>
       <div className="glance-moons">
         {phases.map((p) => (
           <button key={toISODateString(p.date)} onClick={() => onPick(p.date)}>
@@ -65,6 +67,7 @@ export function DayGlance({ today, date, days, calendars, onPick, onEdit }: {
           ))}
         </div>
       )}
+      </>)}
       </>)}
     </section>
   );
