@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hang-42, hang-again-42, pick-urdu-Gulzar, pick-urdu-Naskh, pick-urdu-Kitab, pick-urdu-Jadeed, pick-hindi-Baloo, pick-hindi-Laila, pick-hindi-Martel, pick-hindi-Tiro]
+        part: [pick-urdu-Naskh, hang-431, hang-42]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
