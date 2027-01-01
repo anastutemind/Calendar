@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [new-wall, soft-set-marble, soft-set-tide, soft16-set-marble]
+        part: [all-marble, all-tide, all-wall, all-matter, all-poster, all-tiles]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ startsWith(matrix.part, 'soft') && 'swiftshader_indirect' || 'swangle_indirect' }}
+      GPU: ${{ startsWith(matrix.part, 'hang') && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
