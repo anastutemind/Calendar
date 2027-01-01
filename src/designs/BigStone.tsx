@@ -12,8 +12,8 @@ import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 
 import { Ball } from './Ball';
-import { between, darkPath, landPath, seen, spotOf, sunOverhead, viewOf, type View } from './globe';
-import { easeInOut, prefersStill } from './motion';
+import { between, landPath, seen, spotOf, sunOverhead, viewOf, type Spot, type View } from './globe';
+import { clamp, easeInOut, prefersStill } from './motion';
 import { feel } from './sound';
 import { stillBall } from './still';
 import { drawFace, DROP, pictures, type Pictures } from './stone';
@@ -30,24 +30,40 @@ function useRoom(most: number, tall: number) {
 }
 
 const SEA = stillBall('past', 3), PIN = 26;
-/** It grows dark by small steps, from a little before the sun has set until the sky is black. */
-const DUSK = Array.from({ length: 16 }, (_, i) => 3 - i * 1.4), STEP = 0.021;
+/** What stays the same while the earth turns, made once for each size: the bare stone, and the pale one that the land is cut from. */
+interface Stuff { px: number; sea: HTMLCanvasElement; land: HTMLCanvasElement }
+const sheetOf = (px: number, draw: (c: CanvasRenderingContext2D) => void) => { const e = document.createElement('canvas'); e.width = e.height = px; const c = e.getContext('2d'); if (c) draw(c); return e; };
+const stuffFor = (p: Pictures, px: number): Stuff => ({
+  px, sea: sheetOf(px, (c) => drawFace(c, p, SEA, px / 2)),
+  land: sheetOf(px, (c) => { c.fillStyle = '#d8c9aa'; c.fillRect(0, 0, px, px); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.85; c.drawImage(p.light, 0, 0, px, px); }),
+});
+/** It grows dark little by little, from just before the sun has set until the sky is black. Worked out small, since it has no edge. */
+const DIM = 64, NIGHT = 0.34;
+function dusk(sun: Spot, view: View): HTMLCanvasElement {
+  return sheetOf(DIM, (c) => {
+    const all = c.createImageData(DIM, DIM), s = seen(sun, view);
+    for (let j = 0, k = 0; j < DIM; j++) for (let i = 0; i < DIM; i++, k += 4) {
+      const x = (i + 0.5) / (DIM / 2) - 1, y = 1 - (j + 0.5) / (DIM / 2), d = Math.min(1, x * x + y * y), high = Math.asin(x * s[0] + y * s[1] + Math.sqrt(1 - d) * s[2]) * 57.3, t = clamp((4 - high) / 24);
+      all.data[k] = 14; all.data[k + 1] = 13; all.data[k + 2] = 12; all.data[k + 3] = 255 * NIGHT * t * t * (3 - 2 * t);
+    }
+    c.putImageData(all, 0, 0);
+  });
+}
 
-function paint(c: CanvasRenderingContext2D, p: Pictures, view: View, r: number, sun: ReturnType<typeof sunOverhead>) {
-  c.clearRect(0, 0, 2 * r, 2 * r); drawFace(c, p, SEA, r);
-  c.save(); c.beginPath(); c.arc(r, r, r - 0.25, 0, 2 * Math.PI); c.clip();
-  const land = landPath(view, r), edge = Math.max(0.8, r / 150);
-  // The land is laid into the stone: its far edge is in shadow, and its near one catches the light.
-  c.save(); c.translate(edge, edge * 1.3); c.fillStyle = 'rgb(18 17 15 / 0.55)'; c.fill(land, 'evenodd'); c.restore();
-  c.save(); c.clip(land, 'evenodd'); c.fillStyle = '#d8c9aa'; c.fillRect(0, 0, 2 * r, 2 * r); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.85; c.drawImage(p.light, -0.02 * r, -0.02 * r, 2.04 * r, 2.04 * r); c.restore();
-  c.fillStyle = `rgb(14 13 12 / ${STEP})`;
-  for (const below of DUSK) { c.fill(darkPath(sun, below, view, r), 'evenodd'); }
-  c.restore();
+function paint(c: CanvasRenderingContext2D, { px, sea, land }: Stuff, view: View, sun: Spot) {
+  const r = px / 2, edge = Math.max(1, r / 150), shape = landPath(view, r);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, px); c.drawImage(sea, 0, 0);
+  c.globalCompositeOperation = 'source-atop';
+  // The land is laid into the stone, so its far edge is in shadow.
+  c.translate(edge, edge * 1.3); c.fillStyle = 'rgb(18 17 15 / 0.55)'; c.fill(shape, 'evenodd'); c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = c.createPattern(land, 'no-repeat') ?? '#b9aa8c'; c.fill(shape, 'evenodd');
+  c.imageSmoothingEnabled = true; c.drawImage(dusk(sun, view), 0, 0, px, px);
+  c.globalCompositeOperation = 'source-over';
 }
 
 /** The earth. It turns to a new place when one is chosen, and can be turned by hand; let go, it comes back. */
 export function Globe({ place, size }: { place: UserLocation; size: number }) {
-  const face = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLSpanElement>(null), now = useRef<View>(viewOf(place)), art = useRef<Pictures | null>(null), frame = useRef(0);
+  const face = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLSpanElement>(null), now = useRef<View>(viewOf(place)), art = useRef<Pictures | null>(null), stuff = useRef<Stuff[]>([]), frame = useRef(0);
   const sun = useMemo(() => sunOverhead(Date.now()), []), { latitude, longitude } = place;
   const held = useRef<{ x: number; from: number } | null>(null), r = size / 2;
   const draw = (fine: boolean) => {
@@ -55,9 +71,10 @@ export function Globe({ place, size }: { place: UserLocation; size: number }) {
     const [x, y, z] = seen(spotOf(latitude, longitude), now.current), s = pin.current;
     if (s) { s.style.transform = `translate(${r + x * r - PIN / 2}px, ${r - y * r - PIN / 2}px)`; s.style.opacity = String(Math.max(0, Math.min(1, z * 6))); }
     if (!p) return;
-    const px = Math.round(size * (fine ? Math.min(3, window.devicePixelRatio || 1) : Math.min(1.5, window.devicePixelRatio || 1)));
+    const px = Math.round(size * Math.min(fine ? 3 : 1.25, window.devicePixelRatio || 1)), ready = stuff.current.find((t) => t.px === px) ?? stuffFor(p, px);
+    if (!stuff.current.includes(ready)) stuff.current = [...stuff.current.slice(-1), ready];
     if (c.width !== px) c.width = c.height = px;
-    ctx.setTransform(px / size, 0, 0, px / size, 0, 0); paint(ctx, p, now.current, r, sun);
+    paint(ctx, ready, now.current, sun);
   };
   const latest = useRef(draw); useLayoutEffect(() => { latest.current = draw; });
   const go = (to: View) => {
@@ -90,7 +107,7 @@ export function Globe({ place, size }: { place: UserLocation; size: number }) {
 const Cut = ({ name, size }: { name: IconName; size: number }) => <span className="cut"><Icon name={name} size={size} /></span>;
 
 export function StonePlace() {
-  const { settings } = useSettings(), place = settings.userLocation, size = useRoom(336, 0.42);
+  const { settings } = useSettings(), place = settings.userLocation, size = useRoom(336, 0.37);
   const { typed, setTyped, state, asked, found, take, locate, trouble } = usePlaceSearch();
   const { sun } = useMemo(() => skyOf(new Date(), settings), [settings]);
   return (
@@ -120,7 +137,7 @@ const ALLOW: { key: 'notify' | 'exact' | 'full'; icon: IconName; name: string; w
 ];
 
 export function StoneAlerts() {
-  const phone = useAlertStatus(), status = phone ?? { notify: true, exact: true, full: true }, size = useRoom(284, 0.33);
+  const phone = useAlertStatus(), status = phone ?? { notify: true, exact: true, full: true }, size = useRoom(284, 0.32);
   const { tried, attempt } = useTryAlert(status.notify), [ring, setRing] = useState<'notice' | 'alarm'>('notice');
   const on = status.notify, left = tried?.left ?? 0, off = ALLOW.filter((a) => !status[a.key]);
   const words: ReactNode = !on ? 'Tap to allow' : left > 0 ? `In ${left}` : 'Tap to try';
