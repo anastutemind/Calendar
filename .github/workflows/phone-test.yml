@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [design, hang-design, look, look-large, glitch-marble-light, glitch-marble-dark, glitch-marble-odd, glitch-tide-light, glitch-tide-dark, glitch-tide-odd, glitch-poster-light, glitch-poster-dark, glitch-poster-odd, glitch-matter-light, glitch-matter-dark, glitch-matter-odd, glitch-wall-light, glitch-wall-dark, glitch-wall-odd, glitch-tiles-light, glitch-tiles-dark, glitch-tiles-odd]
+        part: [first-431, first-440]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -86,6 +86,22 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           (cd before && npm ci --no-audit --no-fund && npm run build:android) & (cd after && npm ci --no-audit --no-fund && npm run build:android) & wait
           for d in before after; do (cd $d/android && ./gradlew --console=plain assembleDebug); done
+
+      # An earlier version, to see that an update leaves the look as it was.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: startsWith(matrix.part, 'first')
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.part == 'first-431' && '794420d6c88a641bf2d1c1bc0ad894907a1a9e05' || '5a374f4df36c585a136b2abafab0e9dd74a0e9ec' }}
+          path: before
+      - name: Build the earlier version
+        if: startsWith(matrix.part, 'first')
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          cd before && npm ci --no-audit --no-fund && npm run build:android && cd android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon --console=plain assembleDebug
 
       # The version the testers have, to see the difference on the same phone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
