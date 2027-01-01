@@ -17,6 +17,14 @@ const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: {
 const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
 const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
 
+if (design === 'side') {
+  await start(); await awake(); await pixels('720x1280', 320); sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(5000);
+  for (const d of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) {
+    await use(two({ design: d, theme: d === 'tide' || d === 'wall' ? 'dark' : 'light', hijriSettings: { language: 'urdu' }, sounds: { on: false } }), events, []); await js('location.reload()'); await wait(6000); await open(); await settle(900);
+    await hung(`${d} lying down`); const top = await js("(()=>{const p=document.querySelector('.print-panel').getBoundingClientRect().top,b=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--status-bar'))||0;return [Math.round(p),Math.round(b)]})()"); log(top && top[0] >= top[1] ? 'ok ' : 'BAD', d, 'panel below the clock', JSON.stringify(top)); shot(`${d}-side`);
+  }
+  close(); process.exit(0);
+}
 if (design === 'keep') {
   // The version testers have, with a person's own things in it, then this one over it.
   install('before'); await start(); await use(two({ design: 'tide', theme: 'dark', hijriSettings: { language: 'urdu' } }), events, []); await awake(); await js(`localStorage.setItem('calendar-print-v2',JSON.stringify({style:'same',design:'waves',paper:'a4',name:'Sample name',phone:'0000'}));1`); await wait(1500);

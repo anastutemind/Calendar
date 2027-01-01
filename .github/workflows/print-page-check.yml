@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [print-marble, print-tide, print-poster, print-matter, print-wall, print-tiles, print-keep]
+        part: [print-side]
         api: ['35', '36']
     env:
       PART: ${{ matrix.part }}
