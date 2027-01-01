@@ -25,23 +25,23 @@ const script = (name: string): LanguageOption => (/[\u0600-\u06ff]/.test(name) ?
 const LEADING: Record<string, number> = { english: 1.16, urdu: 1.75, hindi: 1.34 };
 
 interface Laid { size: number; days: number; icon: number; tall: number; rows: { row: Row; day: string; script: LanguageOption; lines: string[]; tall: number }[] }
-function lay(ctx: Ctx, rows: Row[], wide: number, size: number): Laid {
+function lay(ctx: Ctx, rows: Row[], wide: number, size: number, gap = 0.5): Laid {
   const day = (r: Row) => (r.to ? `${r.from}–${r.to}` : r.from);
   const days = Math.max(...rows.map((r) => { ctx.font = face(r.language, size, 700); return ctx.measureText(day(r)).width; })) + size * 0.5, icon = rows.some((r) => r.mark.icon || r.mark.image) ? size * 1.45 : 0;
   const out = rows.map((row) => {
     const s = script(row.mark.name);
     ctx.font = face(s, size, 600); ctx.wordSpacing = s === 'urdu' ? `${size * 0.16}px` : '0px';
     const said = lines(ctx, row.mark.name, wide - days - icon);
-    return { row, day: day(row), script: s, lines: said, tall: said.length * size * LEADING[s] + size * 0.5 };
+    return { row, day: day(row), script: s, lines: said, tall: said.length * size * LEADING[s] + size * gap };
   });
-  return { size, days, icon, rows: out, tall: out.reduce((a, r) => a + r.tall, 0) - size * 0.5 };
+  return { size, days, icon, rows: out, tall: out.reduce((a, r) => a + r.tall, 0) - size * gap };
 }
 
-/** With many names they all get smaller together, until every one of them is there. One very long word is narrowed by itself. */
+/** With many names they come closer and get smaller together, until every one of them is there. One very long word is narrowed by itself. */
 export function fitted(ctx: Ctx, rows: Row[], wide: number, tall: number): Laid {
   let l = lay(ctx, rows, wide, 27);
   const long = () => l.rows.some((r) => { ctx.font = face(r.script, l.size, 600); return r.lines.some((t) => ctx.measureText(t).width > wide - l.days - l.icon); });
-  while (l.size > 7 && (l.tall > tall || (l.size > 22 && long()))) l = lay(ctx, rows, wide, l.size - 0.5);
+  while (l.size > 7 && (l.tall > tall || (l.size > 22 && long()))) l = lay(ctx, rows, wide, l.size - 0.5, l.size > 20 ? 0.5 : l.size > 15 ? 0.36 : 0.22);
   return l;
 }
 

@@ -39,7 +39,7 @@ test('the list beside the dates holds every name of the month, whole, on both pa
   assert.ok(month.listed); assert.equal(rows.length, all.length - 2); assert.deepEqual(rows.filter((r) => r.mark.name === 'Exams').map((r) => [r.from, r.to]), [['3', '5']]);
   for (const paper of PAPERS) {
     const height = pageHeight(paper), l = fitted(ctx, rows, LIST, 54 + weekHeight({ month, height } as never) * month.rows - 24);
-    assert.deepEqual(l.rows.map((r) => r.lines.join(' ')), rows.map((r) => r.mark.name)); assert.ok(l.size >= 11, `${paper.id}: ${l.size}`);
+    assert.deepEqual(l.rows.map((r) => r.lines.join(' ')), rows.map((r) => r.mark.name)); assert.ok((l.size * paper.width) / 1200 >= 1.75, `${paper.id}: letters under 5 points, ${l.size}`);
     assert.ok(l.tall <= 54 + weekHeight({ month, height } as never) * month.rows - 24, `${paper.id} has room for all`);
   }
   assert.ok(!printMonth(new Date(2027, 1, 1), 1, defaultSettings, [], { ...shown, festivals: [] } as never).listed, 'an empty month has its dates to itself');
