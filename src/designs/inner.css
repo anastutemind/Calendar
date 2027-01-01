@@ -124,7 +124,7 @@
 .depth-list { margin: 16px calc(var(--edge) * -1) 18px; }
 .depth-title { padding: 9px var(--edge) 3px; }
 .depth-title h3, .depth-title h3 * { font-size: 0.9375rem; font-weight: 600; line-height: 24px; color: inherit; }
-.depth-list .lines > button { min-height: 43px; padding: 4px var(--edge); }
+.depth-list .lines > button { min-height: 43px; padding: 7px var(--edge); }
 .depth-list .lines { --text-primary: #0c2f26; --text-muted: #2f5a4c; --holiday: #a82a08; }
 .depth-list .lines .line-number { width: 44px; margin: 0 14px 0 0; padding: 0; font-size: 1.3125rem; line-height: 31px; color: var(--text-primary); text-align: center; }
 .depth-list .lines .own .line-number { color: #fff; background: #d9431f; border-radius: 13px; }
@@ -151,7 +151,7 @@
 .poster-moons button > b, .poster-moons button > small { width: 0; }
 .deep .poster-moons { justify-content: flex-start; gap: 44px; }
 .poster-lines { margin-top: 8px; border-bottom: 1px solid var(--border-subtle); }
-.poster-lines > button { min-height: 50px; border-top: 1px solid var(--border-subtle); }
+.poster-lines > button { min-height: 50px; padding-block: 9px; border-top: 1px solid var(--border-subtle); }
 .poster-lines .line-number { width: 92px; }
 .poster-lines :is(.own, .off) { min-height: 82px; }
 .poster-lines :is(.own, .off) .line-name b { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.015em; }
@@ -178,7 +178,8 @@
 .sun-words > b i::before, .sun-words > b i::after { content: ''; position: absolute; left: 0; width: 11px; height: 11px; background: currentColor; border-radius: 50%; }
 .sun-words > b i::before { top: 6px; } .sun-words > b i::after { bottom: 2px; }
 .sun-words > b em { align-self: flex-end; margin: 0 -28px 0 2px; font-size: 0.9375rem; font-style: normal; font-weight: 600; line-height: 1; }
-.sunset > span { position: absolute; bottom: 10px; display: grid; white-space: nowrap; }
+/* Up in the corners, where the sun never comes. */
+.sunset > span { position: absolute; top: 2px; display: grid; white-space: nowrap; }
 .sunset > span small { font-size: 0.9375rem; line-height: 19px; color: var(--text-muted); }
 .sunset > span b { font-size: 1rem; font-weight: 600; line-height: 20px; color: var(--text-primary); }
 .sunset .rise { left: 20px; } .sunset .set { right: 20px; justify-items: end; }
@@ -347,9 +348,9 @@
 .printed .peak { top: 12px; right: var(--edge); justify-items: end; }
 .printed :is(.peak, .full) small { font-size: 0.9375rem; line-height: 19px; }
 .printed .peak b { font-size: 1rem; font-weight: 700; line-height: 20px; }
-.printed .full { left: 0; right: 0; bottom: 22px; justify-items: center; }
+.printed .full { left: 0; right: 0; bottom: 34px; justify-items: center; }
 .printed .full b { font-family: var(--title); font-size: 1.5rem; font-weight: 400; line-height: 29px; }
-.printed .from, .printed .until { bottom: 24px; font-size: 1rem; font-weight: 700; line-height: 20px; }
+.printed .from, .printed .until { bottom: 36px; font-size: 1rem; font-weight: 700; line-height: 20px; }
 .printed .from { left: var(--edge); } .printed .until { right: var(--edge); }
 .printed .air > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .printed-sun { position: absolute; display: grid; place-items: center; font-family: var(--title); font-style: normal; font-size: 1.25rem; letter-spacing: -0.01em; color: #fff; background: #d3230f; border: 5px solid #fffef9; border-radius: 50%; box-sizing: border-box; touch-action: pan-y; cursor: grab; }
@@ -436,7 +437,8 @@
 .hour-tiles small { font-size: 0.6875rem; font-weight: 600; line-height: 13px; }
 .hour-tiles .soft { background: #ffe08a; } .hour-tiles .golden { background: #ffb04a; } .hour-tiles .civil { color: #fff; background: #c9482a; } .hour-tiles .nautical { color: #fff; background: #5a3fa8; } .hour-tiles .astronomical { color: #fff; background: #3a2f7a; } .hour-tiles .night { color: #fff; background: #17142e; }
 [data-theme='dark'] .hour-tiles .night { background: #262244; }
-.hour-tiles .on { touch-action: none; box-shadow: 0 0 0 2px var(--backdrop), 0 0 0 4.5px var(--text-primary); z-index: 1; }
+/* The frame of the chosen one lies inside it, so that the gaps between the tiles stay as they are. */
+.hour-tiles .on { touch-action: none; box-shadow: inset 0 0 0 3px var(--text-primary), inset 0 0 0 5px var(--backdrop); }
 .light-tiles { display: grid; grid-template-columns: 1.27fr 1fr; gap: 8px; margin-top: 12px; }
 .light-tiles > div { min-height: 92px; padding: 13px 15px; border-radius: 24px; }
 .now-tile { position: relative; display: grid; align-content: center; background: var(--bg-card); color: var(--text-primary); }
@@ -458,7 +460,7 @@
 .reach-tiles .reach :is(.early, .late) :is(b, small) { font-size: 0.90625rem; font-weight: 700; }
 .reach-tiles .day { color: #17142e; background: #ffe08a; } .reach-tiles .golden { color: #17142e; background: #ffb04a; } .reach-tiles .civil { color: #fff; background: #c9482a; } .reach-tiles .nautical { color: #fff; background: #5a3fa8; } .reach-tiles .astronomical { color: #fff; background: #3a2f7a; } .reach-tiles .night { color: #fff; background: #17142e; }
 [data-theme='dark'] .reach-tiles .night { background: #262244; }
-.reach-tiles .reach.on { box-shadow: 0 0 0 2px var(--backdrop), 0 0 0 4.5px var(--text-primary); z-index: 1; }
+.reach-tiles .reach.on { box-shadow: inset 0 0 0 3px var(--text-primary), inset 0 0 0 5px var(--backdrop); }
 .big-tile { display: flex; flex-direction: column; width: 100%; min-height: 184px; padding: 18px 18px 17px; text-align: left; border-radius: 28px; cursor: pointer; }
 .big-tile .tile-day { font-size: 6.25rem; line-height: 84px; letter-spacing: -0.06em; }
 .big-tile .tile-day:is(.urdu, .arabic) { font-size: 4rem; line-height: 100px; letter-spacing: 0; }

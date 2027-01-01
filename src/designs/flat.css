@@ -110,7 +110,7 @@
 .tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }
 .tide-page[data-there] .tide-day.today .flat-marks :is(i, .off, em:not(.moon)) { background: #fff; }
 .tide-page[data-there] .tide-day.today .moon { border-color: #fff; }
-[data-design='tide'] .glance { position: relative; z-index: 1; }
+[data-design='tide'] .glance { position: relative; z-index: 1; margin-top: 40px; }
 .turns-bar { flex-shrink: 0; }
 .note-tide { padding-top: 6px; }
 .note-tide strong { font-weight: 600; }

@@ -3,7 +3,6 @@
 /* The poles stay with the page however far it goes. */
 [data-design='marble'] .month-page:not(.week)::before { position: sticky; z-index: -1; display: block; left: auto; width: min(100%, 520px); height: 100vh; margin: 0 auto -100vh; transform: none; }
 /* What leaves at the top fades into the wall instead of being cut. */
-[data-design='marble'] .under-clock::after { content: ''; position: absolute; inset: 100% 0 auto; height: 22px; background: linear-gradient(var(--backdrop), transparent); }
 
 /* ---------- a groove with a block that slides in it ---------- */
 [data-design='marble'] :is(.glance > .choices, .family-picker) { --groove: #d3cabb; padding: 4px; background: var(--groove); border-radius: 23px; box-shadow: inset 2px 4px 9px rgb(70 54 30 / 0.34), 0 1px 0 rgb(255 252 244 / 0.75); }
@@ -46,7 +45,7 @@
 .light-now b { font-size: 1.3125rem; font-weight: 500; letter-spacing: -0.02em; color: var(--text-primary); }
 .light-now span { overflow: hidden; text-overflow: ellipsis; margin-left: auto; font-size: 0.90625rem; color: var(--text-secondary); }
 .light-now button { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.niche { position: relative; margin: 0 -6px; overflow: hidden; border-radius: 22px; box-shadow: 0 1px 0 rgb(255 252 244 / 0.6); cursor: pointer; }
+.niche { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 1px 0 rgb(255 252 244 / 0.6); cursor: pointer; }
 [data-theme='dark'] .niche { box-shadow: 0 1px 0 rgb(255 246 228 / 0.07); }
 .niche > canvas { position: absolute; inset: 0; display: block; }
 .layer { position: absolute; left: 0; right: 0; pointer-events: none; }
