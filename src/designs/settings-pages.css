@@ -225,3 +225,5 @@
 @media (max-width: 389px) { .letter-set header span { display: none; } .letter-set header b::after { content: ''; } .letter-word { font-size: 2.5rem; } .cal-wall .cal-floor { gap: 10px; padding-inline: 16px; } }
 
 @media (max-width: 389px) { .hub-matter .hub-words small { font-size: 0.8125rem; letter-spacing: -0.01em; } }
+/* The words stay above the low water of a sound that is off. */
+.glasses-tide .glass label { padding-bottom: 19px; }

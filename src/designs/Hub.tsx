@@ -118,7 +118,7 @@ export function Movements() {
   return (
     <div className={`glasses glasses-${design}`}>
       <section className="masters">
-        <Glass big on={sounds.on} set={(on) => set({ on })} name="Sounds" sub="Quiet when your phone is on silent" />
+        <Glass big on={sounds.on} set={(on) => set({ on })} name="Sounds" sub="Quiet on silent" />
         <Glass big on={sounds.touch} set={(touch) => { set({ touch }); if (touch) feel(); }} name="Vibration" sub="Light ticks under your finger" />
       </section>
       {sounds.on && MOVEMENTS.map((m) => (
