@@ -1,3 +1,4 @@
+import { fonts } from '../designs/fonts';
 import type { NumberSystem, LanguageOption, CalendarType } from '../types';
 
 // Font weight mappings
@@ -172,8 +173,11 @@ export function isRTLSystem(system: NumberSystem): boolean {
   return system === 'arabic' || system === 'urdu';
 }
 
-/** Nastaliq packs letters that do not join their neighbour tightly against it. A sliver of space after them keeps small words readable. */
-export const airy = (text: string) => text.replace(/([رزڑژ])(?=[\u0621-\u06d3])/g, '$1\u2009').replace(/([اآدذڈو])(?=[\u0621-\u06d3])/g, '$1\u200a');
+/** Nastaliq packs letters that do not join their neighbour tightly against it. A sliver of space after them keeps small words readable. The upright hands space themselves, and a sliver there would break the word. */
+export const airy = (text: string) => {
+  const { urdu } = fonts(); if (urdu !== 'Nastaliq' && urdu !== 'Gulzar') return text;
+  return text.replace(/([رزڑژ])(?=[\u0621-\u06d3])/g, urdu === 'Gulzar' ? '$1\u200a' : '$1\u2009').replace(/([اآدذڈو])(?=[\u0621-\u06d3])/g, '$1\u200a');
+};
 
 /** Month name of a calendar in the chosen language, falling back to English where there is none. */
 export function monthName(calendar: CalendarType, month: number, language: LanguageOption): string {
