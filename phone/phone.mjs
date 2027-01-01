@@ -28,7 +28,7 @@ export const install = (dir = '.') => adb('install', '-r', '-g', `${dir}/android
 export async function start() {
   if (ws) ws.onclose = null;
   // The virtual phone's graphics driver repeats parts of a page it paints itself, so the page is painted in plain software there.
-  if (/marble|stones|fresh/.test(process.env.PART)) { try { sh("echo '_ --disable-gpu-rasterization' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"); } catch (e) { log('no flags', e.message.slice(0, 100)); } }
+  if (/marble|stone|fresh|small|every/.test(process.env.PART)) { try { sh("echo '_ --disable-gpu-rasterization' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"); } catch (e) { log('no flags', e.message.slice(0, 100)); } }
   sh(`am force-stop ${APP}`); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`);
   await wait(3500); log('app started');
   // A phone that has just started may start the app over once: watch a bare line to the page until it has stayed a while.
