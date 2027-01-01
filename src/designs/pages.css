@@ -459,6 +459,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='tiles'] .month-choice.on .off circle { fill: #ffc928; }
 [data-design='wall'] .month-choice { background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
 [data-design='wall'] .month-choice > span { order: -1; margin: -8px -10px 5px; padding: 3px 10px 1px; font-family: var(--title); font-size: 1.0625rem; font-weight: 400; color: #1c2466; background: var(--hue); }
+@media (max-width: 379px) { [data-design='wall'] .month-choice > span.english { font-size: 0.9375rem; line-height: 1.47; } }
 [data-design='wall'] .month-picker .month-choice.on { color: var(--text-primary); background: var(--bg-card); border: 3px solid var(--text-primary); }
 [data-design='wall'] .month-picker .month-choice.on > span:first-of-type { color: #ffb700; background: #1c2466; }
 [data-design='wall'] .month-picker .month-choice.on :is(small, em, .month-dots) { color: var(--text-primary); }
