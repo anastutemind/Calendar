@@ -29,7 +29,7 @@ export function useHanging({ design, dark, aspect, blank, printing }: { design: 
     if (!a.width || !b.height) return;
     const width = a.width, height = a.height, w = Math.round(width * px), h = Math.round(height * px);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const side = height < (width >= 620 && width > height * 1.05 ? 520 : 690) ? 44 : 0, space = { width, height, left: b.left - a.left + side, right: b.right - a.left - side, top: b.top - a.top, bottom: b.bottom - a.top }, place = placeOf(d, space, shape, px), ctx = c.getContext('2d')!;
+    const side = height < (width >= 520 && width > height * 1.05 ? 520 : 690) ? 44 : 0, space = { width, height, left: b.left - a.left + side, right: b.right - a.left - side, top: b.top - a.top, bottom: b.bottom - a.top }, place = placeOf(d, space, shape, px), ctx = c.getContext('2d')!;
     ctx.setTransform(px, 0, 0, px, 0, 0);
     const scene: Scene = { design: d, dark: night, room: space, place, px, pieces: pieces.current.all, sheet: n.sheet, blank: clean, shift: n.shift, press: n.press, time: n.time };
     draw(ctx, scene);
@@ -46,7 +46,7 @@ export function useHanging({ design, dark, aspect, blank, printing }: { design: 
     const r = room.current, f = free.current;
     if (!r || !f) return;
     const see = () => {
-      const { width, height } = r.getBoundingClientRect(), wide = width >= 620 && width > height * 1.05, tight = height < (wide ? 520 : 690), shape = look.current.aspect, px = Math.min(3, window.devicePixelRatio || 1);
+      const { width, height } = r.getBoundingClientRect(), wide = width >= 520 && width > height * 1.05, tight = height < (wide ? 520 : 690), shape = look.current.aspect, px = Math.min(3, window.devicePixelRatio || 1);
       const across = Math.round(Math.min(1100, Math.max(360, (wide ? Math.min(width * 0.4, (height * 0.8) / shape) : Math.min(width * 0.74, (height * 0.5) / shape)) * px)));
       setSize((s) => (s.width === width && s.height === height && s.across === across && s.wide === wide && s.tight === tight ? s : { width, height, wide, tight, low: height < 620, across }));
       const at = paint(); if (!at) return;
