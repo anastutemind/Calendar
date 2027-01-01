@@ -93,3 +93,12 @@ test('on a small phone the mark under the chosen tab stays clear of the word bes
   const word = (w: number) => 3.95 * 16 * (w <= 379 ? Number(/font-size: ([\d.]+)rem/.exec(small)![1]) : 0.875);
   for (const width of [320, 340, 360, 379, 380, 393, 412, 480]) assert.ok((width - 20) / 5 - mark(width) / 2 - word(width) / 2 > 4, `${width}`);
 });
+
+test('a switch keeps its hidden box to itself, and a page with the month above it cannot be slid away', () => {
+  const all = ['src/index.css', 'src/designs/pages.css', 'src/designs/settings-pages.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+  // Each hidden box stands in the thing that holds it: with the focus it would take the page to wherever else it stood.
+  const held = [...all.matchAll(/^\s*([^\s{},]+) input \{ position: absolute/gm)].map((m) => m[1]);
+  assert.ok(held.includes('.toggle') && held.length >= 3);
+  for (const h of held) assert.match(all, new RegExp(`^\\s*${h.replace('.', '\\.')}(?: label)? \\{ position: relative`, 'm'), h);
+  assert.match(all, /\.look-body \{ position: relative/); assert.match(all, /\.phone-page\.look-page, \.phone-app:has\(\.look-page\)\) \{ overflow: clip/);
+});
