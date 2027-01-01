@@ -37,7 +37,7 @@ export function write(ctx: Ctx, text: string, x: number, y: number, { size, colo
 }
 
 /** A name broken between its words, never inside one. */
-function lines(ctx: Ctx, text: string, max: number): string[] {
+export function lines(ctx: Ctx, text: string, max: number): string[] {
   const out: string[] = [];
   for (const word of text.split(/\s+/)) {
     const now = out[out.length - 1];
@@ -110,12 +110,15 @@ interface Plan { big: number; half: number; other: number; name: number; time: n
  *  so that every month of a year is printed at one size. */
 function planOf(ctx: Ctx, page: Page, w: number, h: number, least = h): Plan {
   // With the whole page to themselves and nothing at their sides, the dates may be larger.
-  let most = least > 200 && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70;
+  const { listed } = page.month;
+  let most = least > 200 && !listed && !page.showMoon && !page.month.days.some((d) => d.marks.some((m) => m.icon || m.image)) ? 90 : 70;
+  // Beside a list the days are narrower, so a moon at their side needs smaller numbers.
+  if (listed) most = Math.min(most, page.showMoon ? (w / 2 - 15) / 0.92 : w * 0.56);
   if (least < h) most = Math.min(most, planOf(ctx, page, w, least).big);
   let plan = planAt(ctx, page, w, h, most);
   while (plan.names + plan.name * 1.14 > plan.foot && most > 26) plan = planAt(ctx, page, w, h, (most = Math.min(most, plan.big) - 1));
   // Where a day's names would not all go in, the numbers of this month make a little room for them.
-  const busy = page.month.days.filter((d) => d.inside && d.marks.length).map((d) => d.marks.slice(0, mostNames(h))), floor = plan.big * 0.64;
+  const busy = page.month.days.filter((d) => d.inside && d.marks.length && !listed).map((d) => d.marks.slice(0, mostNames(h))), floor = plan.big * 0.64;
   while (plan.big > floor && plan.big > 24 && busy.some((m) => names(ctx, m, w - 8, plan.foot - plan.names, plan.name).count < m.length)) plan = { ...planAt(ctx, page, w, h, (most = plan.big - 1.5)), name: plan.name };
   return plan;
 }
@@ -123,7 +126,7 @@ function planOf(ctx: Ctx, page: Page, w: number, h: number, least = h): Plan {
 const mostNames = (h: number) => (h > 200 ? 4 : 3);
 
 function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan {
-  const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = page.month.named;
+  const { days } = page.month, inside = days.filter((d) => d.inside), others = inside.some((d) => d.others.length), names = page.month.named && !page.month.listed;
   const rows = Number(inside.some((d) => d.sun)) + Number(inside.some((d) => d.lunar)), room = h - 16;
   const big = Math.min(most, room / (0.8 + (others ? 0.52 : 0) + (names ? 0.42 : 0) + rows * 0.27));
   const other = Math.min(27, big * 0.42), tall = h > 200 ? 1.2 : 1, name = Math.min(19 * tall, Math.max(13.5, big * 0.29)), time = Math.min(17 * tall, Math.max(12, big * 0.25));
@@ -149,7 +152,7 @@ export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle, least?: number)
 }
 
 function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle, p: Plan): void {
-  const mid = c.x + c.w / 2, y = c.y + p.number, icon = d.marks.find((m) => m.icon || m.image), side = c.w / 2 - p.half - 15;
+  const mid = c.x + c.w / 2, y = c.y + p.number, { listed } = page.month, icon = listed ? undefined : d.marks.find((m) => m.icon || m.image), side = c.w / 2 - p.half - 15;
   write(ctx, d.number, mid, y, { size: p.big, color: d.holiday ? s.holiday : dayColor(page.month, d.tint, d.weekday, s), language: d.language, weight: 700 });
   // The picture stands to the right of the number and the moon to the left. The number itself never moves.
   if (icon) {
@@ -160,7 +163,9 @@ function day(ctx: Ctx, page: Page, d: PrintDay, c: Box, s: GridStyle, p: Plan): 
   if (page.showMoon) { const r = Math.min(p.big * 0.16, side / 2); moon(ctx, page, mid - p.half - 7 - r, y - p.big * 0.1, r, d.angle); }
   if (d.others.length) otherDates(ctx, d, mid, c.y + p.others, c.w - 8, s, p.other);
   const rows = [d.sun, d.lunar].filter(Boolean).length;
-  if (d.marks.length) {
+  // With the names in a list beside them, a date only carries a dot in the colour of its name.
+  if (listed && d.marks.length && !d.holiday) { ctx.font = face(d.language, p.big, 700); const wide = ctx.measureText(d.number).width; ctx.fillStyle = d.marks[0].kind === 'event' ? s.event : s.hijri; ctx.fill(circle(mid + wide / 2 + 8, y - p.big * 0.3, 4.2)); }
+  if (d.marks.length && !listed) {
     const said = names(ctx, d.marks.slice(0, mostNames(c.h)), c.w - 8, p.foot - p.names, p.name);
     said.rows.forEach(({ text, mark }, i) => write(ctx, text, mid, c.y + p.names + p.name * 0.5 - (p.name - said.size) * 0.5 + i * said.size * 1.12, { size: said.size, color: mark.kind === 'holiday' ? s.holiday : mark.kind === 'event' ? s.event : s.quiet, max: c.w - 8 }));
   }
