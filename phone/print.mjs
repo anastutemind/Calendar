@@ -48,7 +48,7 @@ await both('dark-printed'); await press('.print-last button', 'Back to the page'
 await press('.print-what', ''); await settle(300); await press('.print-room .form-row .choices button', 'All'); await settle(300); await press('.print-what', ''); await settle(300); had = files();
 await press('.print-go .main-button', 'Print as a PDF'); await wait(2500); shot(`${design}-dark-year`); log('year', await text()); await press('.print-now button', 'Stop'); await wait(6000); said = await text(); log(!/Printing|Stopping/.test(said) && files() === had ? 'ok ' : 'BAD', 'stopped, and nothing was left behind', said);
 // A small phone with large letters, then the keyboard, then lying down.
-sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await fresh('light'); await js('location.reload()'); await wait(6000); await open(); await both('small'); await press('.print-room .choices button', 'Dates'); await both('small-dates');
+close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await fresh('light'); await js('location.reload()'); await wait(6000); await open(); await both('small'); await press('.print-room .choices button', 'Dates'); await both('small-dates');
 await press('.print-room .choices button', 'Contact'); await settle(400); await tap('.owner .field', 0, 2500); await hung('typing'); shot(`${design}-small-typing`); sh('input keyevent 4'); await wait(1500); sh('settings put system font_scale 1.0');
 sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(6000); await settle(900); await hung('lying down'); shot(`${design}-side`); sh('settings put system user_rotation 0');
 close(); process.exit(0);

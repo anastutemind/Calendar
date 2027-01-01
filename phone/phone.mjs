@@ -67,7 +67,7 @@ export const send = (method, params = {}) => new Promise((r) => {
   }, Number(process.env.PATIENCE) || 45000);
   const t0 = Date.now(); waiting.set(n, (d) => { clearTimeout(late); if (Date.now() - t0 > 4000) log('SLOW', String(Date.now() - t0), method, String(params.expression ?? '').slice(0, 90)); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
 });
-export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
+export async function js(code) { let r; for (let i = 0; i < 4; i++) { r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result) break; log('asked again', r.error?.message); await wait(1000); } if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
 export let dpr = 3;
 /** Waits until the page has been drawn and nothing on it moves. */
 export const settle = async (more = 500) => { await js(`(async()=>{const q=()=>new Promise((r)=>requestAnimationFrame(()=>r()));for(let i=0;i<80;i++){await q();await q();if(!document.getAnimations().some((a)=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity))break}return 1})()`); await wait(more); };
