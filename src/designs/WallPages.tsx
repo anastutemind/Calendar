@@ -33,10 +33,20 @@ const ridge = (width: number, tall: number, seed: number, high: number) => {
 };
 const SEEDS = [0.35, 1.9, 3.3, 5.2, 7.6], ROW = 92, PEAK = 42;
 
+/**
+ * Where the printed sun stands at a part `k` of the day and `up` of its highest. It climbs fast at first, and the word under it makes
+ * room, so that the two never touch.
+ */
+export function sunOver(width: number, k: number, up: number | undefined) {
+  const sky = 232, r = 34, side = 54, x = side + k * (width - 2 * side), y = sky + 34 - (up === undefined ? 0 : 16 + Math.pow(up, 0.42) * (sky - 62)), top = sky - 84, half = 60;
+  const away = x - width / 2, near = top - 5 - y, reach = near >= r ? 0 : Math.sqrt(r * r - Math.max(0, near) ** 2), need = half + reach + 5 - Math.abs(away);
+  return { x, y, aside: up === undefined || reach === 0 || need <= 0 ? 0 : -Math.sign(away || 1) * need };
+}
+
 /** Printed hills, one behind the other, from noon down to the night. The sun sinks behind the first of them. */
 export function WallLight({ light, width }: { light: DayLight; width: number }) {
-  const sky = 232, r = 36, side = 54, k = along(light, light.at), set = light.at < light.moments[4] || light.at > light.moments[7], up = Math.max(0, light.alt) / Math.max(1, light.noonAlt);
-  const x = side + k * (width - 2 * side), y = sky + 34 - (set ? 0 : 16 + up * (sky - 62)), held = useRef(false), box = useRef<HTMLDivElement>(null);
+  const sky = 232, r = 34, side = 54, k = along(light, light.at), set = light.at < light.moments[4] || light.at > light.moments[7], up = Math.max(0, light.alt) / Math.max(1, light.noonAlt);
+  const { x, y, aside } = sunOver(width, k, set ? undefined : up), held = useRef(false), box = useRef<HTMLDivElement>(null);
   const move = (e: { clientX: number }) => { const b = box.current!.getBoundingClientRect(); light.go(light.moments[4] + ((e.clientX - b.left - side) / (width - 2 * side)) * (light.moments[7] - light.moments[4])); };
   const day = light.stages[0];
   return (
@@ -46,7 +56,7 @@ export function WallLight({ light, width }: { light: DayLight; width: number }) 
         <div className="air" onClick={move}>
           <svg width={width} height={sky + 60} aria-hidden><g style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }}>{Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, b = a + Math.PI / 28; return <path key={i} d={`M0 0L${(Math.cos(a) * 700).toFixed(1)} ${(Math.sin(a) * 700).toFixed(1)}L${(Math.cos(b) * 700).toFixed(1)} ${(Math.sin(b) * 700).toFixed(1)}Z`} />; })}</g></svg>
           <span className="peak"><small>Highest</small><b>{light.highest}</b></span>
-          <span className="full"><b>Daylight</b><small>Full, clear light</small></span>
+          <span className="full" style={{ transform: `translateX(${aside.toFixed(1)}px)` }}><b>Daylight</b><small>Full, clear light</small></span>
           <b className="from">{light.golden[0]}</b><b className="until">{light.golden[1]}</b>
           <span className="sr-only">{day.early.from}</span>
           <i className="printed-sun" {...light.slider} style={{ left: x - r, top: y - r, width: 2 * r, height: 2 * r }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e: PointerEvent) => { if (held.current) move(e); }} onPointerUp={() => { held.current = false; }} onPointerCancel={() => { held.current = false; }}>{light.time.split(' ')[0]}</i>

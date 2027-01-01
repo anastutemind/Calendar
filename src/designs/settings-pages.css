@@ -112,7 +112,7 @@
 
 .hub-matter button:not(.reset) { gap: 18px; width: 100%; min-height: 46px; }
 .hub-matter .hub-mark { color: var(--text-muted); } .hub-matter button > svg { color: var(--text-muted); margin-left: -10px; }
-.hub-matter .hub-words { align-self: stretch; align-items: center; margin-right: -30px; padding-right: 30px; border-bottom: 1px solid var(--border-subtle); } .hub-matter .hub-words b { font-weight: 500; font-size: 1rem; }
+.hub-matter .hub-words { align-self: stretch; align-items: center; margin-right: -24px; padding-right: 24px; border-bottom: 1px solid var(--border-subtle); } .hub-matter .hub-words b { font-weight: 500; font-size: 1rem; }
 .hub-matter .hub-english, .hub-matter .reset { margin-left: 38px; }
 
 .hub-wall button:not(.reset) { align-items: stretch; min-height: 92px; background: var(--bg-card); border: 1.5px solid var(--border-accent); }
@@ -225,3 +225,6 @@
 @media (max-width: 389px) { .letter-set header span { display: none; } .letter-set header b::after { content: ''; } .letter-word { font-size: 2.5rem; } .cal-wall .cal-floor { gap: 10px; padding-inline: 16px; } }
 
 @media (max-width: 389px) { .hub-matter .hub-words small { font-size: 0.8125rem; letter-spacing: -0.01em; } }
+/* The words stay above the low water of a sound that is off. */
+.glasses-tide .glass label { padding-bottom: 19px; }
+.hub-matter .hub-english { margin-top: 8px; }

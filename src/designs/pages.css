@@ -39,7 +39,7 @@
 .lead-choices button { padding: 0 14px; background: var(--bg-card); border-color: transparent; }
 [data-design='wall'] .lead-choices button { border-color: var(--border-accent); }
 [data-design='tiles'] .lead-choices [aria-pressed='true'] { color: var(--on-chip); background: var(--chip); }
-.swatches { margin: 0 -4px; }
+.swatches { margin-inline: -4px; }
 .swatches button { border-radius: 50%; width: 38px; height: 38px; justify-self: center; }
 [data-design='wall'] .swatches button { border-radius: 3px; }
 .pictured button { border-color: transparent; background: var(--face); border-radius: var(--r-field); }
@@ -125,7 +125,7 @@ button.plan { width: 100%; cursor: pointer; }
 .page-day:has(.day-wall) { background: linear-gradient(#12183f 200px, var(--backdrop) 200px); }
 [data-theme='dark'] .page-day:has(.day-wall) { background: linear-gradient(#070918 200px, var(--backdrop) 200px); }
 /* The wall behind the pad goes down as far as the leaf does. */
-.pad::after { content: ''; position: absolute; z-index: -1; inset: 0 -8px -14px; background: #12183f; }
+.pad::after { content: ''; position: absolute; z-index: -1; inset: 0 -6px -14px; background: #12183f; }
 [data-theme='dark'] .pad::after { background: #070918; }
 .pad { position: relative; margin-top: 12px; perspective: 1300px; }
 .pad-under { position: absolute; inset: -6px 6px auto; height: 60px; background: #e4e6f3; border-radius: 4px; }
@@ -165,7 +165,7 @@ button.plan { width: 100%; cursor: pointer; }
 .leaf.back { animation: put-back 520ms var(--glide) both; }
 @keyframes tear { 0% { transform: none; } 32% { transform: rotate(1.4deg) translateY(5px); } to { transform: translate(-40px, 105vh) rotate(26deg); } }
 @keyframes put-back { from { transform: translate(-30px, 80vh) rotate(18deg); } }
-.almanac { padding: 6px 24px 4px; background: var(--backdrop); }
+.almanac { margin: 0 -6px; padding: 14px 28px 4px; background: var(--backdrop); }
 .almanac .day-times { grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 10px 0; }
 .almanac .day-times small { font-size: 1rem; }
 .almanac .day-times b { font-family: var(--title); font-size: 1.375rem; font-weight: 400; line-height: 1.2; }
@@ -361,17 +361,19 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='matter'] .page-settings .settings > section > .toggle { margin-top: 8px; background: var(--bg-card); border-radius: var(--r-card); }
 
 /* The three designs to choose from */
-.design-choices { display: grid; gap: 10px; }
-.design-choice { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px; text-align: left; background: var(--bg-card); border: 3px solid transparent; border-radius: var(--r-card); cursor: pointer; transition: transform 160ms ease; }
+.design-hint { margin: 2px 4px 14px; }
+.design-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.design-choice { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; cursor: pointer; transition: transform 160ms var(--glide); }
+.design-choice { scroll-margin: calc(76px + var(--status-bar, 0px)) 0 112px; }
 .design-choice:active { transform: scale(0.98); }
-.design-choice[aria-checked='true'] { border-color: var(--text-primary); }
-.design-choice strong { display: flex; align-items: center; gap: 6px; font-family: var(--title); font-size: 1.3125rem; font-weight: var(--title-weight); line-height: 1.2; color: var(--text-primary); }
-.design-choice small { display: block; margin-top: 5px; font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
-.preview { display: block; width: 128px; border-radius: 14px; box-shadow: 0 0 0 1px var(--border-accent); }
-.design-choices + .form-hint { margin: 14px 4px; }
-.preview-moves ellipse { animation: orbit 9s linear infinite; }
-.preview-moves ellipse:nth-child(even) { animation-duration: 14s; }
-@keyframes orbit { to { stroke-dashoffset: -120; } }
+/* The ring stands off the picture by the same gap all round, and its corner is rounder by that much. */
+.design-face { display: block; width: 100%; padding: 3px; border: 2.5px solid transparent; border-radius: 29.5px; }
+.design-choice[aria-checked='true'] .design-face { border-color: var(--text-primary); }
+.design-face img { display: block; width: 100%; height: auto; border-radius: 24px; box-shadow: 0 0 0 1px var(--border-accent); background: var(--bg-card); }
+.design-choice strong { display: flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--title); font-size: 1.125rem; font-weight: var(--title-weight); line-height: 1.25; color: var(--text-primary); }
+.design-about { margin: 22px 4px 8px; }
+.design-about strong { font-family: var(--title); font-size: 1.3125rem; font-weight: var(--title-weight); line-height: 1.25; color: var(--text-primary); }
+.design-about p { margin-top: 5px; font-size: 0.9375rem; line-height: 1.45; color: var(--text-muted); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 .place-now { position: relative; margin-bottom: 10px; overflow: hidden; color: #fff; background: #161618; border-radius: var(--r-card); }
@@ -411,7 +413,7 @@ button.plan { width: 100%; cursor: pointer; }
 .tracker-bar i { background: var(--holiday); }
 
 /* ---------- sheets ---------- */
-.modal-overlay { background: rgb(0 0 0 / 0.62); }
+.modal-overlay { background: rgb(0 0 0 / 0.9); }
 .phone-app .modal-overlay:not(.form-overlay) { align-items: flex-end; padding: calc(20px + var(--status-bar, 0px)) 10px 14px; }
 .month-picker, .sheet, .day-card { background: var(--bg-surface); border: 0; border-radius: calc(var(--r-card) + 8px); box-shadow: var(--shadow-elevation); animation: sheet-in 420ms var(--spring) both; }
 [data-design='matter'] :is(.month-picker, .sheet, .day-card) { background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-elevation); }
@@ -420,7 +422,10 @@ button.plan { width: 100%; cursor: pointer; }
 .sheet-overlay .sheet { border-radius: calc(var(--r-card) + 8px) calc(var(--r-card) + 8px) 0 0; }
 .picker-head { padding-left: 0; }
 .picker-head h3 { font-family: var(--title); font-size: 1.5rem; font-weight: var(--title-weight); letter-spacing: -0.02em; }
-.picker-year { background: none; margin-bottom: 4px; }
+.picker-year { align-items: flex-start; margin: 0 -13px; padding: 2px 0 0; background: none; }
+/* The cross and the arrows end where the months do. The arrows stand beside the year, not beside the line under it. */
+.picker-head .round { margin-right: -12px; }
+.picker-year .round { height: 2.4rem; }
 .year-open b { font-family: var(--title); font-size: 2rem; font-weight: var(--title-weight); }
 [data-design='matter'] .year-open b { font-weight: 300; }
 .month-picker .calendar-switch { padding: 4px 0 10px; }
@@ -430,7 +435,13 @@ button.plan { width: 100%; cursor: pointer; }
 .picker-calendars { background: var(--face); border-radius: calc(var(--r-field) + 4px); }
 .picker-calendars [aria-checked='true'], [data-theme='dark'] .picker-calendars [aria-checked='true'] { color: var(--on-accent); background: var(--accent-fill); box-shadow: none; border-radius: var(--r-field); }
 [data-design='tiles'] .picker-calendars [aria-checked='true'] { color: var(--on-chip) !important; background: var(--chip) !important; }
-.phone-app .picker-grid { max-height: 52vh; overflow-y: auto; }
+/* What is rolled out of sight fades, and is never cut through. */
+/* On a low screen the months give way, and the button under them never does. */
+.phone-app .month-picker { display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
+.phone-app .month-picker > * { flex: none; }
+.phone-app .month-picker > :is(.picker-grid, .year-list) { flex: 0 1 auto; min-height: 0; }
+.phone-app .picker-grid { grid-auto-rows: max-content; max-height: 52vh; padding: 8px 0 20px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); }
+.phone-app .picker-grid + .main-button { margin-top: 0; }
 .month-choice { padding: 8px 10px 9px; justify-content: flex-start; background: var(--face); border: 2px solid transparent; border-radius: var(--r-field); }
 [data-design='matter'] .month-choice { background: var(--bg-elevated); }
 [data-design='tiles'] .month-choice { background: var(--bg-card); }
@@ -438,7 +449,7 @@ button.plan { width: 100%; cursor: pointer; }
 .month-dots { display: block; width: calc(100% + 12px); margin: 4px -6px 0; fill: currentColor; }
 .month-dots circle { opacity: 0.45; }
 .month-dots .off circle { fill: var(--holiday); opacity: 1; }
-.month-dots .here { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 1; }
+.month-dots .here { fill: none; stroke: currentColor; opacity: 1; }
 .month-picker .month-choice.on, .month-picker .month-choice.on :is(span, small, em, .month-dots) { color: var(--on-accent); }
 .month-choice.on { background: var(--accent-fill); }
 .month-choice.on .off circle { fill: color-mix(in srgb, var(--holiday) 55%, var(--on-accent)); }
@@ -546,8 +557,7 @@ button.plan { width: 100%; cursor: pointer; }
 /* A design that spreads over another covers the whole page at once. */
 @media (prefers-reduced-motion: reduce) {
   .leaf-gone { display: none; }
-  .preview-moves ellipse { animation: none !important; }
-}
+  }
 
 /* ---------- fonts, sounds ---------- */
 .font-choices h3, .sound-choices h3 { margin: 0 0 6px; font-size: 1.0625rem; font-weight: 600; color: var(--text-primary); }
@@ -563,3 +573,24 @@ button.plan { width: 100%; cursor: pointer; }
 .sound-choice .toggle { flex: 1; }
 .sound-choice .round { flex-shrink: 0; width: 36px; height: 36px; }
 .sound-choice .round:disabled { opacity: 0.3; }
+/* The tallest Nastaliq letters stay inside the coloured tab. */
+[data-design='wall'] .month-choice > span.urdu { padding-top: 8px; }
+@media (max-width: 389px) { .calendar-switch b { font-size: 0.78125rem; letter-spacing: -0.02em; } .calendar-switch button:first-child { padding-left: 8px; } .calendar-switch button + button { width: 24px; } .calendar-switch i { width: 16px; height: 16px; } }
+
+/* While the look is being changed, the whole month stands above its options and never scrolls away. */
+.phone-page.look-page { bottom: auto; height: 100dvh; padding-bottom: 0; overflow: hidden; }
+.settings.looking { display: grid; grid-template-rows: auto minmax(0, 56fr) minmax(0, 44fr); height: 100%; }
+.looking .page-head { margin-bottom: 0 !important; }
+.look-slot { position: relative; min-width: 0; margin: 10px 0 12px; cursor: zoom-in; }
+.look-slot i { position: absolute; left: 50%; top: 50%; width: var(--w, 0); height: var(--h, 0); border-radius: 18px; box-shadow: 0 0 0 1px var(--border-accent), 0 10px 26px -8px rgb(0 0 0 / 0.34); transform: translate(-50%, -50%); }
+.look-body { min-height: 0; margin: 0 calc(var(--edge) * -1); padding: 14px var(--edge) 34px; overflow: hidden auto; overscroll-behavior: contain; border-top: 1px solid var(--border-accent); }
+.month-page.looked-at { position: relative; z-index: 2; height: max-content; min-height: 100%; overflow: hidden; background: var(--backdrop); clip-path: var(--look-clip); transform: var(--look); transform-origin: 0 0; transition: transform 340ms var(--glide), clip-path 340ms var(--glide); }
+.month-page.looked-at.near { z-index: 5; }
+.look-scrim { position: absolute; z-index: 4; inset: 0 0 auto; height: 100dvh; background: rgb(0 0 0 / 0.62); cursor: zoom-out; animation: fade-in 200ms ease; }
+.phone-stage:has(> .look-page)::after { display: none; }
+@media (max-width: 389px) { .looking .page-head h2 { font-size: 6.3vw !important; white-space: nowrap; } }
+@media (max-height: 480px) and (orientation: landscape) {
+  .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; }
+  .looking .page-head { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .month-page.looked-at { transition: none; } }

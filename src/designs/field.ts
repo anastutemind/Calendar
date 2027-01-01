@@ -33,7 +33,7 @@ export function field(root: HTMLElement, design: Felt, /** Whether the mark on t
     const b = e.getBoundingClientRect(), x = b.left + b.width / 2;
     if (design !== 'matter') { pieces.push({ e, x, y: b.top + b.height / 2, turned: 0 }); return; }
     const moon = e.querySelector<HTMLElement>('.cell-moon');
-    if (moon) pieces.push({ e: moon, x, y: b.top + b.height * 0.25, lit: Number(moon.dataset.lit), turned: 0 });
+    if (moon) pieces.push({ e: moon, x, y: b.top + moon.offsetTop + moon.offsetHeight / 2, lit: Number(moon.dataset.lit), turned: 0 });
   });
   const puck = root.querySelector<HTMLElement>('.grid-page:not([inert]) .grid-puck'), chosen = pieces.find((p) => p.e.classList.contains('chosen'));
   if (marked && puck && chosen) pieces.push({ ...chosen, e: puck });

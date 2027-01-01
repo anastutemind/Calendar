@@ -57,13 +57,17 @@ export function MatterLight({ light, width }: { light: DayLight; width: number }
     }
   }, [light.start, light.place, light.noonAlt, theme, size, half, r, k]);
   const from = (x: number, y: number) => { const b = box.current!.getBoundingClientRect(), a = Math.atan2(y - b.top - half, x - b.left - half) - Math.PI / 2; light.go(light.start + ((a / (Math.PI * 2) + 2) % 1) * 86_400_000); };
+  // The two words at the sides stand clear of the longest ray there.
+  const ray = (m: number) => { const e = sunAltitude(light.start + m * 60_000, light.place), high = Math.max(20, light.noonAlt); return (9 + 80 * Math.max(0, e > 0 ? 0.2 + (0.8 * e) / high : ((e + 18) / 18) * 0.2)) * k; };
+  // Where the page is too narrow for that, they go down to the shorter rays of the night.
+  const wanted = r + 8 + Math.max(14, ray(345), ray(375), ray(1065), ray(1095)), most = width / 2 - 46, aside = Math.min(wanted, most), lower = wanted > most ? 30 : 0;
   const a = turn(light.at), [time, ap] = light.time.split(' ');
   return (
     <section className="matter-light">
       <LightHead light={light}><></></LightHead>
-      <div ref={box} className="light-ring" style={{ width: size, height: size }} onClick={(e) => { const b = box.current!.getBoundingClientRect(), d = Math.hypot(e.clientX - b.left - half, e.clientY - b.top - half); if (d > r - 22) { from(e.clientX, e.clientY); play('glow', 'light-touch', 0.5); } }}>
+      <div ref={box} className="light-ring" style={{ width: size, height: size, marginLeft: `calc(50% - ${half}px)` }} onClick={(e) => { const b = box.current!.getBoundingClientRect(), d = Math.hypot(e.clientX - b.left - half, e.clientY - b.top - half); if (d > r - 22) { from(e.clientX, e.clientY); play('glow', 'light-touch', 0.5); } }}>
         <canvas ref={canvas} style={{ width: size, height: size }} aria-hidden />
-        <i className="at-noon">12 PM</i><i className="at-night">12 AM</i><i className="at-six" style={{ right: `calc(50% + ${r + 22}px)` }}>6 AM</i><i className="at-six" style={{ left: `calc(50% + ${r + 22}px)` }}>6 PM</i>
+        <i className="at-noon">12 PM</i><i className="at-night">12 AM</i><i className="at-six" style={{ right: `calc(50% + ${aside}px)`, marginTop: lower }}>6 AM</i><i className="at-six" style={{ left: `calc(50% + ${aside}px)`, marginTop: lower }}>6 PM</i>
         <div className="ring-now" style={{ width: 2 * r - 20 }}><b>{time}<em>{ap}</em></b><strong>{light.name}</strong><small>{light.says}</small>{light.back && <button type="button" className="light-back" onClick={(e) => { e.stopPropagation(); light.back!(); }}>{light.isToday ? 'Now' : 'Noon'}</button>}</div>
         <i className="bead" {...light.slider} style={{ left: half + Math.cos(a) * (r - 11), top: half + Math.sin(a) * (r - 11) }} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); play('glow', 'light-touch', 0.5); }}
           onPointerMove={(e: PointerEvent) => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; from(e.clientX, e.clientY); if (e.timeStamp - heard.current > 900) { heard.current = e.timeStamp; play('light', 'light-bend', 0.35); } }} />

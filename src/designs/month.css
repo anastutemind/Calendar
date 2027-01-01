@@ -9,10 +9,15 @@
 .phone-page > * { animation: page-up 200ms ease-out; }
 @keyframes page-up { from { opacity: 0.4; } }
 .under-clock { background: var(--backdrop); }
+/* What is rolled up under the phone's clock, or under the name of a page, fades into it and is never cut through. */
+.under-clock::after, .phone-stage:has(> .under-clock.on) .page-head::after { content: ''; position: absolute; inset: 100% 0 auto; height: 16px; background: inherit; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); pointer-events: none; }
+.phone-stage:has(> .phone-page .page-head) > .under-clock::after { display: none; }
 [data-design='wall'] .phone-stage:has(> .page-events) .under-clock { background: var(--holiday-fill); }
 [data-design='wall'] .phone-stage:has(> .page-settings) .under-clock { background: var(--head); }
 .halo { position: relative; overflow: hidden; pointer-events: none; }
 .halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The trails end before the words begin. */
+.matter-sky .halo > canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
 .halo-body { position: absolute; left: 50%; display: block; transform: translateX(-50%); border-radius: 50%; }
 .turn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: inherit; cursor: pointer; }
 .turn:active { opacity: 0.55; }
@@ -79,6 +84,7 @@
 /* Every script brought to the same height to the eye: Nastaliq digits are drawn small in their line. */
 .cell-others i:is(.urdu, .hindi) { font-size: 1.04em; line-height: inherit; }
 .cell-opens { display: block; }
+.cell-opens i span { display: block; }
 .cell-opens i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 .cell-opens .hijri { background: var(--hijri-fill); }
 .cell-opens .panchang { background: var(--panchang-fill); }
@@ -146,7 +152,9 @@
 .dock .dock-add { justify-self: center; width: 54px; height: 54px !important; border-radius: 50%; transition: transform 160ms ease; }
 .dock .dock-add:active { transform: scale(0.9); }
 /* The page fades out behind the floating bar, so that no slice of it shows underneath. */
-[data-design]:not([data-design='wall']) .phone-stage::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: 104px; background: linear-gradient(transparent, var(--backdrop) 62%); pointer-events: none; }
+[data-design]:not([data-design='wall']) .phone-stage::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: 104px; background: linear-gradient(transparent, var(--backdrop) 17%); pointer-events: none; }
+/* A bar that stands by itself needs a fade no higher than the room above it, so the last week keeps its colours. */
+:is([data-design='matter'], [data-design='tiles']) .phone-stage::after { height: 91px; background: linear-gradient(transparent, var(--backdrop) 10%); }
 
 /* ========== Dark matter ========== */
 .matter-head { position: relative; }
@@ -173,31 +181,56 @@
 [data-design='matter'] .grid-names { height: 21px; padding: 0 14px; font-size: 0.71875rem; line-height: 21px; color: var(--text-muted); }
 [data-design='matter'] .grid-days { margin: 0 14px; }
 /* Each date under the moon of its own evening. The chosen one stands on a light of its own. */
-/* The round end of the chosen day has its middle where the moon has its own, so that the beads run between the two with equal room on either side. */
-[data-design='matter'] .grid-puck::before { content: ''; position: absolute; inset: calc(-1.9px * var(--u)) max(1px, calc(50% - 24.9px * var(--u))) 0; background: var(--accent-fill); border-radius: 999px; }
-[data-design='matter'] .cell { padding-top: calc(6px * var(--u)); }
-[data-design='matter'] .cell-moon { display: grid; place-items: center; width: calc(30px * var(--u)); height: calc(30px * var(--u)); margin: calc(2px * var(--u)) auto; border-radius: 50%; }
+/* The round end of the chosen day has its middle where the moon has its own, so that the beads run between the two with equal room on either side.
+   It stands as far from the lines above and below it as from those at its sides, and touches none. */
+[data-design='matter'] .grid-puck::before { content: ''; position: absolute; inset: calc(3.5px * var(--u)) max(2.5px, calc(50% - 24px * var(--u))); background: var(--accent-fill); border-radius: 999px; }
+[data-design='matter'] .cell { padding-top: calc(13.5px * var(--u)); }
+[data-design='matter'] .cell-moon { display: grid; place-items: center; width: calc(28px * var(--u)); height: calc(28px * var(--u)); margin: 0 auto; border-radius: 50%; }
 [data-design='matter'] .cell-moon:empty::before { content: ''; width: 5px; height: 5px; background: var(--border-accent); border-radius: 50%; }
-[data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 calc(4px * var(--u)) var(--backdrop), 0 0 0 calc(5.5px * var(--u)) var(--holiday); }
-[data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 calc(4px * var(--u)) var(--accent-fill), 0 0 0 calc(5.5px * var(--u)) var(--holiday-fill); }
-[data-design='matter'] .cell-main { margin-top: calc(3px * var(--u)); font-size: max(14px, calc(17px * var(--u))); font-weight: 500; line-height: calc(20px * var(--u)); letter-spacing: -0.02em; transition: color 200ms ease; }
-[data-design='matter'] .cell-main.urdu { font-size: max(16px, calc(21px * var(--u))); }
+[data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--backdrop), 0 0 0 calc(4px * var(--u)) var(--holiday); }
+[data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--accent-fill), 0 0 0 calc(4px * var(--u)) var(--holiday-fill); }
+[data-design='matter'] .cell-main { margin-top: calc(4px * var(--u)); font-size: max(13px, calc(17px * var(--u))); font-weight: 500; line-height: calc(20px * var(--u)); letter-spacing: -0.02em; transition: color 200ms ease; }
+[data-design='matter'] .cell-main.urdu { font-size: max(15px, calc(19px * var(--u))); }
+[data-design='matter'] .cell-main.urdu + .cell-others { margin-top: calc(-1.5px * var(--u)); }
 [data-design='matter'] .cell.chosen .cell-main { font-weight: 700; color: var(--on-accent) !important; }
 [data-design='matter'] .cell.chosen .cell-others .hijri { color: var(--hijri-chosen); }
 [data-design='matter'] .cell.chosen .cell-others .panchang { color: var(--panchang-chosen); }
 [data-design='matter'] .cell.chosen .cell-others .gregorian, [data-design='matter'] .cell.chosen :is(.in-day-times, .cell-half) { color: var(--on-accent); }
-[data-design='matter'] .cell.today:not(.chosen)::before { content: ''; position: absolute; inset: calc(-1.9px * var(--u)) max(1px, calc(50% - 24.9px * var(--u))) 0; border: 1.5px solid var(--text-primary); border-radius: 999px; }
-[data-design='matter'] .cell-others { gap: calc(8px * var(--u)); font-size: max(11.5px, calc(14px * var(--u))); line-height: calc(18px * var(--u)); }
+[data-design='matter'] .cell.today:not(.chosen)::before { content: ''; position: absolute; inset: calc(3.5px * var(--u)) max(2.5px, calc(50% - 24px * var(--u))); border: 1.5px solid var(--text-primary); border-radius: 999px; }
+[data-design='matter'] .cell-others { margin-top: calc(-4px * var(--u)); gap: calc(8px * var(--u)); font-size: max(11px, calc(14px * var(--u))); line-height: calc(18px * var(--u)); }
 [data-design='matter'] .tall .cell-others { font-size: max(11.5px, calc(15px * var(--u))); }
-[data-design='matter'] .cell-half { line-height: 1.1; }
-[data-design='matter'] .cell-opens { padding: 1px 5px 0; }
-[data-design='matter'] .cell-opens i { height: calc(16px * var(--u)); font-size: max(9px, calc(10.4px * var(--u))); font-weight: 600; line-height: calc(16px * var(--u)); border-radius: 9px; }
-[data-design='matter'] .cell-opens i.urdu { font-size: calc(8.6px * var(--u)); line-height: calc(17.4px * var(--u)); }
-[data-design='matter'] .cell-marks { top: calc(23px * var(--u)); left: 50%; overflow: visible; }
+/* Panchang as the main calendar has one line more in the same room. */
+[data-design='matter'] .cell:has(> .cell-half) { padding-top: calc(10.8px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-moon { width: calc(22.4px * var(--u)); height: calc(22.4px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-marks { top: calc(22px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-main { margin-top: calc(3.3px * var(--u)); font-size: max(12.5px, calc(15px * var(--u))); line-height: calc(14px * var(--u)); }
+[data-design='matter'] .cell-half { font-size: max(8px, calc(9px * var(--u))); line-height: calc(10px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-others { margin-top: 1px; font-size: max(11px, calc(13px * var(--u))); line-height: calc(17px * var(--u)); }
+/* Two more dates stand closer on the chosen day, clear of its round end. */
+[data-design='matter'] .cell.chosen .cell-others:has(i + i) { gap: calc(4px * var(--u)); }
+/* With the day's four times the chosen day is one tall plate round them all. */
+[data-design='matter'] .timed .grid-puck::before, [data-design='matter'] .timed .cell.today:not(.chosen)::before { inset: calc(3.5px * var(--u)) 2px 2.5px 3px; border-radius: calc(24px * var(--u)) calc(24px * var(--u)) 12px 12px; }
+/* Two dates side by side need the width that a round end would take from them. */
+[data-design='matter'] .pair:not(.timed) :is(.grid-puck, .cell.today:not(.chosen))::before { border-radius: calc(24px * var(--u)) calc(24px * var(--u)) calc(13px * var(--u)) calc(13px * var(--u)); }
+[data-design='matter'] .timed .cell .in-day-times { bottom: 6px; }
+[data-design='matter'] .cell.chosen .in-day-times svg { color: inherit; }
+[data-design='matter'] .cell-opens { margin-top: calc(0.3px * var(--u)); padding: 0 5px; }
+[data-design='matter'] .cell:has(> .cell-half) .cell-opens { margin-top: calc(1px * var(--u)); }
+/* On the chosen day the name of the month stands on the day's own light, without a plate that would reach over its round end. */
+[data-design='matter'] .cell.chosen .cell-opens i { background: none; }
+[data-design='matter'] .cell.chosen .cell-opens .hijri { color: var(--hijri-chosen); }
+[data-design='matter'] .cell.chosen .cell-opens .panchang { color: var(--panchang-chosen); }
+[data-design='matter'] .cell.chosen .cell-opens .gregorian { color: var(--on-accent); }
+[data-design='matter'] .cell-opens i { height: calc(15.5px * var(--u)); font-size: max(9px, calc(10.4px * var(--u))); font-weight: 600; line-height: calc(15.5px * var(--u)); border-radius: 9px; }
+[data-design='matter'] .cell-marks { top: calc(27.5px * var(--u)); left: 50%; overflow: visible; }
 [data-design='matter'] .cell.holiday .cell-marks circle { stroke: var(--backdrop); stroke-width: 3; paint-order: stroke; }
 [data-design='matter'] .cell.holiday.chosen .cell-marks circle { stroke: var(--accent-fill); }
-[data-design='matter'] .lined .grid-week { box-shadow: inset 0 1px var(--border-subtle); }
-[data-design='matter'] .lined .cell + .cell { box-shadow: inset 1px 0 var(--border-subtle); }
+/* The lines are drawn on the edges of the days and not inside them, one strength all over, whatever the days themselves look like. */
+[data-design='matter'] .lined .grid-week::before { content: ''; position: absolute; top: -0.5px; left: 0; right: 0; height: 1px; background: var(--border-subtle); }
+[data-design='matter'] .lined .cell + .cell::after { content: ''; position: absolute; top: 0; bottom: 0; left: -0.5px; width: 1px; background: var(--border-subtle); }
+[data-design='matter'] .cell.outside, [data-design='matter'] .cell.past:not(.chosen, .outside) { opacity: 1; }
+[data-design='matter'] .cell.outside > * { opacity: 0.32; }
+[data-design='matter'] .cell.past:not(.chosen, .outside) > * { opacity: 0.55; }
 [data-design='matter'] .week-list { padding: 4px var(--edge) 0; }
 [data-design='matter'] .week-line { height: var(--row); padding-bottom: 7px; }
 [data-design='matter'] .week-open { padding-right: 12px; background: var(--bg-card); border: 2px solid transparent; border-radius: 20px; }
@@ -239,6 +272,10 @@
 [data-design='wall'] .grid-days { background: var(--bg-surface); }
 [data-design='wall'] .grid-week { border-bottom: 1px solid var(--border-subtle); }
 [data-design='wall'] .cell + .cell { border-left: 1px solid var(--border-subtle); }
+/* The lines keep one strength, also round the days of another month. */
+[data-design='wall'] .cell.outside, [data-design='wall'] .cell.past:not(.chosen, .outside) { opacity: 1; }
+[data-design='wall'] .cell.outside > * { opacity: 0.32; }
+[data-design='wall'] .cell.past:not(.chosen, .outside) > * { opacity: 0.55; }
 [data-design='wall'] .grid-puck { background: var(--holiday-fill); transition-timing-function: cubic-bezier(0.3, 1.1, 0.4, 1); }
 [data-design='wall'] .cell { padding-top: calc(8px * var(--u)); }
 [data-design='wall'] .cell-main { font-family: var(--title); font-size: calc(43px * var(--u)); font-weight: 400; line-height: calc(41px * var(--u)); letter-spacing: -0.02em; transition: color 180ms ease; }
@@ -275,7 +312,8 @@
 [data-design='wall'] .grid-week:nth-child(n + 5) { animation-delay: 360ms !important; }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -2px 0); } }
 @keyframes roller { from { opacity: 1; top: -30px; } 92% { opacity: 1; } to { opacity: 0; top: 100%; } }
-.strip { display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 18px; background: var(--bg-card); border-top: 2px solid var(--text-primary); }
+.strip-room { background: var(--bg-card); border-top: 2px solid var(--text-primary); }
+.strip { display: flex; align-items: center; gap: 12px; height: 78px; padding: 0 18px; }
 .strip > button:first-child { display: grid; flex: 1; min-width: 0; min-height: 60px; align-content: center; text-align: left; cursor: pointer; }
 .strip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--title); font-size: 1.375rem; font-weight: 400; line-height: 1.25; color: var(--text-primary); }
 .strip small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; color: var(--text-primary); }
@@ -341,7 +379,7 @@
 [data-design='tiles'] .cell-opens i.hijri { background: #0a7a58; }
 [data-design='tiles'] .cell-opens i.urdu { font-size: calc(9.2px * var(--u)); letter-spacing: 0; line-height: calc(21.6px * var(--u)); }
 .cell-foot { display: flex; align-items: center; justify-content: center; gap: 3px; }
-[data-design='tiles'] .cell-foot { top: 88%; height: 10px; margin-top: -5px !important; }
+[data-design='tiles'] .cell-foot { top: 86.5%; height: 10px; margin-top: -5px !important; }
 .cell-foot em { display: grid; }
 .cell-foot .cell-icon { font-size: 9.5px; line-height: 10px; }
 .cell-foot .cell-icon img { display: block; width: 10px; height: 10px; }
@@ -350,7 +388,7 @@
 [data-design='tiles'] .cell:has(> .cell-half) .cell-main { top: 40%; }
 [data-design='tiles'] .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: 69%; }
 [data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }
-[data-design='tiles'] .cell.today:not(.chosen) { box-shadow: 0 0 0 2.5px var(--text-primary); }
+[data-design='tiles'] .cell.today:not(.chosen) { box-shadow: inset 0 0 0 2.5px var(--text-primary); }
 [data-design='tiles'] .cell.chosen { background: var(--gregorian-fill); }
 [data-design='tiles'] .cell.chosen.holiday { background: var(--holiday-fill); }
 [data-design='tiles'] .grid-joined ~ .grid-weeks .cell.chosen { background: none !important; box-shadow: none; }
@@ -387,7 +425,7 @@
 [data-design='tiles'] .week-text strong { font-weight: 800; }
 [data-design='tiles'] .week-line.holiday .week-open { color: #fff; background: var(--holiday-fill); }
 [data-design='tiles'] .week-line.holiday :is(i, small, b, .week-event) { color: #fff !important; }
-[data-design='tiles'] .week-line.today .week-open { box-shadow: 0 0 0 2.5px var(--text-primary); }
+[data-design='tiles'] .week-line.today .week-open { box-shadow: inset 0 0 0 2.5px var(--text-primary); }
 .dock-tiles { border-radius: 33px; }
 .dock-tiles .dock-on::before { top: -26px; width: 52px; height: 52px; margin-left: -26px; background: #fff; border-radius: 50%; }
 .dock.dock-tiles [aria-current] { color: #17142e; }
@@ -401,3 +439,21 @@
 /* What is under the month runs out before the floating bar, and is never half behind it. */
 [data-design='tiles'] .phone-stage::after { height: 97px !important; background: linear-gradient(transparent, var(--backdrop) 7%) !important; }
 [data-design='tiles'] .month-page .glance { margin-top: 0; padding: 16px var(--edge) 0; }
+[data-design='tiles'] .turn-line b { padding: 4px 9px 2px; line-height: 16px; }
+
+/* With the times of sun and moon in each day, the rest keeps the room that it has without them, and the times stand under it. */
+[data-design='tiles'] .timed .cell-main { top: calc((100% - 52px) * 0.335); }
+[data-design='tiles'] .timed :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.66); }
+[data-design='tiles'] .timed .cell-foot { top: calc((100% - 52px) * 0.865); }
+[data-design='tiles'] .timed .cell-half { top: calc((100% - 52px) * 0.13); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) .cell-main { top: calc((100% - 52px) * 0.4); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.69); }
+[data-design='tiles'] .timed .in-day-times { left: 50%; right: auto; bottom: 4px; }
+[data-design='wall'] .timed .cell-moon { bottom: calc(52px + 2px * var(--u)) !important; }
+.poster-day:has(> .in-day-times) .poster-line { bottom: 28px; border: 0; }
+.poster-day > .in-day-times { position: absolute; inset: auto 20px 4px; display: flex; justify-content: space-between; width: auto; height: 28px; margin: 0; font-size: 0.8125rem; line-height: 18px; letter-spacing: 0; border-bottom: 1px solid var(--border-subtle); animation: written 200ms ease-out both 330ms; }
+.poster-day > .in-day-times > span { height: 18px; }
+.poster-day > .in-day-times > span { gap: 4px; }
+.poster-day > .in-day-times svg { width: 15px; height: 9px; }
+/* On a low phone the dates of the other calendars keep clear of the number over them. */
+@media (max-height: 720px) { [data-design='matter'] .cell-others { transform: translateY(2px); } [data-design='matter'] .cell-opens { transform: translateY(1px); } }

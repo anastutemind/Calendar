@@ -26,7 +26,7 @@ const FLOOR = HEIGHT - SIZE / 2 - 4;
 
 /** The whole day's light in a niche of coloured stone, with a stone that rolls along the day from night to night. */
 export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: SunDay; place: UserLocation; isToday: boolean }) {
-  const { settings: { theme } } = useSettings(), width = Math.min(520, window.innerWidth) - 32, canvas = useRef<HTMLCanvasElement>(null);
+  const { settings: { theme } } = useSettings(), width = Math.min(520, window.innerWidth) - 44, canvas = useRef<HTMLCanvasElement>(null);
   const [opened] = useState(() => Date.now()), [picked, setPicked] = useState<number | null>(null), [turn, setTurn] = useState(0), moments = changes(sun)!, end = moments[11];
   const at = picked ?? (isToday && opened >= sun.start && opened < end ? opened : sun.noon), alt = sunAltitude(at, place), stage = stageAt(alt), colours = LAYERS[theme];
 

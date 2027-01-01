@@ -6,6 +6,13 @@ const BAR = 48, SPANS = 22, NAMES = 21, STRIP = 80, WALL_NAMES = 30;
 /** What the four times of sun and moon add to a day. The month is then taller than the screen, and scrolls. */
 export const TIMES = 52;
 
+/** On a low screen a month of six weeks leaves no room for the lines about the chosen day. They then begin below the bar, and are not cut in half by it. */
+export function noteDrop(design: Design, o: { height: number; weeks: number }, { head, row }: Fit): number {
+  if (design === 'wall') { const room = o.height - head - WALL_NAMES - o.weeks * row; return room >= STRIP - 4 ? 0 : Math.max(0, room + 6); }
+  const above = head + o.weeks * row + (design === 'marble' ? MARBLE_NAMES + TAIL + 2 : TIDE_TITLE + TIDE_NAMES + 14), room = o.height - DOCK - above;
+  return room >= NOTE - 10 ? 0 : Math.max(0, room + 14);
+}
+
 export interface Fit { /** Height of the picture or the printed heading at the top. */ head: number; /** Height of one week. */ row: number; /** Height of the day that opens in place. */ card: number; /** Size of what is inside a day, against the drawing. */ scale: number }
 
 /** Marbles: the weekdays, the lines about the chosen day, the end of the track below the last week, and the height of one turn of the track as it was drawn. */
@@ -30,11 +37,11 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   if (design === 'matter') {
     const fixed = BAR + (o.others ? SPANS : 0) + NAMES, free = height - DOCK - fixed;
     const head = between(free - 6 * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
-    return { head, row, card: 0, scale: Math.min(1, row / 85, wide * 1.03) };
+    return { head, row, card: 0, scale: Math.min(1, row / 85, wide) };
   }
   if (design === 'wall') {
     const free = height - WALL_NAMES - STRIP, head = between(free - 6 * 84, 154 + least, 236 + least);
-    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 62, 106);
+    const row = tall ? between((free - head) / weeks, 62, 132) : between(Math.min((free - head) / weeks, width / 7 + 46), 68, 106);
     return { head, row, card: 0, scale: Math.min(1.04, row / 98, wide * 1.03) };
   }
   if (design === 'marble') {
@@ -48,8 +55,8 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   if (design === 'poster') {
     const head = 82 + least, free = height - DOCK - head - POSTER_TITLE - POSTER_NAMES - NEXT;
     if (tall) { const row = between(free / weeks, 54, 116); return { head, row, card: 0, scale: Math.min(1, row / 54, wide * 1.03) }; }
-    const row = between((free - 270) / weeks, 50, 61), room = free - weeks * row;
-    return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 54, wide * 1.06) };
+    const row = between((free - 270) / weeks, 54, 61), room = free - weeks * row;
+    return { head, row, card: between(room, 138, 340), scale: Math.min(1, row / 54, wide * 1.06) };
   }
   // The month's name, and under it one line for the year and the other calendars. On all but a small phone the choice of what
   // lies below stands clear above the bar, so that the page is seen to go on.
@@ -57,4 +64,10 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }
   const card = between(free - weeks * 65, 152, height < 780 ? 240 : 222), row = between((free - card) / weeks, 50, 86);
   return { head, row, card, scale: Math.min(1, (row - 4) / 58, wide * 1.03) };
+}
+
+/** Where the whole month page goes, and how small, to stand in a seat without a part of it left out. */
+export function monthIn(seat: { left: number; top: number; width: number; height: number }, page: { width: number; height: number; /** What lies under the phone's clock, and behind the bar. */ top: number; foot: number }) {
+  const tall = page.height - page.top - page.foot, scale = Math.min(1, seat.width / page.width, seat.height / tall), width = page.width * scale, height = tall * scale;
+  return { scale, width, height, x: seat.left + (seat.width - width) / 2, y: seat.top + (seat.height - height) / 2 - page.top * scale, round: 18 / scale };
 }

@@ -46,10 +46,12 @@ export function MarbleNote({ day: chosen, today, events, onOpen, onEdit }: { day
   if (settings.dayTimes) lines.splice(1, 0, { key: 'sky', name: `Sun ${clock(sun.sunrise, place)} to ${clock(sun.sunset, place)}`, when: rise.rise !== null ? `Moon up ${clock(rise.rise, place)}` : `Moon sets ${clock(rise.set, place)}`, act: () => onOpen(day.date) });
   if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `Next: ${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: n === 0 ? inDays(k).toLowerCase() : shortDate(next.date), act: () => onOpen(next.date) }); }
   if (!lines.length) lines.push({ key: 'moon', name: moon.name, when: `${moon.illumination}% lit`, act: () => onOpen(day.date) });
+  // The times of sun and moon need their whole line, so what else there is gets counted on the line above.
+  const count = lines[1]?.key === 'sky' ? 0 : 1, more = (i: number) => (i === count && lines.length > 2 ? `+${lines.length - 2} more` : '');
   return (
     <section key={toISODateString(day.date)} className={`marble-note note-${settings.design} ${led ? 'led' : ''}`}>
       <button type="button" onClick={() => onOpen(day.date)} aria-label="Open the day"><strong>{day.date.toLocaleDateString('en-US', { weekday: 'long' })} {day.date.getDate()}</strong><span>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`}</span></button>
-      {lines.slice(0, 2).map((l) => <button key={l.key} type="button" className={l.strong ? 'strong' : ''} onClick={l.act}><b style={{ color: l.color }}>{l.name}</b><span>{l.when}{l === lines[1] && lines.length > 2 ? `${l.when && ', '}+${lines.length - 2} more` : ''}</span></button>)}
+      {lines.slice(0, 2).map((l, i) => <button key={l.key} type="button" className={l.strong ? 'strong' : ''} onClick={l.act}><b style={{ color: l.color }}>{l.name}</b><span>{[l.when, more(i)].filter(Boolean).join(', ')}</span></button>)}
     </section>
   );
 }
@@ -57,7 +59,7 @@ export function MarbleNote({ day: chosen, today, events, onOpen, onEdit }: { day
 /** Wall calendar: the line printed under the month. The chosen day, and the next thing of yours. */
 export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; today: Date; events: CalendarEvent[] } & Omit<Props, 'onEdit' | 'height'>) {
   const { settings } = useSettings(), name = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings)[0], { moon } = skyOf(day.date, settings);
-  const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), today, settings);
+  const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), day.isToday ? addDays(today, 1) : today, settings);
   const when = day.isToday ? 'Today' : day.date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   useLettering();
   const said = `${when}: ${name?.name ?? moon.name}`, size = Math.max(16, Math.min(22, (window.innerWidth - 102) / inkWidth(said, 1, 'english', 400, 'Rozha')));
@@ -65,7 +67,7 @@ export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; tod
     <div className="strip">
       <button type="button" onClick={() => onOpen(day.date)}>
         <strong style={{ color: name?.color, fontSize: size }}>{said}</strong>
-        <small>{next ? `${next.event.holiday ? 'Next day off' : 'Next'}: ${next.event.title}, ${inDays(next.days).toLowerCase()}` : 'Nothing of yours is planned yet'}</small>
+        <small>{next ? `${next.event.holiday ? 'Next day off' : 'Next'}: ${next.event.title}, ${inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase()}` : 'Nothing of yours is planned yet'}</small>
       </button>
       <button type="button" className="strip-add" onClick={() => onAdd(day.date)} aria-label={`Add an event on ${day.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}><Icon name="add" size={26} /></button>
     </div>
