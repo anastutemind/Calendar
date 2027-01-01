@@ -22,15 +22,16 @@ export function lookOf(day: DayData, settings: Settings, others: CalendarType[],
   const { primaryCalendar: main } = settings, own = settings[`${main}Settings`], holiday = day.events.some((e) => e.holiday), yours = day.events.filter((e) => !e.holiday);
   const type = Object.values(settings.fonts).join(), seed = day.date.getDate() + day.date.getMonth() * 3, number = { text: dayNumberOf(day, main, own.language), language: own.language };
   if (plain) return { stone: 'other', type, main: number, subs: [], dots: [], seed };
-  const stone = day.isToday ? 'today' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = stone !== 'past' && stone !== 'ahead';
+  const over = settings.fadePast && day.isPast, deep = over || day.isPast && !holiday && !yours.length;
+  const stone = day.isToday ? 'today' : over ? 'gone' : holiday ? 'holiday' : yours.length ? asStone(yours[0].color || '#6b7480') : day.isPast ? 'past' : 'ahead', painted = !deep && stone !== 'ahead';
   const cream = stone === 'today' ? '#3a230b' : '#f8f1e6';
-  const picked = !painted && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), stone === 'past' ? 'dark' : 'light') || '');
+  const picked = !painted && !over && (softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), deep ? 'dark' : 'light') || '');
   const subs = others.map((c) => {
     const { language } = settings[`${c}Settings`];
-    return { text: dayNumberOf(day, c, language), language, ink: c === 'panchang' && !painted ? (stone === 'past' ? '#ead9f2' : '#553466') : c === 'hijri' && stone === 'ahead' ? '#1f5233' : undefined };
+    return { text: dayNumberOf(day, c, language), language, ink: over ? undefined : c === 'panchang' && !painted ? (deep ? '#ead9f2' : '#553466') : c === 'hijri' && stone === 'ahead' ? '#1f5233' : undefined };
   });
   // What the stone's own colour does not say: further events, and the days the calendars themselves mark.
-  const dots = [...(day.isToday ? day.events : day.events.slice(holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (painted ? cream : softColor(e.color || '#6b7480', stone === 'past' ? 'dark' : 'light') || '#6b7480')), ...keyDays(day, [main, ...others], settings).map((n) => (painted ? cream : DOT[n.calendar][stone === 'past' ? 1 : 0]))];
+  const dots = [...(day.isToday ? day.events : day.events.slice(over || holiday && yours.length ? 0 : 1)).filter((e) => !(e.holiday && stone === 'holiday')).map((e) => (painted ? cream : softColor(e.color || '#6b7480', deep ? 'dark' : 'light') || '#6b7480')), ...keyDays(day, [main, ...others], settings).map((n) => (painted ? cream : DOT[n.calendar][deep ? 1 : 0]))];
   return {
     stone, type, seed, subs, dots: dots.slice(0, 3), main: { ...number, ink: picked || undefined },
     over: main === 'panchang' ? { text: pakshaName(day.panchang.tithi.paksha, own.language), language: own.language } : undefined,
