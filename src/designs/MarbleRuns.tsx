@@ -2,12 +2,13 @@ import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'rea
 import type { ThemeMode } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { inkWidth } from './words';
-import { drawMoon, ladder, ready, REST, track, type Point } from './rails';
+import { whenNear } from './near';
+import { drawMoon, ladder, paintOnce, ready, REST, track, type Point } from './rails';
 
 /** The moon as one of the stones, as it is on an evening. */
-export const MoonStone = memo(function MoonStone({ angle, size }: { angle: number; size: number }) {
+export const MoonStone = memo(function MoonStone({ angle, size, later = false }: { angle: number; size: number; /** In a long list: drawn when it comes near the screen. */ later?: boolean }) {
   const { settings: { theme, userLocation } } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), south = userLocation.latitude < 0;
-  useEffect(() => { const c = canvas.current; if (c) drawMoon(c, Math.round(size * Math.min(3, window.devicePixelRatio || 1)), angle, theme, south).catch(() => undefined); }, [angle, size, theme, south]);
+  useEffect(() => { const c = canvas.current; if (!c) return; const draw = () => void drawMoon(c, Math.round(size * Math.min(3, window.devicePixelRatio || 1)), angle, theme, south).catch(() => undefined); if (later) return whenNear(c, draw); draw(); }, [angle, size, theme, south, later]);
   return <span className="moon-stone" style={{ width: size, height: size }} aria-hidden><canvas ref={canvas} /></span>;
 });
 
@@ -27,12 +28,14 @@ export function StoneRun({ items, per, width, bleed, posts = false, lines = 1 }:
 /** The line that a piece of track follows, and where a stone's middle is so that it just rests in it. */
 const lineOf = (width: number, top: number, lean: 1 | -1) => (x: number) => { const u = (x + 14) / (width + 28); return top + 15 * (lean > 0 ? u : 1 - u) - 3 * Math.sin(Math.PI * u); };
 export const seatOn = (width: number, top: number, lean: 1 | -1, x: number, r: number) => lineOf(width, top, lean)(x) - Math.sqrt((r + REST) ** 2 - 49) + 0.5;
+function layTrack(c: HTMLCanvasElement | null, width: number, tall: number, y: (x: number) => number, theme: ThemeMode, from: number, line: string) {
+  paintOnce(c, width, tall, `track ${line} ${theme} ${from}`, (g) => track(g, Array.from({ length: 121 }, (_, i): Point => { const x = -14 + (i / 120) * (width + 28); return [x, y(x)]; }), theme, from));
+}
 /** A piece of track with nothing on it yet. */
 export function Bed({ width, top, lean = 1, from = 22 }: { width: number; top: number; lean?: 1 | -1; from?: number }) {
   const { settings: { theme } } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), tall = top + 15 + UNDER + 40;
   useEffect(() => {
-    const g = ready(canvas.current, width, tall); if (!g) return;
-    const y = lineOf(width, top, lean); track(g, Array.from({ length: 121 }, (_, i): Point => { const x = -14 + (i / 120) * (width + 28); return [x, y(x)]; }), theme, from);
+    layTrack(canvas.current, width, tall, lineOf(width, top, lean), theme, from, `${top} ${lean}`);
   }, [theme, width, top, tall, lean, from]);
   return <canvas ref={canvas} className="bed" style={{ width, height: tall }} aria-hidden />;
 }
@@ -45,8 +48,7 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
   const seat = (x: number, r: number) => y(x) - Math.sqrt((r + REST) ** 2 - 49) + 0.5;
   const at = (i: number) => (width / per) * (i + 0.5) + ((per - 1) / 2 - i) * (per > 3 ? 7 : per > 2 ? 12 : 0);
   useEffect(() => {
-    const g = ready(canvas.current, width, tall); if (!g) return;
-    track(g, Array.from({ length: 121 }, (_, i): Point => { const x = -14 + (i / 120) * (width + 28); return [x, y(x)]; }), theme, from);
+    layTrack(canvas.current, width, tall, y, theme, from, `${top} ${lean}`);
     // The line is made of these and nothing else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, width, tall, lean, from]);
