@@ -17,7 +17,7 @@
 .halo { position: relative; overflow: hidden; pointer-events: none; }
 .halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The trails end before the words begin. */
-.matter-sky .halo canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
+.matter-sky .halo > canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
 .halo-body { position: absolute; left: 50%; display: block; transform: translateX(-50%); border-radius: 50%; }
 .turn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: inherit; cursor: pointer; }
 .turn:active { opacity: 0.55; }
