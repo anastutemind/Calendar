@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [sync-35, sync-36, looks-35, backup-35]
+        part: [sync-35, sync-36, update-450]
     env:
       PART: ${{ matrix.part }}
       API: ${{ endsWith(matrix.part, '36') && '36' || '35' }}
@@ -70,7 +70,7 @@ jobs:
         if: startsWith(matrix.part, 'update') || startsWith(matrix.part, 'backup')
         with:
           persist-credentials: false
-          ref: ${{ matrix.part == 'update-431' && '794420d6c88a641bf2d1c1bc0ad894907a1a9e05' || matrix.part == 'update-441' && 'bf513d10370a74ec8b60b2b33a15de7913618ef5' || '5a374f4df36c585a136b2abafab0e9dd74a0e9ec' }}
+          ref: ${{ matrix.part == 'update-431' && '794420d6c88a641bf2d1c1bc0ad894907a1a9e05' || matrix.part == 'update-441' && 'bf513d10370a74ec8b60b2b33a15de7913618ef5' || matrix.part == 'update-442' && '1eede058c27f00be2f7ea49637398ea1670db938' || matrix.part == 'update-450' && 'acbaa8f1c4ec26fca48e41d184134dc65b53e89a' || '5a374f4df36c585a136b2abafab0e9dd74a0e9ec' }}
           path: before
       - name: Build the debug app
         env:
