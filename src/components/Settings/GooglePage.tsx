@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEvents } from '../../context/EventsContext';
 import { HERE } from '../../context/useGoogle';
 import { Ask, Dot, Seats, Twins, type Seat } from '../../designs/SyncParts';
@@ -53,8 +53,9 @@ function Start() {
     if (!may) { const told = await allowCalendar(); may = told.allowed; setShut(told.shut); setSaid(!may); }
     setAllowed(may); if (may && !sync.on) setStep('calendars');
   };
-  const top = () => document.querySelector('.sync-page')?.scrollIntoView({ block: 'end' });
-  const go = (s: typeof step) => { setStep(s); requestAnimationFrame(top); };
+  // Each step is read from its top, however far the one before it was scrolled.
+  const page = useRef<HTMLDivElement>(null);
+  const go = (s: typeof step) => { setStep(s); for (let e = page.current?.parentElement; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; };
   const start = async () => {
     setBusy(true);
     await begin({ shown, to });
@@ -62,7 +63,7 @@ function Start() {
   };
 
   if (step === 'start' || !allowed) return (
-    <div className="sync-page">
+    <div className="sync-page" ref={page}>
       <Twins />
       <h3 className="sync-lead">{sync.on ? 'Your calendar needs to be allowed again' : 'Your events, the same in both'}</h3>
       <ul className="sync-says">
@@ -75,7 +76,7 @@ function Start() {
     </div>
   );
   if (!shelves.length) return (
-    <div className="sync-page">
+    <div className="sync-page" ref={page}>
       <h3 className="sync-lead">No Google calendar on this phone yet</h3>
       <p className="sync-text">Add your Google account in the settings of the phone, then come back here. Its calendars can take a minute to arrive.</p>
       <button type="button" className="sync-go" onClick={() => openCalendar('account')}>Add a Google account</button>
@@ -83,7 +84,7 @@ function Start() {
     </div>
   );
   if (step === 'calendars') return (
-    <div className="sync-page">
+    <div className="sync-page" ref={page}>
       <h3 className="sync-lead">Which calendars should show here?</h3>
       <Shelves shelves={shelves} shown={shown} onChange={setChosen} />
       <button type="button" className="sync-go" disabled={!shown.length} onClick={() => go('events')}>Next</button>
@@ -91,7 +92,7 @@ function Start() {
     </div>
   );
   return (
-    <div className="sync-page">
+    <div className="sync-page" ref={page}>
       <section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to} onChange={setWhere} /><p className="form-hint">You can choose again on each event.</p></section>
       {here.length > 0 && to !== HERE && <section><h3>{here.length === 1 ? 'The event you already have' : `The ${here.length} events you already have`}</h3>
         <Seats one label="The events you already have" options={[{ id: 'keep', name: 'Keep on this phone' }, { id: 'move', name: `Move to ${goal.name}, in Google`, color: goal.color }]} value={old} onChange={setOld} /></section>}
