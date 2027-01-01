@@ -49,8 +49,9 @@ const NEW = 0.12;
 function fresh(c: Ctx, s: Scene, press: Press, draw: (q: number) => void) {
   const k = clamp(press.p / NEW), { place } = s;
   if (k >= 1) { draw((press.p - NEW) / (1 - NEW)); return; }
-  const out = easeInOut(k), far = place.w * 0.5;
-  sheetAt(c, s, press.from, { ...place, x: place.x - far * out }, 1 - out); sheetAt(c, s, null, { ...place, x: place.x + far * (1 - out) }, out);
+  // Real paper cannot be seen through, so one goes all the way out as the other comes in behind it.
+  const out = easeInOut(k), far = Math.max(place.x + place.w, s.room.width - place.x) + 24 * place.u;
+  sheetAt(c, s, press.from, { ...place, x: place.x - far * out }); sheetAt(c, s, null, { ...place, x: place.x + far * (1 - out) });
 }
 
 /* ---------- Marbles ---------- */
