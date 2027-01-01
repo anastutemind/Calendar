@@ -20,10 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [new-marble, new-tide, new-poster, swipes-wall, swipes-matter, swipes-tiles, play]
+        part: [hang-jan, hang-dec, hang-quiet, hang-long]
     env:
       PART: ${{ matrix.part }}
       API: 36
+      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || '45000' }}
       GPU: swangle_indirect
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:

@@ -6,7 +6,8 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
-await boot(); install(process.env.PART === 'control' ? 'before' : '.');
+await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/quiet/.test(process.env.PART)) await wait(100000); install(process.env.PART === 'control' ? 'before' : '.');
+if (/^hang/.test(process.env.PART)) { await start(); log('ok  first page answers', await js('!!document.querySelector(".dock")'), await js('performance.now()')); for (const design of ['matter', 'tiles', 'wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('ok ', design, 'opens', await js('performance.now()')); } close(); process.exit(0); }
 if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
 // What opening the phone's audio costs the page, with and without a sound device.
 const audio = 'new Promise((r)=>{const t=performance.now(),c=new AudioContext(),a=performance.now()-t;c.resume().then(()=>r("made in "+Math.round(a)+" ms, running after "+Math.round(performance.now()-t)+" ms, "+c.state));setTimeout(()=>r("made in "+Math.round(a)+" ms, not running after 8 s, "+c.state),8000)})';

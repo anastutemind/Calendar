@@ -10,7 +10,8 @@ export const log = (...a) => { const t = a.map((x) => (typeof x === 'string' ? x
 
 export async function boot() {
   for (let i = 0; i < 200; i++) { try { if (sh('getprop sys.boot_completed') === '1') break; } catch { /* not there yet */ } await wait(3000); }
-  await wait(4000); try { execFileSync('adb', ['root'], { timeout: 20000 }); await wait(4000); execFileSync('adb', ['wait-for-device'], { timeout: 60000 }); } catch (e) { log('not root', e.message.slice(0, 120)); }
+  await wait(4000);
+  for (let i = 0; i < 6; i++) { try { execFileSync('adb', ['root'], { timeout: 20000 }); await wait(4000); execFileSync('adb', ['wait-for-device'], { timeout: 60000 }); if (sh('id -u') === '0') { log('root'); break; } } catch (e) { log('not root yet', e.message.slice(0, 80)); await wait(3000); } }
   log('up', 'webview', sh('dumpsys webviewupdate | grep -m1 Current'));
   log('android', sh('getprop ro.build.version.release'), 'size', sh('wm size'), sh('wm density'));
   sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put global hide_error_dialogs 1; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
@@ -38,7 +39,10 @@ async function connect() {
 async function stuck() {
   try { log('TRACE', sh("logcat -d -s chromium:V | grep TRACE | sed 's/.*TRACE/T/; s/., source.*//' | tail -150")); } catch (e) { log('no trace', e.message.slice(0, 200)); }
   ws.send(JSON.stringify({ id: 999991, method: 'Debugger.pause' })); await wait(4000);
-  try { const pid = sh("ps -A -o PID,NAME | grep sandboxed_process").split(/\s+/)[0]; log('threads of', pid, sh(`debuggerd -b ${pid}`).split('\n').filter((l) => /^"|#0\d/.test(l)).slice(0, 260).join('\n')); } catch (e) { log('no threads', e.message.slice(0, 300)); }
+  try {
+    const pid = sh("ps -A -o PID,NAME | grep sandboxed_process | grep webview").split(/\s+/)[0]; log('busy threads', sh(`top -H -b -n 1 -m 14 -p ${pid}`));
+    for (let i = 0; i < 4; i++) { const all = sh(`debuggerd -b ${pid}`).split('\n'); const at = all.findIndex((l) => /CrRendererMain/.test(l)); log('main thread', i, '\n' + all.slice(at, at + 45).join('\n')); await wait(1500); }
+  } catch (e) { log('no threads', e.message.slice(0, 300)); }
   try { log('page says', sh("logcat -d | grep -iE 'chromium|CONSOLE|Celestial|ANR|JavaBridge|crash|cr_' | tail -60 | cut -c1-300")); } catch (e) { log('no log', e.message.slice(0, 200)); }
 }
 /** Asks the page something. One that does not answer within a minute is stuck: what Android sees then is kept, and the test stops. */
@@ -47,7 +51,7 @@ export const send = (method, params = {}) => new Promise((r) => {
     log('NO ANSWER in a minute to', method, String(params.expression ?? '').slice(0, 160)); try { shot('stuck'); } catch (e) { log('no picture', e.message); }
     for (const c of ['dumpsys window | grep -E "mCurrentFocus|mAwake|isKeyguardShowing|mScreenOn"', 'dumpsys power | grep -E "mWakefulness=|Display Power"', 'top -b -n 1 -m 12', 'dumpsys activity activities | grep -E "ResumedActivity|topResumed"', 'logcat -d -t 400 | grep -iE "chromium|webview|celestial|anr|gpu|egl" | cut -c1-260 | tail -40']) { try { log(c, '\n' + sh(c)); } catch (e) { log(c, e.message.slice(0, 200)); } }
     stuck().finally(() => process.exit(1));
-  }, 45000);
+  }, Number(process.env.PATIENCE) || 45000);
   waiting.set(n, (d) => { clearTimeout(late); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
 });
 export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
