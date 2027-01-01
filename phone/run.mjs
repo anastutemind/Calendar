@@ -14,7 +14,7 @@ if (/^(hang|newest|side)/.test(process.env.PART)) {
 }
 if (/^pick/.test(process.env.PART)) {
   await start(); const kind = process.env.PART.split('-')[1];
-  for (const f of { urdu: ['Nastaliq', 'Naskh', 'Kitab', 'Jadeed', 'Gulzar'], hindi: ['Mukta', 'Laila', 'Martel', 'Tiro', 'Baloo'] }[kind]) {
+  for (const f of [process.env.PART.split('-')[2]]) {
     const t = Date.now(); await use(three({ design: 'matter', theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, fonts: { english: 'own', hindi: 'Mukta', urdu: 'Nastaliq', [kind]: f } }), events, trackers); log('ok ', f, 'opens', await js('performance.now()')); await tab('Day', 1200); log('ok ', f, 'day after', Date.now() - t); shot(`pick-${f}`);
   }
   close(); process.exit(0);
