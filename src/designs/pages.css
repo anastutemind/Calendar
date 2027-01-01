@@ -261,20 +261,14 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='tiles'] .family-picker [aria-checked='true'] span { color: var(--on-chip); }
 [data-design='tiles'] .family-picker [aria-checked='true'] svg { color: var(--sun); }
 .event-month { animation: rise-in 420ms var(--glide) both; }
-.matter-next { position: relative; display: block; width: calc(100% + 2 * var(--edge)); margin: -10px calc(var(--edge) * -1) -26px; text-align: left; color: var(--text-primary); cursor: pointer; }
 .dark-ball { position: absolute; left: 24%; display: grid; place-content: center; justify-items: center; width: 100px; height: 100px; color: #f3f1ed; line-height: 1; background: radial-gradient(circle at 36% 30%, #34343a, #151518 45%, #050506); border: 1.5px solid #6d6c72; border-radius: 50%; transform: translateX(-50%); }
 /* The number stands in front of the trails, so that none of them crosses it. */
 .dark-ball.count { background: none; border-color: transparent; }
 .dark-ball b { font-size: 3.25rem; font-weight: 200; letter-spacing: -0.05em; }
 .dark-ball small { margin-top: 3px; font-size: 0.75rem; color: #c9c7c2; }
-.matter-next-text { position: absolute; top: 50%; right: 24px; display: grid; justify-items: end; max-width: 47%; text-align: right; transform: translateY(-50%); }
-.matter-next-text > * { text-shadow: 0 0 6px var(--backdrop), 0 0 12px var(--backdrop), 0 0 18px var(--backdrop); }
 /* A picture someone gave an event keeps to the greys of this design. */
 .emoji { font-style: normal; }
 [data-design='matter'] .emoji { display: inline-block; font-size: 0.82em; filter: grayscale(1) contrast(1.15); opacity: 0.85; }
-.matter-next-text strong { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
-.matter-next-text small { margin-top: 5px; font-size: 0.875rem; color: var(--text-muted); }
-.matter-next-text em { font-size: 0.875rem; font-style: normal; font-weight: 500; color: var(--holiday); }
 [data-design='matter'] .phone-page .events .event-month .settings-list { padding: 0; background: none; border-radius: 0; }
 [data-design='matter'] .phone-page .occasion { gap: 14px; min-height: 72px; padding: 0 4px; }
 [data-design='matter'] .phone-page .occasion .date-block { width: 38px; }
@@ -284,11 +278,6 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='matter'] .phone-page .occasion.fam-holiday .away { color: var(--text-primary); }
 [data-theme='dark'] .occasion .date-block b { color: color-mix(in oklab, var(--own, var(--text-primary)) 58%, #fff); }
 .occasion .away { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
-.wall-count { display: flex; align-items: center; gap: 16px; width: calc(100% + 2 * var(--edge)); margin: -12px calc(var(--edge) * -1) 0; padding: 0 18px 12px; text-align: left; color: #fff; background: var(--holiday-fill); cursor: pointer; }
-.wall-count > b { font-family: var(--title); font-size: 6rem; font-weight: 400; line-height: 0.92; letter-spacing: -0.02em; color: #ffb700; }
-.wall-count span { display: grid; min-width: 0; line-height: 1.25; }
-.wall-count strong { font-family: var(--title); font-size: 1.875rem; font-weight: 400; line-height: 1.05; }
-.wall-count small { font-size: 1.0625rem; font-weight: 600; }
 [data-design='wall'] .page-events .page-head { color: #fff; background: var(--holiday-fill); }
 [data-design='wall'] .page-events .page-head h2 { color: #fff; }
 [data-design='wall'] .page-events .page-head .main-button { color: #1c2466; background: #ffb700; }
@@ -310,11 +299,7 @@ button.plan { width: 100%; cursor: pointer; }
 [data-design='wall'] .phone-page .occasion small { font-size: 1rem; }
 [data-design='wall'] .phone-page .lesser-days { margin: 12px 18px 16px; }
 .next-stack { margin: 0 -2px; overflow: hidden; }
-.next-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 152px; padding: 18px 20px; text-align: left; color: #fff; background: var(--gregorian-fill); border-radius: 30px; cursor: pointer; animation: deal 420ms var(--spring) both; }
 @keyframes deal { from { opacity: 0; transform: translateX(60%) rotate(8deg); } }
-.next-card span { display: grid; gap: 3px; min-width: 0; }
-.next-card small { font-size: 0.9375rem; font-weight: 700; }
-.next-card strong { font-size: clamp(27px, calc(520px / var(--long)), 58px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
 .next-stack > p { display: flex; justify-content: center; margin-top: 2px; }
 .next-stack p button { display: flex; align-items: center; justify-content: center; width: 24px; height: 28px; cursor: pointer; }
 .next-stack p button::before { content: ''; width: 8px; height: 8px; background: var(--border-accent); border-radius: 50%; transition: width 200ms ease; }
@@ -325,7 +310,6 @@ button.plan { width: 100%; cursor: pointer; }
 :is(.next-card).gregorian, [data-design='tiles'] .phone-page .occasion.fam-gregorian { --fill: var(--gregorian-fill); --on: #fff; }
 :is(.next-card).sky, [data-design='tiles'] .phone-page .occasion.fam-sky { --fill: #17142e; --on: #fff; }
 :is(.next-card).yours, [data-design='tiles'] .phone-page .occasion.fam-yours { --fill: #ffc928; --on: #17142e; }
-.next-card { color: var(--on, #fff); background: var(--fill, var(--gregorian-fill)); }
 /* A stack of cards, each lying over the foot of the one before it with a clear edge between them. */
 [data-design='tiles'] .phone-page .event-month .settings-list { padding: 0; overflow: visible; background: none; }
 [data-design='tiles'] .phone-page .settings-list > .occasion { gap: 12px; min-height: 100px; padding: 10px 18px 30px 14px; font-size: 1.1875rem; font-weight: 800; letter-spacing: -0.02em; color: var(--on); background: var(--fill); border: 0; border-radius: 26px; box-shadow: 0 -4px 0 var(--backdrop); }
