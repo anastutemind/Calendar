@@ -6,7 +6,7 @@ import { daylight, hoursAndMinutes } from '../utils/dayFacts';
 import { STAGES, stageAt, type StageName } from '../utils/skyColor';
 import { Ball } from './Ball';
 import { changes } from './inner';
-import { even, ladder, picture, ready, type Point } from './rails';
+import { even, ladder, paintOnce, picture, type Point } from './rails';
 import { clamp } from './motion';
 import { feel, rolling } from './sound';
 import plain from '../assets/marble/tex-p.webp';
@@ -66,7 +66,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
   useEffect(() => {
     let on = true;
     picture(plain).then((grain) => {
-      const g = on && ready(canvas.current, width, HEIGHT); if (!g) return;
+      if (on) paintOnce(canvas.current, width, HEIGHT, `niche ${theme}`, (g) => {
       const dark = theme === 'dark';
       ORDER.forEach((n) => {
         const top = TOPS[n], tall = TALL[n], [stone] = LAYERS[theme][n], zoom = g.getTransform().a;
@@ -77,6 +77,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
       // The edge of the niche throws a shadow into it.
       const zoom = g.getTransform().a; g.save(); g.shadowColor = 'rgba(15,10,5,.55)'; g.shadowBlur = 9 * zoom; g.shadowOffsetX = 2 * zoom; g.shadowOffsetY = 4 * zoom; g.lineWidth = 8; g.strokeStyle = '#000'; g.beginPath(); g.roundRect(-5, -5, width + 10, HEIGHT + 10, 27); g.stroke(); g.restore();
       ladder(g, way.p, dark ? 'dark' : 'light', { half: 6, rung: 9, first: 6, cast: 0.66 });
+      });
     }).catch(() => undefined);
     return () => { on = false; };
   }, [theme, width, way]);

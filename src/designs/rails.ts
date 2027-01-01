@@ -31,7 +31,8 @@ const line = (c: Pen, p: Point[]) => { c.beginPath(); p.forEach(([x, y], i) => (
 
 /** A round bar along a line. */
 export function tube(c: Pen, p: Point[], r: number, dim = 1) {
-  const n = sides(p), across = 15;
+  // A thin bar needs fewer strips to look round.
+  const n = sides(p), across = r < 1.7 ? 5 : r < 3 ? 9 : 13;
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2 * r; c.strokeStyle = steel(0.12, dim); line(c, p); c.stroke(); c.lineCap = 'butt';
   for (let s = 0; s < across; s++) {
     const t = -1 + (2 * s + 1) / across, z = Math.sqrt(1 - t * t), q = beside(p, t * r * 0.96);
@@ -91,18 +92,20 @@ let seas: Promise<Uint8ClampedArray> | null = null;
 const FACE = 512;
 const readFace = () => (seas ??= picture(face).then((i) => { const c = document.createElement('canvas'); c.width = c.height = FACE; const g = c.getContext('2d')!; g.drawImage(i, 0, 0, FACE, FACE); return g.getImageData(0, 0, FACE, FACE).data; }).catch((e) => { seas = null; throw e; }));
 
+/** The colour of its day side and of its night side. */
+const WARM = [1.03, 1, 0.92], COLD = [0.86, 0.9, 1];
 /** The moon as a ball of stone: its own seas, warm like the other stones, its night side dark but there. The angle is how far it is round from new. */
 export async function drawMoon(c: HTMLCanvasElement, px: number, angle: number, theme: Theme, south: boolean) {
   const map = await readFace(), dark = theme === 'dark', lit = dark ? 0.84 : 1, a = (angle * Math.PI) / 180, sx = Math.sin(a), sz = -Math.cos(a), R = px / 2 - 0.75, night = 0.34;
   c.width = c.height = px;
-  const g = c.getContext('2d'); if (!g) return;
+  const g = c.getContext('2d', { willReadFrequently: true }); if (!g) return;
   const im = g.createImageData(px, px), o = im.data, at = (v: number) => Math.min(FACE - 1, Math.max(0, Math.round((v * 0.955 + 1) * (FACE - 1) / 2)));
   for (let j = 0, i = 0; j < px; j++) for (let k = 0; k < px; k++, i += 4) {
     const u = (k - px / 2 + 0.5) / R, v = (j - px / 2 + 0.5) / R, d = Math.hypot(u, v), edge = Math.min(1, Math.max(0, (1 - d) * R + 0.5));
     if (!edge) continue;
     const z = Math.sqrt(Math.max(0, 1 - d * d)), turn = south ? -1 : 1; let s = Math.min(1, Math.max(0, (u * turn * sx + z * sz + 0.1) / 0.42)); s = s * s * (3 - 2 * s);
     const q = (at(u * turn) + FACE * at(v * turn)) * 4, f = night + (1.08 - night) * s, form = 0.7 + 0.42 * Math.max(0, -u * 0.42 - v * 0.6 + z * 0.6), rim = (dark ? 0.16 : 0.05) * (1 - z) ** 2.2 * (1 - s) * Math.max(0, 0.55 - u * 0.3 - v * 0.5);
-    for (let b = 0; b < 3; b++) { const warm = [1.03, 1, 0.92][b], cold = [0.86, 0.9, 1][b]; o[i + b] = 255 * Math.min(1, (0.3 + (map[q + b] / 255) * 0.72) * f * form * (warm * s + cold * (1 - s)) * lit + 0.012 + rim * cold); }
+    for (let b = 0; b < 3; b++) { const cold = COLD[b]; o[i + b] = 255 * Math.min(1, (0.3 + (map[q + b] / 255) * 0.72) * f * form * (WARM[b] * s + cold * (1 - s)) * lit + 0.012 + rim * cold); }
     o[i + 3] = 255 * edge;
   }
   g.putImageData(im, 0, 0);
@@ -113,4 +116,16 @@ export function ready(c: HTMLCanvasElement | null, width: number, height: number
   const g = c?.getContext('2d'); if (!c || !g) return null;
   const k = Math.min(3, window.devicePixelRatio || 1); c.width = Math.round(width * k); c.height = Math.round(height * k);
   g.setTransform(k, 0, 0, k, 0, 0); return g;
+}
+
+/** Pictures that are painted already. The same few come back on page after page, so the last dozen are kept. */
+let painted: [key: string, picture: HTMLCanvasElement][] = [];
+/** Paints a canvas, or takes the picture that was painted for the same key before. */
+export function paintOnce(c: HTMLCanvasElement | null, width: number, height: number, of: string, paint: (g: Pen) => void) {
+  const g = ready(c, width, height); if (!c || !g) return;
+  const key = [of, c.width, c.height].join(), old = painted.find(([k]) => k === key);
+  if (old) { g.drawImage(old[1], 0, 0, width, height); return; }
+  paint(g);
+  const copy = document.createElement('canvas'); copy.width = c.width; copy.height = c.height; copy.getContext('2d')?.drawImage(c, 0, 0);
+  painted = [...painted.slice(-11), [key, copy]];
 }

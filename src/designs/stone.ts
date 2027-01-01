@@ -52,9 +52,18 @@ export const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'p
 };
 const TAU = Math.PI * 2, round = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
+/** The grain at the size a small stone shows, made once: most stones on a page are a tenth as wide as the picture is. */
+const FINE = 224, fine = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+function grainFor(p: HTMLImageElement, px: number): CanvasImageSource {
+  if (px > FINE) return p;
+  let c = fine.get(p);
+  if (!c) { c = document.createElement('canvas'); c.width = c.height = FINE; const g = c.getContext('2d'); if (!g) return p; g.imageSmoothingQuality = 'high'; g.drawImage(p, 0, 0, FINE, FINE); fine.set(p, c); }
+  return c;
+}
+
 /** One stone without its light: the grain, and what is printed on it. Drawn flat, as wide as twice r. */
 export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleLook, r: number) {
-  const [color, grain, ink, sub] = STONES[look.stone] ?? [look.stone, 'plain', '#f8f1e6', '#f8f1e6'], picture = p[grain];
+  const [color, grain, ink, sub] = STONES[look.stone] ?? [look.stone, 'plain', '#f8f1e6', '#f8f1e6'], picture = grainFor(p[grain], 2 * r * c.getTransform().a);
   c.save(); c.translate(r, r);
   round(c, 0, 0, r - 0.25); c.clip();
   c.fillStyle = color; c.fillRect(-r, -r, 2 * r, 2 * r);

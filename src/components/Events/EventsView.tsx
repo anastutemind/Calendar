@@ -1,5 +1,5 @@
 import { clockText } from '../../utils/alerts';
-import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { CalendarEvent, Settings } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
@@ -14,6 +14,7 @@ import { Trackers } from '../Trackers';
 import { itemOf } from '../../designs/inner';
 import { Year } from '../../designs/InnerPages';
 import { MarbleYear } from '../../designs/MarbleYear';
+import { once } from '../../utils/once';
 import { MONTH_INK } from '../../designs/palettes';
 import { holidaysLeft } from '../../utils/holidays';
 import { inMain, occasions, type Family, type Occasion } from '../../utils/upcoming';
@@ -54,7 +55,8 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
     while (out.length < MONTHS) out.push(monthAround(addDays(out[out.length - 1].last, 1), main, settings));
     return out;
   }, [today, main, settings]);
-  const monthOf = useCallback((i: number) => occasions(spans[i].first, addDays(spans[i].last, 1), events, settings), [spans, events, settings]);
+  // Each month is worked out once, however often the list grows.
+  const monthOf = useMemo(() => once((i: number) => occasions(spans[i].first, addDays(spans[i].last, 1), events, settings)), [spans, events, settings]);
 
   const away = (d: Date) => {
     const n = dayNumber(d) - dayNumber(today);
@@ -89,7 +91,10 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const told = (o: Occasion) => { const [, name, aside] = /^(.+?) \((.+)\)$/.exec(o.name) ?? [null, o.name, null]; return { name: name!, detail: [aside, o.note, other(o)].filter(Boolean).join(' · ').replace(/ (?=[AP]M\b)/g, '\u00a0') }; };
   const number = (d: Date) => digits(main === 'gregorian' ? d.getDate() : main === 'hijri' ? hijriOf(d, settings).day : panchangOf(d, settings).tithi.number);
   const stones = phone && settings.design === 'marble', first = coming.find((o) => dayNumber(o.date) > dayNumber(today)) ?? next;
-  const line = (o: Occasion) => { const t = told(o); return { ...itemOf(o, settings, today, () => onDay(o.date), { away: away(o.date), detail: t.detail }), name: t.name, moon: o.regular ? undefined : getMoonPhase(o.date, settings.userLocation).angle }; };
+  const lineOf = (o: Occasion) => { const t = told(o); return { ...itemOf(o, settings, today, () => onDay(o.date), { away: away(o.date), detail: t.detail }), name: t.name, moon: o.regular ? undefined : getMoonPhase(o.date, settings.userLocation).angle }; };
+  // What a line says hangs on these and on nothing else.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const line = useMemo(() => once(lineOf), [settings, today, onDay]);
   const left = useMemo(() => { const h = holidaysLeft(events, toISODateString(today)); return { days: h.left, sundays: h.sundays }; }, [events, today]);
   return (
     <div className="events">
