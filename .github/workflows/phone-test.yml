@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [soft16-event-a, soft16-event-b, soft16-event-c]
+        part: [soft16-typing]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -54,7 +54,7 @@ jobs:
         run: rm -r src public && cp -r before/src before/public . && cp before/index.html before/vite.config.ts . && rm -r before
 
       - name: Build the debug app
-        if: ${{ !endsWith(matrix.part, 'update') && !contains(matrix.part, 'speed') }}
+        if: ${{ !endsWith(matrix.part, 'update') && !(contains(matrix.part, 'speed') || contains(matrix.part, 'typing')) }}
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
@@ -67,19 +67,19 @@ jobs:
 
       # The version everyone has and the one that follows it, to see what an update keeps.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
+        if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing'))
         with:
           persist-credentials: false
           ref: 794420d6c88a641bf2d1c1bc0ad894907a1a9e05
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
+        if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing'))
         with:
           persist-credentials: false
           ref: inner-pages
           path: after
       - name: Build both
-        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
+        if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing'))
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
