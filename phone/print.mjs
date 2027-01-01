@@ -28,15 +28,15 @@ if (design === 'keep') {
 
 await start(); await fresh('light'); await awake(); await open();
 for (let i = 0; i < PLAN[1]; i++) { await press('.print-room button', 'Next page'); await wait(900); }
-await wait(1500); await both('light');
-for (const p of ['Picture', 'Dates', 'Extras', 'Contact']) { await press('.print-room .choices button', p); await both(`light-${p.toLowerCase()}`); await js("document.querySelector('.print-parts').scrollTop=9999"); await settle(300); await hung(`${p} to its end`); }
+await wait(3500); await both('light'); await wait(4000); shot(`${design}-light-later`);
+for (const p of ['Picture', 'Dates', 'Extras', 'Contact']) { await press('.print-room .choices button', p); await both(`light-${p.toLowerCase()}`); if (p === 'Dates') { await wait(4000); shot(`${design}-light-dates-later`); } await js("document.querySelector('.print-parts').scrollTop=9999"); await settle(300); await hung(`${p} to its end`); }
 await press('.print-room .choices button', 'Style'); await settle(300);
 // Another style, and a page turned by a finger each way.
 await js("document.querySelectorAll('.design-row button')[2].click()"); await wait(2000); await hung('another style'); await js(`[...document.querySelectorAll('.design-row button')].find((b)=>b.querySelector('canvas'))&&1`);
 const t0 = await text(); const mid = await js("(()=>{const r=document.querySelector('.print-hang').getBoundingClientRect();return r.top+r.height*.7})()"); await drag(310, mid, 90, mid, 180, 2500); const t1 = await text(); shot(`${design}-light-turned`); await drag(90, mid, 310, mid, 180, 2500); const t2 = await text(); log(t0 !== t1 && t0 === t2 ? 'ok ' : 'BAD', 'a finger turns the page and turns it back', t0?.slice(0, 20), t1?.slice(0, 20), t2?.slice(0, 20));
 await fresh('dark'); await js('location.reload()'); await wait(6000); await settle(800); await open();
 for (let i = 0; i < PLAN[1]; i++) { await press('.print-room button', 'Next page'); await wait(900); }
-await wait(1500); await both('dark');
+await wait(3500); await both('dark');
 await press('.print-what', ''); await both('dark-paper'); log('one month', await press('.print-room .form-row .choices button', 'Only')); await settle(300); await press('.print-what', ''); await settle(500);
 // One month, printed while it is filmed.
 let had = files(); sh(`dumpsys gfxinfo ${APP} reset > /dev/null`);
