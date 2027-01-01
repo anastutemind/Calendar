@@ -210,8 +210,9 @@ function leafPress(c: Ctx, s: Scene, press: Press) {
     const flap = new Path2D(), m = (px_: number, py: number): [number, number] => { const dx = px_ - cx, dy = py - fold, d = -dx * sin + dy * cos, a = dx * cos + dy * sin; return [cx + a * cos + d * sin, fold + a * sin - d * cos]; };
     const e = (px_: number): [number, number] => [px_, fold + (px_ - cx) * Math.tan(tilt)], foot = Math.max(y + h, fold), a1 = e(x), a2 = e(x + w), m2 = m(x + w, foot), m1 = m(x, foot);
     flap.moveTo(...a1); flap.lineTo(...a2); flap.lineTo(...m2); flap.lineTo(...m1); flap.closePath();
-    c.save(); c.translate(3 * u, 5 * u); for (const [wid, al] of [[16, 0.05], [9, 0.06], [4, 0.08]] as const) { c.strokeStyle = `rgba(0,0,0,${al})`; c.lineWidth = wid * u; c.lineJoin = 'round'; c.stroke(flap); } c.restore();
-    c.fillStyle = '#f4efe4'; c.fill(flap); c.save(); c.clip(flap); c.translate(cx, fold); c.rotate(tilt); const g = c.createLinearGradient(0, 0, 0, -Math.max(40 * u, left)); const k = (v: number) => clamp((v * u) / Math.max(40 * u, left)); g.addColorStop(0, 'rgba(60,48,30,0.50)'); g.addColorStop(k(5), 'rgba(60,48,30,0.28)'); g.addColorStop(k(14), 'rgba(60,48,30,0.06)'); g.addColorStop(k(22), 'rgba(255,255,255,0.35)'); g.addColorStop(k(40) < 1 ? k(40) : 1, 'rgba(60,48,30,0)'); if (k(40) < 1) g.addColorStop(1, 'rgba(60,48,30,0.10)'); c.fillStyle = g; c.fillRect(-wide, -h * 1.5, 2 * wide, h * 1.6); c.restore();
+    c.save(); c.translate(3 * u, 5 * u); c.strokeStyle = 'rgba(0,0,0,0.014)'; c.lineJoin = 'round'; for (let wid = 1; wid <= 20; wid++) { c.lineWidth = wid * 0.95 * u; c.stroke(flap); } c.restore();
+    // Solid colours, painted once, so that no light shows through along the fold.
+    c.save(); const gx = Math.max(40 * u, left), g = c.createLinearGradient(cx, fold, cx + gx * sin, fold - gx * cos); const k = (v: number) => clamp((v * u) / Math.max(40 * u, left)); g.addColorStop(0, '#988f81'); g.addColorStop(k(5), '#c0b9ac'); g.addColorStop(k(14), '#e9e4d8'); g.addColorStop(k(22), '#f8f5ee'); g.addColorStop(k(40), '#f4efe4'); if (k(40) < 1) g.addColorStop(1, '#e2dcd0'); c.fillStyle = g; c.fill(flap); c.restore();
   }
   c.restore();
 }
