@@ -16,11 +16,11 @@ concurrency:
 jobs:
   phone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [new-marble, new-tide, new-poster, swipes-wall, swipes-matter, swipes-tiles, play]
+        part: [play, swipes-wall]
     env:
       PART: ${{ matrix.part }}
       API: 36

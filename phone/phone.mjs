@@ -34,7 +34,15 @@ async function connect() {
   ws.onclose = () => { log('the page went away'); why(); process.exit(1); };
   await send('Runtime.enable'); await send('Page.enable');
 }
-export const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+/** Asks the page something. One that does not answer within a minute is stuck: what Android sees then is kept, and the test stops. */
+export const send = (method, params = {}) => new Promise((r) => {
+  const n = ++id, late = setTimeout(() => {
+    log('NO ANSWER in a minute to', method, String(params.expression ?? '').slice(0, 160)); try { shot('stuck'); } catch (e) { log('no picture', e.message); }
+    for (const c of ['dumpsys window | grep -E "mCurrentFocus|mAwake|isKeyguardShowing|mScreenOn"', 'dumpsys power | grep -E "mWakefulness=|Display Power"', 'top -b -n 1 -m 12', 'dumpsys activity activities | grep -E "ResumedActivity|topResumed"', 'logcat -d -t 400 | grep -iE "chromium|webview|celestial|anr|gpu|egl" | cut -c1-260 | tail -40']) { try { log(c, '\n' + sh(c)); } catch (e) { log(c, e.message.slice(0, 200)); } }
+    process.exit(1);
+  }, 60000);
+  waiting.set(n, (d) => { clearTimeout(late); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
+});
 export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
 export let dpr = 3;
 /** Waits until the page has been drawn and nothing on it moves. */
