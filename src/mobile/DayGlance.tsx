@@ -7,7 +7,7 @@ import { CRESCENT_TEXT, crescentTonight, describeDay, keyDays } from '../utils/m
 import { clockText } from '../utils/alerts';
 import { Trackers } from '../components/Trackers';
 import { ButtonGroup } from '../components/ui';
-import { MonthAhead } from '../designs/Inner';
+import { MonthAhead } from '../designs/InnerPages';
 
 /** Below the month: what the chosen day holds, the moons to come, and what else the month has. */
 export function DayGlance({ today, date, days, calendars, onPick, onEdit }: {

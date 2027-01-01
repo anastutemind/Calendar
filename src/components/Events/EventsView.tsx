@@ -12,7 +12,7 @@ import type { IconName } from '../ui/Icon';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { Trackers } from '../Trackers';
 import { itemOf } from '../../designs/inner';
-import { Year } from '../../designs/Inner';
+import { Year } from '../../designs/InnerPages';
 import { MarbleYear } from '../../designs/MarbleYear';
 import { MONTH_INK } from '../../designs/palettes';
 import { holidaysLeft } from '../../utils/holidays';

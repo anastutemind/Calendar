@@ -31,7 +31,11 @@
 .deep { display: grid; gap: 10px; margin: 0 calc(var(--edge) * -1); padding: 8px var(--edge) calc(var(--nav-bar, 0px) + 112px); color: var(--text-primary); background: var(--night); }
 .phone-page:has(.deep), .month-page:has(.ahead-days[data-deep]) { padding-bottom: 0 !important; }
 /* The bar lies over the night as well, and has its colours. */
-[data-deep-bar] .phone-stage::after { background: linear-gradient(transparent, var(--night) 30%) !important; }
+[data-deep-bar] { --under: var(--night); }
+[data-design='tide'] [data-deep-bar]:has(.page-day) { --under: var(--night); } [data-design='tide'] [data-deep-bar]:not(:has(.phone-page)) { --under: var(--water); }
+:is([data-design='tide'], [data-design='poster']) [data-deep-bar] .phone-stage::after { background: linear-gradient(transparent, var(--under) 30%) !important; }
+:is([data-design='tide'], [data-design='poster']) [data-deep-bar] .dock { --dock-off: #e4efe8; --on-accent: #0c2f26; --accent-fill: #fff; --text-primary: #fff; }
+[data-design='poster'] [data-deep-bar] .dock { --dock-off: #e6e3dd; --on-accent: #141414; }
 
 /* One kind of day after the other, by name alone. */
 [data-design]:is([data-design='tide'], [data-design='poster'], [data-design='matter'], [data-design='wall'], [data-design='tiles']) .phone-page .family-picker { display: flex; gap: 0; justify-content: space-between; margin: 2px 0 18px; padding: 0; background: none; }
