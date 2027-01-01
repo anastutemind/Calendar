@@ -153,6 +153,8 @@
 .dock .dock-add:active { transform: scale(0.9); }
 /* The page fades out behind the floating bar, so that no slice of it shows underneath. */
 [data-design]:not([data-design='wall']) .phone-stage::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: 104px; background: linear-gradient(transparent, var(--backdrop) 17%); pointer-events: none; }
+/* A bar that stands by itself needs a fade no higher than the room above it, so the last week keeps its colours. */
+:is([data-design='matter'], [data-design='tiles']) .phone-stage::after { height: 91px; background: linear-gradient(transparent, var(--backdrop) 10%); }
 
 /* ========== Dark matter ========== */
 .matter-head { position: relative; }
@@ -207,6 +209,8 @@
 [data-design='matter'] .cell.chosen .cell-others:has(i + i) { gap: calc(4px * var(--u)); }
 /* With the day's four times the chosen day is one tall plate round them all. */
 [data-design='matter'] .timed .grid-puck::before, [data-design='matter'] .timed .cell.today:not(.chosen)::before { inset: calc(3.5px * var(--u)) 2px 2.5px 3px; border-radius: calc(24px * var(--u)) calc(24px * var(--u)) 12px 12px; }
+/* Two dates side by side need the width that a round end would take from them. */
+[data-design='matter'] .pair:not(.timed) :is(.grid-puck, .cell.today:not(.chosen))::before { border-radius: calc(24px * var(--u)) calc(24px * var(--u)) calc(13px * var(--u)) calc(13px * var(--u)); }
 [data-design='matter'] .timed .cell .in-day-times { bottom: 6px; }
 [data-design='matter'] .cell.chosen .in-day-times svg { color: inherit; }
 [data-design='matter'] .cell-opens { margin-top: calc(0.3px * var(--u)); padding: 0 5px; }

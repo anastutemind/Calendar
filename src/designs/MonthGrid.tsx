@@ -154,7 +154,7 @@ export function MonthGrid({ page, before, after, settings, others, turned, onSel
   return (
     <div ref={root} className="month-grid" {...fingers} onClick={touch}>
       <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{settings.design === 'wall' ? weekdayNames.english.short[i] : weekdayNames.english.short[i].slice(0, settings.design === 'tiles' ? 1 : 3)}</span>)}</div>
-      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.dayTimes ? 'timed' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
+      <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.dayTimes ? 'timed' : ''} ${others.length > 1 ? 'pair' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
         {sheets.map((s) => <Weeks key={s.page.key} page={s.page} at={s.at} how={s.at === 0 ? turned : ''} settings={settings} others={others} onSelect={onSelect} onHold={onHold} />)}
       </div>
     </div>
