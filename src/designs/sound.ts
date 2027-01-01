@@ -18,10 +18,13 @@ export const MOVEMENTS: { design: string; sounds: { id: Movement; name: string; 
 
 let chosen: SoundChoices | null = null, context: AudioContext | null = null, out: GainNode | null = null, rest = 0, quiet = { at: 0, is: false };
 const files = new Map<File, Promise<AudioBuffer | null>>();
+/** Nothing sounds, and the phone's audio is left alone, until the page has been touched: what moves by itself as the app opens is silent. */
+let touched = false;
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true, passive: true });
 export const setSounds = (s: SoundChoices) => { chosen = s; };
 
 const wanted = (m: Movement) => {
-  if (!chosen?.on || !chosen[m] || typeof AudioContext === 'undefined' || document.hidden) return false;
+  if (!touched || !chosen?.on || !chosen[m] || typeof AudioContext === 'undefined' || document.hidden) return false;
   const now = Date.now();
   if (now - quiet.at > 1000) quiet = { at: now, is: isQuiet() };
   return !quiet.is;
