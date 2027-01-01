@@ -6,7 +6,8 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
-await boot(); install();
+await boot(); install(process.env.PART === 'control' ? 'before' : '.');
+if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall', 'marble']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
 if (/^swipes/.test(process.env.PART)) {
 await pixels('632x1390', 245);
 log('page', await js('navigator.userAgent+" "+innerWidth+"x"+innerHeight+" @"+devicePixelRatio+" bar "+getComputedStyle(document.documentElement).getPropertyValue("--status-bar")'));

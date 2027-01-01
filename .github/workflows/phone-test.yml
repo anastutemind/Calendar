@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [play, swipes-wall]
+        part: [control, swipes-wall]
     env:
       PART: ${{ matrix.part }}
       API: 36
@@ -53,13 +53,13 @@ jobs:
 
       # The version the testers have, to see the difference on the same phone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: hashFiles('phone/compare') != ''
+        if: matrix.part == 'control'
         with:
           persist-credentials: false
           ref: main
           path: before
       - name: Build the version the testers have
-        if: hashFiles('phone/compare') != ''
+        if: matrix.part == 'control'
         run: |
           cd before && cp -r ../node_modules . && npm run build:android && cd android
           export JAVA_HOME="$JAVA_HOME_21_X64"

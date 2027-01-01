@@ -30,17 +30,23 @@ async function connect() {
   let pid = ''; for (let i = 0; i < 40 && !pid; i++) { try { pid = sh(`pidof ${APP}`).split(/\s+/)[0]; } catch { await wait(3000); if (i % 6 === 5) { try { sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1`); } catch { /* still busy */ } } } } adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
   let page; for (let i = 0; i < 60 && !page; i++) { try { page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find((p) => p.type === 'page'); } catch { /* not yet */ } if (!page) await wait(1000); }
   if (ws) { ws.onclose = null; ws.close(); } ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)?.(d); waiting.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') log('PAGE ERROR', d.params.exceptionDetails.exception?.description?.slice(0, 400) ?? d.params.exceptionDetails.text); else if (d.method === 'Tracing.dataCollected') notes.push(...d.params.value); };
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { waiting.get(d.id)?.(d); waiting.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') log('PAGE ERROR', d.params.exceptionDetails.exception?.description?.slice(0, 400) ?? d.params.exceptionDetails.text); else if (d.method === 'Debugger.paused') log('RUNNING', d.params.callFrames.map((f) => `${f.functionName || '(no name)'} ${f.url.split('/').pop()}:${f.location.lineNumber}:${f.location.columnNumber}`).join('\n   ')); else if (d.method === 'Page.loadEventFired') log('loaded'); else if (d.method === 'Runtime.consoleAPICalled') log('console', d.params.args.map((x) => x.value ?? x.description).join(' ').slice(0, 300)); else if (d.method === 'Tracing.dataCollected') notes.push(...d.params.value); };
   ws.onclose = () => { log('the page went away'); why(); process.exit(1); };
-  await send('Runtime.enable'); await send('Page.enable');
+  await send('Runtime.enable'); await send('Page.enable'); await send('Debugger.enable');
+}
+/** Where the page is when it does not answer: its own script if that is running, and every thread of its process. */
+async function stuck() {
+  ws.send(JSON.stringify({ id: 999991, method: 'Debugger.pause' })); await wait(4000);
+  try { execFileSync('adb', ['root'], { timeout: 20000 }); await wait(4000); const pid = sh("ps -A -o PID,NAME | grep sandboxed_process").split(/\s+/)[0]; log('threads of', pid, sh(`debuggerd -b ${pid}`).split('\n').filter((l) => /^"|#0\d/.test(l)).slice(0, 260).join('\n')); } catch (e) { log('no threads', e.message.slice(0, 300)); }
+  try { log('page says', sh("logcat -d | grep -iE 'chromium|CONSOLE|Celestial|ANR|JavaBridge|crash|cr_' | tail -60 | cut -c1-300")); } catch (e) { log('no log', e.message.slice(0, 200)); }
 }
 /** Asks the page something. One that does not answer within a minute is stuck: what Android sees then is kept, and the test stops. */
 export const send = (method, params = {}) => new Promise((r) => {
   const n = ++id, late = setTimeout(() => {
     log('NO ANSWER in a minute to', method, String(params.expression ?? '').slice(0, 160)); try { shot('stuck'); } catch (e) { log('no picture', e.message); }
     for (const c of ['dumpsys window | grep -E "mCurrentFocus|mAwake|isKeyguardShowing|mScreenOn"', 'dumpsys power | grep -E "mWakefulness=|Display Power"', 'top -b -n 1 -m 12', 'dumpsys activity activities | grep -E "ResumedActivity|topResumed"', 'logcat -d -t 400 | grep -iE "chromium|webview|celestial|anr|gpu|egl" | cut -c1-260 | tail -40']) { try { log(c, '\n' + sh(c)); } catch (e) { log(c, e.message.slice(0, 200)); } }
-    process.exit(1);
-  }, 60000);
+    stuck().finally(() => process.exit(1));
+  }, 45000);
   waiting.set(n, (d) => { clearTimeout(late); r(d); }); ws.send(JSON.stringify({ id: n, method, params }));
 });
 export async function js(code) { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) { log('JS', code.slice(0, 80), r.result.exceptionDetails.exception?.description?.slice(0, 200)); return null; } return r.result.result.value; }
