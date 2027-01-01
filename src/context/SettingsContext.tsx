@@ -1,4 +1,4 @@
-import { setSounds } from '../designs/sound';
+import { ready, setSounds } from '../designs/sound';
 import { setLettering } from '../designs/fonts';
 import { createContext, useCallback, useContext, useLayoutEffect, useEffect, useMemo, type ReactNode } from 'react';
 import type {
@@ -66,6 +66,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     shell()?.setTheme?.(settings.theme === 'light');
     shell()?.setPage?.(PAGE[settings.design][settings.theme]);
   }, [settings.theme, settings.design]);
+
+  useEffect(() => ready(settings.design), [settings.design]);
 
   const value = useMemo(() => ({ settings, ...actions }), [settings, actions]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
