@@ -66,7 +66,8 @@
 .layer.day .peak { position: absolute; left: 0; right: 0; text-align: center; }
 .layer.day .what { margin-top: -2px; }
 .layer.day .what b { font-size: 1.25rem; line-height: 26px; letter-spacing: -0.015em; }
-.light-stone { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px; cursor: grab; touch-action: none; }
+.light-stone { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; cursor: grab; touch-action: none; }
+.light-stone > span { position: absolute; left: 17px; top: 17px; }
 .light-stone::before { --dark: 20 12 6 !important; --r: 15px; left: 16px; top: 18px; }
 .light-stone .stone-face { transform: rotate(var(--turn)); }
 .light-facts { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 26px; margin-top: 16px; }
