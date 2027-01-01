@@ -70,15 +70,13 @@ jobs:
         if: endsWith(matrix.part, 'update')
         with:
           persist-credentials: false
-          ref: d0fa1c5
-          fetch-depth: 0
+          ref: d0fa1c543d94c0ee73894f7be76dda6e738242d1
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: endsWith(matrix.part, 'update')
         with:
           persist-credentials: false
-          ref: 794420d
-          fetch-depth: 0
+          ref: 794420d6c88a641bf2d1c1bc0ad894907a1a9e05
           path: after
       - name: Build both
         if: endsWith(matrix.part, 'update')
