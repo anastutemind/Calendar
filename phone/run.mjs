@@ -30,24 +30,26 @@ if (/update$/.test(process.env.PART)) {
 }
 if (/^speed/.test(process.env.PART)) {
   // The public version and the new one on the same phone, one after the other: how long each page takes from the tap until it stands.
-  const mine = process.env.PART.endsWith('a') ? ['matter', 'marble', 'tide'] : ['poster', 'wall', 'tiles'], times = {};
+  const only = process.env.PART.endsWith('m'), mine = only ? ['marble', 'tide'] : process.env.PART.endsWith('a') ? ['matter', 'marble', 'tide'] : ['poster', 'wall', 'tiles'], times = {}, mid = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
+  // Beside the clock, how long the page itself worked, which does not count what else the phone was busy with.
+  const worked = async () => { const m = (await send('Performance.getMetrics')).result?.metrics ?? []; return Math.round(1000 * (m.find((x) => x.name === 'TaskDuration')?.value ?? 0)); };
   const go = (find) => js(`(async()=>{const b=(${find})();if(!b)return null;const q=()=>new Promise((r)=>requestAnimationFrame(()=>setTimeout(r,0))),t=performance.now();b.click();await q();await q();await q();return Math.round(performance.now()-t)})()`);
   const dock = (n) => `()=>document.querySelector('.dock button[aria-label="${n}"]')`, button = (re) => `()=>[...document.querySelectorAll('button')].find((e)=>${re}.test(e.getAttribute('aria-label')||e.textContent.trim())&&e.getClientRects().length&&!e.closest('[inert]'))`;
   for (const dir of ['before', 'after']) {
     if (dir === 'after') { close(); install('after'); } await start(); await wait(5000); log(dir, sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep versionName'));
-    for (const round of [0, 1]) for (const design of mine) {
-      await use(three({ design, theme: round ? 'dark' : 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers);
+    await send('Performance.enable'); for (const round of only ? [0, 1, 2, 3, 4] : [0, 1]) for (const design of mine) {
+      await use(three({ design, theme: round % 2 ? 'dark' : 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers);
       const t = (times[`${design} ${dir}`] ??= {}), put = (k, v) => (t[k] ??= []).push(v);
       put('open', await js(`Math.round(Math.max(...performance.getEntriesByType('paint').map((e)=>e.startTime)))`));
-      for (const [n, k] of [['Day', 'day'], ['Events', 'events'], ['Settings', 'settings']]) { put(k, await go(dock(n))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-${k}`); }
-      put('fonts', await go(button('/^(Fonts|FontsPanchang)/'))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-fonts`);
-      await go(button('/^Back to settings/')); await settle(500); put('month', await go(dock('Month'))); await settle(900);
-      put('new event', await go(button('/^(Add|New)( an)? event( on .*)?$/i'))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-new`);
+      for (const [n, k] of [['Day', 'day'], ['Events', 'events'], ['Settings', 'settings']]) { const w = await worked(); put(k, await go(dock(n))); await settle(900); put(`${k} work`, (await worked()) - w); if (!round && dir === 'after') shot(`v-${design}-${k}`); }
+      const w = await worked(); put('fonts', await go(button('/^(Fonts|FontsPanchang)/'))); await settle(900); put('fonts work', (await worked()) - w); if (!round && dir === 'after') shot(`v-${design}-fonts`);
+      await go(button('/^Back to settings/')); await settle(500); const w2 = await worked(); put('month', await go(dock('Month'))); await settle(900); put('month work', (await worked()) - w2);
+      const w3 = await worked(); put('new event', await go(button('/^(Add|New)( an)? event( on .*)?$/i'))); await settle(900); put('new event work', (await worked()) - w3); if (!round && dir === 'after') shot(`v-${design}-new`);
       await go(button('/^Close without saving/')); await settle(400);
       log(dir, design, round ? 'dark' : 'light', Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v[round]])));
     }
   }
-  for (const d of mine) log('TIMES', d, Object.keys(times[`${d} after`]).map((k) => `${k} ${times[`${d} before`]?.[k]} now ${times[`${d} after`][k]}`).join(', '));
+  for (const d of mine) log('TIMES', d, Object.keys(times[`${d} after`]).map((k) => `${k} ${mid(times[`${d} before`]?.[k] ?? [0])} now ${mid(times[`${d} after`][k])}`).join(', '));
   close(); process.exit(0);
 }
 if (/^event$/.test(process.env.PART)) {
