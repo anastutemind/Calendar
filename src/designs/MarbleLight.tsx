@@ -33,7 +33,7 @@ export const hasEveryLight = (sun: SunDay) => changes(sun) !== null;
 /** The whole day's light in a niche of coloured stone, with a stone that rolls along the day from night to night. */
 export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: SunDay; place: UserLocation; isToday: boolean }) {
   const { settings: { theme } } = useSettings(), width = Math.min(520, window.innerWidth) - 32, canvas = useRef<HTMLCanvasElement>(null);
-  const [opened] = useState(() => Date.now()), [picked, setPicked] = useState<number | null>(null), moments = changes(sun)!, end = moments[11];
+  const [opened] = useState(() => Date.now()), [picked, setPicked] = useState<number | null>(null), [turn, setTurn] = useState(0), moments = changes(sun)!, end = moments[11];
   const at = picked ?? (isToday && opened >= sun.start && opened < end ? opened : sun.noon), alt = sunAltitude(at, place), stage = stageAt(alt), colours = LAYERS[theme];
 
   const way = useMemo(() => {
@@ -60,11 +60,11 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
     const low = Math.min(y, FLOOR), i = lows.findIndex((l, n) => n > 0 && low >= l) - 1, k = (lows[i] - low) / (lows[i] - lows[i + 1]), early = Math.abs(x - way.cx) < 34 ? at < sun.noon : x < way.cx;
     return Math.min(end - 60_000, early ? moments[i] + (moments[i + 1] - moments[i]) * k : moments[11 - i] - (moments[11 - i] - moments[10 - i]) * k);
   };
-  const [x, y] = placeOf(at), roll = useRef({ x, y, turn: 0, t: 0, stage });
+  const [x, y] = placeOf(at), roll = useRef({ x, y, t: 0, stage });
   const go = (t: number, now: number) => {
     const was = roll.current, [a, b] = placeOf(t), far = Math.hypot(a - was.x, b - was.y), next = stageAt(sunAltitude(t, place));
     rolling(clamp(far / Math.max(8, now - was.t) / 0.9)); if (next !== was.stage) feel();
-    roll.current = { x: a, y: b, turn: was.turn + (Math.sign(t - at) * far) / (SIZE / 2), t: now, stage: next }; setPicked(t);
+    roll.current = { x: a, y: b, t: now, stage: next }; setTurn((r) => r + (Math.sign(t - at) * far) / (SIZE / 2)); setPicked(t);
   };
   const from = (e: { clientX: number; clientY: number; timeStamp: number }) => { const b = canvas.current!.getBoundingClientRect(); go(timeAt(e.clientX - b.left, e.clientY - b.top), e.timeStamp); };
   const keys = (e: KeyboardEvent) => { const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (by) { e.preventDefault(); go(clamp(at + by * 300_000, sun.start, end - 60_000), e.timeStamp); rolling(0); } };
@@ -91,7 +91,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
   return (
     <section className="marble-light">
       <div className="light-head"><h3>Light</h3><span>{place.name}</span></div>
-      <p className="light-now" aria-live="polite"><b>{time(at)}</b><span>{STAGES[stage].name}, sun is {Math.abs(alt).toFixed(0)}° {alt >= 0 ? 'up' : 'down'}</span>{picked !== null && <button type="button" onClick={() => { roll.current = { ...roll.current, turn: 0 }; setPicked(null); }}>{isToday ? 'Now' : 'Noon'}</button>}</p>
+      <p className="light-now" aria-live="polite"><b>{time(at)}</b><span>{STAGES[stage].name}, sun is {Math.abs(alt).toFixed(0)}° {alt >= 0 ? 'up' : 'down'}</span>{picked !== null && <button type="button" onClick={() => { setTurn(0); setPicked(null); }}>{isToday ? 'Now' : 'Noon'}</button>}</p>
       <div className="niche" style={{ height: HEIGHT }} onClick={(e) => { from(e); rolling(0); }}>
         <canvas ref={canvas} style={{ width, height: HEIGHT }} aria-hidden />
         {ORDER.map((n, i) => {
@@ -108,7 +108,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
           );
         })}
         <span role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={1440} aria-valuenow={Math.round((at - sun.start) / 60_000)} aria-valuetext={`${time(at)}, ${STAGES[stage].name}`} className="light-stone" data-own-drag
-          style={{ left: x, top: y, '--turn': `${roll.current.turn.toFixed(2)}rad` } as CSSProperties} onKeyDown={keys} onClick={(e) => e.stopPropagation()}
+          style={{ left: x, top: y, '--turn': `${turn.toFixed(2)}rad` } as CSSProperties} onKeyDown={keys} onClick={(e) => e.stopPropagation()}
           onPointerDown={(e: PointerEvent) => { roll.current = { ...roll.current, x, y, t: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} onPointerUp={() => rolling(0)} onPointerCancel={() => rolling(0)}>
           <Ball look={STONE} size={SIZE} />
         </span>
