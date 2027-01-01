@@ -48,7 +48,8 @@ const bell = (v: number) => 1 / (1 + Math.exp(-1.702 * v));
 export function thrown(c: Pen, p: Point[], thick: number, x: number, y: number, blur: number, [color, strength]: readonly [string, number]) {
   // A soft shadow needs no more than one dot to a unit of the page: on a long track that is a ninth of the work.
   const STEPS = 18, reach = thick / 2 + blur * 2.5, { a: zoom } = c.getTransform(), wide = Math.ceil(c.canvas.width / zoom), tall = Math.ceil(c.canvas.height / zoom);
-  const sheet = document.createElement('canvas'), g = sheet.getContext('2d'); let laid = 0;
+  // Drawn by the processor: some graphics chips leave out one half of a wide, faint line.
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d', { willReadFrequently: true }); let laid = 0;
   sheet.width = wide; sheet.height = tall; if (!g) return;
   g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round'; line(g, p);
   const share = (d: number) => bell((d + thick / 2) / blur) - bell((d - thick / 2) / blur), most = share(0);
