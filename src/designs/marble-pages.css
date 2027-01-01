@@ -22,8 +22,8 @@
 .stone-row > canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .stone-row > button { position: absolute; top: 0; bottom: 0; cursor: pointer; }
 /* The poles hold the track from the front. */
-.stone-row.held::before, .stone-row.held::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 1.5534%; background: url(../assets/marble/posts.webp) 0 0 / 6437.5% 6px repeat-y; pointer-events: none; }
-.stone-row.held::after { left: auto; right: 0; width: 1.602%; background-size: 6242.4% 6px; background-position: 100% 0; }
+.stone-row.held::before, .stone-row.held::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 1.5534%; background: url(../assets/marble/posts.webp) 0 0 / var(--w) 6px repeat-y; pointer-events: none; }
+.stone-row.held::after { left: auto; right: 0; width: 1.602%; background-position: 100% 0; }
 [data-theme='dark'] .stone-row.held::before, [data-theme='dark'] .stone-row.held::after { filter: brightness(0.82); }
 .on-track { position: absolute; left: 50%; display: block; }
 .stone-words { position: absolute; inset: auto 0; display: grid; justify-items: center; text-align: center; }
@@ -95,9 +95,9 @@ button.halt { cursor: pointer; }
 .halt.next .told em { display: flex; align-items: center; justify-content: space-between; height: 24px; font-style: normal; font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
 .halt.off .told b { color: var(--holiday); }
 .halt.past :is(.told, .far) { opacity: 0.72; }
-@media (max-width: 389px) { .layer .what b { font-size: 0.84375rem; } .layer small { font-size: 0.71875rem; } .layer.day .what b { font-size: 1.125rem; } .halt.next .told b { font-size: 1.25rem; line-height: 25px; } .light-facts { gap: 18px; } [data-design='marble'] .phone-page .family-picker span { font-size: 0.8125rem; } }
+@media (max-width: 389px) { .layer .what b { font-size: 0.84375rem; } .layer small { font-size: 0.71875rem; } .layer.day .what b { font-size: 1.125rem; } .halt.next .told b { font-size: 1.25rem; line-height: 25px; } .light-facts { gap: 14px; } .light-facts .long small { font-size: 0.71875rem; } [data-design='marble'] .phone-page .family-picker span { font-size: 0.8125rem; } }
 
 .on-wall { margin: 14px 0 6px; }
-.on-wall h4 { font-size: 1.1875rem; font-weight: 500; line-height: 26px; letter-spacing: -0.02em; color: var(--text-primary); }
+.on-wall h4 { white-space: nowrap; font-size: 1.1875rem; font-weight: 500; line-height: 26px; letter-spacing: -0.02em; color: var(--text-primary); }
 .on-wall .stone-run { margin-top: 8px !important; }
 [data-design='marble'] .day-details.brief .next-sky { min-height: 0; margin: 4px 0 0; padding: 0; background: none; }

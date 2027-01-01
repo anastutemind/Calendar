@@ -37,7 +37,7 @@ function Row({ row, per, width, posts, lines, lean, from }: { row: OnTrack[]; pe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, width, tall, lean, from]);
   return (
-    <div className={`stone-row ${posts ? 'held' : ''}`} style={{ height: top + 15 + UNDER - 12 + WORDS + (lines - 1) * 17 }}>
+    <div className={`stone-row ${posts ? 'held' : ''}`} style={{ '--w': `${width}px`, height: top + 15 + UNDER - 12 + WORDS + (lines - 1) * 17 } as CSSProperties}>
       <canvas ref={canvas} style={{ width, height: tall }} aria-hidden />
       {row.map((o, i) => (
         <button key={o.key} type="button" aria-label={o.say} onClick={o.onClick} style={{ left: at(i) - width / per / 2 + 4, width: width / per - 8 }}>
