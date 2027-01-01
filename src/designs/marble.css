@@ -21,7 +21,7 @@
 :is(.marble-title, .marble-day-head) .hijri { color: var(--hijri); }
 :is(.marble-title, .marble-day-head) .panchang { color: var(--panchang); }
 
-.marble-grid { max-width: 520px; margin: 0 auto !important; }
+.month-grid.marble-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .marble-grid .grid-names { position: relative; display: block; height: 24px; }
 .marble-grid .grid-names span { position: absolute; font-size: 0.78125rem; font-weight: 500; line-height: 20px; color: var(--text-secondary); transform: translateX(-50%); }
 .marble-grid .grid-names .sunday { color: var(--holiday); }
