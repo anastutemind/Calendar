@@ -19,7 +19,7 @@ sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS || true`); sh(`appops 
 await start(); await use(set('dark'), events, []); await awake(); if (kind === 'small') await pixels('1080x2000', 480);
 for (const theme of ['dark', 'light']) {
   await use(set(theme), events, []); await open('place'); await look(`${theme}-place`);
-  if (theme === 'dark') { await drag(300, 300, 120, 300, 300, 100); shot('dragged'); await wait(1500); }
+  if (theme === 'dark') { await js(`window.__g=[];(()=>{let t=performance.now();const f=(n)=>{window.__g.push(n-t);t=n;if(window.__g.length<90)requestAnimationFrame(f)};requestAnimationFrame(f)})()`); await drag(300, 300, 120, 300, 900, 100); shot('dragged'); await wait(1800); const g = JSON.parse(await js('JSON.stringify(window.__g.slice(1))')).sort((a, b) => a - b); log('turned by hand, frame ms: middle', g[g.length >> 1]?.toFixed(1), 'nine in ten under', g[Math.floor(g.length * 0.9)]?.toFixed(1), 'slowest', g.at(-1)?.toFixed(0)); }
   if (!kind || theme === 'light') for (const [t, n] of [['New York', 'found'], ['Reykjav', 'north'], ['Thiruvananthapuram', 'long']]) await turnTo(t, n === 'found' ? n : `${theme}-${n}`);
   await use(set(theme), events, []); await open('alerts'); await look(`${theme}-alerts`);
   log('allowed', await js('String(window.CalendarApp?.alertStatus?.() ?? window.Android?.alertStatus?.())'));
