@@ -101,10 +101,9 @@
 .tide-page .tide-now { transform: scale(0.84); opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity 160ms ease; }
 .tide-page[data-there] .tide-now { transform: none; opacity: 1; }
 /* While a finger leads the water past today, the day keeps its gap. */
+.tide-page[data-led] .tide-day.chosen::before { border-color: transparent; }
 .tide-page[data-led] .tide-now { stroke: var(--backdrop); stroke-width: calc(4 * var(--half)); paint-order: stroke; }
 .tide-sea .ripple { fill: none; stroke: var(--sea); } .tide-sea .ripple.wet { stroke: #fff; }
-.tide-say { position: absolute; z-index: 4; top: 0; left: 0; padding: 0 12px; height: 32px; white-space: nowrap; font-size: 0.875rem; font-weight: 600; line-height: 32px; color: var(--backdrop); background: var(--text-primary); border-radius: 10px; opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
-.tide-page[data-led=''] .tide-say { opacity: 1; }
 .tide-page[data-there] .tide-day.today { color: #fff; }
 .tide-page[data-there] .tide-day.today b { font-size: calc(var(--n) * 1.1); font-weight: 700; color: #fff; }
 .tide-page[data-there] .tide-day.today :is(.hijri, .panchang, .gregorian) { color: #fff; }

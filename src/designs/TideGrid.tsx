@@ -10,11 +10,11 @@ import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
 import { TIDE_NAMES, TIDE_TITLE } from './fit';
 import { MAIN_PHASES, useHold, type MonthPage } from './MonthGrid';
+import { leadTo } from './led';
 import { clamp, prefersStill } from './motion';
 import { dayPath, fitOf, levelOf, seaPath, type Shore } from './sea';
 import { feel, play, washing } from './sound';
 import { usePager, type Grab } from './usePager';
-import { dayNumber } from '../utils/hijriCalendar';
 
 const SIDE = 8;
 const smooth = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
@@ -42,12 +42,6 @@ const Day = memo(function Day({ day, settings, others, chosen, onSelect, onHold 
   );
 });
 
-/** The date under the finger, and how far off it is. */
-function farOf(day: DayData): string {
-  const n = dayNumber(day.date) - dayNumber(new Date()), date = day.date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${date}, ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n > 0 ? `in ${n} days` : `${-n} days ago`}`;
-}
-
 interface PageProps { onHand?: (g: Grab) => void; page: MonthPage; at: -1 | 0 | 1; from: number | null; settings: Settings; others: CalendarType[]; width: number; head: number; height: number; onSelect: (d: Date) => void; onHold: (d: Date) => void; onPick: (c: CalendarType) => void }
 
 /** A month with its name, its days and its own water. */
@@ -55,7 +49,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
   const root = useRef<HTMLDivElement>(null), sea = useRef<SVGPathElement>(null), rest = levelOf(days), weeks = days.length / 7, [own, ...beside] = spans;
   const shore = useMemo<Shore>(() => ({ width, height, top: head + TIDE_TITLE + TIDE_NAMES, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit.row, weeks]);
   const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
-  const level = useRef(rest), going = useRef(0), once = useRef(false), say = useRef<HTMLOutputElement>(null);
+  const level = useRef(rest), going = useRef(0), once = useRef(false);
 
   useLayoutEffect(() => {
     /** Draws the water at a level, and turns light whatever is under it. */
@@ -78,12 +72,11 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       let aim = rest, speed = 0, held = true, last = performance.now(), on = -1, frame = 0;
       const wide = (width - 2 * SIDE) / 7, box = () => root.current?.querySelector('.tide-days')?.getBoundingClientRect();
       const to = (x: number, y: number) => {
-        const b = box(), s = say.current;
-        if (!b || !s) return;
+        const b = box();
+        if (!b) return;
         const px = x - b.left, r = clamp(Math.floor((y - b.top) / fit.row), 0, weeks - 1), c = clamp(Math.floor((px - SIDE) / wide), 0, 6), i = r * 7 + c;
         aim = r + clamp((px - SIDE) / (width - 2 * SIDE));
-        if (i !== on) { if (on >= 0) feel(); on = i; s.textContent = farOf(days[i]); }
-        s.style.transform = `translate(${clamp(px - s.offsetWidth / 2, 10, width - s.offsetWidth - 10).toFixed(1)}px, ${(TIDE_TITLE + TIDE_NAMES + r * fit.row - 38).toFixed(1)}px)`;
+        if (i !== on) { if (on >= 0) feel(); on = i; leadTo(days[i]); }
       };
       const step = (t: number) => {
         const dt = Math.min(0.034, (t - last) / 1000), was = level.current; last = t;
@@ -97,7 +90,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       };
       return {
         start: (x: number, y: number) => { busy = true; root.current?.setAttribute('data-led', ''); to(x, y); cancelAnimationFrame(going.current); frame = going.current = requestAnimationFrame(step); },
-        to, free: () => { held = false; root.current?.setAttribute('data-led', 'back'); }, stop: () => cancelAnimationFrame(frame),
+        to, free: () => { held = false; leadTo(null); root.current?.setAttribute('data-led', 'back'); }, stop: () => { leadTo(null); cancelAnimationFrame(frame); },
       };
     };
     let led: ReturnType<typeof lead> | null = null;
@@ -130,7 +123,6 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       </div>
       <div className="tide-names" style={{ height: TIDE_NAMES }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <div className="tide-days">{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
-      {at === 0 && <output ref={say} className="tide-say" aria-hidden />}
     </div>
   );
 });
