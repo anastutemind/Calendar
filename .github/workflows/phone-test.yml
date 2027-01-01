@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hang-jan, hang-dec, hang-quiet, hang-long]
+        part: [hang-jan, hang-dec, hang-still]
     env:
       PART: ${{ matrix.part }}
       API: 36
@@ -77,7 +77,7 @@ jobs:
       - name: Show the pictures
         if: always()
         run: |
-          sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1
+          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1;; esac
           mkdir -p small; cp out/log.txt small/ || true
           for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 82 "$f" -o "small/$(basename "${f%.png}").webp"; done
           for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done

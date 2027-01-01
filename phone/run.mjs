@@ -1,4 +1,4 @@
-import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close } from './phone.mjs';
+import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close, sh } from './phone.mjs';
 import { two, three, events, trackers } from './samples.mjs';
 const where = `(()=>{const m=document.querySelector('.month-page'),t=document.querySelector('.big-title,.wall-title'),g=document.querySelector('.grid-days');return [t?.textContent.trim(),'left',m.scrollLeft,'too wide by',m.scrollWidth-m.clientWidth,'grid off by',+(g.getBoundingClientRect().x-(g.parentElement.clientWidth-g.clientWidth)/2).toFixed(2)].join(' ')})()`;
 // The rounds below were written in December: what they expect moves on with the month it is now.
@@ -6,7 +6,7 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
-await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/quiet/.test(process.env.PART)) await wait(100000); install(process.env.PART === 'control' ? 'before' : '.');
+await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(process.env.PART === 'control' ? 'before' : '.');
 if (/^hang/.test(process.env.PART)) { await start(); log('ok  first page answers', await js('!!document.querySelector(".dock")'), await js('performance.now()')); for (const design of ['matter', 'tiles', 'wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('ok ', design, 'opens', await js('performance.now()')); } close(); process.exit(0); }
 if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
 // What opening the phone's audio costs the page, with and without a sound device.
