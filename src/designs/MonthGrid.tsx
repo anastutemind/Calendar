@@ -75,7 +75,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
-      {design === 'matter' && <span className="cell-moon">{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * scale)} south={south} />}</span>}
+      {design === 'matter' && <span className="cell-moon" data-lit={(moon.angle % 360 < 180) === south ? 180 : 0}>{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * scale)} south={south} />}</span>}
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
