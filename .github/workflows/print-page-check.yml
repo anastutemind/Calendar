@@ -1,0 +1,90 @@
+name: Try the Print page on a virtual phone
+
+# Only on the print-page-check branch. It holds no key and no Google access, and it uploads nothing to Google Play:
+# it builds the debug app, runs it on an emulator with sample events, and shows the pictures in the log.
+on:
+  push:
+    branches: [print-page-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: print-page-check
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [print-marble, print-tide, print-poster, print-matter, print-wall, print-tiles, print-keep]
+        api: ['35', '36']
+    env:
+      PART: ${{ matrix.part }}
+      API: ${{ matrix.api }}
+      PATIENCE: '100000'
+      GPU: swangle_indirect
+      AUDIO: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Start the virtual phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash phone/emulator.sh > emulator.log 2>&1 &
+
+      - name: Build the debug app
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:android
+          cd android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon --console=plain assembleDebug
+
+      # The version testers have (4.4.1), to put this one over it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.part == 'print-keep'
+        with:
+          persist-credentials: false
+          ref: f77c7786e95314a76e8d83a049a65e7b18e6a61a
+          path: before
+      - name: Build the testers' version
+        if: matrix.part == 'print-keep'
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          cd before && npm ci --no-audit --no-fund && npm run build:android && cd android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon --console=plain assembleDebug
+
+      - name: Use the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p out
+          timeout -k 15 1700 node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 60 || true; exit 1; }
+
+      # The pictures of the sample app, small enough to be read from the log.
+      - name: Show the pictures
+        if: always()
+        run: |
+          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) mkdir -p small; cp out/*.webp small/ 2>/dev/null || true; sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp ffmpeg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp > /dev/null 2>&1; };; esac
+          mkdir -p small; cp out/log.txt small/ || true
+          for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 82 "$f" -o "small/$(basename "${f%.png}").webp"; done
+          command -v ffmpeg > /dev/null && for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done
+          # Pictures the app drew one after another, 30 to a second of its own time, put together as a clip.
+          command -v ffmpeg > /dev/null && for d in out/reel-*; do [ -d "$d" ] && ffmpeg -v error -y -framerate 30 -i "$d/%04d.png" -an -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -movflags +faststart "small/$(basename "$d").mp4"; done
+          ls -la small | tail -80
+          echo PICTURES-BEGIN; tar cf - small | base64 -w 8000; echo PICTURES-END

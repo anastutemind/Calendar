@@ -1,0 +1,54 @@
+// The Print page: the sheet hangs whole above whatever is changed, a print is seen and really saved, and stopping leaves nothing behind.
+import { adb, sh, log, start, js, settle, pixels, awake, use, shot, tap, wait, close, drag, install, film } from './phone.mjs';
+import { two, events } from './samples.mjs';
+import { readFileSync } from 'node:fs';
+const AUDIT = readFileSync(new URL('./audit.js', import.meta.url), 'utf8'), design = process.env.PART.split('-')[1], APP = 'com.anaskhan.celestialcalendar.debug';
+const PLAN = { marble: ['mist', 0, 0], tide: ['straight', 7, 0], poster: ['silk', 9, 0], matter: ['mist', 11, 2], wall: ['torn', 5, 0], tiles: ['layers', 2, 0] }[design] ?? ['mist', 0, 0];
+const look = async (where) => { const r = JSON.parse((await js(`(${AUDIT})()`)) ?? '{"bad":["no answer"]}'); log(r.bad.length ? 'BAD' : 'ok ', where, '| edges', r.edges ?? ''); for (const b of r.bad) log('    ', where, '-', b); };
+const hung = async (where) => {
+  const r = JSON.parse(await js(`(()=>{const room=document.querySelector('.print-room'),a=room.getBoundingClientRect(),[x,y,w,h]=(room.dataset.sheet??'0 0 0 0').split(' ').map(Number),p=document.querySelector('.print-panel').getBoundingClientRect(),t=document.querySelector('.page-head').getBoundingClientRect(),d=document.querySelector('.dock')?.getBoundingClientRect();return JSON.stringify({sheet:[x+a.left,y+a.top,x+a.left+w,y+a.top+h].map(Math.round),panel:[p.left,p.top,p.right,p.bottom].map(Math.round),head:[t.left,t.right,t.bottom].map(Math.round),dock:d&&d.height?Math.round(d.top):innerHeight,screen:[innerWidth,innerHeight]})})()`));
+  const [l, t, rt, b] = r.sheet, beside = r.panel[0] >= rt, ok = b - t > 90 && l >= 0 && rt <= r.screen[0] && (beside || b <= r.panel[1]) && (t >= r.head[2] - 14) && r.panel[3] <= r.dock + 1;
+  log(ok ? 'ok ' : 'BAD', where, 'whole sheet in view', JSON.stringify(r));
+};
+const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length).find((e)=>((e.getAttribute('aria-label')||'')+' '+e.textContent).includes(${JSON.stringify(text)}));if(!b)return 'none';b.click();return 'pressed'})()`);
+const text = () => js("document.querySelector('.print-panel')?.innerText.replace(/\\s+/g,' ').slice(0,90)"), files = () => sh('ls /sdcard/Download 2>/dev/null | wc -l');
+const open = async () => { await js('window.__closeTopLayer?.()'); await settle(200); await tap('.dock button[aria-label="Settings"]', 0, 1000); log('print page', await js("(()=>{const b=document.querySelector('.to-save')??[...document.querySelectorAll('button')].find((e)=>/Print or save/.test(e.textContent));b?.click();return b?'open':'none'})()")); await wait(3500); await settle(500); };
+const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: { language: 'urdu' }, sounds: { on: false } }), events, []); await js(`localStorage.setItem('calendar-print-v2',JSON.stringify({style:'same',design:'${PLAN[0]}',tone:${PLAN[2]}}));1`); };
+const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
+const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
+
+if (design === 'keep') {
+  // The version testers have, with a person's own things in it, then this one over it.
+  install('before'); await start(); await use(two({ design: 'tide', theme: 'dark', hijriSettings: { language: 'urdu' } }), events, []); await awake(); await js(`localStorage.setItem('calendar-print-v2',JSON.stringify({style:'same',design:'waves',paper:'a4',name:'Sample name',phone:'0000'}));1`); await wait(1500);
+  const all = "JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map((k)=>[k,localStorage.getItem(k)])))", was = JSON.parse(await js(all)), version = () => sh(`dumpsys package ${APP} | grep -m1 versionName`).trim(); log('before', version()); close();
+  install('.'); await start(); await settle(1500); const now = JSON.parse(await js(all)); log('after', version());
+  for (const k of ['calendar-settings-v4', 'calendar-events', 'calendar-print-v2']) log(was[k] && was[k] === now[k] ? 'ok ' : 'BAD', 'kept as it was:', k, was[k] === now[k] ? '' : `${was[k]?.slice(0, 200)} -> ${now[k]?.slice(0, 200)}`);
+  await open(); await both('kept'); await press('.print-room button', 'Contact'); await settle(500); log((await js("document.querySelector('.owner .field')?.value")) === 'Sample name' ? 'ok ' : 'BAD', 'the name that was typed is still there'); close(); process.exit(0);
+}
+
+await start(); await fresh('light'); await awake(); await open();
+for (let i = 0; i < PLAN[1]; i++) { await press('.print-room button', 'Next page'); await wait(900); }
+await wait(1500); await both('light');
+for (const p of ['Picture', 'Dates', 'Extras', 'Contact']) { await press('.print-room .choices button', p); await both(`light-${p.toLowerCase()}`); await js("document.querySelector('.print-parts').scrollTop=9999"); await settle(300); await hung(`${p} to its end`); }
+await press('.print-room .choices button', 'Style'); await settle(300);
+// Another style, and a page turned by a finger each way.
+await js("document.querySelectorAll('.design-row button')[2].click()"); await wait(2000); await hung('another style'); await js(`[...document.querySelectorAll('.design-row button')].find((b)=>b.querySelector('canvas'))&&1`);
+const t0 = await text(); const mid = await js("(()=>{const r=document.querySelector('.print-hang').getBoundingClientRect();return r.top+r.height*.7})()"); await drag(310, mid, 90, mid, 180, 2500); const t1 = await text(); shot(`${design}-light-turned`); await drag(90, mid, 310, mid, 180, 2500); const t2 = await text(); log(t0 !== t1 && t0 === t2 ? 'ok ' : 'BAD', 'a finger turns the page and turns it back', t0?.slice(0, 20), t1?.slice(0, 20), t2?.slice(0, 20));
+await fresh('dark'); await js('location.reload()'); await wait(6000); await settle(800); await open();
+for (let i = 0; i < PLAN[1]; i++) { await press('.print-room button', 'Next page'); await wait(900); }
+await wait(1500); await both('dark');
+await press('.print-what', ''); await both('dark-paper'); log('one month', await press('.print-room .form-row .choices button', 'Only')); await settle(300); await press('.print-what', ''); await settle(500);
+// One month, printed while it is filmed.
+let had = files(); sh(`dumpsys gfxinfo ${APP} reset > /dev/null`);
+await film(`${design}-print`, 24, async () => { log('print', await press('.print-go .main-button', 'Print as a PDF')); for (let i = 0; i < 5; i++) { await wait(1300); shot(`${design}-dark-print-${i}`); } });
+let [took, said] = await done(90000); log(/^Printed/.test(said) && Number(files()) === Number(had) + 1 ? 'ok ' : 'BAD', 'one month printed and saved', String(took), said, `${had} -> ${files()}`, sh('ls -la /sdcard/Download | tail -2'));
+try { log('frames', sh(`dumpsys gfxinfo ${APP} | grep -E 'Total frames|Janky frames:|50th|90th'`)); } catch { /* none */ }
+await both('dark-printed'); await press('.print-last button', 'Back to the page'); await settle(600);
+// The year, stopped on its way.
+await press('.print-what', ''); await settle(300); await press('.print-room .form-row .choices button', 'All'); await settle(300); await press('.print-what', ''); await settle(300); had = files();
+await press('.print-go .main-button', 'Print as a PDF'); for (let i = 0; i < 4; i++) { await wait(2500); shot(`${design}-dark-year-${i}`); } log('year', await text()); await press('.print-now button', 'Stop'); await wait(6000); said = await text(); log(!/Printing|Stopping/.test(said) && files() === had ? 'ok ' : 'BAD', 'stopped, and nothing was left behind', said);
+// A small phone with large letters, then the keyboard, then lying down.
+sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await fresh('light'); await js('location.reload()'); await wait(6000); await open(); await both('small'); await press('.print-room .choices button', 'Dates'); await both('small-dates');
+await press('.print-room .choices button', 'Contact'); await settle(400); await tap('.owner .field', 0, 2500); await hung('typing'); shot(`${design}-small-typing`); sh('input keyevent 4'); await wait(1500); sh('settings put system font_scale 1.0');
+sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(6000); await settle(900); await hung('lying down'); shot(`${design}-side`); sh('settings put system user_rotation 0');
+close(); process.exit(0);
