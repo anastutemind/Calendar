@@ -222,3 +222,5 @@
 :is([data-design='poster'], [data-design='wall']) .phone-app .toggle > i { width: 52px; height: 28px; background: none; border: 2px solid var(--text-primary); border-radius: 3px; }
 :is([data-design='poster'], [data-design='wall']) .phone-app .toggle > i::after { top: 2px; left: 2px; width: 20px; height: 20px; background: var(--text-primary); border-radius: 1px; } :is([data-design='poster'], [data-design='wall']) .phone-app .toggle input:checked + i { background: var(--accent-fill); } :is([data-design='poster'], [data-design='wall']) .phone-app .toggle input:checked + i::after { background: var(--on-accent); transform: translateX(24px); }
 @media (max-width: 389px) { .letter-set header span { display: none; } .letter-set header b::after { content: ''; } .letter-word { font-size: 2.5rem; } .cal-wall .cal-floor { gap: 10px; padding-inline: 16px; } }
+
+@media (max-width: 389px) { .hub-matter .hub-words small { font-size: 0.8125rem; letter-spacing: -0.01em; } }

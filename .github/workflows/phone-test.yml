@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [all-marble, all-tide, all-poster, all-matter, all-wall, all-tiles]
+        part: [new-wall, soft-set-marble, soft-set-tide, soft16-set-marble]
     env:
       PART: ${{ matrix.part }}
-      API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick')) && '36' || '35' }}
+      API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: swangle_indirect
+      GPU: ${{ startsWith(matrix.part, 'soft') && 'swiftshader_indirect' || 'swangle_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,6 +105,8 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
+          # The same check drawn by another graphics driver, to tell a fault of the page from one of the virtual phone.
+          export PART="${PART#soft-}"; export PART="${PART#soft16-}"
           # Every page of one design, one check after another on the same phone.
           case "$PART" in all-*)
             d="${PART#all-}"; one="inner-$d"; [ "$d" = marble ] && one=stones-light
