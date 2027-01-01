@@ -170,12 +170,13 @@
 .sunset .in-ink { position: absolute; left: 0; color: var(--text-primary); }
 .sunset .disc { position: absolute; overflow: hidden; color: #fff; background: var(--red); border-radius: 50%; }
 .sunset .disc > div { position: absolute; }
+.sunset .noon { position: absolute; top: 2px; left: 0; right: 0; text-align: center; white-space: nowrap; font-size: 0.875rem; line-height: 22px; color: var(--text-muted); }
 .sun-words { position: relative; display: grid; justify-items: center; white-space: nowrap; transform: translateY(-50%); }
 .sun-words small { font-size: 0.9375rem; font-weight: 500; line-height: 24px; }
 .sun-words small.now { font-size: 1rem; font-weight: 600; }
 .sun-words > b { display: flex; align-items: center; gap: 6px; padding: 5px 0 9px; }
-.sun-words > b i { position: relative; width: 11px; height: 46px; }
-.sun-words > b i::before, .sun-words > b i::after { content: ''; position: absolute; left: 0; width: 11px; height: 11px; background: currentColor; border-radius: 50%; }
+.sun-words > b i { position: relative; width: 10px; height: 41px; }
+.sun-words > b i::before, .sun-words > b i::after { content: ''; position: absolute; left: 0; width: 10px; height: 10px; background: currentColor; border-radius: 50%; }
 .sun-words > b i::before { top: 6px; } .sun-words > b i::after { bottom: 2px; }
 .sun-words > b em { align-self: flex-end; margin: 0 -28px 0 2px; font-size: 0.9375rem; font-style: normal; font-weight: 600; line-height: 1; }
 /* Up in the corners, where the sun never comes. */
