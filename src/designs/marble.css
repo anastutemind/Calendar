@@ -2,7 +2,7 @@
 [data-design='marble'] .month-page { background: var(--backdrop); }
 /* The two posts that carry the track go from the top of the page to its foot, and past it when it is scrolled. */
 [data-design='marble'] .month-page:not(.week)::before { content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: min(100%, 520px); height: max(100%, 100vh); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; transform: translateX(-50%); }
-[data-design='marble'][data-theme='dark'] :is(.month-page::before, .marble-stones, .bench-rail, .marble-next > img, .stone, .rod-steel) { filter: brightness(0.82); }
+[data-design='marble'][data-theme='dark'] :is(.month-page::before, .marble-stones, .bench-rail, .stone, .rod-steel) { filter: brightness(0.82); }
 
 .marble-head { position: relative; }
 .marble-head .turns-bar { margin-left: auto; }
@@ -96,12 +96,6 @@
 [data-design='marble'] .week-list { padding: 4px var(--edge) 0; }
 [data-design='marble'] .week-line { height: var(--row); border-bottom: 1px solid var(--border-subtle); }
 [data-design='marble'] .week-line.today { background: var(--sky-soft); border-radius: 18px; border-color: transparent; }
-.marble-next { position: relative; display: flex; align-items: center; gap: 20px; width: calc(100% + 2 * var(--edge)); height: 168px; margin: -6px calc(var(--edge) * -1) 6px; padding: 0 24px 34px 26px; overflow: hidden; text-align: left; color: var(--text-primary); cursor: pointer; }
-.marble-next > img { position: absolute; left: 0; bottom: -42px; width: 100%; max-width: none; }
-.marble-next > span:last-child { display: grid; gap: 3px; min-width: 0; }
-.marble-next strong { font-size: 1.375rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
-.marble-next small { font-size: 0.9375rem; color: var(--text-muted); }
-.marble-next em { font-style: normal; font-size: 0.9375rem; font-weight: 500; color: var(--holiday); }
 @media (max-width: 380px) { .marble-title p { font-size: 0.75rem; } .marble-day-head h2 { font-size: 1.875rem; } }
 
 /* ---------- the calendars in Settings, as three stones on a rail ---------- */
