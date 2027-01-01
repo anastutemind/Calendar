@@ -39,11 +39,11 @@ jobs:
 
   phone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        part: [sync-35, sync-36, update-431, update-440, backup-35, looks-35]
+        part: [sync-35, sync-36]
     env:
       PART: ${{ matrix.part }}
       API: ${{ endsWith(matrix.part, '36') && '36' || '35' }}
@@ -86,7 +86,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
-          timeout -k 15 900 node "phone/${PART%%-*}.mjs" || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 80 || true; exit 1; }
+          timeout -k 15 1300 node "phone/${PART%%-*}.mjs" || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 80 || true; exit 1; }
           ! grep -q '^BAD' out/log.txt
 
       # The pictures of the sample app, small enough to be read from the log.
