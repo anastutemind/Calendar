@@ -4,13 +4,13 @@ name: Try the Print page on a virtual phone
 # it builds the debug app, runs it on an emulator with sample events, and shows the pictures in the log.
 on:
   push:
-    branches: [print-page-check]
+    branches: [print-list-check]
 
 permissions:
   contents: read
 
 concurrency:
-  group: print-page-check
+  group: print-list-check
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [print-side]
+        part: [print-list]
         api: ['35', '36']
     env:
       PART: ${{ matrix.part }}

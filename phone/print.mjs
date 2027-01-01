@@ -17,6 +17,24 @@ const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: {
 const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
 const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
 
+if (design === 'list') {
+  // The names beside the dates: off at first, switched on and off in Extras, seen in every design, printed, and still on after a restart.
+  await start(); await awake();
+  const month = { marble: 0, tide: 11, poster: 3, matter: 9, wall: 9, tiles: 7 }, flip = () => press('.print-parts button, .print-parts [role=switch], .print-parts label', 'List on the right');
+  const state = () => js("(()=>{const e=[...document.querySelectorAll('.print-parts [role=switch], .print-parts input[type=checkbox]')].find((x)=>((x.getAttribute('aria-label')||'')+' '+(x.closest('label,.toggle-row,div')?.textContent||'')).includes('List on the right'));return e?(e.getAttribute('aria-checked')??String(e.checked)):'none'})()");
+  for (const d of Object.keys(month)) for (const theme of d === 'marble' ? ['light', 'dark'] : [['tide', 'wall'].includes(d) ? 'dark' : 'light']) {
+    await use(two({ design: d, theme, hijriSettings: { language: 'urdu' }, sounds: { on: false } }), events, []); await js("localStorage.removeItem('calendar-print-v2');1"); await js('location.reload()'); await wait(6000); await open();
+    for (let i = 0; i < month[d]; i++) { await press('.print-room button', 'Next page'); await wait(900); }
+    await press('.print-room .choices button', 'Extras'); await wait(2500); const was = await state(); if (d === 'marble') shot(`list-${d}-${theme}-off`);
+    await flip(); await wait(2500); const now = await state(); log(was === 'false' && now === 'true' ? 'ok ' : 'BAD', d, 'switch', was, now); await hung(`${d} with the list`); shot(`list-${d}-${theme}`);
+    log('kept', (await js("localStorage.getItem('calendar-print-v2')"))?.slice(0, 300));
+  }
+  const had = files(); await press('.print-what', ''); await settle(400); await press('.print-room .form-row .choices button', 'Only'); await settle(300); await press('.print-what', ''); await settle(400);
+  await press('.print-go .main-button', 'Print as a PDF'); const [took, said] = await done(90000); log(/^Printed/.test(said) && Number(files()) === Number(had) + 1 ? 'ok ' : 'BAD', 'a page with the list printed', String(took), said); await both('printed', false); await press('.print-last button', 'Back to the page');
+  close(); sh(`am force-stop ${APP}`); await start(); await open(); await press('.print-room .choices button', 'Extras'); await wait(1500); log((await state()) === 'true' ? 'ok ' : 'BAD', 'still on after the app was closed'); await flip(); await wait(2500); log((await state()) === 'false' ? 'ok ' : 'BAD', 'off again'); shot('list-off-again');
+  close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await start(); await wait(5000); await open(); await press('.print-room .choices button', 'Extras'); await wait(800); await flip(); await wait(2500); await hung('small phone, large letters'); shot('list-small');
+  close(); process.exit(0);
+}
 if (design === 'side') {
   await start(); await awake(); await pixels('720x1280', 320); sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(5000);
   for (const d of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) {
