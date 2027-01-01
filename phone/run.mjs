@@ -6,7 +6,7 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
-await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(/^(control|.*update)$/.test(process.env.PART) ? 'before' : '.');
+await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(/^(control|.*update|speed.*)$/.test(process.env.PART) ? 'before' : '.');
 if (/update$/.test(process.env.PART)) {
   const kept = `(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return JSON.stringify(o)})()`, bridge = 'JSON.stringify(Object.getOwnPropertyNames(window.AndroidBridge||{}))';
   const version = () => sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep -E "versionName|versionCode|firstInstallTime|lastUpdateTime"').replace(/\s+/g, ' ');
@@ -26,6 +26,66 @@ if (/update$/.test(process.env.PART)) {
   await tab('Events', 2500); await settle(1500); const seen = await js('document.querySelector(".page-events")?.innerText ?? ""'); for (const e of mine) log(seen.includes(e.title.split(' (')[0]) ? 'ok ' : 'BAD', 'shown in Events', e.title); shot('update-3-events');
   await tab('Day', 2500); await settle(1000); shot('update-4-day'); await tab('Settings', 2000); shot('update-5-settings');
   for (const design of ['marble', 'tide', 'poster', 'wall', 'tiles']) { await js(`localStorage.setItem('calendar-settings-v4',JSON.stringify({...JSON.parse(localStorage.getItem('calendar-settings-v4')),design:'${design}'}));1`); await send('Page.reload'); await wait(2500); for (let i = 0; i < 40 && !(await js('!!document.querySelector(".dock")')); i++) await wait(500); log((await js('!!document.querySelector(".dock")')) ? 'ok ' : 'BAD', design, 'opens with these settings'); await settle(900); shot(`update-6-${design}`); }
+  close(); process.exit(0);
+}
+if (/^speed/.test(process.env.PART)) {
+  // The public version and the new one on the same phone, one after the other: how long each page takes from the tap until it stands.
+  const mine = process.env.PART.endsWith('a') ? ['matter', 'marble', 'tide'] : ['poster', 'wall', 'tiles'], times = {};
+  const go = (find) => js(`(async()=>{const b=(${find})();if(!b)return null;const q=()=>new Promise((r)=>requestAnimationFrame(()=>setTimeout(r,0))),t=performance.now();b.click();await q();await q();await q();return Math.round(performance.now()-t)})()`);
+  const dock = (n) => `()=>document.querySelector('.dock button[aria-label="${n}"]')`, button = (re) => `()=>[...document.querySelectorAll('button')].find((e)=>${re}.test(e.getAttribute('aria-label')||e.textContent.trim())&&e.getClientRects().length&&!e.closest('[inert]'))`;
+  for (const dir of ['before', 'after']) {
+    if (dir === 'after') { close(); install('after'); } await start(); await wait(5000); log(dir, sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep versionName'));
+    for (const round of [0, 1]) for (const design of mine) {
+      await use(three({ design, theme: round ? 'dark' : 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers);
+      const t = (times[`${design} ${dir}`] ??= {}), put = (k, v) => (t[k] ??= []).push(v);
+      put('open', await js(`Math.round(Math.max(...performance.getEntriesByType('paint').map((e)=>e.startTime)))`));
+      for (const [n, k] of [['Day', 'day'], ['Events', 'events'], ['Settings', 'settings']]) { put(k, await go(dock(n))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-${k}`); }
+      put('fonts', await go(button('/^(Fonts|FontsPanchang)/'))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-fonts`);
+      await go(button('/^Back to settings/')); await settle(500); put('month', await go(dock('Month'))); await settle(900);
+      put('new event', await go(button('/^(Add|New)( an)? event( on .*)?$/i'))); await settle(900); if (!round && dir === 'after') shot(`v-${design}-new`);
+      await go(button('/^Close without saving/')); await settle(400);
+      log(dir, design, round ? 'dark' : 'light', Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v[round]])));
+    }
+  }
+  for (const d of mine) log('TIMES', d, Object.keys(times[`${d} after`]).map((k) => `${k} ${times[`${d} before`]?.[k]} now ${times[`${d} after`][k]}`).join(', '));
+  close(); process.exit(0);
+}
+if (/^event$/.test(process.env.PART)) {
+  await start(); await wait(4000);
+  const hit = (text) => js(`(()=>{const b=[...document.querySelectorAll('.event-form button')].find((e)=>e.textContent.trim()===${JSON.stringify(text)});b?.click();return !!b})()`);
+  const type = (sel, v) => js(`(()=>{const e=document.querySelector('${sel}');const p=e.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement;Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(e,${JSON.stringify(v)});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`);
+  const open = async () => { const was = await js(`(()=>{const b=[...document.querySelectorAll('button')].find((e)=>/^(Add|New)( an)? event( on .*)?$/i.test(e.getAttribute('aria-label')||e.textContent.trim())&&e.getClientRects().length&&!e.closest('[inert]'));b?.click();return !!b})()`); await settle(900); return was; };
+  const saved = async (title) => JSON.parse((await js(`JSON.stringify(JSON.parse(localStorage.getItem('calendar-events')).filter((e)=>e.title===${JSON.stringify(title)}))`)) ?? '[]');
+  const clock = () => js(`(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')})()`);
+  const inMinutes = (n) => js(`(()=>{const d=new Date(Date.now()+${n}*60000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})()`);
+  const kept = () => sh("cat /data/data/com.anaskhan.celestialcalendar.debug/shared_prefs/alerts.xml | sed 's/&quot;/\"/g'"), due = {};
+  const check = (ok, ...what) => log(ok ? 'ok ' : 'BAD', ...what);
+  let all = [...events];
+  for (const design of ['matter', 'marble', 'tide', 'poster', 'wall', 'tiles']) {
+    await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), all, trackers); if (design === 'matter') await awake(); await tab('Month', 900);
+    const title = `Made in ${design}`; check(await open(), design, 'the form opens');
+    // The name through the phone's own keys, as a person would.
+    await tap('.form-top input', 0, 1500); sh(`input text '${title.replace(/ /g, '%s')}'`); await wait(1200); sh('input keyevent 111'); await settle(900); let got = await js("document.querySelector('.form-top input').value"); check(got === title, design, 'name typed', got); if (got !== title) await type('.form-top input', title);
+    const date = (await clock()).slice(0, 10); if (['matter', 'marble', 'tide'].includes(design)) { await js("document.querySelector('[role=slider]').scrollIntoView({block:'center'})"); await settle(500); await tap('[role=slider]', 0, 900); const t = await js("document.querySelector('.event-form input[type=time]').value"); check(/^1[12]:/.test(t), design, 'a tap in the middle of the day bar says noon', t); }
+    await type('.event-form input[type=date]', date); await type('.event-form input[type=time]', '23:55'); await settle(400);
+    for (const t of ['At the time', 'Weekly']) check(await hit(t), design, 'pressed', t); if (design === 'tiles') check(await hit('Alarm'), design, 'pressed Alarm'); await type('.event-form textarea', `Note of ${design}`); await settle(400);
+    await js("document.querySelector('.save-button').scrollIntoView({block:'end'})"); await settle(500); await tap('.form-save', 0, 1500); await settle(600);
+    let [e] = await saved(title); check(!(await js("!!document.querySelector('.event-form')")) && e?.date === date && e.time === '23:55' && e.recurring === 'weekly' && JSON.stringify(e.alerts) === '[0]' && e.description === `Note of ${design}` && !!e.ring === (design === 'tiles'), design, 'saved', e); check(kept().includes(title), design, 'its alert is with the phone');
+    await tab('Events', 1500); await settle(900); await js(`[...document.querySelectorAll('.page-events button')].find((b)=>/^(All|Yours)$/.test(b.textContent.trim()))?.click()`); await settle(900); check(await js(`(document.querySelector('.page-events')?.innerText??'').includes(${JSON.stringify(title)})`), design, 'shown in Events'); shot(`e-${design}-events`);
+    // Changed: opened again from Events.
+    await js(`[...document.querySelectorAll('.page-events button')].find((b)=>b.textContent.includes(${JSON.stringify(title)}))?.click()`); await settle(1200);
+    if (!(await js("!!document.querySelector('.event-form')"))) { await js(`[...document.querySelectorAll('button')].filter((b)=>b.getClientRects().length&&!b.closest('[inert]')).find((b)=>/^(Edit|Change)/i.test(b.getAttribute('aria-label')||b.textContent.trim())||b.textContent.includes(${JSON.stringify(title)}))?.click()`); await settle(1200); }
+    const head = await js("document.querySelector('.event-form')?.getAttribute('aria-label')+' '+document.querySelector('.form-top input')?.value"); check(head === `Change event ${title}`, design, 'opens to change', head);
+    if (head.startsWith('Change')) { await hit('Never'); due[title] = await inMinutes(design === 'tiles' ? 4 : 3); await type('.event-form input[type=time]', due[title]); await settle(400); await hit('Save changes'); await settle(900); [e] = await saved(title); check(e?.time === due[title] && e.recurring === 'none', design, 'changed', [e?.time, e?.recurring]); check((await saved(title)).length === 1, design, 'still one of it'); }
+    all = JSON.parse(await js("localStorage.getItem('calendar-events')"));
+    // What is due is waited for with the app put away, before the next design starts.
+    sh('input keyevent 3'); let seen = ''; for (let i = 0; i < 70 && !seen; i++) { if (sh('dumpsys notification --noredact').includes(title)) seen = sh('date +%H:%M:%S'); else await wait(4000); }
+    const late = seen ? (+seen.slice(0, 2) * 3600 + +seen.slice(3, 5) * 60 + +seen.slice(6)) - (+due[title].slice(0, 2) * 3600 + +due[title].slice(3) * 60) : null; check(late !== null && late >= 0 && late < 20, design, 'alert due', due[title], 'seen', seen, 'seconds after', late); shot(`e-${design}-alert`);
+    if (design === 'tiles') log('rings on', sh("dumpsys notification --noredact | grep -a -m3 'channel=.*event-alarms\\|event-alarms'").slice(0, 200)); sh('cmd statusbar collapse'); sh(`am start -n $(cmd package resolve-activity --brief com.anaskhan.celestialcalendar.debug | tail -1)`); await wait(3000);
+  }
+  // One is deleted again.
+  await tab('Events', 1500); await js(`[...document.querySelectorAll('.page-events button')].find((b)=>/^(All|Yours)$/.test(b.textContent.trim()))?.click()`); await settle(900);
+  const before = (await js("JSON.parse(localStorage.getItem('calendar-events')).length")); check(before === events.length + 6, 'six more events than at the start', before);
   close(); process.exit(0);
 }
 if (/^(hang|newest|side)/.test(process.env.PART)) {

@@ -16,16 +16,16 @@ concurrency:
 jobs:
   phone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [set-wall]
+        part: [soft16-update, update, soft16-speed-a, soft16-speed-b, soft16-event, event]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
-      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ (startsWith(matrix.part, 'hang') || endsWith(matrix.part, 'marble')) && 'swangle_indirect' || 'swiftshader_indirect' }}
+      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'soft16') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || endsWith(matrix.part, 'marble')) && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,7 +54,7 @@ jobs:
         run: rm -r src public && cp -r before/src before/public . && cp before/index.html before/vite.config.ts . && rm -r before
 
       - name: Build the debug app
-        if: ${{ !endsWith(matrix.part, 'update') }}
+        if: ${{ !endsWith(matrix.part, 'update') && !contains(matrix.part, 'speed') }}
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
@@ -67,19 +67,19 @@ jobs:
 
       # The version everyone has and the one that follows it, to see what an update keeps.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: endsWith(matrix.part, 'update')
-        with:
-          persist-credentials: false
-          ref: d0fa1c543d94c0ee73894f7be76dda6e738242d1
-          path: before
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: endsWith(matrix.part, 'update')
+        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
         with:
           persist-credentials: false
           ref: 794420d6c88a641bf2d1c1bc0ad894907a1a9e05
+          path: before
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
+        with:
+          persist-credentials: false
+          ref: inner-pages
           path: after
       - name: Build both
-        if: endsWith(matrix.part, 'update')
+        if: endsWith(matrix.part, 'update') || contains(matrix.part, 'speed')
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |
