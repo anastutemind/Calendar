@@ -37,7 +37,7 @@ export function write(ctx: Ctx, text: string, x: number, y: number, { size, colo
 }
 
 /** A name broken between its words, never inside one. */
-export function lines(ctx: Ctx, text: string, max: number): string[] {
+function lines(ctx: Ctx, text: string, max: number): string[] {
   const out: string[] = [];
   for (const word of text.split(/\s+/)) {
     const now = out[out.length - 1];
