@@ -6,7 +6,7 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
-await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(/^(control|.*update|speed.*|typing)$/.test(process.env.PART) ? 'before' : '.');
+await boot(); if (/dec/.test(process.env.PART)) { sh('settings put global auto_time 0; date 123118002026.00'); log('the date', sh('date')); } if (/still/.test(process.env.PART)) sh('settings put global animator_duration_scale 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'); install(/^open.*after/.test(process.env.PART) ? 'after' : /^(control|.*update|speed.*|typing|open.*)$/.test(process.env.PART) ? 'before' : '.');
 if (/update$/.test(process.env.PART)) {
   const kept = `(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return JSON.stringify(o)})()`, bridge = 'JSON.stringify(Object.getOwnPropertyNames(window.AndroidBridge||{}))';
   const version = () => sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep -E "versionName|versionCode|firstInstallTime|lastUpdateTime"').replace(/\s+/g, ' ');
@@ -26,6 +26,13 @@ if (/update$/.test(process.env.PART)) {
   await tab('Events', 2500); await settle(1500); const seen = await js('document.querySelector(".page-events")?.innerText ?? ""'); for (const e of mine) log(seen.includes(e.title.split(' (')[0]) ? 'ok ' : 'BAD', 'shown in Events', e.title); shot('update-3-events');
   await tab('Day', 2500); await settle(1000); shot('update-4-day'); await tab('Settings', 2000); shot('update-5-settings');
   for (const design of ['marble', 'tide', 'poster', 'wall', 'tiles']) { await js(`localStorage.setItem('calendar-settings-v4',JSON.stringify({...JSON.parse(localStorage.getItem('calendar-settings-v4')),design:'${design}'}));1`); await send('Page.reload'); await wait(2500); for (let i = 0; i < 40 && !(await js('!!document.querySelector(".dock")')); i++) await wait(500); log((await js('!!document.querySelector(".dock")')) ? 'ok ' : 'BAD', design, 'opens with these settings'); await settle(900); shot(`update-6-${design}`); }
+  close(); process.exit(0);
+}
+if (/^open/.test(process.env.PART)) {
+  // Marbles drawn by this phone's own slow graphics, in one of the two versions: whether the phone gets through it.
+  await start(); await wait(3000); log(sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep versionName'));
+  for (const design of ['matter', 'marble', 'tide', 'marble', 'poster', 'marble']) { const t = Date.now(); await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers); log('ok ', design, 'open after', Date.now() - t);
+    for (const n of ['Day', 'Events', 'Settings', 'Month']) { const at = Date.now(); await tab(n, 800); await settle(700); log('ok ', design, n, Date.now() - at); } }
   close(); process.exit(0);
 }
 if (/^typing/.test(process.env.PART)) {
