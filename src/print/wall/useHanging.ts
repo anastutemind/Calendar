@@ -33,6 +33,8 @@ export function useHanging({ design, dark, aspect, blank, printing }: { design: 
     ctx.setTransform(px, 0, 0, px, 0, 0);
     const scene: Scene = { design: d, dark: night, room: space, place, px, pieces: pieces.current.all, sheet: n.sheet, blank: clean, shift: n.shift, press: n.press, time: n.time };
     draw(ctx, scene);
+    // Where the sheet is, for the checks on phones.
+    const at = [place.x, place.y, place.w, place.h].map((v) => v.toFixed(1)).join(' '); if (r.dataset.sheet !== at) r.dataset.sheet = at;
     return { place, left: b.left - a.left, top: b.top - a.top };
   }, []);
   const soon = useCallback(() => { if (!asked.current) asked.current = requestAnimationFrame(() => { asked.current = 0; paint(); }); }, [paint]);
