@@ -4,9 +4,9 @@ import type { Mark, PrintMonth } from './pages';
 import type { Box, Ctx } from './shapes';
 
 /** How much of the dates' width the list beside them takes, and the air between the two. */
-export const LIST = 268, BETWEEN = 28;
-/** The one size of every list, in every month: about 7 points on A4 and 10 on the wall sheet. A name too long for its line is set narrower, never smaller. */
-export const SIZE = 14, NARROWEST = 0.8;
+export const LIST = 286, BETWEEN = 28;
+/** The one size of every list, in every month: about 7.5 points on A4 and 11 on the wall sheet. A name too long for its line is set narrower, never smaller. */
+export const SIZE = 15, NARROWEST = 0.8;
 
 export interface Row { from: string; /** The last of several days in a row with one name. */ to?: string; language: LanguageOption; mark: Mark }
 
