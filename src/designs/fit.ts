@@ -65,3 +65,9 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
   const card = between(free - weeks * 65, 152, height < 780 ? 240 : 222), row = between((free - card) / weeks, 50, 86);
   return { head, row, card, scale: Math.min(1, (row - 4) / 58, wide * 1.03) };
 }
+
+/** Where the whole month page goes, and how small, to stand in a seat without a part of it left out. */
+export function monthIn(seat: { left: number; top: number; width: number; height: number }, page: { width: number; height: number; /** What lies under the phone's clock, and behind the bar. */ top: number; foot: number }) {
+  const tall = page.height - page.top - page.foot, scale = Math.min(1, seat.width / page.width, seat.height / tall), width = page.width * scale, height = tall * scale;
+  return { scale, width, height, x: seat.left + (seat.width - width) / 2, y: seat.top + (seat.height - height) / 2 - page.top * scale, round: 18 / scale };
+}

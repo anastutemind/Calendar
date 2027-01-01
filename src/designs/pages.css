@@ -364,6 +364,7 @@ button.plan { width: 100%; cursor: pointer; }
 .design-hint { margin: 2px 4px 14px; }
 .design-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
 .design-choice { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; cursor: pointer; transition: transform 160ms var(--glide); }
+.design-choice { scroll-margin: calc(76px + var(--status-bar, 0px)) 0 112px; }
 .design-choice:active { transform: scale(0.98); }
 /* The ring stands off the picture by the same gap all round, and its corner is rounder by that much. */
 .design-face { display: block; width: 100%; padding: 3px; border: 2.5px solid transparent; border-radius: 29.5px; }
@@ -575,3 +576,20 @@ button.plan { width: 100%; cursor: pointer; }
 /* The tallest Nastaliq letters stay inside the coloured tab. */
 [data-design='wall'] .month-choice > span.urdu { padding-top: 8px; }
 @media (max-width: 389px) { .calendar-switch b { font-size: 0.78125rem; letter-spacing: -0.02em; } .calendar-switch button:first-child { padding-left: 8px; } .calendar-switch button + button { width: 24px; } .calendar-switch i { width: 16px; height: 16px; } }
+
+/* While the look is being changed, the whole month stands above its options and never scrolls away. */
+.phone-page.look-page { bottom: auto; height: 100dvh; padding-bottom: 0; overflow: hidden; }
+.settings.looking { display: grid; grid-template-rows: auto minmax(0, 56fr) minmax(0, 44fr); height: 100%; }
+.looking .page-head { margin-bottom: 0 !important; }
+.look-slot { position: relative; min-width: 0; margin: 10px 0 12px; cursor: zoom-in; }
+.look-slot i { position: absolute; left: 50%; top: 50%; width: var(--w, 0); height: var(--h, 0); border-radius: 18px; box-shadow: 0 0 0 1px var(--border-accent), 0 10px 26px -8px rgb(0 0 0 / 0.34); transform: translate(-50%, -50%); }
+.look-body { min-height: 0; margin: 0 calc(var(--edge) * -1); padding: 14px var(--edge) 34px; overflow: hidden auto; overscroll-behavior: contain; border-top: 1px solid var(--border-accent); }
+.month-page.looked-at { position: relative; z-index: 2; overflow: hidden; background: var(--backdrop); clip-path: var(--look-clip); transform: var(--look); transform-origin: 0 0; transition: transform 340ms var(--glide), clip-path 340ms var(--glide); }
+.month-page.looked-at.near { z-index: 5; }
+.look-scrim { position: absolute; z-index: 4; inset: 0 0 auto; height: 100dvh; background: rgb(0 0 0 / 0.62); cursor: zoom-out; animation: fade-in 200ms ease; }
+.phone-stage:has(> .look-page)::after { display: none; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; }
+  .looking .page-head { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .month-page.looked-at { transition: none; } }

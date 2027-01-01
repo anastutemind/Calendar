@@ -2,6 +2,9 @@ import type { IconName } from '../ui';
 
 export type SettingsPage = 'design' | 'fonts' | 'sounds' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'picture' | 'place' | 'holidays' | 'alerts' | 'save';
 
+/** The pages that change how the month looks. On a phone the whole month stays in view above their options. */
+export const LOOKS: readonly SettingsPage[] = ['fonts', 'look', 'picture', 'gregorian', 'hijri', 'panchang'];
+
 export const PAGES: Record<SettingsPage, { title: string; icon: IconName }> = {
   design: { title: 'Design', icon: 'look' },
   fonts: { title: 'Fonts', icon: 'letters' },

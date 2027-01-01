@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { fitDesign, noteDrop, DOCK } from '../src/designs/fit';
+import { fitDesign, monthIn, noteDrop, DOCK } from '../src/designs/fit';
 import { sunOver } from '../src/designs/WallPages';
 import { DOTS, dotAt } from '../src/utils/smallMonth';
 
@@ -55,4 +55,13 @@ test('the printed sun never touches the word below it, and the word never leaves
     most = Math.max(most, Math.abs(aside) + 58 - width / 2 + 14);
   }
   assert.ok(most <= 0, `over the edge by ${most.toFixed(1)}`);
+});
+
+test('the whole month stays in its place above the look options, on any phone', () => {
+  for (const [width, height] of [[320, 560], [360, 666], [412, 892], [600, 900], [892, 412]]) for (const foot of [0, DOCK]) {
+    const seat = { left: 16, top: 96, width: width - 32, height: (height - 96) * 0.56 - 22 }, page = { width, height, top: 24, foot }, f = monthIn(seat, page);
+    const top = f.y + page.top * f.scale, bottom = f.y + (height - foot) * f.scale;
+    assert.ok(f.x >= seat.left - 0.01 && f.x + width * f.scale <= seat.left + seat.width + 0.01, `${width} wide`);
+    assert.ok(top >= seat.top - 0.01 && bottom <= seat.top + seat.height + 0.01, `${height} high`);
+  }
 });
