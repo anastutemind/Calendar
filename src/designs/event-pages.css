@@ -99,3 +99,4 @@
 @media (max-width: 389px) { .face-wall { padding-inline: 30px; } .phone-app .form-top input { font-size: 1.5rem; } [data-design='poster'] .phone-app .form-top input { font-size: 1.875rem; } .phone-app .lead-choices button { font-size: 0.8125rem; } }
 .phone-app .event-form .swatches { margin-inline: 0; }
 :is([data-design='marble'], [data-design='tide'], [data-design='matter']) .phone-app .event-form .swatches { margin-inline: calc((100% - 7 * 38px - 48px) / -14); }
+[data-design='marble'] .phone-app .event-form .repeat-by [aria-checked='true'] :is(b, small) { color: var(--on-accent); }
