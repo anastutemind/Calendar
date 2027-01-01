@@ -164,7 +164,7 @@ export function PrintPage() {
           {photo && design.photo && <div className="print-photo" data-own-drag onPointerDown={(e) => { if (!busy) { drag.current = { x: e.clientX, y: e.clientY, from: photo }; e.currentTarget.setPointerCapture(e.pointerId); } }} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} />}
         </div>
       </div>
-      <p className="form-hint">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
+      <p className="form-hint print-said">Colours are shown about as they will print.{plan.bleed && ' The print shop cuts along the dashed line.'}</p>
 
       <ButtonGroup label="What to change" options={PARTS} value={part} onChange={setPart} labels={{ style: 'Style', dates: 'Dates', extras: 'Extras', contact: 'Contact' }} />
       <div hidden={part !== 'style'}>

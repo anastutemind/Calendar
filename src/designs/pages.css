@@ -434,6 +434,10 @@ button.plan { width: 100%; cursor: pointer; }
 .picker-calendars [aria-checked='true'], [data-theme='dark'] .picker-calendars [aria-checked='true'] { color: var(--on-accent); background: var(--accent-fill); box-shadow: none; border-radius: var(--r-field); }
 [data-design='tiles'] .picker-calendars [aria-checked='true'] { color: var(--on-chip) !important; background: var(--chip) !important; }
 /* What is rolled out of sight fades, and is never cut through. */
+/* On a low screen the months give way, and the button under them never does. */
+.phone-app .month-picker { display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
+.phone-app .month-picker > * { flex: none; }
+.phone-app .month-picker > :is(.picker-grid, .year-list) { flex: 0 1 auto; min-height: 0; }
 .phone-app .picker-grid { max-height: 52vh; padding: 8px 0 20px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); }
 .phone-app .picker-grid + .main-button { margin-top: 0; }
 .month-choice { padding: 8px 10px 9px; justify-content: flex-start; background: var(--face); border: 2px solid transparent; border-radius: var(--r-field); }

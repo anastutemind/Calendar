@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { fitDesign, noteDrop, DOCK } from '../src/designs/fit';
+import { DOTS, dotAt } from '../src/utils/smallMonth';
+
+test('the ring round today is whole in every place of a small month, and touches no other day', () => {
+  const ring = DOTS.ring + DOTS.line / 2;
+  for (let a = 0; a < 42; a++) {
+    const p = dotAt(a);
+    assert.ok(p.x - ring >= 0 && p.x + ring <= DOTS.width && p.y - ring >= 0 && p.y + ring <= DOTS.height, `place ${a}`);
+    for (let b = 0; b < 42; b++) if (a !== b) { const q = dotAt(b); assert.ok(Math.hypot(p.x - q.x, p.y - q.y) - ring - DOTS.off > 1, `places ${a} and ${b}`); }
+  }
+});
+
+// What a stylesheet says of one thing, in the sizes of a day.
+const css = readFileSync('src/designs/month.css', 'utf8');
+const rule = (selector: string) => { const at = css.indexOf(`\n[data-design='matter'] ${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('}', at)); };
+const u = (text: string, name: string) => Number(new RegExp(`${name}: (?:max\\([\\d.]+px, )?calc\\((-?[\\d.]+)px \\* var\\(--u\\)\\)`).exec(text)?.[1]);
+
+test('Dark matter: the chosen day stays inside its lines, and the moon stands in the middle of its round end', () => {
+  const inset = /inset: calc\(([\d.]+)px \* var\(--u\)\) max\(([\d.]+)px, calc\(50% - ([\d.]+)px/.exec(rule('.grid-puck::before'))!.slice(1).map(Number), [edge, , half] = inset;
+  const moon = rule('.cell-moon'), size = u(moon, 'width'), top = u(rule('.cell'), 'padding-top');
+  assert.equal(top + size / 2, edge + half);
+  const marks = u(rule('.cell-marks'), 'top'); assert.equal(marks, top + size / 2);
+  for (const width of [320, 360, 384, 393, 412, 430, 480]) for (const height of [640, 740, 800, 870, 915, 960]) for (const weeks of [4, 5, 6]) {
+    const f = fitDesign('matter', { height, width, weeks, tall: false, bar: 34, others: true }), s = f.scale, day = (width - 28) / 7, aside = Math.max(2.5, day / 2 - half * s);
+    assert.ok(edge * s >= 2, 'clear of the line above and below'); assert.ok(aside >= 2.4, 'clear of the lines at its sides');
+    // The ring of a day off, the number, and the dates under it, one below the other inside the day.
+    const ring = (top + size + 4.5) * s, number = (top + size + 2.5 + 10) * s, tallest = (Math.max(13, 17 * s) * 0.7) / 2;
+    assert.ok(number - tallest - ring > 0.4, `${width} x ${height}, ${weeks} weeks: the ring is ${(number - tallest - ring).toFixed(1)} from the number`);
+    const dates = (top + size + 2.5 + 20 - 3.5 + 9) * s, small = (Math.max(11, 14 * s) * 0.74) / 2;
+    assert.ok(dates - small - number - tallest > 0.6, 'the dates are clear of the number'); assert.ok(dates + small < f.row - edge * s, 'and inside the chosen day');
+  }
+});
+
+test('the lines about the chosen day are never cut by the bar', () => {
+  for (const design of ['marble', 'tide'] as const) for (const height of [600, 667, 720, 800, 908, 960]) for (const weeks of [4, 5, 6]) {
+    const f = fitDesign(design, { height, width: 380, weeks, tall: false, bar: 30, others: true }), drop = noteDrop(design, { height, weeks }, f), above = f.head + weeks * f.row + (design === 'marble' ? 64 : 128);
+    assert.ok(drop === 0 ? above + 72 <= height - DOCK || above >= height - DOCK : above + drop >= height - DOCK, `${design} ${height} ${weeks}`);
+  }
+});

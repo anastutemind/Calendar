@@ -49,7 +49,16 @@ export function layOthers(others: Beside[], px: number, room: number, o: { row?:
 export const tinyMonth = (name: string) => name.replace(/[\u2009\u200a]/g, '').replace(/ الاول$/, ' ۱').replace(/ الثانی$/, ' ۲').replace(/ (الأول|الأولى)$/, ' ١').replace(/ (الثاني|الآخرة|الثانية)$/, ' ٢').replace(/ al-(Awwal|Ula)$/, ' I').replace(/ al-(Thani|Akhirah?|Akhir)$/, ' II').replace(/^(Dhu al-|Dhul )/, 'Dhul ');
 /** The size at which the longest word of a name stays inside a day of the wall calendar. */
 /** The same for the name of a month on the day it begins, in the strip it has there. */
-export const fitsStrip = (text: string, language: string, most: number, width: number) => Math.min(most, (width / 7 - 14) / inkWidth(text, 1, language, 700));
+/** A name on a low plate: as large as the plate is wide and tall, and moved so that its letters, and not their line, stand in the middle. Nastaliq needs this most. */
+export function fitsPlate(text: string, language: string, most: number, width: number, height: number): { px: number; down: number } {
+  const px = Math.min(most, width / inkWidth(text, 1, language, 700));
+  if (!pen?.measureText) return { px, down: 0 };
+  pen.font = `600 100px ${canvasFont(language, 'Geist')}`;
+  const m = pen.measureText(text), up = m.actualBoundingBoxAscent / 100, under = m.actualBoundingBoxDescent / 100;
+  if (!(up + under > 0)) return { px, down: 0 };
+  const fits = Math.min(px, (height - 2.5) / (up + under));
+  return { px: fits, down: (fits * (up - under - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 100)) / 2 };
+}
 export const fitsDay = (text: string, most: number, width: number) => { const word = Math.max(...text.split(/[\s\u00ad-]+/).map((w) => inkWidth(w, 1, 'english', 700))); return Math.max(7.5, Math.min(most, (width / 7 - 7) / word)); };
 export const mainOthers = (s: Settings) => s.enabledCalendars.filter((c) => c !== s.primaryCalendar);
 /** "13 Shawwal", or "Phalguna Purnima", in the calendar's own language. */

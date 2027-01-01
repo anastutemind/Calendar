@@ -267,3 +267,5 @@
 [data-design='poster'] .form-top button[type='submit'] { color: var(--red); }
 [data-design='poster'] .form-top input { color: var(--text-primary); border-color: var(--text-primary); }
 [data-design='poster'] .form-top input::placeholder { color: var(--text-muted); opacity: 0.6; }
+/* These letters sit high in their line. */
+[data-design='poster'] :is(.main-button, .soft-button) { padding-top: 3px; }

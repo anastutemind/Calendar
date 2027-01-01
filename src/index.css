@@ -438,7 +438,7 @@
   .choices button { flex: 1 1 auto; min-height: 40px; padding: 0 10px; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); white-space: nowrap; border-radius: 10px; cursor: pointer; }
   .choices [aria-checked='true'] { background: var(--gold-primary); color: var(--on-accent); font-weight: 600; }
   .field { width: 100%; min-height: 44px; padding: 0 14px; font-size: 0.9375rem; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-accent); border-radius: 12px; }
-  .toggle { display: flex; align-items: center; gap: 14px; min-height: 60px; cursor: pointer; }
+  .toggle { display: flex; align-items: center; gap: 14px; min-height: 60px; padding-block: 11px; cursor: pointer; }
   .toggle + .toggle { border-top: 1px solid var(--border-subtle); }
   .toggle input { position: absolute; opacity: 0; pointer-events: none; }
   .toggle i { position: relative; width: 48px; height: 28px; flex-shrink: 0; background: color-mix(in srgb, var(--text-primary) 18%, transparent); border-radius: 999px; transition: background var(--transition-fast); }
@@ -1247,6 +1247,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .lead-choices button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); border: 1.5px solid var(--border-accent); border-radius: 8px; cursor: pointer; }
 .lead-choices [aria-pressed='true'] { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-fill); }
 .alert-fields .form-hint { margin-top: -6px; }
+.print-said { margin: 8px 0 14px; }
 .allow-note { padding: 10px 12px; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--gold-primary); border: 1.5px solid var(--gold-primary); border-radius: 8px; cursor: pointer; }
 .event-preview { flex: 1; min-width: 0; padding: 9px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 600; background: color-mix(in srgb, var(--own) 24%, var(--bg-surface)); border-bottom: 5px solid var(--own); border-radius: 8px; }
 .allow-list { margin-top: 6px; }

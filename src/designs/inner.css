@@ -262,7 +262,7 @@
 .ring-facts span:nth-child(2) { justify-items: center; } .ring-facts span:last-child { justify-items: end; }
 .ring-facts small { font-size: 0.8125rem; line-height: 19px; color: var(--text-muted); }
 .ring-facts b { font-size: 0.9375rem; font-weight: 500; line-height: 21px; color: var(--text-primary); }
-.matter-light .light-length { margin: 8px 0 14px; font-size: 0.8125rem; }
+.matter-light .light-length { margin: 8px 0 14px; font-size: 0.8125rem; white-space: normal; text-wrap: balance; }
 .ring-stages .reach { min-height: 56px; color: var(--text-primary); border-top: 1px solid var(--border-subtle); }
 .ring-stages .reach b { font-size: 0.9375rem; font-weight: 500; }
 .ring-stages .reach small { font-size: 0.8125rem; color: var(--text-muted); }
