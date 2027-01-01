@@ -17,6 +17,19 @@ const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: {
 const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
 const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
 
+if (design === 'cold') {
+  // Opened from nothing, over and over, only watched from outside: how long until the page is there, and whether it ever stays blank.
+  await start(); await awake(); close();
+  const watch = async (most) => { const t0 = Date.now(); let pid = '', url = ''; while (Date.now() - t0 < most) { try { pid = sh(`pidof ${APP}`).split(/\s+/)[0]; adb('forward', 'tcp:9223', `localabstract:webview_devtools_remote_${pid}`); url = (await (await fetch('http://127.0.0.1:9223/json')).json()).find((p) => p.type === 'page')?.url ?? ''; if (url.startsWith('http')) break; } catch { /* not yet */ } await wait(250); } return [Date.now() - t0, url, pid]; };
+  let blank = 0;
+  for (let i = 0; i < 24; i++) {
+    sh(`am force-stop ${APP}`); if (i % 2) sh(`pm clear ${APP} > /dev/null`); await wait(1500); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1`);
+    const [took, url, pid] = await watch(45000), ok = url.startsWith('http'); log(ok ? 'ok ' : 'BAD', 'opened', String(i), i % 2 ? 'as new' : 'again', `${took} ms`, url);
+    if (!ok) { blank++; shot(`cold-blank-${i}`); for (const c of [`logcat -d -v time --pid=${pid} | cut -c1-260 | tail -60`, `ps -A -o PID,STAT,NAME | grep -iE 'webview|celestial'`, `dumpsys gfxinfo ${APP} | head -30`]) { try { log(c, sh(c)); } catch (e) { log('no', e.message.slice(0, 120)); } } const [more, u2] = await watch(120000); log('after waiting longer', `${more} ms`, u2); }
+    else if (i < 2) { await wait(5000); shot(`cold-${i}`); }
+  }
+  log(blank ? 'BAD' : 'ok ', 'blank starts', String(blank), 'of 24'); process.exit(blank ? 1 : 0);
+}
 if (design === 'list') {
   // The names beside the dates: off at first, switched on and off in Extras, seen in every design, printed, and still on after a restart.
   await start(); await awake();
