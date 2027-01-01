@@ -7,6 +7,7 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
 if (/^first/.test(process.env.PART)) { await boot(); if (!/fresh/.test(process.env.PART)) install('before'); await import('./first.mjs'); }
 if (process.env.PART === 'cards') { await boot(); await install(); await import('./cards.mjs'); }
+if (/^every/.test(process.env.PART)) { await boot(); await install(); await import('./every.mjs'); }
 if (/^look/.test(process.env.PART)) { await boot(); await install(); await import('./look.mjs'); }
 if (/design$/.test(process.env.PART)) { await boot(); await install(); await import('./design.mjs'); }
 if (process.env.PART === 'faces') {
@@ -156,7 +157,7 @@ if (/^event/.test(process.env.PART)) {
     // What is due is waited for with the app put away, before the next design starts.
     sh('input keyevent 3'); let seen = ''; for (let i = 0; i < 70 && !seen; i++) { if (sh('dumpsys notification --noredact').includes(title)) seen = sh('date +%H:%M:%S'); else await wait(4000); }
     const late = seen ? (+seen.slice(0, 2) * 3600 + +seen.slice(3, 5) * 60 + +seen.slice(6)) - (+due[title].slice(0, 2) * 3600 + +due[title].slice(3) * 60) : null; check(late !== null && late >= 0 && late < 20, design, 'alert due', due[title], 'seen', seen, 'seconds after', late); shot(`e-${design}-alert`);
-    if (design === 'tiles') log('rings on', sh("dumpsys notification --noredact | grep -a -m3 'channel=.*event-alarms\\|event-alarms'").slice(0, 200)); sh('cmd statusbar collapse'); sh(`am start -n $(cmd package resolve-activity --brief com.anaskhan.celestialcalendar.debug | tail -1)`); await wait(3000);
+    if (design === 'tiles') log('rings on', sh("dumpsys notification --noredact | grep -a -m3 'event-alarms'").slice(0, 200)); sh('cmd statusbar collapse'); sh(`am start -n $(cmd package resolve-activity --brief com.anaskhan.celestialcalendar.debug | tail -1)`); await wait(3000);
   }
   // One is deleted again.
   await tab('Events', 1500); await js(`[...document.querySelectorAll('.page-events button')].find((b)=>/^(All|Yours)$/.test(b.textContent.trim()))?.click()`); await settle(900);
