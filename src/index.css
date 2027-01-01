@@ -1546,7 +1546,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* The grid, when it is switched on */
 .month-lines .days { fill: none; stroke: color-mix(in srgb, var(--text-secondary) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 /* Rise and set times inside each day, when they are switched on: marks in one column, times ending in another */
-.in-day-times { display: grid; width: min(100% - 10px, 42px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
+.in-day-times { display: grid; width: min(100% - 6px, 46px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
 .in-day-times > span { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
 .in-day-times svg { flex: none; width: 11px; height: 7px; }
 .in-day-times .sun svg { color: #b45f00; }

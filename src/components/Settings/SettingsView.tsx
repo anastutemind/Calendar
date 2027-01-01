@@ -170,8 +170,8 @@ function LookPage({ phone }: { phone: boolean }) {
           options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />
         <Toggle checked={settings.fadePast} onChange={(fadePast) => updateSettings({ fadePast })} label="Grey out past dates" description="Days that are over fade back" />
         {(!phone || settings.design === 'matter') && <Toggle checked={settings.gridLines} onChange={(gridLines) => updateSettings({ gridLines })} label="Grid lines" description="Thin lines between the days, like a table" />}
-        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
-          description={phone ? 'Sunrise, sunset, moonrise and moonset. The month gets taller' : undefined} />
+        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone && ['marble', 'tide', 'poster'].includes(settings.design) ? 'Rise and set times of the chosen day' : phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
+          description={phone ? (['marble', 'tide', 'poster'].includes(settings.design) ? 'Of the sun and the moon, with the day under the month' : 'Sunrise, sunset, moonrise and moonset. The month gets taller') : undefined} />
       </FormRow>
       <FormRow label="Week starts on">
         <ButtonGroup options={['6', '0', '1'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />

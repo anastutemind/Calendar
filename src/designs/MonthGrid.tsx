@@ -85,8 +85,8 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}
-      {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" aria-hidden>
-        {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8} /></em>)}
+      {design === 'tiles' ? (badge || mainPhase || marks.length > 0) && <span className="cell-foot" style={opens.length > 0 && scale < 0.95 && !settings.dayTimes ? { top: '89.5%' } : undefined} aria-hidden>
+        {mainPhase && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={10} south={south} />}{badge}{marks.filter((m) => !(icon && m.key === icon.id)).slice(0, badge ? 2 : 3).map((m) => <em key={m.key} style={{ color: m.color }}><Shape of={m.of === 'yours' ? 'star' : m.of} size={8 * Math.min(1, Math.max(0.75, scale))} /></em>)}
       </span>
         : marks.length > 0 && <svg className="cell-marks" width={2 * REACH * small * scale} height={2 * REACH * small * scale} viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`} style={{ margin: -REACH * small * scale }} aria-hidden>{marks.filter((m) => m.color !== 'var(--holiday)').map((m, i, all) => {
           const turn = Math.PI * (-0.25 + (i - (all.length - 1) / 2) * 0.13);
@@ -104,7 +104,7 @@ const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.len
 /** The month's weeks. The chosen day can open below its own week, which moves the weeks after it down. */
 export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened, joined }, settings, others, at, how, onSelect, onHold }: PageProps) {
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7)), place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
-  const tall = fit.row + (settings.dayTimes ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
+  const tall = fit.row + (settings.dayTimes && settings.design !== 'poster' ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.
   const other = others[0], monthOn = (d: DayData) => (other === 'hijri' ? d.hijri.month : other === 'panchang' ? d.panchang.masa.month : d.gregorian.month), middle = other && monthOn(days[Math.floor(days.length / 2)]);
   return (

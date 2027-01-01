@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [look, look-large]
+        part: [look, look-large, glitch-tiles-odd, glitch-poster-odd, glitch-wall-odd, glitch-marble-odd]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -123,7 +123,7 @@ jobs:
       - name: Show the pictures
         if: always()
         run: |
-          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) mkdir -p small; cp out/*.webp small/ 2>/dev/null; sudo apt-get install -y -qq webp > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp > /dev/null 2>&1; };; esac
+          case "$PART" in hang*) ls out; cwebp() { cp "$4" "${6%.webp}.png"; };; *) mkdir -p small; cp out/*.webp small/ 2>/dev/null || true; sudo apt-get install -y -qq webp > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp > /dev/null 2>&1; };; esac
           mkdir -p small; cp out/log.txt small/ || true
           for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 82 "$f" -o "small/$(basename "${f%.png}").webp"; done
           command -v ffmpeg > /dev/null && for f in out/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -an -c:v libx264 -crf 25 -preset medium -pix_fmt yuv420p "small/$(basename "$f")"; done
