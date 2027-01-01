@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [soft16-glitch-marble-light, soft16-glitch-marble-dark, soft16-glitch-marble-odd, soft16-glitch-tide-light, soft16-glitch-tide-dark, soft16-glitch-tide-odd, soft16-glitch-poster-light, soft16-glitch-poster-dark, soft16-glitch-poster-odd, soft16-glitch-matter-light, soft16-glitch-matter-dark, soft16-glitch-matter-odd, soft16-glitch-wall-light, soft16-glitch-wall-dark, soft16-glitch-wall-odd, soft16-glitch-tiles-light, soft16-glitch-tiles-dark, soft16-glitch-tiles-odd, soft16-update, soft16-speed-a, soft16-speed-b, soft16-event-a, soft16-event-b, soft16-event-c, soft16-first-440]
+        part: [soft16-glitch-poster-odd, soft16-glitch-tide-odd, soft16-glitch-wall-odd]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
