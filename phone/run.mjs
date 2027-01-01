@@ -28,6 +28,19 @@ if (/update$/.test(process.env.PART)) {
   for (const design of ['marble', 'tide', 'poster', 'wall', 'tiles']) { await js(`localStorage.setItem('calendar-settings-v4',JSON.stringify({...JSON.parse(localStorage.getItem('calendar-settings-v4')),design:'${design}'}));1`); await send('Page.reload'); await wait(2500); for (let i = 0; i < 40 && !(await js('!!document.querySelector(".dock")')); i++) await wait(500); log((await js('!!document.querySelector(".dock")')) ? 'ok ' : 'BAD', design, 'opens with these settings'); await settle(900); shot(`update-6-${design}`); }
   close(); process.exit(0);
 }
+if (/^prof/.test(process.env.PART)) {
+  // Where Marbles' pages spend their time: the functions of the page's own code, and what they call.
+  await start(); await wait(4000); await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 500 });
+  const top = (p, what) => { const ms = new Map(), all = new Map(), by = new Map(p.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of p.nodes) for (const c of n.children ?? []) up.set(c, n.id);
+    const name = (n) => `${n.callFrame.functionName || '?'}:${n.callFrame.lineNumber + 1}`; p.samples.forEach((id, i) => { const d = (p.timeDeltas[i] ?? 0) / 1000; let n = by.get(id); ms.set(name(n), (ms.get(name(n)) ?? 0) + d); const seen = new Set(); for (let k = id; k; k = up.get(k)) { const m = name(by.get(k)); if (!seen.has(m)) { seen.add(m); all.set(m, (all.get(m) ?? 0) + d); } } });
+    const best = (m) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 26).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '); log('PROFILE', what, 'self', best(ms)); log('PROFILE', what, 'with calls', best(all)); };
+  await send('Performance.enable'); const nums = async () => { const m = (await send('Performance.getMetrics')).result?.metrics ?? [], o = {}; for (const k of ['TaskDuration', 'ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'V8CompileDuration']) o[k] = Math.round(1000 * (m.find((x) => x.name === k)?.value ?? 0)); return o; };
+  for (const round of [0, 1]) for (const design of ['marble']) {
+    await send('Profiler.start'); await use(three({ design, theme: 'light', hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' } }), events, trackers); await wait(1500); top((await send('Profiler.stop')).result.profile, `${round} ${design} open`);
+    for (const n of ['Day', 'Events', 'Settings']) { const was = await nums(); await send('Profiler.start'); await tab(n, 1500); await settle(1500); top((await send('Profiler.stop')).result.profile, `${round} ${design} ${n}`); const now = await nums(); log('PARTS', round, n, Object.fromEntries(Object.entries(now).map(([k, v]) => [k, v - was[k]])), 'canvases', await js('document.querySelectorAll("canvas").length'), 'images', await js('document.images.length')); }
+  }
+  close(); process.exit(0);
+}
 if (/^open/.test(process.env.PART)) {
   // Marbles drawn by this phone's own slow graphics, in one of the two versions: whether the phone gets through it.
   await start(); await wait(3000); log(sh('dumpsys package com.anaskhan.celestialcalendar.debug | grep versionName'));

@@ -47,3 +47,6 @@ if part == "hang-v4":
 if part == "hang-chain":
     for f in ("src/index.css", "src/designs/tokens.css"):
         t = open(f).read(); n = t.count("var(--urdu, 'Nastaliq')"); open(f, "w").write(t.replace("var(--urdu, 'Nastaliq')", "'Urdu Digits', 'Noto Nastaliq Urdu'")); print(part, f, n)
+
+if "prof" in part:
+    s = open("vite.config.ts").read(); open("vite.config.ts", "w").write(s.replace("defineConfig({", "defineConfig({ build: { minify: false },", 1) if "build:" not in s else s.replace("build: {", "build: { minify: false,", 1)); print("not made small")
