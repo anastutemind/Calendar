@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Design, ThemeMode } from '../types';
 import { useSettings } from '../context/SettingsContext';
@@ -41,11 +41,13 @@ function spread(e: MouseEvent, change: () => void) {
 
 /** The designs, each as a whole screen. One tap changes every page. */
 export function DesignPage() {
-  const { settings, updateSettings } = useSettings(), now = DESIGN_NAME[settings.design];
+  const { settings, updateSettings } = useSettings(), now = DESIGN_NAME[settings.design], list = useRef<HTMLDivElement>(null);
+  // The one in use is never left half out of sight, also when light and dark change.
+  useLayoutEffect(() => { list.current?.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' }); }, [settings.design, settings.theme]);
   return (
     <>
       <p className="form-hint design-hint">Tap one to use it. Your events and settings stay.</p>
-      <div className="design-choices" role="radiogroup" aria-label="Design">
+      <div ref={list} className="design-choices" role="radiogroup" aria-label="Design">
         {DESIGNS.map((d) => {
           const on = settings.design === d;
           return (

@@ -38,6 +38,5 @@ for (const [n, want] of [['Wall calendar', 'wall'], ['Colour tiles', 'tiles'], [
 }
 if (!/^hang/.test(process.env.PART)) {
   await pixels('1080x2000', 480); for (const design of ['wall', 'tiles', 'matter']) { await use(set({ design, theme: 'light' }), events, []); await page(); await dress('light'); await both(`small-${design}`); }
-  sh('settings put system font_scale 1.3'); await wait(3000); await start(); for (const design of ['wall', 'marble']) { await use(set({ design, theme: 'dark' }), events, []); await page(); await dress('dark'); await both(`large-${design}`); await scroll(9999); await both(`large-${design}-1`); }
 }
 close(); process.exit(0);
