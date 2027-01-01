@@ -32,7 +32,7 @@ if (design === 'list') {
   const had = files(); await press('.print-what', ''); await settle(400); await press('.print-room .form-row .choices button', 'Only'); await settle(300); await press('.print-what', ''); await settle(400);
   await press('.print-go .main-button', 'Print as a PDF'); const [took, said] = await done(90000); log(/^Printed/.test(said) && Number(files()) === Number(had) + 1 ? 'ok ' : 'BAD', 'a page with the list printed', String(took), said); await both('printed', false); await press('.print-last button', 'Back to the page');
   close(); sh(`am force-stop ${APP}`); await start(); await open(); await press('.print-room .choices button', 'Extras'); await wait(1500); log((await state()) === 'true' ? 'ok ' : 'BAD', 'still on after the app was closed'); await flip(); await wait(2500); log((await state()) === 'false' ? 'ok ' : 'BAD', 'off again'); shot('list-off-again');
-  close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await start(); await wait(5000); await open(); await press('.print-room .choices button', 'Extras'); await wait(800); await flip(); await wait(2500); await hung('small phone, large letters'); shot('list-small');
+  close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await start(); await awake(); await open(); await press('.print-room .choices button', 'Extras'); await wait(800); await flip(); await wait(2500); await hung('small phone, large letters'); shot('list-small');
   close(); process.exit(0);
 }
 if (design === 'side') {

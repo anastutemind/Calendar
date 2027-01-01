@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [print-list]
+        part: [print-list, print-keep]
         api: ['35', '36']
     env:
       PART: ${{ matrix.part }}
@@ -59,7 +59,7 @@ jobs:
         if: matrix.part == 'print-keep'
         with:
           persist-credentials: false
-          ref: f77c7786e95314a76e8d83a049a65e7b18e6a61a
+          ref: acbaa8f1c4ec26fca48e41d184134dc65b53e89a
           path: before
       - name: Build the testers' version
         if: matrix.part == 'print-keep'
