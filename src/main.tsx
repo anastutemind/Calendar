@@ -12,6 +12,7 @@ import './designs/flat.css'
 import './designs/inner.css'
 import './designs/settings-pages.css'
 import './designs/event-pages.css'
+import './designs/sync-pages.css'
 import App from './App.tsx'
 
 function begin() {

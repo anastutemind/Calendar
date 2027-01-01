@@ -173,6 +173,30 @@ export interface CalendarEvent {
   alerts?: number[];
   /** Rings until it is stopped, instead of a single notification. */
   ring?: boolean;
+  /** Only counts from the day after this one. */
+  after?: string;
+  /** Kept in a Google calendar on this phone, and not by this app. */
+  google?: GoogleLink;
+}
+
+/** One occurrence of an event in a Google calendar. */
+export interface GoogleLink {
+  event: number; begin: number; end: number; allDay: boolean;
+  /** Which calendar, in a form that outlives the phone's own numbering. */
+  calendar: string; /** Its name, for the lines about an event. */ name: string;
+  /** What keeps it from being changed here. */
+  fixed?: 'calendar' | 'guests';
+  /** How it comes back: a way this app knows, or one only Google Calendar can change. */
+  again?: 'weekly' | 'monthly' | 'yearly' | 'other';
+  /** Comes round every day or every week, so lists show it small. */
+  often?: boolean;
+  /** Google Calendar gives an alert of its own. */
+  alerted?: boolean;
+  /** Made here, under this name. */
+  mine?: string;
+  where?: string;
+  /** Which of its days this is, when it lasts longer than one. */
+  part?: [number, number];
 }
 
 export interface HijriDate {

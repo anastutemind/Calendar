@@ -20,6 +20,7 @@ function Art({ page }: { page: SettingsPage }) {
   if (page === 'sounds') return <i className="art"><Bars n={12} /></i>;
   if (page === 'place') return <svg className="art arc" viewBox="0 0 200 48" aria-hidden><path d="M4 44C50 -8 150 -8 196 44" /><circle cx="66" cy="11" r="8" /></svg>;
   if (page === 'look') return <i className="art week" aria-hidden>{['#d3330f', '', '', '', '#14b887'].map((c, i) => <i key={i} style={{ background: c || undefined }} />)}</i>;
+  if (page === 'google') return <i className="art twins" aria-hidden><i>{new Date().getDate()}</i><Icon name="sync" size={18} /><i>{new Date().getDate()}</i></i>;
   return <i className="art"><Icon name={PAGES[page].icon} size={22} /></i>;
 }
 

@@ -124,7 +124,9 @@ export function MobileCalendar() {
     host.__closeTopLayer = () => {
       // A form inside the page, such as a tracker, marks its own close button.
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
-      if (near) setNear(false);
+      const asked = document.querySelector<HTMLButtonElement>('[data-ask-close]');
+      if (asked) asked.click();
+      else if (near) setNear(false);
       else if (event) setEvent(null);
       else if (held) setHeld(null);
       else if (picking) setPicking(null);

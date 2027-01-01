@@ -37,6 +37,7 @@ const sameDay = (a: Date, b: Date) => dayNumber(a) === dayNumber(b);
 /** Whether an event falls on a day, repeating by the calendar it was made in. */
 export function fallsOn(event: CalendarEvent, date: Date, b: Basis): boolean {
   const first = parseISODateString(event.date);
+  if (event.after && dayNumber(date) <= dayNumber(parseISODateString(event.after))) return false;
   if (sameDay(first, date)) return true;
   if (event.recurring === 'none' || dayNumber(date) < dayNumber(first)) return false;
   if (event.recurring === 'weekly') return first.getDay() === date.getDay();
@@ -58,6 +59,25 @@ export function fallsOn(event: CalendarEvent, date: Date, b: Basis): boolean {
   return date.getDate() === Math.min(first.getDate(), last);
 }
 
+/** A list in two parts: what happens once, by its day, and what has to be looked at for every day. */
+const sorted = new WeakMap<CalendarEvent[], { once: Map<string, CalendarEvent[]>; again: CalendarEvent[]; place: Map<CalendarEvent, number> }>();
+/** What falls on a day. Kept by day for what happens once, as a phone's Google calendars can hold thousands of those. */
+export function eventsOn(events: CalendarEvent[], date: Date, b: Basis): CalendarEvent[] {
+  if (!events.length) return [];
+  let parts = sorted.get(events);
+  if (!parts) {
+    parts = { once: new Map(), again: [], place: new Map(events.map((e, i) => [e, i])) };
+    for (const e of events) {
+      if (e.recurring !== 'none' || e.after) { parts.again.push(e); continue; }
+      const day = parts.once.get(e.date);
+      if (day) day.push(e); else parts.once.set(e.date, [e]);
+    }
+    sorted.set(events, parts);
+  }
+  const { once, again, place } = parts;
+  return [...(once.get(toISODateString(date)) ?? []), ...again.filter((e) => fallsOn(e, date, b))].sort((x, y) => (x.time ?? '').localeCompare(y.time ?? '') || place.get(x)! - place.get(y)!);
+}
+
 /* ---------- days ---------- */
 
 export function describeDay(date: Date, events: CalendarEvent[], b: Basis, isCurrentMonth = true): DayData {
@@ -66,7 +86,7 @@ export function describeDay(date: Date, events: CalendarEvent[], b: Basis, isCur
     gregorian: { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() },
     hijri: hijriOf(date, b),
     panchang: panchangOf(date, b),
-    events: events.filter((e) => fallsOn(e, date, b)).sort((x, y) => (x.time ?? '').localeCompare(y.time ?? '')),
+    events: eventsOn(events, date, b),
     isToday: sameDay(date, new Date()), isPast: date.getTime() < new Date().setHours(0, 0, 0, 0),
     isCurrentMonth,
     dayOfWeek: date.getDay(),

@@ -1,0 +1,99 @@
+name: Try the Google Calendar sync on a virtual phone
+
+# Only on the calendar-sync branch. It holds no key and no Google account, and it uploads nothing to Google Play:
+# it builds the debug app and runs it on an emulator with made-up calendars and events.
+on:
+  push:
+    branches: [calendar-sync]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calendar-sync-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check and test
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm test
+          npm run build:android
+          cd android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon --console=plain testDebugUnitTest
+
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [sync-35, sync-36, update-431, update-440, backup-35, looks-35]
+    env:
+      PART: ${{ matrix.part }}
+      API: ${{ endsWith(matrix.part, '36') && '36' || '35' }}
+      PATIENCE: '100000'
+      GPU: swangle_indirect
+      AUDIO: '-no-audio'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Start the virtual phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash phone/emulator.sh > emulator.log 2>&1 &
+
+      # An earlier version, to see that an update keeps every event.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: startsWith(matrix.part, 'update') || startsWith(matrix.part, 'backup')
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.part == 'update-431' && '794420d6c88a641bf2d1c1bc0ad894907a1a9e05' || '5a374f4df36c585a136b2abafab0e9dd74a0e9ec' }}
+          path: before
+      - name: Build the debug app
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          npm ci --no-audit --no-fund
+          for d in . before; do [ -d "$d/android" ] || continue
+            [ "$d" = . ] || cp -r node_modules "$d/"
+            (cd $d && npm run build:android && cd android && ./gradlew --console=plain assembleDebug); done
+
+      - name: Use the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p out
+          timeout -k 15 900 node "phone/${PART%%-*}.mjs" || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 80 || true; exit 1; }
+          ! grep -q '^BAD' out/log.txt
+
+      # The pictures of the sample app, small enough to be read from the log.
+      - name: Show the pictures
+        if: always()
+        run: |
+          mkdir -p small; sudo apt-get install -y -qq webp > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq webp > /dev/null 2>&1; }
+          cp out/log.txt small/ || true
+          for f in out/*.png; do [ -f "$f" ] && cwebp -quiet -q 84 "$f" -o "small/$(basename "${f%.png}").webp"; done
+          echo PICTURES-BEGIN; tar cf - small | base64 -w 8000; echo PICTURES-END

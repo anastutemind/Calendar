@@ -1,0 +1,11 @@
+// What Google's backup keeps when the app is removed and comes back: in the version people have, and in this one.
+import { boot, install, start, js, wait, close, sh, log, send, shot, settle } from './phone.mjs';
+import { APP, check, iso } from './calendars.mjs';
+const events = async () => JSON.parse((await js("localStorage.getItem('calendar-events')")) ?? '[]').map((e) => e.title), run = (c) => { try { return sh(c); } catch (e) { return `failed: ${String(e.stdout ?? e.message).slice(0, 300)}`; } };
+await boot(); log(run('bmgr enable true; bmgr enabled; bmgr list transports')); log(run('bmgr transport com.android.localtransport/.LocalTransport; bmgr init com.android.localtransport/.LocalTransport')); log(run('settings put secure backup_enable_android_studio_mode 1'));
+const round = async (dir, want) => {
+  install(dir); await start(); await wait(3000); await js(`localStorage.setItem('calendar-settings-v4','{"design":"marble","theme":"light","placeAsked":"later"}');localStorage.setItem('calendar-events',${JSON.stringify(JSON.stringify([{ id: 'x', title: 'Kept by the backup', date: iso(2), recurring: 'none', calendarType: 'gregorian' }, { id: 'y', title: 'Dad birthday', date: '1962-01-14', recurring: 'yearly', calendarType: 'gregorian', emoji: '🎂' }]))});1`); await send('Page.reload'); await wait(3500); log(dir, 'events', await events());
+  close(); sh('input keyevent 3'); await wait(8000); log('files', run(`ls -R /data/data/${APP}/app_webview | grep -iE 'local|leveldb|ldb|log' | head -20`)); log('backup', run(`bmgr backupnow ${APP}`)); await wait(3000); const tokens = run('dumpsys backup | grep -iE "current:|ancestral|Last backup" | head'); log(tokens);
+  sh(`pm uninstall ${APP}`); await wait(3000); install(dir); await wait(4000); const token = run('bmgr list sets'); log('sets', token); log('restore', run(`bmgr restore ${/^\s*(\w+) :/m.exec(token)?.[1] ?? 1} ${APP}`)); await wait(3000); await start(); await wait(3500); await settle(600); const back = await events(); shot(`after-${dir === '.' ? 'new' : 'old'}`); check(back.includes('Kept by the backup') === want, dir === '.' ? 'this version: the events come back' : '4.4.0: the events are lost', back); close(); sh(`pm uninstall ${APP}`); await wait(2000);
+};
+await round('before', false); await round('.', true); process.exit(0);

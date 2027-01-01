@@ -32,7 +32,8 @@ import java.io.ByteArrayInputStream
  * real origin for localStorage (events, settings).
  *
  * No INTERNET permission is declared, so nothing here can reach the network
- * even by accident.
+ * even by accident. Where someone turns on Google Calendar, Google's own sync on
+ * the phone carries the events; see PhoneCalendar.
  */
 class MainActivity : Activity() {
 
@@ -43,6 +44,12 @@ class MainActivity : Activity() {
     @Volatile private var startDate: String? = null
     /** The page chosen from the app's icon, until the page has asked for it. */
     @Volatile private var startPage: String? = null
+    private val calendarWork = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val calendarChanged = Runnable { tellCalendar("changed", "{}") }
+    /** Android says many times over that a calendar changed while it syncs: the page is told once it is quiet. */
+    private val calendarWatch = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) { webView.removeCallbacks(calendarChanged); webView.postDelayed(calendarChanged, 700) }
+    }
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -241,6 +248,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        contentResolver.unregisterContentObserver(calendarWatch)
+        CalendarWatch.start(applicationContext)
         webView.onPause()
     }
 
@@ -257,11 +266,20 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == ASK_PLACE) { if (mayLocate()) findPlace() else sayPlace("why:'refused'"); return }
+        if (requestCode == ASK_CALENDAR) {
+            // Refused for good: Android no longer asks, so only its settings can change it.
+            val shut = !PhoneCalendar.allowed(this) && !calendarAsked && !shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CALENDAR)
+            tellCalendar("allowed", org.json.JSONObject().put("allowed", PhoneCalendar.allowed(this)).put("shut", shut).toString())
+            return
+        }
         if (requestCode != ASK_NOTIFY) return
         // Refused for good: Android no longer asks, so only its settings can change it.
         if (Build.VERSION.SDK_INT >= 33 && !Alerts.allowed(this) && !askedBefore && !shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
         tellPage()
     }
+
+    private var calendarAsked = false
+    private fun tellCalendar(what: String, json: String) = webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-calendar',{detail:{what:'$what',with:$json}}))", null)
 
     private fun mayLocate() = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
     private fun sayPlace(detail: String) = webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-place',{detail:{$detail}}))", null)
@@ -298,6 +316,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        if (PhoneCalendar.allowed(this)) contentResolver.registerContentObserver(android.provider.CalendarContract.CONTENT_URI, true, calendarWatch)
         tellPage()
     }
 
@@ -312,6 +331,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        calendarWork.shutdown()
         webView.destroy()
         super.onDestroy()
     }
@@ -419,6 +439,43 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun locate() = runOnUiThread { if (mayLocate()) findPlace() else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), ASK_PLACE) }
 
+        /** Whether this app may use the phone's calendars. */
+        @JavascriptInterface
+        fun calendarAllowed(): Boolean = PhoneCalendar.allowed(this@MainActivity)
+
+        /** Asks Android, once someone has turned Google Calendar on. The answer comes back as an app-calendar event. */
+        @JavascriptInterface
+        fun allowCalendar() = runOnUiThread {
+            calendarAsked = shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CALENDAR)
+            requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR), ASK_CALENDAR)
+        }
+
+        /** Asked and answered in the background, under the number the page gave it. */
+        @JavascriptInterface
+        fun calendar(id: Int, what: String, json: String) = calendarWork.execute {
+            val answer = PhoneCalendar.answer(applicationContext, what, org.json.JSONObject(json)).toString()
+            webView.post { tellCalendar("answer", "{\"id\":$id,\"answer\":$answer}") }
+        }
+
+        /** The same at once, for the few weeks on show when the app opens. */
+        @JavascriptInterface
+        fun calendarNow(what: String, json: String): String = PhoneCalendar.answer(applicationContext, what, org.json.JSONObject(json)).toString()
+
+        /** What to keep an eye on while the app is closed: the chosen calendars, or none at all. */
+        @JavascriptInterface
+        fun watchCalendar(json: String) = CalendarWatch.keep(applicationContext, json)
+
+        /** Opens one event in the phone's calendar app, its settings for this app, or the place to add an account. */
+        @JavascriptInterface
+        fun openCalendar(what: String, event: String, begin: String) = runOnUiThread {
+            val show = when (what) {
+                "event" -> Intent(Intent.ACTION_VIEW, PhoneCalendar.uri(event.toLong())).putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin.toLong())
+                "account" -> Intent(android.provider.Settings.ACTION_ADD_ACCOUNT).putExtra(android.provider.Settings.EXTRA_ACCOUNT_TYPES, arrayOf("com.google"))
+                else -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            }
+            runCatching { startActivity(show) }.onFailure { notifyOnUi("No app on this phone can open it") }
+        }
+
         @JavascriptInterface
         fun tryAlert(json: String) = Alerts.later(applicationContext, org.json.JSONObject(json), 5_000)
 
@@ -462,7 +519,7 @@ class MainActivity : Activity() {
 
         private var openFile: java.io.OutputStream? = null
         private var saved: Pair<Uri, String?>? = null
-    private var openUri: Uri? = null
+        private var openUri: Uri? = null
 
         /** A file too large to hand over at once: begun, added to piece by piece, then finished. */
         @JavascriptInterface
@@ -525,6 +582,7 @@ class MainActivity : Activity() {
         private const val FILE_CHOOSER_REQUEST = 4711
         private const val ASK_NOTIFY = 4712
         private const val ASK_PLACE = 4713
+        private const val ASK_CALENDAR = 4714
         private const val BACK_SCRIPT =
             "(function(){try{return !!(window.__closeTopLayer && window.__closeTopLayer())}catch(e){return false}})()"
     }
