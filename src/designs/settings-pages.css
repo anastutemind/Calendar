@@ -54,12 +54,13 @@
 .cal-poster .off { color: var(--text-muted); }
 .cal-poster .off svg path { fill: none; stroke: currentColor; stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
 
+[data-design='wall'] .page-settings .page-head:has(+ :is(.cal-wall, .letters-wall)), [data-design='wall'] .page-settings:has(.cal-wall, .letters-wall) .page-head { margin-bottom: 0; }
 .cal-wall { margin-bottom: 14px; } .cal-stage.cal-wall > p { margin-top: 12px; }
 .cal-wall .cal-floor { display: grid; grid-template-columns: 37fr 25fr 20fr; align-items: end; gap: 15px; padding: 16px 22px; background: repeating-conic-gradient(from -4deg at 50% 62%, #ffb700 0 8deg, #ffc63d 8deg 16deg); }
 [data-theme='dark'] .cal-wall .cal-floor { background: repeating-conic-gradient(from -4deg at 50% 62%, #20264f 0 8deg, #2a3060 8deg 16deg); }
 .cal-wall .cal-item { display: grid; grid-template-rows: 1fr auto; overflow: hidden; padding: 0 4px 9px; text-align: center; background: var(--bg-card); box-shadow: 0 3px 8px rgb(20 16 40 / 0.28); }
 .cal-wall .first { height: 176px; } .cal-wall .second { height: 148px; } .cal-wall .third { height: 126px; }
-.cal-wall .cal-day { display: grid; place-items: center; margin: 0 -4px; padding-top: 18px; font-family: var(--title); font-size: 2.125rem; font-weight: 400; color: var(--text-primary); }
+.cal-wall .cal-day { display: flex; align-items: center; justify-content: center; align-self: stretch; height: 100%; margin: 0 -4px; padding-top: 18px; font-family: var(--title); font-size: 2.125rem; font-weight: 400; color: var(--text-primary); }
 .cal-wall .cal-day.urdu { font-family: var(--font-urdu); }
 .cal-wall .first .cal-day { font-size: 4.5rem; color: var(--holiday); }
 .cal-top { position: absolute; inset: 0 0 auto; height: 18px; background: radial-gradient(circle, #14142c 2.3px, transparent 2.7px) 0 50% / 14px 18px, #1c2466; }
