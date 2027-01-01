@@ -71,14 +71,6 @@ export function sunOverhead(ms: number): Spot {
   const high = (latitude: number, longitude: number) => Math.sin(sunAltitude(ms, { latitude, longitude } as UserLocation) * RAD), s: Spot = [high(0, 0), high(0, 90), high(90, 0)], n = Math.hypot(...s);
   return [s[0] / n, s[1] / n, s[2] / n];
 }
-/** The part of the ball on which the sun stands lower than this many degrees. */
-export function darkPath(sun: Spot, below: number, view: View, r: number): Path2D {
-  const [x, y, z] = sun, h = Math.hypot(x, y) || 1e-9, u: Spot = [-y / h, x / h, 0], w: Spot = [-z * u[1], z * u[0], x * u[1] - y * u[0]], up = Math.sin(below * RAD), out = Math.cos(below * RAD);
-  const ring = Array.from({ length: 96 }, (_, i): Spot => { const a = (i / 96) * 2 * Math.PI, p = out * Math.cos(a), q = out * Math.sin(a); return [up * x + p * u[0] + q * w[0], up * y + p * u[1] + q * w[1], up * z + p * u[2] + q * w[2]]; });
-  const far = -seen(sun, view)[2] < up, flat = outline(ring, view), path = new Path2D();
-  trace(path, flat, r, far); return path;
-}
-
 /** The view that brings a place to the middle, a little lower than it, and never so far over a pole that the land is lost. */
 export const viewOf = ({ latitude, longitude }: { latitude: number; longitude: number }): View => ({ latitude: Math.max(-62, Math.min(62, latitude * 0.86)), longitude });
 /** On the way from one view to another, by the shorter side. */

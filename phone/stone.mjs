@@ -17,10 +17,10 @@ const turnTo = async (town, n) => {
 if (kind === 'large') { sh('settings put system font_scale 1.3'); await wait(2500); }
 sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS || true`); sh(`appops set ${APP} SCHEDULE_EXACT_ALARM allow || true`); sh(`appops set ${APP} USE_FULL_SCREEN_INTENT allow || true`);
 await start(); await use(set('dark'), events, []); await awake(); if (kind === 'small') await pixels('1080x2000', 480);
-for (const theme of ['dark', 'light']) {
+for (const theme of [process.env.PART.endsWith('light') ? 'light' : 'dark']) {
   await use(set(theme), events, []); await open('place'); await look(`${theme}-place`);
   if (theme === 'dark') { await js(`window.__g=[];(()=>{let t=performance.now();const f=(n)=>{window.__g.push(n-t);t=n;if(window.__g.length<90)requestAnimationFrame(f)};requestAnimationFrame(f)})()`); await drag(300, 300, 120, 300, 900, 100); shot('dragged'); await wait(1800); const g = JSON.parse(await js('JSON.stringify(window.__g.slice(1))')).sort((a, b) => a - b); log('turned by hand, frame ms: middle', g[g.length >> 1]?.toFixed(1), 'nine in ten under', g[Math.floor(g.length * 0.9)]?.toFixed(1), 'slowest', g.at(-1)?.toFixed(0)); }
-  if (!kind || theme === 'light') for (const [t, n] of [['New York', 'found'], ['Reykjav', 'north'], ['Thiruvananthapuram', 'long']]) await turnTo(t, n === 'found' ? n : `${theme}-${n}`);
+  if (kind !== 'small') for (const [t, n] of [['New York', 'found'], ['Reykjav', 'north'], ['Thiruvananthapuram', 'long']]) await turnTo(t, n === 'found' ? n : `${theme}-${n}`);
   await use(set(theme), events, []); await open('alerts'); await look(`${theme}-alerts`);
   log('allowed', await js('String(window.CalendarApp?.alertStatus?.() ?? window.Android?.alertStatus?.())'));
   await tap('.bell', 0, 700); await look(`${theme}-try`); await wait(5200); shot(`${theme}-came`); log('sample', sh('dumpsys notification --noredact | grep -c "This is a notification" || true').trim());
@@ -29,6 +29,5 @@ for (const theme of ['dark', 'light']) {
   await start(); await use(set(theme), events, []); await js(`(()=>{const b=window.AndroidBridge;window.AndroidBridge=new Proxy({},{get:(_,k)=>k==='alertStatus'?()=>JSON.stringify({notify:true,exact:false,full:false}):typeof b[k]==='function'?(...x)=>b[k](...x):b[k]})})()`); await open('alerts'); await look(`${theme}-two-off`);
   close(); sh(`pm revoke ${APP} android.permission.POST_NOTIFICATIONS || true`); await wait(900); await start(); await use(set(theme), events, []); await open('alerts'); await look(`${theme}-all-off`);
   const q = JSON.parse(await js(`(()=>{const b=document.querySelector('.bell').getBoundingClientRect();return JSON.stringify([b.x+b.width/2,b.y+b.height/2].map((v)=>v*devicePixelRatio))})()`)); sh(`input tap ${Math.round(q[0])} ${Math.round(q[1])}`); await wait(2500); shot(`${theme}-asked`); sh('input keyevent 4'); await wait(700); close();
-  sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS || true`); sh(`appops set ${APP} SCHEDULE_EXACT_ALARM allow || true`); sh(`appops set ${APP} USE_FULL_SCREEN_INTENT allow || true`); await wait(600); await start();
 }
 close(); process.exit(0);
