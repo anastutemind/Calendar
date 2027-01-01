@@ -248,7 +248,7 @@ export function PrintPage() {
         <>
           <button type="button" className="main-button w-full" disabled={!ready} onClick={() => save('pdf')}>Save PDF for printing</button>
           <button type="button" className="soft-button w-full" disabled={!ready} onClick={() => save('pictures')}>Save as {all === 'all' ? 'pictures' : 'a picture'}</button>
-          <p className="form-hint">The PDF is full size, in CMYK colours for a printing press.</p>
+          <p className="form-hint print-said">The PDF is full size, in CMYK colours for a printing press.</p>
         </>
       )}
       <div role="status">{said && <p className={`save-result ${said.ok ? '' : 'failed'}`}>{said.text}</p>}{said?.open && <button type="button" className="main-button w-full" onClick={said.open}>Open</button>}</div>

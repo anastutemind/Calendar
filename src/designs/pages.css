@@ -39,7 +39,7 @@
 .lead-choices button { padding: 0 14px; background: var(--bg-card); border-color: transparent; }
 [data-design='wall'] .lead-choices button { border-color: var(--border-accent); }
 [data-design='tiles'] .lead-choices [aria-pressed='true'] { color: var(--on-chip); background: var(--chip); }
-.swatches { margin: 0 -4px; }
+.swatches { margin-inline: -4px; }
 .swatches button { border-radius: 50%; width: 38px; height: 38px; justify-self: center; }
 [data-design='wall'] .swatches button { border-radius: 3px; }
 .pictured button { border-color: transparent; background: var(--face); border-radius: var(--r-field); }
@@ -438,7 +438,7 @@ button.plan { width: 100%; cursor: pointer; }
 .phone-app .month-picker { display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
 .phone-app .month-picker > * { flex: none; }
 .phone-app .month-picker > :is(.picker-grid, .year-list) { flex: 0 1 auto; min-height: 0; }
-.phone-app .picker-grid { max-height: 52vh; padding: 8px 0 20px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); }
+.phone-app .picker-grid { grid-auto-rows: max-content; max-height: 52vh; padding: 8px 0 20px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent); }
 .phone-app .picker-grid + .main-button { margin-top: 0; }
 .month-choice { padding: 8px 10px 9px; justify-content: flex-start; background: var(--face); border: 2px solid transparent; border-radius: var(--r-field); }
 [data-design='matter'] .month-choice { background: var(--bg-elevated); }
