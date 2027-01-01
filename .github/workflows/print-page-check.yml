@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [print-cold]
+        part: [print-blank-new, print-blank-old]
         api: ['35', '36']
     env:
       PART: ${{ matrix.part }}
@@ -56,13 +56,13 @@ jobs:
 
       # The version testers have (4.4.1), to put this one over it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: matrix.part == 'print-keep'
+        if: matrix.part == 'print-keep' || matrix.part == 'print-blank-old'
         with:
           persist-credentials: false
-          ref: f77c7786e95314a76e8d83a049a65e7b18e6a61a
+          ref: 1eede058c27f00be2f7ea49637398ea1670db938
           path: before
       - name: Build the testers' version
-        if: matrix.part == 'print-keep'
+        if: matrix.part == 'print-keep' || matrix.part == 'print-blank-old'
         env:
           PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: |

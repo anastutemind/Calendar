@@ -17,6 +17,35 @@ const fresh = async (theme) => { await use(two({ design, theme, hijriSettings: {
 const both = async (n, audit = true) => { await settle(700); await hung(n); if (audit) await look(n); shot(`${design}-${n}`); };
 const done = async (most) => { const t0 = Date.now(); let t = ''; while (Date.now() - t0 < most) { t = await text(); if (/^(Printed|Not printed)/.test(t ?? '')) break; await wait(700); } return [Math.round((Date.now() - t0) / 1000), t]; };
 
+if (design === 'blank') {
+  // One phone once stayed on an empty page as the app opened. Opened here in every way that could bring that about.
+  const old = process.env.PART.endsWith('old'), dir = old ? 'before' : '.'; await start(); await awake(); close(); if (old) { sh(`pm uninstall ${APP}`); } install(dir); log('version', sh(`dumpsys package ${APP} | grep -m1 versionName`).trim());
+  const pages = async (pid) => { adb('forward', 'tcp:9223', `localabstract:webview_devtools_remote_${pid}`); return (await (await fetch('http://127.0.0.1:9223/json', { signal: AbortSignal.timeout(4000) })).json()).find((p) => p.type === 'page'); };
+  const open1 = async (kind, i, { attach = false, most = 45000 } = {}) => {
+    sh('logcat -c; true'); const t0 = Date.now(); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1`); let pid = '', url = '', first = 0, line;
+    while (Date.now() - t0 < most) { try { pid = sh(`pidof ${APP}`).split(/\s+/)[0]; const p = await pages(pid); if (p) { first ||= Date.now() - t0; url = p.url; if (attach && !line) { line = new WebSocket(p.webSocketDebuggerUrl); line.onerror = () => {}; } if (url.startsWith('http')) break; } } catch { /* not yet */ } await wait(attach ? 30 : 200); }
+    const took = Date.now() - t0, ok = url.startsWith('http'); log(ok ? 'ok ' : 'BAD', kind, String(i), `${took} ms`, attach ? `line at ${first} ms` : '', ok ? '' : `still ${url || 'nothing'}`);
+    if (!ok) {
+      shot(`blank-${kind}-${i}`); for (const c of [`logcat -d -v threadtime --pid=${pid} | cut -c1-240 | tail -90`, "logcat -d -v threadtime | grep -iE 'chromium|webview|cr_|am_|ActivityManager|lowmemory|lmkd|SurfaceFlinger|HWUI|EGL' | cut -c1-220 | tail -60", `debuggerd -j ${pid} | grep -vE '^$' | head -140 | cut -c1-170`, 'uptime; free -m', 'dumpsys window | grep -E "mCurrentFocus|mAwake"']) { try { log('##', c.slice(0, 50)); log(sh(c)); } catch (e) { log('no', e.message.slice(0, 200)); } }
+      const t1 = Date.now(); let u = ''; while (Date.now() - t1 < 90000) { try { u = (await pages(pid))?.url ?? ''; if (u.startsWith('http')) break; } catch { /* no */ } await wait(1000); } log('left alone', `${Date.now() - t1} ms`, u);
+      sh('input keyevent 3'); await wait(2000); sh(`monkey -p ${APP} -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1`); await wait(6000); try { u = (await pages(sh(`pidof ${APP}`).split(/\s+/)[0]))?.url ?? ''; } catch { u = 'none'; } log('after leaving and coming back', u);
+    }
+    try { line?.close(); } catch { /* closed */ } return ok ? 0 : 1;
+  };
+  const stop = async (ms = 1200) => { sh(`am force-stop ${APP}`); await wait(ms); }; const sums = {};
+  const round = async (kind, n, before, opts) => { let bad = 0; for (let i = 0; i < n; i++) { await before(i); bad += await open1(kind, i, opts); } sums[kind] = `${bad} of ${n}`; log('SUM', kind, sums[kind]); };
+  await round('after-update', 10, async () => { await stop(300); install(dir); });
+  await round('line-early', 15, () => stop(), { attach: true });
+  await round('left-and-back', 6, async () => { sh('input keyevent 3'); await wait(1200); });
+  // Every core busy, as on a phone that has just been switched on.
+  sh("for i in 1 2 3 4 5 6 7 8; do setsid sh -c 'while true; do :; done' > /dev/null 2>&1 < /dev/null & done; sleep 1"); await wait(5000); log(sh('uptime'));
+  await round('busy', 12, () => stop(), { most: 60000 }); await round('busy-after-update', 5, async () => { await stop(300); install(dir); }, { most: 60000 }); await round('busy-line-early', 15, () => stop(), { attach: true, most: 60000 });
+  log(sh('uptime')); try { sh("pkill -9 -f '[w]hile true'"); } catch { /* gone */ } await wait(4000); log('left running', sh("ps -A -o ARGS | grep -c '[w]hile true'; true"));
+  // Little memory: most of what is free is taken up first.
+  const free = Number(sh("grep MemAvailable /proc/meminfo | tr -dc 0-9")) / 1024, take = Math.max(0, Math.round(free - 260)); log('free', String(Math.round(free)), 'MB, taking', String(take)); try { sh(`mount -t tmpfs -o size=${take + 50}m tmpfs /mnt/media_rw 2>/dev/null; dd if=/dev/urandom of=/mnt/media_rw/fill bs=1048576 count=${take} 2>/dev/null; true`); } catch (e) { log('memory', e.message.slice(0, 120)); } log(sh('free -m | head -3'));
+  await round('little-memory', 12, () => stop(), { most: 60000 });
+  log('ALL', JSON.stringify(sums)); process.exit(Object.values(sums).every((x) => x.startsWith('0 ')) ? 0 : 1);
+}
 if (design === 'cold') {
   // Opened from nothing, over and over, only watched from outside: how long until the page is there, and whether it ever stays blank.
   await start(); await awake(); close();
@@ -45,7 +74,7 @@ if (design === 'list') {
   const had = files(); await press('.print-what', ''); await settle(400); await press('.print-room .form-row .choices button', 'Only'); await settle(300); await press('.print-what', ''); await settle(400);
   await press('.print-go .main-button', 'Print as a PDF'); const [took, said] = await done(90000); log(/^Printed/.test(said) && Number(files()) === Number(had) + 1 ? 'ok ' : 'BAD', 'a page with the list printed', String(took), said); await both('printed', false); await press('.print-last button', 'Back to the page');
   close(); sh(`am force-stop ${APP}`); await start(); await open(); await press('.print-room .choices button', 'Extras'); await wait(1500); log((await state()) === 'true' ? 'ok ' : 'BAD', 'still on after the app was closed'); await flip(); await wait(2500); log((await state()) === 'false' ? 'ok ' : 'BAD', 'off again'); shot('list-off-again');
-  close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await start(); await wait(5000); await open(); await press('.print-room .choices button', 'Extras'); await wait(800); await flip(); await wait(2500); await hung('small phone, large letters'); shot('list-small');
+  close(); sh('settings put system font_scale 1.3'); await pixels('720x1280', 320); await start(); await awake(); await open(); await press('.print-room .choices button', 'Extras'); await wait(800); await flip(); await wait(2500); await hung('small phone, large letters'); shot('list-small');
   close(); process.exit(0);
 }
 if (design === 'side') {
