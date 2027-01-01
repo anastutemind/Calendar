@@ -136,6 +136,8 @@ function LookPage({ phone }: { phone: boolean }) {
   const moon = getMoonPhase(week[3].date, place);
   // Only Dark matter draws the moon as a ring.
   const everyMoon = phone && settings.design === 'matter';
+  // Stones and the water have the one shape.
+  const shaped = !phone || (settings.design !== 'marble' && settings.design !== 'tide');
   const drawn = (style: MoonIconStyle) => <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={26} south={place.latitude < 0} />;
   return (<>
     <div className="settings-card">
@@ -165,9 +167,9 @@ function LookPage({ phone }: { phone: boolean }) {
           options={[{ value: 'realistic', name: 'Realistic', picture: drawn('realistic') }, { value: 'bw', name: 'Outline', picture: drawn('bw') }, { value: 'emoji', name: 'Emoji', picture: drawn('emoji') }]} />
         {everyMoon && <Toggle checked={settings.moonRing} onChange={(moonRing) => updateSettings({ moonRing })} label="A moon for every date" description="Without it, only the new, half and full moons show" />}
       </FormRow>
-      <FormRow label="Shape of each day" hint={phone ? 'Tall days give the other calendars more room.' : undefined}>
-        <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
-          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />
+      <FormRow label={shaped ? 'Shape of each day' : 'In each day'} hint={phone && shaped ? 'Tall days give the other calendars more room.' : undefined}>
+        {shaped && <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
+          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />}
         <Toggle checked={settings.fadePast} onChange={(fadePast) => updateSettings({ fadePast })} label="Grey out past dates" description="Days that are over fade back" />
         {(!phone || settings.design === 'matter') && <Toggle checked={settings.gridLines} onChange={(gridLines) => updateSettings({ gridLines })} label="Grid lines" description="Thin lines between the days, like a table" />}
         <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone && ['marble', 'tide', 'poster'].includes(settings.design) ? 'Rise and set times of the chosen day' : phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}

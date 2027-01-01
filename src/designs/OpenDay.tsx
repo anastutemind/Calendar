@@ -59,7 +59,7 @@ export function MarbleNote({ day: chosen, today, events, onOpen, onEdit }: { day
 /** Wall calendar: the line printed under the month. The chosen day, and the next thing of yours. */
 export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; today: Date; events: CalendarEvent[] } & Omit<Props, 'onEdit' | 'height'>) {
   const { settings } = useSettings(), name = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings)[0], { moon } = skyOf(day.date, settings);
-  const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), today, settings);
+  const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), day.isToday ? addDays(today, 1) : today, settings);
   const when = day.isToday ? 'Today' : day.date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   useLettering();
   const said = `${when}: ${name?.name ?? moon.name}`, size = Math.max(16, Math.min(22, (window.innerWidth - 102) / inkWidth(said, 1, 'english', 400, 'Rozha')));
@@ -67,7 +67,7 @@ export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; tod
     <div className="strip">
       <button type="button" onClick={() => onOpen(day.date)}>
         <strong style={{ color: name?.color, fontSize: size }}>{said}</strong>
-        <small>{next ? `${next.event.holiday ? 'Next day off' : 'Next'}: ${next.event.title}, ${inDays(next.days).toLowerCase()}` : 'Nothing of yours is planned yet'}</small>
+        <small>{next ? `${next.event.holiday ? 'Next day off' : 'Next'}: ${next.event.title}, ${inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase()}` : 'Nothing of yours is planned yet'}</small>
       </button>
       <button type="button" className="strip-add" onClick={() => onAdd(day.date)} aria-label={`Add an event on ${day.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}><Icon name="add" size={26} /></button>
     </div>

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fitDesign, monthIn, noteDrop, DOCK } from '../src/designs/fit';
 import { sunOver } from '../src/designs/WallPages';
+import { layOthers } from '../src/designs/words';
 import { DOTS, dotAt } from '../src/utils/smallMonth';
 
 test('the ring round today is whole in every place of a small month, and touches no other day', () => {
@@ -64,4 +65,10 @@ test('the whole month stays in its place above the look options, on any phone', 
     assert.ok(f.x >= seat.left - 0.01 && f.x + width * f.scale <= seat.left + seat.width + 0.01, `${width} wide`);
     assert.ok(top >= seat.top - 0.01 && bottom <= seat.top + seat.height + 0.01, `${height} high`);
   }
+});
+
+test('the other calendar stands on one line beside the month when there is room for it', () => {
+  const hijri = { calendar: 'hijri' as const, language: 'urdu' as const, months: 'رجب – شعبان', year: '۱۴۴۸', one: 'شعبان ۱۴۴۸' };
+  assert.equal(layOthers([hijri], 14, 170, { split: 16 }).lines[0].length, 1);
+  assert.equal(layOthers([hijri], 14, 90, { split: 16 }).lines[0].length, 2);
 });

@@ -38,8 +38,11 @@ export interface Laid { lines: string[][]; px: number; width: number }
  * chosen day alone, and only then are the letters set smaller. In a column the widest counts, in a row all of them together.
  */
 export function layOthers(others: Beside[], px: number, room: number, o: { row?: number; split?: number; least?: number } = {}): Laid {
-  const lines = others.map((b) => besideLines(b, o.split ?? 99)), wide = (l: string[], i: number) => Math.max(0, ...l.map((t) => inkWidth(t, px, others[i].language)));
+  // Two lines only where one would not fit, even a little smaller.
+  let lines = others.map((b) => besideLines(b, 99));
+  const wide = (l: string[], i: number) => Math.max(0, ...l.map((t) => inkWidth(t, px, others[i].language)));
   const all = () => (o.row === undefined ? Math.max(0, ...lines.map(wide)) : lines.reduce((n, l, i) => n + wide(l, i) + (i ? o.row! : 0), 0));
+  if (o.split !== undefined && all() * 0.9 > room) lines = others.map((b) => besideLines(b, o.split!));
   const shorter = others.map((b, i) => i).filter((i) => others[i].one && others[i].months.includes(' – ')).sort((a, b) => wide(lines[b], b) - wide(lines[a], a));
   for (const i of shorter) { if (all() <= room) break; lines[i] = [others[i].one!]; }
   const width = all(), k = width > room ? Math.max(o.least ?? 0.8, room / width) : 1;

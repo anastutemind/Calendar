@@ -413,7 +413,7 @@ button.plan { width: 100%; cursor: pointer; }
 .tracker-bar i { background: var(--holiday); }
 
 /* ---------- sheets ---------- */
-.modal-overlay { background: rgb(0 0 0 / 0.62); }
+.modal-overlay { background: rgb(0 0 0 / 0.84); }
 .phone-app .modal-overlay:not(.form-overlay) { align-items: flex-end; padding: calc(20px + var(--status-bar, 0px)) 10px 14px; }
 .month-picker, .sheet, .day-card { background: var(--bg-surface); border: 0; border-radius: calc(var(--r-card) + 8px); box-shadow: var(--shadow-elevation); animation: sheet-in 420ms var(--spring) both; }
 [data-design='matter'] :is(.month-picker, .sheet, .day-card) { background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-elevation); }
@@ -584,10 +584,11 @@ button.plan { width: 100%; cursor: pointer; }
 .look-slot { position: relative; min-width: 0; margin: 10px 0 12px; cursor: zoom-in; }
 .look-slot i { position: absolute; left: 50%; top: 50%; width: var(--w, 0); height: var(--h, 0); border-radius: 18px; box-shadow: 0 0 0 1px var(--border-accent), 0 10px 26px -8px rgb(0 0 0 / 0.34); transform: translate(-50%, -50%); }
 .look-body { min-height: 0; margin: 0 calc(var(--edge) * -1); padding: 14px var(--edge) 34px; overflow: hidden auto; overscroll-behavior: contain; border-top: 1px solid var(--border-accent); }
-.month-page.looked-at { position: relative; z-index: 2; overflow: hidden; background: var(--backdrop); clip-path: var(--look-clip); transform: var(--look); transform-origin: 0 0; transition: transform 340ms var(--glide), clip-path 340ms var(--glide); }
+.month-page.looked-at { position: relative; z-index: 2; height: max-content; min-height: 100%; overflow: hidden; background: var(--backdrop); clip-path: var(--look-clip); transform: var(--look); transform-origin: 0 0; transition: transform 340ms var(--glide), clip-path 340ms var(--glide); }
 .month-page.looked-at.near { z-index: 5; }
 .look-scrim { position: absolute; z-index: 4; inset: 0 0 auto; height: 100dvh; background: rgb(0 0 0 / 0.62); cursor: zoom-out; animation: fade-in 200ms ease; }
 .phone-stage:has(> .look-page)::after { display: none; }
+@media (max-width: 389px) { .looking .page-head h2 { font-size: 6.3vw !important; white-space: nowrap; } }
 @media (max-height: 480px) and (orientation: landscape) {
   .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; }
   .looking .page-head { grid-column: 1 / -1; }
