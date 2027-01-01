@@ -20,7 +20,8 @@ export function seen(p: Spot, { latitude, longitude }: View): Spot {
 }
 /** From straight ahead the edge is at one; what is behind comes to lie outside it, and the far end at two. */
 const fold = ([x, y, z]: Spot): [number, number] => { const d = Math.hypot(x, y); if (z >= 0) return [x, -y]; const k = d < 1e-6 ? 2e6 : (2 - d) / d; return [x * k, -y * k]; };
-const turned = (ring: [number, number][]) => { let a = 0; for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.sign(a); };
+/** Twice the room a ring takes up, and by its sign which way round it goes. */
+const turned = (ring: [number, number][]) => { let a = 0; for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
 /** A ring as it is seen, with more points where a straight line would cut over the front. */
 function outline(ring: Spot[], view: View): [number, number][] {
   const out: [number, number][] = [], at = ring.map((p) => seen(p, view));
@@ -55,8 +56,15 @@ function trace(c: { moveTo(x: number, y: number): void; lineTo(x: number, y: num
   ring.forEach(([x, y], i) => (i ? c.lineTo(r + x * r, r + y * r) : c.moveTo(r + x * r, r + y * r))); c.closePath();
   if (outside) { c.moveTo(-9 * r, -9 * r); c.lineTo(11 * r, -9 * r); c.lineTo(11 * r, 11 * r); c.lineTo(-9 * r, 11 * r); c.closePath(); }
 }
-/** The land as it is seen, on a ball as wide as twice r. */
-export function landPath(view: View, r: number): Path2D { const all = new Path2D(); for (const { ring, way } of land()) { const o = outline(ring, view); trace(all, o, r, turned(o) !== way); } return all; }
+/** Each coast as it is seen, and whether its land lies outside the line. */
+const coastsOver = (view: View) => land().map(({ ring, way }) => { const o = outline(ring, view), by = turned(o); return { o, outside: by * way < 0 && Math.abs(by) > 0.5 }; });
+/** The land as it is seen, on a ball as wide as twice r. It is to be filled by the even-odd rule. */
+export function landPath(view: View, r: number): Path2D { const all = new Path2D(); for (const { o, outside } of coastsOver(view)) trace(all, o, r, outside); return all; }
+/** Tells whether a point of the ball, as it is seen, is land. */
+export function landOver(view: View) {
+  const all = coastsOver(view);
+  return (x: number, y: number) => all.reduce((is, { o, outside }) => { let inside = outside; for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const a = o[i], b = o[j]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside; } return is !== inside; }, false);
+}
 
 /** Where the sun stands overhead, as a point on the ball. */
 export function sunOverhead(ms: number): Spot {

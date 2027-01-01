@@ -30,17 +30,18 @@ function useRoom(most: number, tall: number) {
 }
 
 const SEA = stillBall('past', 3), PIN = 26;
-/** How dark it is where the sun stands this far below the edge of the sky. */
-const DUSK: [below: number, dark: number][] = [[0, 0.12], [-6, 0.14], [-12, 0.15], [-18, 0.14]];
+/** It grows dark by small steps, from a little before the sun has set until the sky is black. */
+const DUSK = Array.from({ length: 16 }, (_, i) => 3 - i * 1.4), STEP = 0.032;
 
 function paint(c: CanvasRenderingContext2D, p: Pictures, view: View, r: number, sun: ReturnType<typeof sunOverhead>) {
   c.clearRect(0, 0, 2 * r, 2 * r); drawFace(c, p, SEA, r);
   c.save(); c.beginPath(); c.arc(r, r, r - 0.25, 0, 2 * Math.PI); c.clip();
   const land = landPath(view, r), edge = Math.max(0.8, r / 150);
   // The land is laid into the stone: its far edge is in shadow, and its near one catches the light.
-  c.save(); c.translate(edge, edge * 1.3); c.fillStyle = 'rgb(18 17 15 / 0.55)'; c.fill(land); c.restore();
-  c.save(); c.clip(land); c.fillStyle = '#d8c9aa'; c.fillRect(0, 0, 2 * r, 2 * r); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.85; c.drawImage(p.light, -0.02 * r, -0.02 * r, 2.04 * r, 2.04 * r); c.restore();
-  for (const [below, dark] of DUSK) { c.fillStyle = `rgb(14 13 12 / ${dark})`; c.fill(darkPath(sun, below, view, r)); }
+  c.save(); c.translate(edge, edge * 1.3); c.fillStyle = 'rgb(18 17 15 / 0.55)'; c.fill(land, 'evenodd'); c.restore();
+  c.save(); c.clip(land, 'evenodd'); c.fillStyle = '#d8c9aa'; c.fillRect(0, 0, 2 * r, 2 * r); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.85; c.drawImage(p.light, -0.02 * r, -0.02 * r, 2.04 * r, 2.04 * r); c.restore();
+  c.fillStyle = `rgb(14 13 12 / ${STEP})`;
+  for (const below of DUSK) { c.fill(darkPath(sun, below, view, r), 'evenodd'); }
   c.restore();
 }
 
