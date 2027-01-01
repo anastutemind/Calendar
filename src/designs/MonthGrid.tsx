@@ -130,7 +130,10 @@ export function MonthGrid({ page, before, after, settings, others, turned, onSel
 }) {
   // The days feel the finger: a tap for a moment, and a finger that rests and then moves for as long as it stays down.
   const root = useRef<HTMLDivElement>(null), held = useRef<{ f: ReturnType<typeof field>; day: string } | null>(null), { design } = settings;
-  const heard = useMemo(() => () => { if (design === 'tiles') tiles(); else if (design === 'matter') play('glow', 'light-touch', 0.6); else if (design === 'wall') play('press', 'press', 0.7); }, [design]);
+  const heard = useMemo(() => () => { if (design === 'tiles') tiles(); else if (design === 'matter') play('glow', 'light-touch', 0.6); else if (design === 'wall') play('press', 'press', 0.45); }, [design]);
+  // A month that comes in is printed, or laid out tile by tile. Dark matter's light has a sound of its own.
+  const was = useRef(page.key);
+  useEffect(() => { if (was.current === page.key) return; was.current = page.key; if (design === 'wall') play('press', 'press', 0.9); else if (design === 'tiles') tiles(); }, [page.key, design]);
   const grab = useMemo<Grab>(() => ({
     take: (x, y) => { if (!root.current || !isFelt(design)) return false; const f = field(root.current, design); held.current = { f, day: '' }; f.at(x, y, true); feel(); return true; },
     pull: (_, x, y) => {

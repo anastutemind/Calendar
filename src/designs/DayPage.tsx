@@ -15,6 +15,7 @@ import { dayNumberOf, describeDay, monthNameOf, toISODateString } from '../utils
 import { tithisBetween } from '../utils/panchangCalculator';
 import { occasions } from '../utils/upcoming';
 import { clamp, easeOut, useStill } from './motion';
+import { play } from './sound';
 import { NamesLine, Planned, Rows, stateAt, useDay, type Day, type DayActs, type DayProps } from './dayParts';
 import { PosterDayPage, TideDay } from './FlatDays';
 import { MarbleDay } from './MarbleDay';
@@ -133,7 +134,8 @@ function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }
 /* ---------- Wall calendar: a pad with a leaf for each day ---------- */
 
 function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit, onTorn }: DayProps & { d: Day }) {
-  const isToday = dayNumber(date) === dayNumber(today);
+  const isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
+  useEffect(() => { if (gone) play('tear', 'paper-tear', 0.9); }, [gone]);
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}

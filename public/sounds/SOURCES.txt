@@ -1,0 +1,17 @@
+Every sound here is made from recordings that are in the public domain (CC0 1.0). No credit is asked for; it is given here all the same.
+
+From "game-sound-effects" 0.2.6 (Kenney, OpenGameArt and Freesound authors, CC0):
+  stone-roll              dice-shake-1 to 3
+  stone-1 to 3            chips-collide-1 to 3
+  water-in, water-move    ocean_wave-2
+  water-drop              drip-2
+  pin                     card-place-1
+  light-touch             chime-2
+  press                   card-place-2, with 029-stamp below
+  tile-1 to 3             chip-lay-1 and 2
+
+From "media-cut-workbench-sounds-sfx" 0.1.0 (CC0):
+  paper-move, paper-land  013-page-turn
+  light-bend              006-whoosh-slow
+  paper-tear              164-paper-tear
+  press                   029-stamp

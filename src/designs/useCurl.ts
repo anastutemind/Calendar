@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { PAPER, cut, drawCurl, shapeOf, type Sheet } from './curl';
 import { clamp, easeInOut, easeOut, prefersStill } from './motion';
-import { sound, rustle } from './sound';
+import { landing, rustle } from './sound';
 import type { Follower } from './usePager';
 
 /** What shows faintly through the paper: the big number and the dates, where they stand on the page. */
@@ -27,7 +27,7 @@ const ABOVE = 96;
  * Everything here follows one number, x: how far the finger has pulled, or how much of the turn is left.
  */
 export function useCurl({ pad, theme, sheetOf }: { /** What holds the element with the pages in it. */ pad: RefObject<HTMLElement | null>; theme: 'light' | 'dark'; /** Where the sheet is now, in the page's own measures. */ sheetOf: (page: HTMLElement) => Sheet }) {
-  const live = useRef({ x: 0, frame: 0, slant: 0, last: 0, when: 0, canvas: null as HTMLCanvasElement | null, ghosts: new WeakMap<HTMLElement, ReturnType<typeof ghostOf>>(), sheet: null as Sheet | null }), args = useRef({ theme, sheetOf });
+  const live = useRef({ x: 0, frame: 0, slant: 0, last: 0, when: 0, lands: 0, canvas: null as HTMLCanvasElement | null, ghosts: new WeakMap<HTMLElement, ReturnType<typeof ghostOf>>(), sheet: null as Sheet | null }), args = useRef({ theme, sheetOf });
   useEffect(() => { args.current = { theme, sheetOf }; });
   const follow = useMemo<Follower & { stop: () => void }>(() => {
     const s = live.current, track = { get current() { return pad.current?.querySelector<HTMLElement>(':scope > [data-pad]') ?? null; } }, pages = () => [...(track.current?.querySelectorAll<HTMLElement>(':scope > [data-side]') ?? [])];
@@ -55,14 +55,15 @@ export function useCurl({ pad, theme, sheetOf }: { /** What holds the element wi
       drawCurl(g, sheet, shape, PAPER[args.current.theme], ghost);
       // Paper is as loud as it is quick.
       const now = performance.now(), quick = Math.abs(x - s.last) / Math.max(8, now - s.when); s.last = x; s.when = now;
-      rustle(clamp(quick / 1.6) * (p > 0.02 && p < 0.98 ? 1 : 0));
+      // As it comes down, its landing is what is heard.
+      rustle(clamp(quick / 1.6) * (p > 0.02 && p < 0.98 ? 1 : 0) * (s.lands - now < 420 && s.lands > now ? 0.2 : 1));
     };
     return {
       still: true,
       at: () => s.x,
       move: (x, y) => {
-        cancelAnimationFrame(s.frame); s.frame = 0;
-        if (!s.slant) { const h = window.innerHeight; s.slant = clamp(((y ?? h * 0.75) / h - 0.42) * 0.75, -0.2, 0.22); if (Math.abs(s.slant) < 0.06) s.slant = 0.06; sound('lift'); s.last = x; s.when = performance.now(); }
+        cancelAnimationFrame(s.frame); s.frame = 0; s.lands = 0;
+        if (!s.slant) { const h = window.innerHeight; s.slant = clamp(((y ?? h * 0.75) / h - 0.42) * 0.75, -0.2, 0.22); if (Math.abs(s.slant) < 0.06) s.slant = 0.06; s.last = x; s.when = performance.now(); }
         if (Math.abs(x) < 0.5) x = 0.5 * (x < 0 ? -1 : 1);
         draw(x);
       },
@@ -70,9 +71,11 @@ export function useCurl({ pad, theme, sheetOf }: { /** What holds the element wi
         cancelAnimationFrame(s.frame);
         if (Math.abs(from) < 1 || prefersStill()) { clear(); return true; }
         const wide = track.current?.clientWidth || window.innerWidth, whole = Math.abs(from) > wide * 0.97, t0 = performance.now(), long = whole ? 760 : 260 + (420 * Math.abs(from)) / wide, ease = whole ? easeInOut : easeOut;
-        if (whole) { s.slant = 0.18; sound('lift'); }
+        if (whole) s.slant = 0.18;
+        landing(long / 1000, Math.abs(from) < wide / 2 ? 0.6 : 1);
+        s.lands = t0 + long;
         // On its way out the sheet is let go at the end; on its way back it is laid down.
-        const step = (t: number) => { const k = clamp((t - t0) / long); if (k >= 1) { clear(); sound('land'); return; } draw(from * (1 - ease(k))); s.frame = requestAnimationFrame(step); };
+        const step = (t: number) => { const k = clamp((t - t0) / long); if (k >= 1) { clear(); return; } draw(from * (1 - ease(k))); s.frame = requestAnimationFrame(step); };
         s.last = from; s.when = t0; draw(from); s.frame = requestAnimationFrame(step);
         return true;
       },
