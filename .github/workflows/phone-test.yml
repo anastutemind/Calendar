@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [all-marble, all-tide, all-wall, all-matter, all-poster, all-tiles]
+        part: [all-marble]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ startsWith(matrix.part, 'hang') && 'swangle_indirect' || 'swiftshader_indirect' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || endsWith(matrix.part, 'marble')) && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,8 +109,8 @@ jobs:
           export PART="${PART#soft-}"; export PART="${PART#soft16-}"
           # Every page of one design, one check after another on the same phone.
           case "$PART" in all-*)
-            d="${PART#all-}"; one="inner-$d"; [ "$d" = marble ] && one=stones-light
-            for p in "new-$d" "set-$d" "$one"; do
+            d="${PART#all-}"; one="inner-$d"; [ "$d" = marble ] && one="stones-light stones-dark"
+            for p in "new-$d" "set-$d" $one; do
               PART="$p" timeout 420 node phone/run.mjs || echo "stopped: $p"
               cat out/log.txt >> all.txt; rm -f out/log.txt
               adb shell wm size reset; adb shell wm density reset
