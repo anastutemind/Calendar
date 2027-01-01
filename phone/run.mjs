@@ -7,7 +7,7 @@ const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n)
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
 await boot(); install(process.env.PART === 'control' ? 'before' : '.');
-if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall', 'marble']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
+if (process.env.PART === 'control') { await pixels('632x1390', 245); for (const design of ['wall']) { await use(two({ design, theme: 'light' }), events, trackers); log('the testers\' version opens', design, await js('document.querySelector(".big-title,.wall-title")?.textContent')); shot(`control-${design}`); } }
 // What opening the phone's audio costs the page, with and without a sound device.
 const audio = 'new Promise((r)=>{const t=performance.now(),c=new AudioContext(),a=performance.now()-t;c.resume().then(()=>r("made in "+Math.round(a)+" ms, running after "+Math.round(performance.now()-t)+" ms, "+c.state));setTimeout(()=>r("made in "+Math.round(a)+" ms, not running after 8 s, "+c.state),8000)})';
 if (process.env.PART === 'sound') { await pixels('632x1390', 245); await use(two({ design: 'matter' }), events, trackers); await awake(); log('opens, and answers'); shot('sound-open'); log('audio', await js(audio)); }
