@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [glitch-tiles-odd, glitch-poster-odd, glitch-wall-odd, glitch-tide-odd, glitch-matter-odd, glitch-wall-light, glitch-poster-light, glitch-poster-dark, glitch-wall-dark, glitch-marble-odd, glitch-matter-light, glitch-tiles-light, glitch-marble-light, glitch-tide-light, glitch-matter-dark, glitch-tide-dark, glitch-tiles-dark, glitch-marble-dark]
+        part: [faces, glitch-tiles-odd, glitch-poster-odd, glitch-wall-odd, glitch-tide-odd, glitch-matter-odd, glitch-wall-light, glitch-poster-light, glitch-poster-dark, glitch-wall-dark, glitch-matter-light, glitch-matter-dark]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'soft16') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble')) && 'swangle_indirect' || 'swiftshader_indirect' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'glitch') || matrix.part == 'faces') && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

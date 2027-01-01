@@ -27,10 +27,13 @@ test('Dark matter: the chosen day stays inside its lines, and the moon stands in
     const f = fitDesign('matter', { height, width, weeks, tall: false, bar: 34, others: true }), s = f.scale, day = (width - 28) / 7, aside = Math.max(2.5, day / 2 - half * s);
     assert.ok(edge * s >= 2, 'clear of the line above and below'); assert.ok(aside >= 2.4, 'clear of the lines at its sides');
     // The ring of a day off, the number, and the dates under it, one below the other inside the day.
-    const ring = (top + size + 4.5) * s, number = (top + size + 2.5 + 10) * s, tallest = (Math.max(13, 17 * s) * 0.7) / 2;
-    assert.ok(number - tallest - ring > 0.4, `${width} x ${height}, ${weeks} weeks: the ring is ${(number - tallest - ring).toFixed(1)} from the number`);
-    const dates = (top + size + 2.5 + 20 - 3.5 + 9) * s, small = (Math.max(11, 14 * s) * 0.74) / 2;
+    const ring = (top + size + 4) * s, number = (top + size + 4 + 10) * s, tallest = (Math.max(13, 17 * s) * 0.7) / 2;
+    assert.ok(number - tallest - ring > 1.4, `${width} x ${height}, ${weeks} weeks: the ring is ${(number - tallest - ring).toFixed(1)} from the number`);
+    const dates = (top + size + 4 + 20 - 4 + 9) * s, small = (Math.max(11, 14 * s) * 0.74) / 2;
     assert.ok(dates - small - number - tallest > 0.6, 'the dates are clear of the number'); assert.ok(dates + small < f.row - edge * s, 'and inside the chosen day');
+    // The name of a month that opens stands on a plate there instead.
+    const plate = u(rule('.cell-opens'), 'margin-top'), above = (top + size + 4 + 20 + plate) * s;
+    assert.ok(above - number - tallest > 1.5, `${width} x ${height}, ${weeks} weeks: the plate is ${(above - number - tallest).toFixed(1)} from the number`); assert.ok(above + 15.5 * s < f.row - 2, 'and clear of the line below');
   }
 });
 

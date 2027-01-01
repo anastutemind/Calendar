@@ -1,9 +1,21 @@
 import { boot, install, start, use, shot, tap, drag, box, film, js, log, touch, rush, wait, settle, pixels, awake, reel, close, sh, send } from './phone.mjs';
 import { two, three, events, trackers } from './samples.mjs';
+const tab0 = (n) => tap('.dock button[aria-label="' + n + '"]', 0, 1200);
 const where = `(()=>{const m=document.querySelector('.month-page'),t=document.querySelector('.big-title,.wall-title'),g=document.querySelector('.grid-days');return [t?.textContent.trim(),'left',m.scrollLeft,'too wide by',m.scrollWidth-m.clientWidth,'grid off by',+(g.getBoundingClientRect().x-(g.parentElement.clientWidth-g.clientWidth)/2).toFixed(2)].join(' ')})()`;
 // The rounds below were written in December: what they expect moves on with the month it is now.
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], today = new Date(Date.now() + 19800000), gone = (today.getUTCFullYear() - 2026) * 12 + today.getUTCMonth() - 11;
 const W = (n) => (NAMES.includes(n) ? NAMES[(NAMES.indexOf(n) + gone) % 12] : n);
+if (process.env.PART === 'faces') {
+  // The Month page of every design, light and dark, as the page draws it: the pictures on the Design page.
+  const { writeFileSync } = await import('node:fs'); await boot(); await install(); await start();
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: "(()=>{const D=Date,off=D.parse('2027-01-15T10:20:00+05:30')-D.now();class N extends D{constructor(...a){a.length?super(...a):super(D.now()+off)}static now(){return D.now()+off}}window.Date=N})()" });
+  const place = { name: 'New Delhi', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 }, off = events.filter((e) => e.title === 'Republic Day');
+  for (const design of ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles']) for (const theme of ['light', 'dark']) {
+    await use(two({ design, theme, gridLines: true, moonRing: true, userLocation: place, hijriSettings: { language: 'urdu' }, sounds: { on: false } }), off, []); if (design === 'marble' && theme === 'light') await awake(); await tab0('Month'); await settle(1500);
+    const r = await send('Page.captureScreenshot', { format: 'png' }); if (r.result?.data) writeFileSync(`out/face-${design}-${theme}.png`, Buffer.from(r.result.data, 'base64')); log('face', design, theme, String(r.result?.data?.length));
+  }
+  close(); process.exit(0);
+}
 if (/^glitch/.test(process.env.PART)) { await boot?.(); await install?.(); await import('./glitch.mjs'); }
 const tab = (n, after = 300) => tap('.dock button[aria-label="' + n + '"]', 0, after);
 const LOOK = { wall: 'light', matter: 'dark', tiles: 'light' };
