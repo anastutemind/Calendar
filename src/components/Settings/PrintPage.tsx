@@ -54,7 +54,7 @@ export function PrintPage() {
   const [progress, setProgress] = useState<number | null>(null);
   const [said, setSaid] = useState<{ ok: boolean; text: string; open?: () => void } | null>(null);
   const stop = useRef(false), halt = useRef<(() => void) | null>(null), badge = useRef<HTMLInputElement>(null), chosen = useRef<HTMLInputElement>(null), drag = useRef<{ x: number; y: number; from: Kept } | null>(null), body = useRef<HTMLDivElement>(null);
-  const [printing, setPrinting] = useState<Printing | null>(null), [stopping, setStopping] = useState(false);
+  const [printing, setPrinting] = useState<Printing | null>(null), [stopping, setStopping] = useState(false), [filed, setFiled] = useState(false);
   const change = (part: Partial<Plan>) => { setSaid(null); setPlan({ ...plan, ...part }); };
   const toggled = (list: CalendarType[], c: CalendarType, on: boolean) => CALENDARS.filter((x) => (x === c ? on : list.includes(x)));
 
@@ -139,7 +139,7 @@ export function PrintPage() {
   const drop = () => { if (drag.current && photo) void keepPhoto(index, photo).catch(() => undefined); drag.current = null; };
 
   const save = async (kind: 'pdf' | 'pictures') => {
-    stop.current = false; setStopping(false); setSaid(null); setProgress(0);
+    stop.current = false; setStopping(false); setFiled(false); setSaid(null); setProgress(0);
     const list = all === 'all' ? months.map((_, i) => i) : [index], label = all === 'all' ? `${year}` : month.key, file = `calendar-${label}-${paper.id === 'a4' ? 'A4' : '12x18'}.pdf`;
     const pages = list.map((i) => printMonth(months[i], i, app, events, plan)), made = { part: 0, over: false };
     // What is seen on the wall follows what is really done: it never gets ahead of the file.
@@ -149,7 +149,7 @@ export function PrintPage() {
         name: file, title: `Calendar ${label}`, paper, bleed: plan.bleed, design, tone, step: (part) => { made.part = part; }, stopped: () => stop.current,
         pages: pages.map((m) => () => pageOf(m)),
       });
-      made.part = 1;
+      made.part = 1; setFiled(true);
       // The file is there. A tap on Stop from here on only cuts short what is seen of it.
       const cut = new Promise<void>((done) => { halt.current = done; if (stop.current) done(); });
       await Promise.race([seen, cut]);
@@ -192,7 +192,7 @@ export function PrintPage() {
           <h3>Printing {page ? year : `${month.title} ${month.year}`}</h3>
           <p>{page ? `Page ${page} of ${printing!.pages}` : `${paper.name}, ${paper.note}`}</p>
           <div className="print-progress"><progress max={1} value={progress} aria-label="Printing" /><b>{Math.round(progress * 100)}%</b></div>
-          <button type="button" className="soft-button w-full" disabled={stopping} onClick={() => { stop.current = true; setStopping(true); halt.current?.(); }}>{stopping ? 'Stopping' : 'Stop'}</button>
+          <button type="button" className="soft-button w-full" disabled={stopping} onClick={() => { stop.current = true; setStopping(true); halt.current?.(); }}>{filed ? 'It is saved. Show it now' : stopping ? 'Stopping' : 'Stop'}</button>
         </div> : said ? <div className="print-now" role="status">
           <h3>{said.ok ? 'Printed' : 'Not printed'}</h3>
           <p>{said.text}</p>
