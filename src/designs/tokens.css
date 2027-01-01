@@ -7,7 +7,7 @@
 
 /* ---------- Dark matter: matte black. Colour only where it means something. ---------- */
 [data-design='matter'] {
-  --font: 'Sora', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Sora', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+  --font: var(--latin, 'Sora'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Sora'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
   --bg-deep: #000; --bg-surface: #000; --bg-glass: #000; --backdrop: #000; --bg-elevated: #1d1d20; --bg-card: #131315; --sheet: #131315; --hero: #131315; --face: #1d1d20; --well: #1d1d20;
   --text-primary: #f3f1ed; --text-secondary: #c8c7ca; --text-muted: #a2a1a6; --border-subtle: #2a2a2e; --border-accent: #3a3a40;
   --gold-primary: #f3f1ed; --gold-light: #fff; --gold-dark: #dedcd7; --accent-fill: #f3f1ed; --on-accent: #09090a; --accent-soft: #232327; --sun: #f3f1ed;
@@ -26,8 +26,8 @@
 
 /* ---------- Wall calendar: printed inks on paper. ---------- */
 [data-design='wall'] {
-  --font: 'Anek', 'Anek Hindi', 'Noto Sans Arabic', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Anek', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
-  --title: 'Rozha', 'Hindi Digits', 'Rozha Hindi', 'Urdu Digits', 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif; --title-weight: 400; --r-card: 4px; --r-field: 4px; --r-pill: 4px;
+  --font: var(--latin, 'Anek'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Anek'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
+  --title: var(--latin, 'Rozha'), var(--hindi, 'Mukta'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif; --title-weight: 400; --r-card: 4px; --r-field: 4px; --r-pill: 4px;
   --bg-deep: #14172e; --bg-surface: #14172e; --bg-glass: #14172e; --backdrop: #14172e; --bg-elevated: #262b52; --bg-card: #1d2142; --sheet: #1d2142; --hero: #1d2142; --face: #262b52; --well: #1d2142;
   --text-primary: #f7f0dc; --text-secondary: #d6d6e2; --text-muted: #aab0d0; --border-subtle: #333a66; --border-accent: #4d558c;
   --gold-primary: #ffb700; --gold-light: #ffd35c; --gold-dark: #d99b00; --accent-fill: #ffb700; --on-accent: #14172e; --accent-soft: #2b2f58; --sun: #ffb700;
@@ -46,7 +46,7 @@
 
 /* ---------- Colour tiles: one colour and one shape for each calendar. ---------- */
 [data-design='tiles'] {
-  --font: 'Bricolage Grotesque', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Bricolage Grotesque', 'Urdu Digits', 'Noto Nastaliq Urdu', serif;
+  --font: var(--latin, 'Bricolage Grotesque'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Bricolage Grotesque'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
   --title-weight: 800; --r-card: 24px; --r-field: 16px; --r-pill: 20px;
   --bg-deep: #100e20; --bg-surface: #100e20; --bg-glass: #100e20; --backdrop: #100e20; --bg-elevated: #2d2950; --bg-card: #221f3b; --sheet: #221f3b; --hero: #221f3b; --face: #2d2950; --well: #2d2950;
   --text-primary: #f6f4ff; --text-secondary: #d3cfee; --text-muted: #aaa5cc; --border-subtle: #3b3660; --border-accent: #57508a;
@@ -68,7 +68,7 @@
 
 /* ---------- Marbles: stone and steel against a plain wall, in daylight; in the evening the wall is dark. ---------- */
 [data-design='marble'] {
-  --font: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Geist', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --font: var(--latin, 'Geist'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Geist'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
   --title-weight: 500; --r-card: 18px; --r-field: 12px; --r-pill: 14px;
   --bg-deep: #2b2926; --bg-surface: #2b2926; --bg-glass: #2b2926; --backdrop: #2b2926; --bg-elevated: #45413b; --bg-card: #383530; --sheet: #383530; --hero: #383530; --face: #45413b; --well: #45413b;
   --text-primary: #efe9dc; --text-secondary: #d3ccbe; --text-muted: #b3ab9d; --border-subtle: #4d4942; --border-accent: #6b655b;
@@ -88,7 +88,7 @@
 
 /* ---------- Tide: two colours. What has passed is under water, and the water stops at today. ---------- */
 [data-design='tide'] {
-  --font: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Familjen Grotesk', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --font: var(--latin, 'Familjen Grotesk'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Familjen Grotesk'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
   --title-weight: 600; --r-card: 20px; --r-field: 14px; --r-pill: 22px; --sea: #0f6b52; --foam: #a9d8c4; --now: #ff6a45; --wet-holiday: #ffb39d;
   --bg-deep: #0a1512; --bg-surface: #0a1512; --bg-glass: #0a1512; --backdrop: #0a1512; --bg-elevated: #1a3028; --bg-card: #12231d; --sheet: #12231d; --hero: #12231d; --face: #1f382f; --well: #1a3028;
   --text-primary: #eaf3ec; --text-secondary: #c5d6cb; --text-muted: #96ada2; --border-subtle: #21382f; --border-accent: #3d5b4f;
@@ -114,7 +114,7 @@
 
 /* ---------- Poster: black, white and one red. ---------- */
 [data-design='poster'] {
-  --font: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', 'Anek Hindi', 'Tiro Devanagari Hindi', system-ui, sans-serif; --font-urdu: 'Instrument Sans', 'Urdu Sans', 'Noto Sans Arabic', serif;
+  --font: var(--latin, 'Instrument Sans'), var(--hindi, 'Mukta'), 'Noto Sans Arabic', system-ui, sans-serif; --font-urdu: var(--latin, 'Instrument Sans'), var(--urdu, 'Nastaliq'), 'Noto Sans Arabic', serif;
   --title-weight: 600; --r-card: 10px; --r-field: 8px; --r-pill: 10px; --red: #ff4a24;
   --bg-deep: #121212; --bg-surface: #121212; --bg-glass: #121212; --backdrop: #121212; --bg-elevated: #2b2a28; --bg-card: #1e1e1d; --sheet: #1e1e1d; --hero: #1e1e1d; --face: #2b2a28; --well: #2b2a28;
   --text-primary: #f5f3ee; --text-secondary: #d0cec8; --text-muted: #a19f99; --border-subtle: #333230; --border-accent: #5a5854;

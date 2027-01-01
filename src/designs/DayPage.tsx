@@ -15,6 +15,7 @@ import { dayNumberOf, describeDay, monthNameOf, toISODateString } from '../utils
 import { tithisBetween } from '../utils/panchangCalculator';
 import { occasions } from '../utils/upcoming';
 import { clamp, easeOut, useStill } from './motion';
+import { play } from './sound';
 import { NamesLine, Planned, Rows, stateAt, useDay, type Day, type DayActs, type DayProps } from './dayParts';
 import { PosterDayPage, TideDay } from './FlatDays';
 import { MarbleDay } from './MarbleDay';
@@ -133,7 +134,8 @@ function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }
 /* ---------- Wall calendar: a pad with a leaf for each day ---------- */
 
 function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit, onTorn }: DayProps & { d: Day }) {
-  const isToday = dayNumber(date) === dayNumber(today);
+  const isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
+  useEffect(() => { if (gone) play('tear', 'paper-tear', 0.9); }, [gone]);
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}
@@ -155,15 +157,16 @@ function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit,
 
 function Leaf({ date, className = '', onAdd, onEdit, onTear }: { date: Date; className?: string; onAdd?: () => void; onEdit?: (e: CalendarEvent) => void; onTear?: () => void }) {
   const { settings, day, names, moon } = useDay(date), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], year = placeInYear(date), name = names[0]?.name ?? moon.name, holiday = day.events.some((e) => e.holiday);
-  const script = otherScript(settings), mine = day.events.find((e) => !e.holiday);
+  const script = otherScript(settings), [mine, next] = day.events.filter((e) => !e.holiday);
   return (
     <article className={`leaf ${holiday || date.getDay() === 0 ? 'red' : ''} ${className}`}>
       <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{script && <i className={script}>{date.toLocaleDateString({ urdu: 'ur-PK', arabic: 'ar', hindi: 'hi-IN' }[script], { weekday: 'long' })}</i>}</p>
       <p className={`leaf-number ${language}`}>{dayNumberOf(day, main, language)}</p>
       <p className="leaf-month"><b>{main === 'gregorian' ? `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getFullYear()}` : monthNameOf(day, main, language)}</b><small>Day {year.day}, week {year.week}</small></p>
       <div className="leaf-foot">
-        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong><small>{holiday ? 'Holiday' : names.length > 1 ? names[1].name : 'No holiday'}</small>
-          {mine ? <button type="button" onClick={() => onEdit?.(mine)}>{mine.title}{mine.time && `, ${clockText(mine.time)}`}</button> : <small>Nothing planned</small>}</span>
+        <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong>{mine && mine.title === name
+          ? <><button type="button" onClick={() => onEdit?.(mine)}>{mine.time ? clockText(mine.time) : 'All day'}</button>{next ? <button type="button" onClick={() => onEdit?.(next)}>{next.title}{next.time && `, ${clockText(next.time)}`}</button> : names.length > 1 && <small>{names[1].name}</small>}</>
+          : <><small>{holiday ? 'Holiday' : names.length > 1 && names[1].name !== mine?.title ? names[1].name : 'No holiday'}</small>{mine ? <button type="button" onClick={() => onEdit?.(mine)}>{mine.title}{mine.time && `, ${clockText(mine.time)}`}</button> : <small>Nothing planned</small>}</>}</span>
         <span className="leaf-others">{mainOthers(settings).map((c) => <i key={c} className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i>)}</span>
       </div>
       <button type="button" className="leaf-add" onClick={onAdd}><Icon name="add" size={18} />Add event</button>
@@ -195,7 +198,7 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
         })}
         <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
           <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
-          <div><strong>{isToday ? said.line : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
+          <div><strong>{isToday ? said.line.replace(/(\d) (h|min)/g, '$1\u00a0$2').replace('h ', 'h\u00a0') : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
         <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>{d.rise.rise === null ? 'does not rise' : `up ${d.times[2][1]}`}</small><small>{d.rise.set === null ? 'does not set' : `down ${d.times[3][1]}`}</small></div>
         <div className="tile plans"><Planned d={d} onAdd={onAdd} onEdit={onEdit} /></div>
         {names.filter((n) => n.of !== 'yours').map((n) => <div key={n.name} className={`tile named ${n.of}`}><Shape of={n.of as 'hijri'} size={18} /><b>{n.name}</b></div>)}

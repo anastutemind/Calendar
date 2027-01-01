@@ -6,6 +6,7 @@ import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { DayPage } from './DayPage';
 import type { DayActs, Torn } from './dayParts';
 import { prefersStill } from './motion';
+import { useCurl } from './useCurl';
 import { usePager, type Follower } from './usePager';
 
 /** One day, drawn once and then left alone: coming in, being on show and going out only change where it stands. */
@@ -41,7 +42,9 @@ export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }
   // A leaf of the wall calendar is torn off by a button; a finger slides the pages.
   const [torn, setTorn] = useState<Torn | null>(null);
   const go = (by: 1 | -1) => { setTorn(null); show(addDays(date, by)); };
-  const { track, fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here), follow: design === 'marble' ? rolling : undefined });
+  // In Poster the whole screen is the sheet, wherever the page has been scrolled to.
+  const pad = useRef<HTMLDivElement>(null), curl = useCurl({ pad, theme, sheetOf: (e) => { const { top } = e.getBoundingClientRect(); return { width: e.clientWidth || window.innerWidth, top: -top, bottom: window.innerHeight - top }; } });
+  const { track, fingers, turn } = usePager({ page: here, onTurn: go, beside: true, onStart: () => setWarm(here), follow: design === 'marble' ? rolling : design === 'poster' ? curl : undefined });
   const leave = (to: Date) => { setTorn(design === 'wall' && !prefersStill() && dayNumber(to) !== here ? { date, by: to > date ? 1 : -1, to: dayNumber(to) } : null); show(to); };
 
   // The pages are handed the same functions for good, and need not be drawn again when a day is turned.
@@ -51,8 +54,8 @@ export function DayPages({ start, today, onDate, onPlace, onAdd, onEdit, onTop }
   const step = useCallback((by: 1 | -1) => live.current.step(by), []);
   const acts = useMemo<DayActs>(() => ({ onStep: step, onToday: () => live.current.today(), onDay: (d) => live.current.day(d), onPlace: () => live.current.place(), onAdd: () => live.current.add(), onEdit: (e) => live.current.edit(e), onTorn: () => live.current.untear() }), [step]);
   return (
-    <div className="turning days" {...fingers}>
-      <div ref={track} className="day-track">
+    <div ref={pad} className="turning days" {...fingers}>
+      <div ref={track} data-pad className="day-track">
         {([-1, 0, 1] as const).filter((by) => by === 0 || Math.abs(here + by - warm) <= 1).map((by) => <Side key={here + by} day={here + by} today={today} at={by} acts={acts} torn={torn?.to === here + by ? torn : null} />)}
       </div>
     </div>

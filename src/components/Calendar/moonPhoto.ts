@@ -2,6 +2,7 @@
  * The moon as it looks on one evening: NASA's photograph of the near side, lit by the sun from where it stands.
  * Every point of the ball is given its own light, so the edge of night is soft and the craters along it fade as they do in the sky.
  */
+import { halvings } from '../../utils/halvings';
 import face from '../../assets/moon-face.webp?inline';
 
 let photo: HTMLImageElement | null = null;
@@ -23,17 +24,18 @@ function faceAt(size: number): Uint8ClampedArray | null {
   const kept = faces.get(size);
   if (kept) return kept;
   if (!photo) return null;
-  let from: CanvasImageSource = photo, at = photo.naturalWidth || 512;
-  for (;;) {
-    const to = at / 2 > size ? Math.round(at / 2) : size, c = document.createElement('canvas');
+  let from: CanvasImageSource = photo;
+  for (const to of halvings(photo.naturalWidth || 512, size)) {
+    const c = document.createElement('canvas');
     c.width = to; c.height = to;
     const ctx = c.getContext('2d', { willReadFrequently: to === size });
     if (!ctx) return null;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(from, 0, 0, to, to);
     if (to === size) { const data = ctx.getImageData(0, 0, size, size).data; faces.set(size, data); return data; }
-    from = c; at = to;
+    from = c;
   }
+  return null;
 }
 
 /** Draws the moon on a canvas of `size` by `size` real pixels. `angle` is 0 at new moon and 180 at full moon. */

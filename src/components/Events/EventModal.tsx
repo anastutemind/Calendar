@@ -1,3 +1,4 @@
+import { WhenField } from '../WhenField';
 import { useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
 import type { CalendarEvent, CalendarType } from '../../types';
 import { useEvents } from '../../context/EventsContext';
@@ -147,7 +148,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
 
         <form id="event-form" onSubmit={handleSubmit}>
           <section>
-            <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><input type="date" className="field" aria-label="Date" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
+            <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
             <div className="week-pick">
               <button type="button" onClick={() => step(-7)} aria-label="A week earlier"><Icon name="back" size={20} /></button>
               {week.map((d) => <button key={d.getTime()} type="button" aria-pressed={toISODateString(d) === date} aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setDate(toISODateString(d))}><small>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small><b>{d.getDate()}</b></button>)}

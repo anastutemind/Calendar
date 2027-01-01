@@ -11,9 +11,12 @@ export interface Fit { /** Height of the picture or the printed heading at the t
 /** Marbles: the weekdays, the lines about the chosen day, the end of the track below the last week, and the height of one turn of the track as it was drawn. */
 /** Tide: the line with the month's name, and the weekdays. */
 export const TIDE_TITLE = 80, TIDE_NAMES = 34;
-/** Poster: the line at the foot. */
+/** Poster: the month's name and the weekdays, on the sheet itself, and the line at the foot. */
+export const POSTER_TITLE = 58, POSTER_NAMES = 30;
 export const NEXT = 44;
-export const MARBLE_NAMES = 24, NOTE = 82, TAIL = 26, PITCH = 98.1;
+/** Colour tiles: the switch between the day and the trackers. */
+const PEEK = 66;
+export const MARBLE_NAMES = 24, NOTE = 82, TAIL = 38, PITCH = 98.1;
 
 const between = (x: number, least: number, most: number) => Math.round(Math.min(most, Math.max(least, x)));
 
@@ -43,13 +46,15 @@ export function fitDesign(design: Design, o: { height: number; width: number; we
     return { head, row, card: 0, scale: Math.min(1.05, wide, row / 88) };
   }
   if (design === 'poster') {
-    const head = 140 + least, free = height - DOCK - head - 30 - NEXT;
+    const head = 82 + least, free = height - DOCK - head - POSTER_TITLE - POSTER_NAMES - NEXT;
     if (tall) { const row = between(free / weeks, 54, 116); return { head, row, card: 0, scale: Math.min(1, row / 54, wide * 1.03) }; }
     const row = between((free - 270) / weeks, 50, 61), room = free - weeks * row;
     return { head, row, card: between(room, 146, 340), scale: Math.min(1, row / 54, wide * 1.06) };
   }
-  const head = 200 + least, free = height - DOCK - 2 - head;
+  // The month's name, and under it one line for the year and the other calendars. On all but a small phone the choice of what
+  // lies below stands clear above the bar, so that the page is seen to go on.
+  const head = 174 + least, free = height - DOCK - 2 - head - (height < 780 || tall ? 0 : PEEK);
   if (tall) { const row = between(free / weeks, 56, 118); return { head, row, card: 0, scale: Math.min(1, (row - 4) / 58, wide * 1.03) }; }
-  const card = between(free - weeks * 60, 152, 226), row = between((free - card) / weeks, 50, 66);
+  const card = between(free - weeks * 65, 152, height < 780 ? 240 : 222), row = between((free - card) / weeks, 50, 86);
   return { head, row, card, scale: Math.min(1, (row - 4) / 58, wide * 1.03) };
 }

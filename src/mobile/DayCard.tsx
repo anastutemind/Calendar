@@ -52,7 +52,7 @@ export function DayCard({ date, onClose, onOpen, onAdd, onEdit }: {
               return <span key={c} className={`${c} ${language}`}>{readsOn(day, c, settings)}</span>;
             })}
           </p>
-          <small>{moon.name}, {moon.illumination}% lit</small>
+          <small>{moon.name}<br />{moon.illumination}% lit</small>
         </header>
         <div className="day-card-body">
           <div className="day-times">{([['Sunrise', sun.sunrise], ['Sunset', sun.sunset], ['Moonrise', moonTimes.rise], ['Moonset', moonTimes.set]] as const).map(([n, t]) => <span key={n}><small>{n}</small><b>{t === null ? 'None' : clock(t, place)}</b></span>)}</div>

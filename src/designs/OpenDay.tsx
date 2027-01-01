@@ -8,7 +8,9 @@ import { clockText, inDays, nextEvent } from '../utils/alerts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { toISODateString } from '../utils/monthView';
 import { Shape } from './marks';
-import { mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
+import { useLettering } from './MonthHead';
+import { inkWidth, mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
+import { useLed } from './led';
 
 interface Props { day: DayData; /** Height it has. A low one leaves out the other dates, which stand on the day itself. */ height?: number; onOpen: (d: Date) => void; onAdd: (d: Date) => void; onEdit: (d: Date, e: CalendarEvent) => void }
 
@@ -24,7 +26,7 @@ export function OpenDay({ day, height = 226, onOpen, onAdd, onEdit }: Props) {
         <span className="open-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={62} south={place.latitude < 0} />
           <small>{rise.rise !== null ? `Up ${clock(rise.rise, place)}` : `${moon.illumination}% lit`}</small></span>
       </button>
-      {height > 192 && <div className="open-dates">{mainOthers(settings).map((c) => <span key={c}><Shape of={c} size={15} /><i className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i></span>)}</div>}
+      {height > 209 && <div className="open-dates">{mainOthers(settings).map((c) => <span key={c}><Shape of={c} size={15} /><i className={settings[`${c}Settings`].language}>{readsOn(day, c, settings)}</i></span>)}</div>}
       {own ? <button type="button" className="open-event" onClick={() => onEdit(day.date, own)}><b>{own.time ? clockText(own.time) : 'All day'}</b><span>{own.emoji} {own.title}</span><Icon name="next" size={18} /></button>
         : <button type="button" className="open-event" onClick={() => onAdd(day.date)}><b><Icon name="add" size={18} /></b><span>Add an event</span></button>}
     </section>
@@ -35,7 +37,8 @@ export function OpenDay({ day, height = 226, onOpen, onAdd, onEdit }: Props) {
 export const shortDate = (d: Date) => `${d.toLocaleDateString('en-US', { weekday: 'short' })}, ${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })}`;
 
 /** Marbles and Tide: the chosen day in words, under the end of the track, with what comes next. */
-export function MarbleNote({ day, today, events, onOpen, onEdit }: { day: DayData; today: Date; events: CalendarEvent[] } & Pick<Props, 'onOpen' | 'onEdit'>) {
+export function MarbleNote({ day: chosen, today, events, onOpen, onEdit }: { day: DayData; today: Date; events: CalendarEvent[] } & Pick<Props, 'onOpen' | 'onEdit'>) {
+  const led = useLed(), day = led ?? chosen;
   const { settings } = useSettings(), names = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings), { moon, sun, rise } = skyOf(day.date, settings), place = settings.userLocation, n = dayNumber(day.date) - dayNumber(today);
   const lines: { key: string; name: string; when: string; strong?: boolean; color?: string; act: () => void }[] = [...day.events].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '')).map((e) => ({ key: e.id, name: e.title, when: e.time ? clockText(e.time) : e.holiday ? 'Day off' : 'All day', strong: true, color: e.holiday ? 'var(--holiday)' : undefined, act: () => onEdit(day.date, e) }));
   for (const k of names.filter((x) => x.of !== 'yours')) lines.push({ key: k.name, name: k.name, when: '', strong: true, color: k.color, act: () => onOpen(day.date) });
@@ -44,7 +47,7 @@ export function MarbleNote({ day, today, events, onOpen, onEdit }: { day: DayDat
   if (lines.length < 2 && next) { const k = dayNumber(next.date) - dayNumber(today); lines.push({ key: 'next', name: `Next: ${next.event.title}${next.event.holiday ? ', day off' : ''}`, when: n === 0 ? inDays(k).toLowerCase() : shortDate(next.date), act: () => onOpen(next.date) }); }
   if (!lines.length) lines.push({ key: 'moon', name: moon.name, when: `${moon.illumination}% lit`, act: () => onOpen(day.date) });
   return (
-    <section key={toISODateString(day.date)} className={`marble-note note-${settings.design}`}>
+    <section key={toISODateString(day.date)} className={`marble-note note-${settings.design} ${led ? 'led' : ''}`}>
       <button type="button" onClick={() => onOpen(day.date)} aria-label="Open the day"><strong>{day.date.toLocaleDateString('en-US', { weekday: 'long' })} {day.date.getDate()}</strong><span>{n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? `In ${n} days` : `${-n} days ago`}</span></button>
       {lines.slice(0, 2).map((l) => <button key={l.key} type="button" className={l.strong ? 'strong' : ''} onClick={l.act}><b style={{ color: l.color }}>{l.name}</b><span>{l.when}{l === lines[1] && lines.length > 2 ? `${l.when && ', '}+${lines.length - 2} more` : ''}</span></button>)}
     </section>
@@ -56,10 +59,12 @@ export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; tod
   const { settings } = useSettings(), name = namesOf(day, [settings.primaryCalendar, ...mainOthers(settings)], settings)[0], { moon } = skyOf(day.date, settings);
   const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), today, settings);
   const when = day.isToday ? 'Today' : day.date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  useLettering();
+  const said = `${when}: ${name?.name ?? moon.name}`, size = Math.max(16, Math.min(22, (window.innerWidth - 102) / inkWidth(said, 1, 'english', 400, 'Rozha')));
   return (
     <div className="strip">
       <button type="button" onClick={() => onOpen(day.date)}>
-        <strong style={{ color: name?.color }}>{when}: {name?.name ?? moon.name}</strong>
+        <strong style={{ color: name?.color, fontSize: size }}>{said}</strong>
         <small>{next ? `${next.event.holiday ? 'Next day off' : 'Next'}: ${next.event.title}, ${inDays(next.days).toLowerCase()}` : 'Nothing of yours is planned yet'}</small>
       </button>
       <button type="button" className="strip-add" onClick={() => onAdd(day.date)} aria-label={`Add an event on ${day.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}><Icon name="add" size={26} /></button>
