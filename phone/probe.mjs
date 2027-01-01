@@ -1,0 +1,10 @@
+// What stands twice on Wall calendar's look page, and what makes the options slide sideways.
+import { log, start, js, settle, pixels, awake, use, shot, tap, close } from './phone.mjs';
+import { two, events } from './samples.mjs';
+const set = (x) => two({ design: 'wall', theme: 'light', gridLines: true, moonRing: true, enabledCalendars: ['gregorian', 'hijri', 'panchang'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, sounds: { on: false }, ...x });
+const say = async (n) => { log('PROBE', n, await js(`(()=>{const b=document.querySelector('.look-body'),edge=b.getBoundingClientRect(),name=(e)=>e.tagName+'.'+String(e.className?.baseVal??e.className).slice(0,40);const wide=[...b.querySelectorAll('*')].filter((e)=>{const r=e.getBoundingClientRect();return r.width&&(r.right+b.scrollLeft>edge.left+b.clientWidth+.5)}).slice(0,6).map((e)=>name(e)+' '+Math.round(e.getBoundingClientRect().right+b.scrollLeft));return JSON.stringify({w:innerWidth,left:b.scrollLeft,sw:b.scrollWidth,cw:b.clientWidth,wide,heads:[...document.querySelectorAll('.page-head')].map((e)=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),name(e.parentElement)]}),at:document.elementsFromPoint(30,310).map(name),body:getComputedStyle(b).position})})()`)); shot(n); };
+await start(); await use(set({}), events, []); await awake(); await pixels('1080x2000', 480); await use(set({}), events, []);
+await tap('.dock button[aria-label="Settings"]', 0, 900); await js(`document.querySelector('.to-look').click()`); await settle(900); await say('fresh');
+await js(`document.querySelector('.look-body').scrollTop=9999`); await settle(500); await say('down');
+await js(`[...document.querySelectorAll('.look-body label.toggle')].find((e)=>/in each day/.test(e.textContent)).dataset.p=1`); await tap('[data-p]', 0, 900); await say('tapped');
+await js(`document.querySelector('.phone-page').style.opacity='.99'`); await settle(500); await say('redrawn'); close(); process.exit(0);
