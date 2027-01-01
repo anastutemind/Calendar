@@ -7,11 +7,8 @@ import { holidaysLeft } from '../utils/holidays';
 import { getMoonPhase } from '../utils/moonPhase';
 import { toISODateString } from '../utils/monthView';
 import type { Occasion } from '../utils/upcoming';
-import bench from '../assets/marble/bench.webp';
-import { Ball } from './Ball';
 import { Halo } from './Halo';
 import { BigNumber } from './Poster';
-import { asStone } from './stone';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : many}`;
 
@@ -39,13 +36,6 @@ export function EventsHead({ settings, coming, events, today, onDay }: { setting
       <Halo x={0.24} y={112} r={50} height={232} floor={212} stir={toISODateString(next.date)}><span className="dark-ball" style={{ top: 62 }} /></Halo>
       <span className="dark-ball count" style={{ top: 62 }}><b>{n}</b><small>{plural(n, 'day')}</small></span>
       <span className="matter-next-text"><strong>{next.event?.emoji && <><i className="emoji">{next.event.emoji}</i> </>}{next.name}</strong><small>{n === 0 ? 'Today' : when}{at}</small>{holiday && <em>Holiday</em>}</span>
-    </button>
-  );
-  if (design === 'marble') return (
-    <button type="button" className="marble-next" onClick={() => onDay(next.date)}>
-      <img src={bench} alt="" />
-      <Ball size={104} look={{ stone: holiday ? 'holiday' : n === 0 ? 'today' : next.family === 'yours' ? asStone(next.event?.color || '#6b7480') : 'ahead', main: { text: `${n}`, language: 'english' }, subs: [{ text: plural(n, 'day'), language: 'english' }], dots: [], seed: 4 }} />
-      <span><strong>{next.event?.emoji && `${next.event.emoji} `}{next.name}</strong><small>{n === 0 ? 'Today' : when}{at}</small>{holiday && <em>Day off</em>}</span>
     </button>
   );
   if (design === 'tide' || design === 'poster') return (
