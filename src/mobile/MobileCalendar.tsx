@@ -159,11 +159,13 @@ export function MobileCalendar() {
   useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing]);
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
+    const tell = () => {
       const app = stage.current?.parentElement, above = writing ? app?.querySelector('.event-form') : design === 'wall' ? app?.querySelector('.dock') : app;
       if (above) setFoot(getComputedStyle(above).backgroundColor);
-    });
-    return () => cancelAnimationFrame(frame);
+    };
+    // Some designs let the colour change slowly, so it is read once more when it has settled.
+    const frame = requestAnimationFrame(tell), later = setTimeout(tell, 460);
+    return () => { cancelAnimationFrame(frame); clearTimeout(later); };
   }, [stage, design, settings.theme, deep, tab, writing]);
   const underWater = useCallback((is: boolean) => { water.current = is; clock.current(); }, []);
 
