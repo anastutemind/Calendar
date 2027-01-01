@@ -103,7 +103,7 @@ function PosterPreview({ days, settings, name, width, height }: { days: DayData[
 function Preview({ design, days, settings }: { design: Design; days: DayData[]; settings: Settings }) {
   const q = INK[design][settings.theme], month = days[10].date, name = month.toLocaleDateString('en-US', { month: 'long' }), W = 132, H = 190, weeks = days.length / 7, dark = settings.theme === 'dark';
   const top = design === 'wall' ? 60 : design === 'tiles' ? 52 : 82, cw = (W - (design === 'wall' ? 0 : 12)) / 7, x0 = design === 'wall' ? 0 : 6, rh = Math.min(20, (H - top - (design === 'wall' ? 8 : 22)) / weeks);
-  const shown = [settings.primaryCalendar, ...mainOthers(settings)];
+  const k = rh / 17.2, shown = [settings.primaryCalendar, ...mainOthers(settings)];
   const font = { matter: 'Sora', wall: 'Rozha', tiles: 'Bricolage Grotesque', marble: 'Geist', tide: 'Familjen Grotesk', poster: 'Instrument Sans' }[design], hue = MONTH_INK[month.getMonth()];
   const today = days.find((d) => d.isToday) ?? days[0], moon = getMoonPhase(today.date, settings.userLocation);
   if (design === 'marble') return <MarblePreview days={days} settings={settings} name={name} width={W} height={H} />;
@@ -113,8 +113,8 @@ function Preview({ design, days, settings }: { design: Design; days: DayData[]; 
     <svg viewBox={`0 0 ${W} ${H}`} className={`preview preview-${design}`} style={{ fontFamily: `'${font}', sans-serif` }} aria-hidden>
       <rect width={W} height={H} fill={q.page} />
       {design === 'matter' && <g className="preview-moves">
-        {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx="66" cy="32" rx={21 + i * 5.500} ry={13 + i * 1.500} transform="rotate(-20 66 32)" fill="none" stroke={q.ink} strokeWidth={0.7} strokeOpacity={0.75 - i * 0.09} strokeDasharray={`${18 + i * 7} ${9 + i * 5} ${4 + i} 12`} />)}
-        <circle cx="66" cy="32" r="15" fill={q.page} /><circle cx="66" cy="32" r="13.500" fill={dark ? '#d6d3cc' : '#fbfaf7'} opacity={0.25 + 0.75 * (moon.illumination / 100)} />
+        {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx="66" cy="30" rx={21 + i * 5} ry={13 + i * 1.2} transform="rotate(-20 66 30)" fill="none" stroke={q.ink} strokeWidth={0.7} strokeOpacity={0.75 - i * 0.09} strokeDasharray={`${18 + i * 7} ${9 + i * 5} ${4 + i} 12`} />)}
+        <circle cx="66" cy="30" r="15" fill={q.page} /><circle cx="66" cy="30" r="13.500" fill={dark ? '#d6d3cc' : '#fbfaf7'} opacity={0.25 + 0.75 * (moon.illumination / 100)} />
         <text x="8" y="71" fontSize="24" fontWeight="200" letterSpacing="-1.500" fill={q.ink}>{today.date.getDate()}</text><text x="44" y="70" fontSize="8.500" fontWeight="600" fill={q.ink}>{name}</text></g>}
       {design === 'wall' && <><image href={SCENES[month.getMonth()]} width={W} height="50" preserveAspectRatio="xMidYMid slice" /><rect y="18" width={W} height="32" fill="url(#preview-foot)" /><defs><linearGradient id="preview-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c2466" stopOpacity="0" /><stop offset="1" stopColor={dark ? '#0b0e22' : '#1c2466'} /></linearGradient></defs><text x="8" y="44" fontSize={Math.min(25, 158 / name.length)} fill="#fff">{name}</text><text x={W - 7} y="44" textAnchor="end" fontSize="10.500" fill={hue}>{month.getFullYear()}</text><rect y="50" width={W} height="10" fill={dark ? '#0b0e22' : q.ink} /></>}
       {design === 'tiles' && <><text x="7" y="25" fontSize={Math.min(21, 130 / name.length)} fontWeight="800" letterSpacing="-0.8" fill={q.ink}>{name}</text>{shown.map((c, i) => <rect key={c} x={6 + (i * 123) / shown.length} y="32" width={123 / shown.length - 3} height="14" rx="5" fill={{ gregorian: q.main, hijri: q.hijri, panchang: q.panchang }[c]} />)}</>}
@@ -123,10 +123,10 @@ function Preview({ design, days, settings }: { design: Design; days: DayData[]; 
         const f = off || (i % 7 === (7 - settings.firstDayOfWeek) % 7 && design !== 'tiles') ? q.holiday : q.ink;
         return (
           <g key={i} opacity={o}>
-            {design === 'matter' && <>{here && <rect x={x - cw / 2 + 1.2} y={y - rh / 2 + 0.3} width={cw - 2.4} height={rh - 0.6} rx="5.500" fill={q.accent} />}<circle cx={x} cy={y - 3} r="4.600" fill="#3a3a40" /><path d={litPart(getMoonPhase(d.date, settings.userLocation).angle, x, y - 3, 4.6)} fill="#d6d3cc" stroke={dark ? 'none' : '#8f8e94'} strokeWidth="0.300" /></>}
+            {design === 'matter' && <>{here && <rect x={x - cw / 2 + 1.2} y={y - rh / 2 + 0.3} width={cw - 2.4} height={rh - 0.6} rx="5.500" fill={q.accent} />}<circle cx={x} cy={y - 2.65 * k} r={3.7 * k} fill="#3a3a40" /><path d={litPart(getMoonPhase(d.date, settings.userLocation).angle, x, y - 2.65 * k, 3.7 * k)} fill="#d6d3cc" stroke={dark ? 'none' : '#8f8e94'} strokeWidth="0.300" /></>}
             {design === 'wall' && <rect x={x - cw / 2} y={y - rh / 2} width={cw} height={rh} fill={here ? q.accent : 'none'} stroke={q.line} strokeWidth="0.500" />}
             {design === 'tiles' && <rect x={x - cw / 2 + 0.8} y={y - rh / 2 + 0.8} width={cw - 1.6} height={rh - 1.6} rx="4" fill={off ? q.holiday : here ? q.main : named && named.of !== 'yours' ? { gregorian: q.main, hijri: q.hijri, panchang: q.panchang }[named.of] : q.card} />}
-            <text x={x} y={y + (design === 'wall' ? 4 : design === 'matter' ? 8 : 2.500)} textAnchor="middle" fontSize={design === 'wall' ? 12 : design === 'matter' ? 6 : 7} fontWeight={design === 'matter' ? 500 : 800}
+            <text x={x} y={y + (design === 'wall' ? 4 : design === 'matter' ? 6.3 * k : 2.500)} textAnchor="middle" fontSize={design === 'wall' ? 12 : design === 'matter' ? 5.2 * k : 7} fontWeight={design === 'matter' ? 500 : 800}
               fill={here && design !== 'tiles' ? q.onAccent : design === 'tiles' && (off || here || (named && named.of !== 'yours' && named.of !== 'hijri')) ? '#fff' : design === 'tiles' && named?.of === 'hijri' ? '#17142e' : f}>{d.date.getDate()}</text>
           </g>
         );

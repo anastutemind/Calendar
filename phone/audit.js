@@ -82,6 +82,7 @@
     if (x > 0.7 && y > 0.7) say('over', a.e, `${a.what} / ${b.what} ${named(b.e)} ${x.toFixed(1)}x${y.toFixed(1)}`, Math.min(x, y));
     else if (!inline && x > -1.2 && y > -1.2 && (x > 1 || y > 1)) say('touches', a.e, `${a.what} / ${b.what} ${named(b.e)} ${x.toFixed(1)}x${y.toFixed(1)}`, 1.3 + Math.min(x, y));
   }
+  for (const e of document.querySelectorAll('.phone-page, .under-clock, .month-picker, .event-form')) if (e.scrollWidth - e.clientWidth > 0 && !/hidden|clip/.test(style(e).overflowX) && e.clientWidth) say('slides sideways', e, `${e.scrollWidth - e.clientWidth}px`, 9);
   // Where things begin and end at the sides of the page.
   const sides = (k) => { const c = {}; for (const t of things) { if (t.e.closest('.dock')) continue; const v = k === 'l' ? t.r.left : W - t.r.right; if (v > -2 && v < 46) { const q = Math.round(v); (c[q] ??= []).push(t); } } return Object.entries(c).map(([v, l]) => `${v}:${l.length}${l.length < 3 ? '(' + l[0].what.slice(0, 14) + ')' : ''}`).join(' '); };
   return JSON.stringify({ edges: `L ${sides('l')} | R ${sides('r')}`, bad: [...bad].map(([k, v]) => `${k} x${v.n}: ${v.note}`).slice(0, 60) });

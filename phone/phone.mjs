@@ -2,7 +2,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { writeFileSync, appendFileSync } from 'node:fs';
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-export const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e9, timeout: 120000 });
+export const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e9, timeout: 60000 });
 export const sh = (c) => adb('shell', c).toString().trim();
 const APP = 'com.anaskhan.celestialcalendar.debug';
 let ws, id = 0; const waiting = new Map(), notes = [];

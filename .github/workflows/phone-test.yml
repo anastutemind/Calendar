@@ -16,11 +16,11 @@ concurrency:
 jobs:
   phone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: [glitch-matter-light, glitch-matter-dark, glitch-matter-odd, glitch-marble-light, glitch-marble-dark, glitch-marble-odd, glitch-tiles-light, glitch-tiles-dark, glitch-tiles-odd, glitch-tide-light, glitch-tide-dark, glitch-tide-odd, glitch-poster-light, glitch-poster-dark, glitch-poster-odd, glitch-wall-light, glitch-wall-dark, glitch-wall-odd]
+        part: [glitch-tiles-odd, glitch-poster-odd, glitch-wall-odd, glitch-tide-odd, glitch-matter-odd, glitch-wall-light, glitch-poster-light, glitch-poster-dark, glitch-wall-dark, glitch-marble-odd, glitch-matter-light, glitch-tiles-light, glitch-marble-light, glitch-tide-light, glitch-matter-dark, glitch-tide-dark, glitch-tiles-dark, glitch-marble-dark]
     env:
       PART: ${{ matrix.part }}
       API: ${{ startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -117,7 +117,7 @@ jobs:
             done
             mv all.txt out/log.txt; exit 0;;
           esac
-          timeout 1300 node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; adb logcat -d -t 60 || true; exit 1; }
+          timeout -k 15 840 node phone/run.mjs || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 60 || true; exit 1; }
 
       # The pictures of the sample app, small enough to be read from the log.
       - name: Show the pictures
