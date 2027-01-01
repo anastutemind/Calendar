@@ -18,7 +18,7 @@ import soft6 from '../assets/marble/rail6-shadow.webp';
  * under a light that stays where it is.
  */
 
-export type Stone = 'past' | 'ahead' | 'today' | 'holiday' | 'other' | (string & {});
+export type Stone = 'past' | 'gone' | 'ahead' | 'today' | 'holiday' | 'other' | (string & {});
 export interface Print { text: string; language: string; ink?: string }
 export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number; /** The lettering, so that a new choice is drawn anew. */ type?: string }
 
@@ -48,7 +48,7 @@ export function asStone(hex: string): string {
 }
 
 export const STONES: Record<string, [color: string, grain: 'dark' | 'light' | 'plain', ink: string, sub: string]> = {
-  past: ['#565753', 'dark', '#f4f0e7', '#dcebd8'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
+  past: ['#565753', 'dark', '#f4f0e7', '#dcebd8'], /** Over, and asked to fade back. */ gone: ['#4b4c49', 'dark', '#a8a69e', '#94978e'], ahead: ['#f0e9da', 'light', '#24241f', '#37352d'], today: ['#dea04a', 'plain', '#2c1a08', '#3a230b'], holiday: ['#a6503f', 'plain', '#f8f1e6', '#f8f1e6'], other: ['#ddd6c7', 'light', '#77736a', '#77736a'],
 };
 const TAU = Math.PI * 2, round = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 
