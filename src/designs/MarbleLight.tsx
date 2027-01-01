@@ -110,7 +110,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
         <span role="slider" tabIndex={0} aria-label="Time of day" aria-valuemin={0} aria-valuemax={1440} aria-valuenow={Math.round((at - sun.start) / 60_000)} aria-valuetext={`${time(at)}, ${STAGES[stage].name}`} className="light-stone" data-own-drag
           style={{ left: x, top: y, '--turn': `${turn.toFixed(2)}rad` } as CSSProperties} onKeyDown={keys} onClick={(e) => e.stopPropagation()}
           onPointerDown={(e: PointerEvent) => { roll.current = { ...roll.current, x, y, t: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e: PointerEvent) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) from(e); }} onPointerUp={() => rolling(0)} onPointerCancel={() => rolling(0)}>
-          <Ball look={STONE} size={SIZE} />
+          <Ball look={STONE} size={SIZE} shadow={false} />
         </span>
       </div>
       <div className="light-facts">
