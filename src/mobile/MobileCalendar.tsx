@@ -171,7 +171,8 @@ export function MobileCalendar() {
   useLayoutEffect(() => {
     const box = stage.current, month = box?.querySelector<HTMLElement>('.month-page'), slot = box?.querySelector<HTMLElement>('.look-slot');
     if (!box || !month || !looking || !slot) return;
-    month.scrollTop = 0;
+    month.scrollTop = 0; month.style.transition = '';
+    let was = '';
     const place = () => {
       const at = box.getBoundingClientRect(), seat = slot.getBoundingClientRect(), bar = statusBar();
       // Down to the last line about the chosen day, however many weeks the month has and whatever is added to them.
@@ -179,6 +180,8 @@ export function MobileCalendar() {
       for (; end !== month && end; end = end.offsetParent as HTMLElement) foot += end.offsetTop;
       const whole = { width: month.offsetWidth, height: month.offsetHeight, top: bar * 0.75, foot: Math.max(0, month.offsetHeight - foot) };
       const f = monthIn(near ? { left: 12, top: bar + 12, width: at.width - 24, height: window.innerHeight - bar - 40 } : { left: seat.left - at.left, top: seat.top - at.top, width: seat.width, height: seat.height }, whole);
+      // It glides when it is brought near, and not when it has grown by a choice: on its way it would stand over the options.
+      const now = `${whole.height} ${seat.width} ${seat.height}`; if (was && was !== now) month.style.transition = 'none'; was = now;
       for (const [k, v] of Object.entries({ '--look': `translate(${f.x}px, ${f.y}px) scale(${f.scale})`, '--look-clip': `inset(${whole.top}px 0 ${whole.foot}px round ${f.round}px)` })) month.style.setProperty(k, v);
       if (!near) { slot.style.setProperty('--w', `${f.width}px`); slot.style.setProperty('--h', `${f.height}px`); }
     };
