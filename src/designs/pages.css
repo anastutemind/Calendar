@@ -580,11 +580,13 @@ button.plan { width: 100%; cursor: pointer; }
 
 /* While the look is being changed, the whole month stands above its options and never scrolls away. */
 .phone-page.look-page { bottom: auto; height: 100dvh; padding-bottom: 0; overflow: hidden; }
+/* Hidden still lets a page be slid by what gets the focus in it, and the month above does not go along. */
+:is(.phone-page.look-page, .phone-app:has(.look-page)) { overflow: clip; }
 .settings.looking { display: grid; grid-template-rows: auto minmax(0, 56fr) minmax(0, 44fr); height: 100%; }
 .looking .page-head { margin-bottom: 0 !important; }
 .look-slot { position: relative; min-width: 0; margin: 10px 0 12px; cursor: zoom-in; }
 .look-slot i { position: absolute; left: 50%; top: 50%; width: var(--w, 0); height: var(--h, 0); border-radius: 18px; box-shadow: 0 0 0 1px var(--border-accent), 0 10px 26px -8px rgb(0 0 0 / 0.34); transform: translate(-50%, -50%); }
-.look-body { min-height: 0; margin: 0 calc(var(--edge) * -1); padding: 14px var(--edge) 34px; overflow: hidden auto; overscroll-behavior: contain; border-top: 1px solid var(--border-accent); }
+.look-body { position: relative; min-height: 0; margin: 0 calc(var(--edge) * -1); padding: 14px var(--edge) 34px; overflow: hidden auto; overscroll-behavior: contain; border-top: 1px solid var(--border-accent); }
 .month-page.looked-at { position: relative; z-index: 2; height: max-content; min-height: 100%; overflow: hidden; background: var(--backdrop); clip-path: var(--look-clip); transform: var(--look); transform-origin: 0 0; transition: transform 340ms var(--glide), clip-path 340ms var(--glide); }
 .month-page.looked-at.near { z-index: 5; }
 .look-scrim { position: absolute; z-index: 4; inset: 0 0 auto; height: 100dvh; background: rgb(0 0 0 / 0.62); cursor: zoom-out; animation: fade-in 200ms ease; }
