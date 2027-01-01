@@ -125,7 +125,7 @@ button.plan { width: 100%; cursor: pointer; }
 .page-day:has(.day-wall) { background: linear-gradient(#12183f 200px, var(--backdrop) 200px); }
 [data-theme='dark'] .page-day:has(.day-wall) { background: linear-gradient(#070918 200px, var(--backdrop) 200px); }
 /* The wall behind the pad goes down as far as the leaf does. */
-.pad::after { content: ''; position: absolute; z-index: -1; inset: 0 -8px -14px; background: #12183f; }
+.pad::after { content: ''; position: absolute; z-index: -1; inset: 0 -6px -14px; background: #12183f; }
 [data-theme='dark'] .pad::after { background: #070918; }
 .pad { position: relative; margin-top: 12px; perspective: 1300px; }
 .pad-under { position: absolute; inset: -6px 6px auto; height: 60px; background: #e4e6f3; border-radius: 4px; }
@@ -165,7 +165,7 @@ button.plan { width: 100%; cursor: pointer; }
 .leaf.back { animation: put-back 520ms var(--glide) both; }
 @keyframes tear { 0% { transform: none; } 32% { transform: rotate(1.4deg) translateY(5px); } to { transform: translate(-40px, 105vh) rotate(26deg); } }
 @keyframes put-back { from { transform: translate(-30px, 80vh) rotate(18deg); } }
-.almanac { margin: 0 -6px; padding: 6px 28px 4px; background: var(--backdrop); }
+.almanac { margin: 0 -6px; padding: 14px 28px 4px; background: var(--backdrop); }
 .almanac .day-times { grid-template-columns: 1fr 1fr; gap: 6px 20px; margin: 10px 0; }
 .almanac .day-times small { font-size: 1rem; }
 .almanac .day-times b { font-family: var(--title); font-size: 1.375rem; font-weight: 400; line-height: 1.2; }

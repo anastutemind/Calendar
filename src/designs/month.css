@@ -373,7 +373,7 @@
 [data-design='tiles'] .cell-opens i.hijri { background: #0a7a58; }
 [data-design='tiles'] .cell-opens i.urdu { font-size: calc(9.2px * var(--u)); letter-spacing: 0; line-height: calc(21.6px * var(--u)); }
 .cell-foot { display: flex; align-items: center; justify-content: center; gap: 3px; }
-[data-design='tiles'] .cell-foot { top: 88%; height: 10px; margin-top: -5px !important; }
+[data-design='tiles'] .cell-foot { top: 86.5%; height: 10px; margin-top: -5px !important; }
 .cell-foot em { display: grid; }
 .cell-foot .cell-icon { font-size: 9.5px; line-height: 10px; }
 .cell-foot .cell-icon img { display: block; width: 10px; height: 10px; }

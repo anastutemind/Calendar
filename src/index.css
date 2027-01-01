@@ -372,7 +372,7 @@
 
   .phone-app { position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .phone-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; }
-  .phone-page { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--edge, 14px) 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
+  .phone-page { position: absolute; z-index: 1; inset: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 var(--edge, 14px) 28px; background: var(--backdrop); animation: fade-in 140ms ease; }
   .page-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -14px 8px; padding: 8px 6px 8px 14px; background: color-mix(in srgb, var(--bg-deep) 84%, transparent); backdrop-filter: blur(14px); }
   .page-head h2 { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
   .page-head .round:first-child { margin-left: -10px; }
@@ -1591,7 +1591,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .month-choice i.urdu { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
 .year-open .urdu { font-size: 1.625rem; line-height: 1.2; }
 .year-list.urdu { line-height: 1.2; }
-.year-list.urdu button { font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
+.year-list.urdu button { padding-right: 4px; font-size: 1.1875rem; font-family: inherit; font-variant-numeric: normal; }
 /* The other months under the title open the same chooser: a full-size target around small words. */
 .month-spans button { position: relative; cursor: pointer; }
 .month-spans button::after { content: ''; position: absolute; inset: -4px -8px -14px; }

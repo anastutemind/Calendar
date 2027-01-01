@@ -475,3 +475,6 @@
 .tile-year { margin-bottom: 24px; }
 [data-design]:is([data-design='tiles']) .phone-page .family-picker button[aria-checked='true'] { background: var(--chip); border-radius: 20px; }
 @media (max-width: 389px) { .poster-lines .line-number { width: 78px; } .fall, .fall-title { padding-left: 132px; } .hills .reach .what b { font-size: 1.0625rem; } .hills .reach small, .printed :is(.peak, .full) small { font-size: 0.84375rem; } .day-leaf > b { font-size: 0.84375rem; } .day-tile { padding: 12px 11px 11px; } .day-tile > b { font-size: 0.875rem; } .printed-facts small { font-size: 0.78125rem; } .light-tiles > div { padding: 12px; } .now-tile b { font-size: 1.3125rem; } .now-tile span, .now-tile small, .sun-tile p { font-size: 0.78125rem; } .reach b { white-space: normal; } .depths .reach b, .blinds .reach b { font-size: 0.96875rem; } .depths .reach small, .blinds .reach small, .ring-stages .reach small { font-size: 0.78125rem; } .big-leaf { gap: 0 16px; } .big-leaf strong { font-size: 1.4375rem; line-height: 27px; } .tide-next > b { font-size: 3.25rem; } }
+/* These figures and words sit high in their line. */
+.mass:not(:has(small)) b { padding-top: 3px; }
+[data-design='matter'] :is(.main-button, .soft-button) { padding-top: 3px; }
