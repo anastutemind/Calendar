@@ -37,7 +37,7 @@
 .bell:active { transform: translateY(2px) scale(0.985); }
 .bell:disabled { cursor: default; }
 .bell > span:last-child { position: absolute; inset: 0; display: grid; align-content: start; justify-items: center; gap: 10px; color: #2b1a07; }
-.bell > .pale { color: #f4f0e7; }
+.bell > span.pale:last-child { color: #f4f0e7; }
 .bell .cut { position: static; color: inherit; }
 .bell .cut svg { stroke-width: 0.95; }
 .bell .pale .cut svg { filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6)); }
@@ -54,7 +54,7 @@
 .allow-stones small { font-size: 0.8125rem; font-weight: 500; color: var(--accent-amber); }
 .big-stone-page { --accent-amber: #8a5708; } [data-theme='dark'] .big-stone-page { --accent-amber: #e2a44d; }
 .pocket { display: grid !important; place-items: center; color: var(--text-muted); background: var(--groove); border-radius: 50%; box-shadow: var(--well); }
-.allow { min-height: 44px; margin-top: 2px; padding: 0 20px; font-size: 0.875rem; font-weight: 600; color: var(--on-accent, var(--backdrop)); background: var(--text-primary); border-radius: 22px; cursor: pointer; }
+.allow { min-height: 44px; margin-top: 7px; padding: 0 20px; font-size: 0.875rem; font-weight: 600; color: var(--on-accent, var(--backdrop)); background: var(--text-primary); border-radius: 22px; cursor: pointer; }
 .allow-stones + p { margin-top: 16px; }
 @media (max-width: 389px) { .allow-stones li { font-size: 0.8125rem; } }
 @media (prefers-reduced-motion: reduce) { .bell.rung .cut svg { animation: none; } .bell { transition: none; } }
