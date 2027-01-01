@@ -29,9 +29,11 @@ export function useGoogle(settings: Settings) {
   });
   const [shelves, setShelves] = useState(start.shelves), [colors, setColors] = useState(start.colors), [seen, setSeen] = useState(start.seen), [ready, setReady] = useState(false);
 
-  const latest = useRef({ sync, extras, shelves, colors, settings });
-  useEffect(() => { latest.current = { sync, extras, shelves, colors, settings }; });
-  const keep = useCallback((to: (x: Extras) => Extras) => { latest.current.extras = to(latest.current.extras); setExtras(latest.current.extras); }, [setExtras]);
+  const latest = useRef({ sync, shelves, colors, settings });
+  useEffect(() => { latest.current = { sync, shelves, colors, settings }; });
+  // Several of these can change before the page is drawn again, so each builds on the one before and never on what was last drawn.
+  const held = useRef(extras);
+  const keep = useCallback((to: (x: Extras) => Extras) => setExtras((was) => (held.current = to(was))), [setExtras]);
 
   /* ---------- reading ---------- */
 
@@ -47,7 +49,7 @@ export function useGoogle(settings: Settings) {
     setShelves(all); setColors(phone.colors); setSeen(read.events); setReady(true);
     // Google's numbers for what was made here, once it has them, and the colour it gave it.
     const news: Extras = {};
-    for (const [key, x] of Object.entries(latest.current.extras)) {
+    for (const [key, x] of Object.entries(held.current)) {
       const e = read.events.find((e) => e.event === x.event || (e.mine === key && !e.changed) || (!!e.sync && e.sync === x.sync)); if (!e) continue;
       const next = { ...x, event: e.event, sync: e.sync ?? x.sync, ...(x.color && !x.given && { given: e.color }) };
       if (next.event !== x.event || next.sync !== x.sync || next.given !== x.given) news[key] = next;
@@ -97,7 +99,7 @@ export function useGoogle(settings: Settings) {
 
   const change = useCallback(async (was: CalendarEvent, u: Partial<CalendarEvent>, only: Only): Promise<boolean> => {
     const g = was.google!, next = { ...was, ...u }, shelf = latest.current.shelves.find((s) => s.key === g.calendar); if (!shelf) return false;
-    const old = g.mine ? latest.current.extras[g.mine] : undefined, rule = old?.rule, again = g.again ?? 'none', back = again === 'other' ? 'none' : again;
+    const old = g.mine ? held.current[g.mine] : undefined, rule = old?.rule, again = g.again ?? 'none', back = again === 'other' ? 'none' : again;
     const alone = only === 'one' && canSplit(was), { title, note } = words(next), said = words(was), o: Record<string, unknown> = { event: g.event, begin: g.begin, only };
     if (title !== said.title) o.title = title;
     if (note !== said.note) o.note = note;
@@ -139,7 +141,7 @@ export function useGoogle(settings: Settings) {
 
   /** Everything that was made here and now lives in Google, as events of this phone again. */
   const bring = useCallback(async (): Promise<CalendarEvent[]> => {
-    const { extras, shelves } = latest.current, got = await calendar<{ events: MadeEvent[] }>('made', { events: Object.values(extras).map((x) => x.event) });
+    const extras = held.current, { shelves } = latest.current, got = await calendar<{ events: MadeEvent[] }>('made', { events: Object.values(extras).map((x) => x.event) });
     return (got.events ?? []).flatMap((m) => { const key = m.mine || Object.keys(extras).find((k) => extras[k].event === m.event); return key && !key.startsWith('x') ? [fromMade(m, key, extras[key], shelves.find((s) => s.id === m.calendar)?.color)] : []; });
   }, []);
 

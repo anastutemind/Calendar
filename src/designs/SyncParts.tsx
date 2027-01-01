@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../components/ui';
+import { setFoot } from '../native';
 import { useSettings } from '../context/SettingsContext';
 import { Ball } from './Ball';
 import { Field } from './Field';
@@ -54,9 +55,12 @@ export function Twins() {
 
 /** A question over the page, with its answers one under the other. */
 export function Ask({ title, text, options, onClose }: { title: string; text?: ReactNode; options: { label: string; bad?: boolean; pick: () => void }[]; onClose: () => void }) {
+  // It stands on the foot of the screen, and the strip behind the phone's own bar goes on in its colour.
+  const sheet = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (sheet.current) setFoot(getComputedStyle(sheet.current).backgroundColor); return () => { window.dispatchEvent(new Event('app-foot')); }; }, []);
   return createPortal(
     <div className="ask-shade" onClick={onClose}>
-      <div className="ask" role="alertdialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div ref={sheet} className="ask" role="alertdialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <h3>{title}</h3>{text && <p>{text}</p>}
         {options.map((o) => <button key={o.label} type="button" className={o.bad ? 'bad' : ''} onClick={() => { onClose(); o.pick(); }}>{o.label}</button>)}
         <button type="button" className="ask-not" data-ask-close onClick={onClose}>Cancel</button>

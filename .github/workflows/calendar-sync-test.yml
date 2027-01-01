@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [sync-35, sync-36]
+        part: [sync-35, sync-36, looks-35]
     env:
       PART: ${{ matrix.part }}
       API: ${{ endsWith(matrix.part, '36') && '36' || '35' }}

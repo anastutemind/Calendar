@@ -14,7 +14,7 @@ export interface PhoneEvent {
 export interface MadeEvent { event: number; title: string; note: string; begin: number; allDay: boolean; rule: string; dates: string; mine: string; calendar: number }
 
 /** A calendar as the app lists it. Its key outlives the number the phone gives it, which is new on every phone. */
-export interface Shelf { key: string; id: number; account: string; name: string; color: string; write: boolean; /** Shown from the start. */ first: boolean; /** What to say of it. */ about?: string }
+export interface Shelf { key: string; id: number; account: string; name: string; color: string; write: boolean; /** Shown from the start. */ first: boolean; /** The account's own calendar. */ main?: boolean; /** What to say of it. */ about?: string }
 
 const HOLIDAYS = /holiday@group\.v\.calendar\.google\.com$/, CONTACTS = /#contacts@group\.v\.calendar\.google\.com$/;
 /** The main calendar of an account bears its address as a name, which says nothing beside that address. */
@@ -24,7 +24,7 @@ export function shelvesOf(all: PhoneCalendar[]): Shelf[] {
     const holidays = HOLIDAYS.test(c.owner), own = c.name === c.account || !c.name;
     return {
       key: `${c.account}|${c.owner || c.name}`, id: c.id, account: c.account, name: own ? (accounts.size > 1 ? c.account.split('@')[0] : 'Main calendar') : c.name, color: c.color, write: c.write,
-      first: c.visible && !holidays, about: holidays ? 'This app already has them' : CONTACTS.test(c.owner) || !c.write ? 'Read only' : undefined,
+      first: c.visible && !holidays, main: own, about: holidays ? 'This app already has them' : CONTACTS.test(c.owner) || !c.write ? 'Read only' : undefined,
     };
   });
 }
@@ -63,7 +63,8 @@ export function plain(note: string): string {
 
 /* ---------- how things come back ---------- */
 
-const LAST_OF_FEBRUARY = 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1', FEBRUARY = `\n${LAST_OF_FEBRUARY}`;
+// Android works the last day out rightly only when it goes month by month.
+const LAST_OF_FEBRUARY = 'FREQ=MONTHLY;BYMONTH=2;BYMONTHDAY=-1', FEBRUARY = `\n${LAST_OF_FEBRUARY}`;
 const two = (n: number) => String(n).padStart(2, '0');
 /** In Google's words. The last days of a month mean its last day, as they do here. */
 export function ruleFor(e: Pick<CalendarEvent, 'recurring' | 'date'>): string | null {
@@ -77,6 +78,7 @@ export function ruleFor(e: Pick<CalendarEvent, 'recurring' | 'date'>): string | 
 /** The ways of coming back that this app has as well. Anything finer stays Google Calendar's to change. */
 export function againOf(rule: string): NonNullable<GoogleLink['again']> {
   const [first, second] = rule.replace(/RRULE:/g, '').split('\n');
+  if (first === LAST_OF_FEBRUARY && !second) return 'yearly';
   if (second) return /^FREQ=MONTHLY;BYMONTHDAY=(29|30)$/.test(first) && rule.endsWith(FEBRUARY) ? 'monthly' : 'other';
   const parts = Object.fromEntries(first.split(';').filter(Boolean).map((p) => p.split('=') as [string, string]));
   const { FREQ, INTERVAL = '1', WKST: _week, BYDAY = '', BYMONTHDAY = '', BYMONTH = '', ...more } = parts;
@@ -151,6 +153,8 @@ export function fromGoogle(list: PhoneEvent[], shelves: Shelf[], extras: Extras)
 
 /** "Work", or "Work, day 2 of 4". */
 export const partOf = (g: GoogleLink) => (g.part ? `${g.name}, day ${g.part[0]} of ${g.part[1]}` : g.name);
+/** The same in a list, where it stands once: "Work, 4 days". */
+export const spanOf = (g: GoogleLink) => (g.part?.[0] === 1 ? `${g.name}, ${g.part[1]} days` : partOf(g));
 /** Only Google's later dates, or this very one, can be changed alone. */
 export const canSplit = (e: CalendarEvent) => !!e.google?.again && !e.id.endsWith('@on');
 

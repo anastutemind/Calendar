@@ -197,7 +197,15 @@ object PhoneCalendar {
         }
         v.put(Events.ORIGINAL_INSTANCE_TIME, begin); v.put(Events.DTSTART, at); v.put(Events.DURATION, length(ms)); v.put(Events.ALL_DAY, if (allDay) 1 else 0); v.put(Events.EVENT_TIMEZONE, if (allDay) "UTC" else ZoneId.systemDefault().id)
         val made = c.contentResolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, id), v)?.let(ContentUris::parseId) ?: return JSONObject().put("error", "not changed")
+        again(c, id, was)
         return JSONObject().put("event", made)
+    }
+
+    /** Until an event has been to Google, Android forgets its other dates when one is set apart. Told when it is once more, it lays them out again. */
+    private fun again(c: Context, id: Long, was: Whole) {
+        val uri = ContentUris.withAppendedId(Events.CONTENT_URI, id)
+        if (c.contentResolver.query(uri, arrayOf(Events._SYNC_ID), null, null, null).all { it.getString(0) }.firstOrNull() != null) return
+        c.contentResolver.update(uri, ContentValues().apply { whenever(was.begin, was.ms, was.allDay, was.rule, was.dates) }, null, null)
     }
 
     /** Takes one date out of an event's list. The last one takes the event with it. */
@@ -213,6 +221,7 @@ object PhoneCalendar {
         if (o.optString("only") == "one" && !was.rule.isNullOrEmpty()) {
             val v = ContentValues().apply { put(Events.ORIGINAL_INSTANCE_TIME, o.getLong("begin")); put(Events.STATUS, Events.STATUS_CANCELED) }
             c.contentResolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, id), v) ?: return JSONObject().put("error", "not removed")
+            again(c, id, was)
         } else if (o.optString("only") == "one" && !was.dates.isNullOrEmpty()) drop(c, id, was, o.getLong("begin"))
         else if (c.contentResolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, id), null, null) < 1) return JSONObject().put("error", "not removed")
         return JSONObject().put("event", id)

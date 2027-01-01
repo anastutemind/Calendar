@@ -4,6 +4,7 @@ import { AHEAD, accountOf, againOf, byMoon, canSplit, extraFor, fromGoogle, from
 import { dueAlerts } from '../src/utils/alerts';
 import { addDays } from '../src/utils/hijriCalendar';
 import { describeDay, eventsOn, fallsOn, parseISODateString, toISODateString } from '../src/utils/monthView';
+import { occasions } from '../src/utils/upcoming';
 import { defaultSettings } from '../src/utils/settings';
 import type { CalendarEvent } from '../src/types';
 
@@ -45,7 +46,7 @@ function falls(rule: string, first: string, d: Date): boolean {
   if (d < from) return false;
   if (p.FREQ === 'WEEKLY') return ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()] === p.BYDAY;
   const by = p.BYMONTHDAY ? Number(p.BYMONTHDAY) : from.getDate(), on = d.getDate() === (by < 0 ? last + 1 + by : by);
-  return p.FREQ === 'MONTHLY' ? on : on && d.getMonth() === (p.BYMONTH ? Number(p.BYMONTH) - 1 : from.getMonth());
+  return p.FREQ === 'MONTHLY' ? on && (!p.BYMONTH || d.getMonth() === Number(p.BYMONTH) - 1) : on && d.getMonth() === (p.BYMONTH ? Number(p.BYMONTH) - 1 : from.getMonth());
 }
 test('Google repeats an event on the very days this app does', () => {
   for (const date of ['2027-01-04', '2027-01-28', '2027-01-30', '2027-01-31', '2028-02-29', '2027-12-31']) for (const recurring of ['weekly', 'monthly', 'yearly'] as const) {
@@ -90,6 +91,8 @@ test('Google’s events come in with their day, hours and calendar', () => {
   assert.equal(meeting.date, '2027-01-04'); assert.equal(meeting.time, '11:00'); assert.equal(meeting.google?.again, 'weekly'); assert.ok(meeting.google?.often); assert.ok(canSplit(meeting));
   assert.deepEqual(trip.map((e) => [e.date, e.time, e.emoji, partOf(e.google!)]), [['2027-01-22', undefined, '🎈', 'Work, day 1 of 3'], ['2027-01-23', undefined, '🎈', 'Work, day 2 of 3'], ['2027-01-24', undefined, '🎈', 'Work, day 3 of 3']]);
   assert.equal(new Set([meeting, ...trip].map((e) => e.id)).size, 4);
+  const listed = (from: string) => occasions(parseISODateString(from), parseISODateString('2027-02-01'), trip, s).filter((o) => o.family === 'yours').map((o) => [toISODateString(o.date), o.note]);
+  assert.deepEqual(listed('2027-01-02'), [['2027-01-22', 'Work, 3 days']], 'in a list it stands once'); assert.deepEqual(listed('2027-01-23'), [['2027-01-23', 'Work, day 2 of 3']]);
   const late = fromGoogle([theirs({ begin: at('2027-01-04T22:00'), end: at('2027-01-05T00:00') })], shelves, {});
   assert.equal(late.length, 1, 'an event that ends at midnight is not on the next day');
   assert.equal(fromGoogle([theirs({ guests: true })], shelves, {})[0].google?.fixed, 'guests');

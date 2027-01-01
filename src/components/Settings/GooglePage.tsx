@@ -46,7 +46,7 @@ function Start() {
   const { google: { sync, shelves, allowed, setAllowed, here, begin, send } } = useEvents();
   const [step, setStep] = useState<'start' | 'calendars' | 'events'>('start'), [shut, setShut] = useState(false), [said, setSaid] = useState(false), [busy, setBusy] = useState(false);
   const [chosen, setChosen] = useState<string[] | null>(null), [where, setWhere] = useState<string | null>(null), [old, setOld] = useState('keep');
-  const shown = chosen ?? shelves.filter((s) => s.first).map((s) => s.key), seats = seatsFor(shelves, shown), to = seats.find((s) => s.id === where)?.id ?? seats[0].id, goal = seats.find((s) => s.id === to)!;
+  const shown = chosen ?? shelves.filter((s) => s.first).map((s) => s.key), seats = seatsFor(shelves, shown), to = seats.find((s) => s.id === where)?.id ?? shelves.find((s) => s.main && s.write && shown.includes(s.key))?.key ?? seats[0].id, goal = seats.find((s) => s.id === to)!;
   const turnOn = async () => {
     if (shut) { openCalendar('settings'); return; }
     let may = calendarAllowed();
