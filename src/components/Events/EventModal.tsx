@@ -130,7 +130,7 @@ function EventForm({ onClose, selectedDate, editEvent }: EventModalProps) {
 
 
   // While the date is being changed it can be empty for a moment.
-  const [now] = useState(() => toISODateString(new Date())), iso = date || now, day = parseISODateString(iso), shown = useMemo(() => describeDay(parseISODateString(iso), [], settings), [iso, settings]);
+  const [now] = useState(() => toISODateString(new Date())), iso = date || now, day = parseISODateString(iso), shown = describeDay(parseISODateString(iso), [], settings);
   const week = Array.from({ length: 7 }, (_, i) => addDays(day, i - ((day.getDay() - settings.firstDayOfWeek + 7) % 7)));
   const step = (by: number) => setDate(toISODateString(addDays(day, by)));
   // Shown before it is saved, since a date that follows the moon lands somewhere else every year.
