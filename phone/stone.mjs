@@ -26,9 +26,9 @@ for (const theme of ['dark', 'light']) {
   await tap('.bell', 0, 700); await look(`${theme}-try`); await wait(5200); shot(`${theme}-came`); log('sample', sh('dumpsys notification --noredact | grep -c "This is a notification" || true').trim());
   await tap('.big-stone-page .choices button', 1, 500); await tap('.bell', 0, 400); await look(`${theme}-try-alarm`); await wait(5600); shot(`${theme}-alarm`); sh('input keyevent 4'); await wait(900); close(); sh(`am force-stop ${APP}`); await wait(600);
   sh(`appops set ${APP} SCHEDULE_EXACT_ALARM deny || true`); sh(`appops set ${APP} USE_FULL_SCREEN_INTENT deny || true`);
-  await start(); await use(set(theme), events, []); await open('alerts'); await look(`${theme}-two-off`);
+  await start(); await use(set(theme), events, []); await js(`(()=>{const b=window.AndroidBridge;window.AndroidBridge=new Proxy({},{get:(_,k)=>k==='alertStatus'?()=>JSON.stringify({notify:true,exact:false,full:false}):typeof b[k]==='function'?(...x)=>b[k](...x):b[k]})})()`); await open('alerts'); await look(`${theme}-two-off`);
   close(); sh(`pm revoke ${APP} android.permission.POST_NOTIFICATIONS || true`); await wait(900); await start(); await use(set(theme), events, []); await open('alerts'); await look(`${theme}-all-off`);
-  await tap('.bell', 0, 1500); shot(`${theme}-asked`); sh('input keyevent 4'); await wait(700); close();
+  const q = JSON.parse(await js(`(()=>{const b=document.querySelector('.bell').getBoundingClientRect();return JSON.stringify([b.x+b.width/2,b.y+b.height/2].map((v)=>v*devicePixelRatio))})()`)); sh(`input tap ${Math.round(q[0])} ${Math.round(q[1])}`); await wait(2500); shot(`${theme}-asked`); sh('input keyevent 4'); await wait(700); close();
   sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS || true`); sh(`appops set ${APP} SCHEDULE_EXACT_ALARM allow || true`); sh(`appops set ${APP} USE_FULL_SCREEN_INTENT allow || true`); await wait(600); await start();
 }
 close(); process.exit(0);
