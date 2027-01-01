@@ -440,3 +440,18 @@
 [data-design='tiles'] .phone-stage::after { height: 97px !important; background: linear-gradient(transparent, var(--backdrop) 7%) !important; }
 [data-design='tiles'] .month-page .glance { margin-top: 0; padding: 16px var(--edge) 0; }
 [data-design='tiles'] .turn-line b { padding: 4px 9px 2px; line-height: 16px; }
+
+/* With the times of sun and moon in each day, the rest keeps the room that it has without them, and the times stand under it. */
+[data-design='tiles'] .timed .cell-main { top: calc((100% - 52px) * 0.335); }
+[data-design='tiles'] .timed :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.66); }
+[data-design='tiles'] .timed .cell-foot { top: calc((100% - 52px) * 0.865); }
+[data-design='tiles'] .timed .cell-half { top: calc((100% - 52px) * 0.13); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) .cell-main { top: calc((100% - 52px) * 0.4); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.69); }
+[data-design='tiles'] .timed .in-day-times { left: 50%; right: auto; bottom: 4px; }
+[data-design='wall'] .timed .cell-moon { bottom: calc(52px + 2px * var(--u)) !important; }
+.poster-day:has(> .in-day-times) .poster-line { bottom: 28px; border: 0; }
+.poster-day > .in-day-times { position: absolute; inset: auto 20px 4px; display: flex; justify-content: space-between; width: auto; height: 28px; margin: 0; font-size: 0.8125rem; line-height: 18px; letter-spacing: 0; border-bottom: 1px solid var(--border-subtle); animation: written 200ms ease-out both 330ms; }
+.poster-day > .in-day-times > span { height: 18px; }
+.poster-day > .in-day-times > span { gap: 4px; }
+.poster-day > .in-day-times svg { width: 15px; height: 9px; }

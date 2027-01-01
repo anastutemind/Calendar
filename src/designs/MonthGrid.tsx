@@ -104,7 +104,7 @@ const heightOf = ({ days, fit, opened }: MonthPage, times: boolean) => (days.len
 /** The month's weeks. The chosen day can open below its own week, which moves the weeks after it down. */
 export const Weeks = memo(function Weeks({ page: { days, focus, fit, opened, joined }, settings, others, at, how, onSelect, onHold }: PageProps) {
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7)), place = days.indexOf(focus), row = Math.floor(place / 7), column = place % 7;
-  const tall = fit.row + (settings.dayTimes ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
+  const tall = fit.row + (settings.dayTimes && settings.design !== 'poster' ? TIMES : 0), card = opened ? fit.card : 0, top = (i: number) => i * tall + (i > row ? card : 0);
   // The month that most of the page belongs to in the first of the other calendars, shown by a tint.
   const other = others[0], monthOn = (d: DayData) => (other === 'hijri' ? d.hijri.month : other === 'panchang' ? d.panchang.masa.month : d.gregorian.month), middle = other && monthOn(days[Math.floor(days.length / 2)]);
   return (
