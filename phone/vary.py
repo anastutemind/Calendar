@@ -1,7 +1,7 @@
 # Only on the test branch: what each "hang" part changes before the app is built, to find what the phone is slow at.
 import os, re
 part = os.environ["PART"]
-if part.startswith("hang"):
+if part.startswith(("hang", "newest")):
     s = open("index.html").read(); k = s.index("    <script>\n      // The saved design"); open("index.html", "w").write(s[:k] + open("phone/trace.html").read() + s[k:])
 if "nofonts" in part:
     for f in ("src/fonts.css", "src/choices.css"):

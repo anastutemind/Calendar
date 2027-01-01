@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [play, new-marble, swipes-tiles, swipes-wall, hang-light, hang-gulzar, hang-baloo]
+        part: [hang-42, hang-43, newest-42, newest-43]
     env:
       PART: ${{ matrix.part }}
-      API: ${{ startsWith(matrix.part, 'hang') && '36' || '35' }}
-      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || startsWith(matrix.part, 'hang') && '100000' || '60000' }}
+      API: ${{ startsWith(matrix.part, 'newest') && 'newest' || startsWith(matrix.part, 'hang') && '36' || '35' }}
+      PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest')) && '100000' || '60000' }}
       GPU: swangle_indirect
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
@@ -42,6 +42,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           bash phone/emulator.sh > emulator.log 2>&1 &
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: endsWith(matrix.part, '-42')
+        with:
+          persist-credentials: false
+          ref: 2984db7b70f4ba51274bfe7934992bed38c44032
+          path: before
+      - name: Use the words, letters and pages of 4.2.0
+        if: endsWith(matrix.part, '-42')
+        run: rm -r src public && cp -r before/src before/public . && cp before/index.html before/vite.config.ts . && rm -r before
 
       - name: Build the debug app
         env:

@@ -151,7 +151,7 @@ function PosterHead(props: HeadProps) {
 function MarbleHead(props: HeadProps) {
   const { own, others, height, onPick, onPlace } = props, several = others.length > 1;
   useLettering();
-  const room = window.innerWidth - 58, name = inkWidth(own.months, 1, own.language), laid = layOthers(others, several ? 12 : 13, room - name * Math.min(30, (room * 0.66) / name), { split: several ? 99 : 16 });
+  const room = window.innerWidth - 58, name = inkWidth(own.months, 1, own.language), laid = layOthers(others, several ? 12 : 13, room - name * Math.min(30, (room * 0.66) / name), { split: several ? 99 : 20 });
   return (
     <header className="marble-head" style={{ height, '--size': `${Math.min(40, (room - Math.max(laid.width, inkWidth(own.year, 15, own.language))) / name).toFixed(1)}px` } as CSSProperties}>
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>

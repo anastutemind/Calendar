@@ -4,6 +4,10 @@ set -x
 sudo mkdir -p /mnt/avd && sudo chown "$USER" /mnt/avd; export ANDROID_AVD_HOME=/mnt/avd
 sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk; df -h / /mnt
 BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+if [ "$API" = newest ]; then
+  "$BIN/sdkmanager" --list 2>/dev/null | grep -o 'system-images;android-3[6-9][^ ]*;x86_64' | sort -uV > /tmp/images; cat /tmp/images
+  API=$(grep -E ';google_apis;x86_64$' /tmp/images | grep -vi 'canary\|beta' | sed -E 's/.*;android-([^;]*);.*/\1/' | sort -V | tail -1); echo "NEWEST $API"
+fi
 IMAGE="system-images;android-${API:-36};google_apis;x86_64"
 yes | "$BIN/sdkmanager" --install "$IMAGE" emulator platform-tools | grep -v '%' | tail -5
 echo no | "$BIN/avdmanager" create avd -n phone -k "$IMAGE" --force
