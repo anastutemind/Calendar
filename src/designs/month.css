@@ -190,7 +190,8 @@
 [data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--backdrop), 0 0 0 calc(4px * var(--u)) var(--holiday); }
 [data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--accent-fill), 0 0 0 calc(4px * var(--u)) var(--holiday-fill); }
 [data-design='matter'] .cell-main { margin-top: calc(4px * var(--u)); font-size: max(13px, calc(17px * var(--u))); font-weight: 500; line-height: calc(20px * var(--u)); letter-spacing: -0.02em; transition: color 200ms ease; }
-[data-design='matter'] .cell-main.urdu { font-size: max(16px, calc(21px * var(--u))); }
+[data-design='matter'] .cell-main.urdu { font-size: max(15px, calc(19px * var(--u))); }
+[data-design='matter'] .cell-main.urdu + .cell-others { margin-top: calc(-1.5px * var(--u)); }
 [data-design='matter'] .cell.chosen .cell-main { font-weight: 700; color: var(--on-accent) !important; }
 [data-design='matter'] .cell.chosen .cell-others .hijri { color: var(--hijri-chosen); }
 [data-design='matter'] .cell.chosen .cell-others .panchang { color: var(--panchang-chosen); }
@@ -204,7 +205,7 @@
 [data-design='matter'] .cell:has(> .cell-half) .cell-marks { top: calc(22px * var(--u)); }
 [data-design='matter'] .cell:has(> .cell-half) .cell-main { margin-top: calc(3.3px * var(--u)); font-size: max(12.5px, calc(15px * var(--u))); line-height: calc(14px * var(--u)); }
 [data-design='matter'] .cell-half { font-size: max(8px, calc(9px * var(--u))); line-height: calc(10px * var(--u)); }
-[data-design='matter'] .cell:has(> .cell-half) .cell-others { margin-top: 0; font-size: max(11px, calc(13px * var(--u))); line-height: calc(17px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-others { margin-top: 1px; font-size: max(11px, calc(13px * var(--u))); line-height: calc(17px * var(--u)); }
 /* Two more dates stand closer on the chosen day, clear of its round end. */
 [data-design='matter'] .cell.chosen .cell-others:has(i + i) { gap: calc(4px * var(--u)); }
 /* With the day's four times the chosen day is one tall plate round them all. */

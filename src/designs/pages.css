@@ -574,3 +574,4 @@ button.plan { width: 100%; cursor: pointer; }
 .sound-choice .round:disabled { opacity: 0.3; }
 /* The tallest Nastaliq letters stay inside the coloured tab. */
 [data-design='wall'] .month-choice > span.urdu { padding-top: 8px; }
+@media (max-width: 389px) { .calendar-switch b { font-size: 0.78125rem; letter-spacing: -0.02em; } .calendar-switch button:first-child { padding-left: 8px; } .calendar-switch button + button { width: 24px; } .calendar-switch i { width: 16px; height: 16px; } }
