@@ -22,7 +22,7 @@
 .stone-row > canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .stone-row > button { position: absolute; top: 0; bottom: 0; cursor: pointer; }
 /* The track ends at the poles of the page, which are left as they are. */
-.stone-row.held canvas:first-child { clip-path: inset(0 6px); }
+.stone-row.held > canvas { clip-path: inset(0 6px); }
 .on-track { position: absolute; left: 50%; display: block; }
 .stone-words { position: absolute; inset: auto 0; display: grid; justify-items: center; text-align: center; }
 .stone-words b { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.84375rem; font-weight: 500; line-height: 17px; color: var(--text-primary); }

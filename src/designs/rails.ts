@@ -42,14 +42,23 @@ export function tube(c: Pen, p: Point[], r: number, dim = 1) {
   c.restore();
 }
 
-/** The shadow a thing throws on the wall, without the thing. */
-export function thrown(c: Pen, draw: (c: Pen) => void, x: number, y: number, blur: number, color: string) {
-  const far = 5000, { a: zoom } = c.getTransform();
-  c.save(); c.shadowColor = color; c.shadowBlur = blur * 2 * zoom; c.shadowOffsetX = (far + x) * zoom; c.shadowOffsetY = y * zoom; c.translate(-far, 0); draw(c); c.restore();
+/** The share of a blurred bar of this width that is left at a distance from its middle. */
+const bell = (v: number) => 1 / (1 + Math.exp(-1.702 * v));
+/** The soft shadow a rail throws on the wall, built up on a sheet of its own from its faint edge to its middle, so it fades evenly on every phone. */
+export function thrown(c: Pen, p: Point[], thick: number, x: number, y: number, blur: number, [color, strength]: readonly [string, number]) {
+  const STEPS = 30, reach = thick / 2 + blur * 2.7, sheet = document.createElement('canvas'), g = sheet.getContext('2d'); let laid = 0;
+  sheet.width = c.canvas.width; sheet.height = c.canvas.height; if (!g) return;
+  g.setTransform(c.getTransform()); g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round'; line(g, p);
+  const share = (d: number) => bell((d + thick / 2) / blur) - bell((d - thick / 2) / blur), most = share(0);
+  for (let i = 1; i <= STEPS; i++) {
+    const d = reach * (1 - i / STEPS), full = Math.min(0.99, share(d) / most), add = 1 - (1 - full) / (1 - laid);
+    if (add > 0) { g.lineWidth = 2 * d + (2 * reach) / STEPS; g.strokeStyle = `rgb(${color} / ${add.toFixed(4)})`; g.stroke(); laid = full; }
+  }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = strength * most; c.drawImage(sheet, 0, 0); c.restore();
 }
 
 /** How a theme lights steel, and the colour of a shadow on its wall. */
-export const WALL = { light: { dim: 1, shadow: 'rgba(74,60,38,.30)' }, dark: { dim: 0.8, shadow: 'rgba(0,0,0,.42)' } };
+export const WALL = { light: { dim: 1, shadow: ['74 60 38', 0.3] }, dark: { dim: 0.8, shadow: ['0 0 0', 0.42] } } as const;
 type Theme = keyof typeof WALL;
 
 /** Half the depth of the front rail, where a stone rests. */
@@ -57,7 +66,7 @@ export const REST = 4.1;
 /** A track that goes across: a rail behind, one in front, one below them and the ties that hold the three. */
 export function track(c: Pen, p: Point[], theme: Theme, from: number) {
   const { dim, shadow } = WALL[theme], q = even(p), front = q.map(([x, y]): Point => [x, y + 2.7]), below = q.map(([x, y]): Point => [x, y + 15]);
-  thrown(c, (g) => { g.lineCap = 'round'; g.strokeStyle = '#000'; g.lineWidth = 9.8; line(g, q); g.stroke(); g.lineWidth = 5.3; line(g, below); g.stroke(); }, 16, 24, 9, shadow);
+  thrown(c, q, 9.8, 16, 24, 9, shadow); thrown(c, below, 5.3, 16, 24, 9, shadow);
   tube(c, below, 2.54, dim * 0.86); tube(c, q.map(([x, y]) => [x, y - 2.7]), 3.77, dim * 0.8);
   for (let i = Math.round(from / 3); i < q.length - 3; i += 15) { const [x, y] = front[i], [a, b] = below[i]; for (const s of [-1, 1]) tube(c, even([[x + s * 5.5, y + 1], [x + s * 4.6, y + (b - y) * 0.55], [a + s * 0.8, b - 0.6]], 1.5), 1.35, dim * 0.74); }
   tube(c, front, REST, dim);
@@ -66,7 +75,7 @@ export function track(c: Pen, p: Point[], theme: Theme, from: number) {
 /** Two rails side by side with rungs between, for a track that goes up and down. */
 export function ladder(c: Pen, p: Point[], theme: Theme, { half = 6.5, rung = 8, first = 8, cast = 1 } = {}) {
   const { dim, shadow } = WALL[theme], e = even(p), a = beside(e, -half), b = beside(e, half);
-  for (const q of [a, b]) thrown(c, (g) => { g.lineWidth = 6; g.strokeStyle = '#000'; line(g, q); g.stroke(); }, 11 * cast, 13 * cast, 6 * cast, cast < 1 ? 'rgba(15,10,5,.40)' : shadow);
+  for (const q of [a, b]) thrown(c, q, 6, 11 * cast, 13 * cast, 6 * cast, cast < 1 ? ['15 10 5', 0.4] : shadow);
   for (let i = first; i < e.length; i += rung) tube(c, even([a[i], b[i]], 1.5), 1.5, dim * 0.72);
   tube(c, a, 3.2, dim); tube(c, b, 3.2, dim);
 }
