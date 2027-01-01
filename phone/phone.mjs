@@ -18,6 +18,11 @@ export async function boot() {
   log('settings done');
   try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh('cmd overlay enable --user 0 com.android.internal.systemui.navbar.gestural'); } catch (e) { log('overlay', e.message); }
   await wait(3000); log('bars done');
+  // A phone that has just been set up starts its own programs over a few times, and the app with them: go on once it has been quiet for a while.
+  if (process.env.API === '36' || /update|speed|event/.test(process.env.PART)) for (let i = 0, calm = 0; i < 40 && calm < 3; i++) {
+    await wait(8000); let busy = 9, hurt = 0; try { busy = Number(sh('cat /proc/loadavg').split(' ')[0]); hurt = Number(sh("logcat -d -b events -t 400 | grep -cE 'am_anr|am_proc_died' || true")); } catch { /* still busy */ }
+    try { sh('logcat -b events -c'); } catch { /* next time */ } calm = busy < 4 && hurt < 2 ? calm + 1 : 0; if (i % 5 === 4 || calm === 3) log('quiet?', String(busy), String(hurt), String(calm));
+  }
 }
 export const install = (dir = '.') => adb('install', '-r', '-g', `${dir}/android/app/build/outputs/apk/debug/app-debug.apk`);
 export async function start() {
