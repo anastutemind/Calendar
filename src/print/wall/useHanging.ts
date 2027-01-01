@@ -116,7 +116,7 @@ export function useHanging({ design, dark, aspect, blank, printing }: { design: 
         let last = performance.now(), heard = 0; n.press = still ? null : press;
         if (kind === 'wall') play('press', 'press', 0.8); else if (kind === 'matter') play('light', 'light-bend', 0.7);
         while (press.p < 1 && on && !made.over) {
-          await wait(); const t = performance.now(), dt = Math.min(50, t - last); last = t;
+          await wait(); const t = performance.now(), dt = Math.min(100, t - last); last = t;
           const ahead = made.part * pages - k, free_ = made.part >= 1 || ahead >= 1, speed = free_ ? 1 / ms : Math.min(1 / ms, Math.max(0, ahead - press.p) / 700 + 0.04 / ms);
           press.p = Math.min(free_ ? 1 : 0.985, press.p + (still && free_ ? 1 : dt * speed)); n.time += dt / 1000;
           const moving = Math.min(1, speed * ms);
