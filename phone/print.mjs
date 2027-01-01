@@ -7,7 +7,7 @@ const PLAN = { marble: ['mist', 0, 0], tide: ['straight', 7, 0], poster: ['silk'
 const look = async (where) => { const r = JSON.parse((await js(`(${AUDIT})()`)) ?? '{"bad":["no answer"]}'); log(r.bad.length ? 'BAD' : 'ok ', where, '| edges', r.edges ?? ''); for (const b of r.bad) log('    ', where, '-', b); };
 const hung = async (where) => {
   const r = JSON.parse(await js(`(()=>{const room=document.querySelector('.print-room'),a=room.getBoundingClientRect(),[x,y,w,h]=(room.dataset.sheet??'0 0 0 0').split(' ').map(Number),p=document.querySelector('.print-panel').getBoundingClientRect(),t=document.querySelector('.page-head').getBoundingClientRect(),d=document.querySelector('.dock')?.getBoundingClientRect();return JSON.stringify({sheet:[x+a.left,y+a.top,x+a.left+w,y+a.top+h].map(Math.round),panel:[p.left,p.top,p.right,p.bottom].map(Math.round),head:[t.left,t.right,t.bottom].map(Math.round),dock:d&&d.height?Math.round(d.top):innerHeight,screen:[innerWidth,innerHeight]})})()`));
-  const [l, t, rt, b] = r.sheet, beside = r.panel[0] >= rt, ok = b - t > 90 && l >= 0 && rt <= r.screen[0] && (beside || b <= r.panel[1]) && (t >= r.head[2] - 14) && r.panel[3] <= r.dock + 1;
+  const [l, t, rt, b] = r.sheet, beside = r.panel[0] >= rt, ok = b - t > 90 && t >= 0 && l >= 0 && rt <= r.screen[0] && (beside || b <= r.panel[1]) && (t >= r.head[2] - 14) && r.panel[3] <= r.dock + 1;
   log(ok ? 'ok ' : 'BAD', where, 'whole sheet in view', JSON.stringify(r));
 };
 const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length).find((e)=>((e.getAttribute('aria-label')||'')+' '+e.textContent).includes(${JSON.stringify(text)}));if(!b)return 'none';b.click();return 'pressed'})()`);
