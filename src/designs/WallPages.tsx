@@ -91,7 +91,7 @@ export function WallLight({ light, width: upright }: { light: DayLight; width: n
   );
 }
 
-export function WallYear({ months, next, left, children }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; year: number }; children?: ReactNode }) {
+export function WallYear({ months, next, left, children }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; /** As the main calendar counts it. */ year: ReactNode }; children?: ReactNode }) {
   return (
     <div className="wall-year">
       {next && <button type="button" className={`big-leaf ${next.off ? 'off' : next.own ? 'own' : ''}`} aria-label={next.say} onClick={next.onPick}><Holes n={14} /><span className={`leaf-day ${next.language}`}>{next.number}</span><span className="big-leaf-words"><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small></span><span className="big-leaf-foot"><b>{next.away}<Evening of={next} /></b>{left.days > 0 && <span>{left.days} {left.days === 1 ? 'day' : 'days'} off left in {left.year}{left.sundays > 0 && `, ${left.sundays} on a Sunday`}</span>}</span></button>}

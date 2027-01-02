@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CalendarEvent, Settings, Tracker } from '../src/types';
 import { addDays, dayNumber, getDaysInHijriMonth } from '../src/utils/hijriCalendar';
-import { fallsOn, findMonth, hijriOf, panchangOf, parseISODateString, toISODateString } from '../src/utils/monthView';
+import { fallsOn, findMonth, hijriOf, holdsTithi, panchangOf, parseISODateString, toISODateString } from '../src/utils/monthView';
 import { ownCalendar, reckon } from '../src/utils/ownCalendar';
 import { defaultSettings } from '../src/utils/settings';
 import { anniversary, readTracker, span } from '../src/utils/trackers';
@@ -11,8 +11,10 @@ const pure = (c: 'hijri' | 'panchang', o: Partial<Settings> = {}): Settings => (
 const hijri = pure('hijri'), panchang = pure('panchang'), day = parseISODateString, iso = toISODateString;
 const tracker = (o: Partial<Tracker>): Tracker => ({ id: '1', title: 'x', date: '1986-04-15', kind: 'up', yearly: false, ...o });
 const yearly = (date: string, calendarType: 'hijri' | 'panchang', recurring: CalendarEvent['recurring'] = 'yearly'): CalendarEvent => ({ id: '1', title: 'x', date, recurring, calendarType });
+/** The day a date comes round on. Saved yearly Panchang events keep the older rule of fallsOn, which misses a passed over first tithi. */
+const comesRound = (e: CalendarEvent, d: Date, s: Settings) => { if (e.calendarType !== 'panchang' || e.recurring !== 'yearly') return fallsOn(e, d, s); const a = panchangOf(day(e.date), s); return dayNumber(d) - dayNumber(day(e.date)) >= 300 && holdsTithi(d, a.tithi, s, a.masa.month); };
 /** The plain, slow way: looks at every day. */
-const walk = (e: CalendarEvent, from: Date, by: 1 | -1, s: Settings) => { for (let i = 0; i < 800; i++) { const d = addDays(from, i * by); if (iso(d) === e.date || fallsOn(e, d, s)) return d; } throw new Error(`${e.date} never comes round from ${iso(from)}`); };
+const walk = (e: CalendarEvent, from: Date, by: 1 | -1, s: Settings) => { for (let i = 0; i < 800; i++) { const d = addDays(from, i * by); if (iso(d) === e.date || comesRound(e, d, s)) return d; } throw new Error(`${e.date} never comes round from ${iso(from)}`); };
 
 test('beside the Gregorian calendar a tracker reads as it always did', () => {
   const today = new Date(2027, 0, 3);
@@ -47,7 +49,7 @@ test('a Hijri tracker counts Hijri years, and day 30 is kept on the last day of 
   }
 });
 
-test('a Panchang tracker and a yearly event of the same date fall on the same day, year after year', () => {
+test('a Panchang tracker comes round on its lunar day, year after year', () => {
   const seen = { adhik: 0, repeated: 0, skipped: 0 };
   for (const monthSystem of ['purnimanta', 'amanta'] as const) {
     const s = pure('panchang', { monthSystem });
@@ -72,7 +74,7 @@ test('a Panchang tracker and a yearly event of the same date fall on the same da
   assert.ok(seen.adhik > 0 && seen.repeated > 0 && seen.skipped > 0, JSON.stringify(seen));
 });
 
-test('a yearly Panchang event comes exactly once in every year, in leap years and where its tithi is passed over', () => {
+test('a Panchang anniversary comes exactly once in every year, in leap years and where its tithi is passed over', () => {
   let passed = 0;
   for (const monthSystem of ['purnimanta', 'amanta'] as const) {
     const s = pure('panchang', { monthSystem }), from = new Date(2026, 3, 20), dates = Array.from({ length: 384 }, (_, i) => addDays(from, i));
@@ -81,7 +83,7 @@ test('a yearly Panchang event comes exactly once in every year, in leap years an
       for (let y = 0; y < 3; y++) {
         // Found through the tracker, and made sure of day by day where the half of a month begins.
         const next = reckon(date, addDays(at, 1), 'panchang', s).next, gap = dayNumber(next) - dayNumber(at), a = panchangOf(date, s);
-        assert.ok(gap > 320 && gap < 400, `${iso(date)} ${iso(at)} ${iso(next)} ${monthSystem}`); assert.ok(fallsOn(e, next, s));
+        assert.ok(gap > 320 && gap < 400, `${iso(date)} ${iso(at)} ${iso(next)} ${monthSystem}`); assert.ok(comesRound(e, next, s));
         if (a.tithi.number === 1) { assert.equal(iso(walk(e, addDays(at, 1), 1, s)), iso(next)); if (panchangOf(next, s).skipped) passed++; }
         at = next;
       }

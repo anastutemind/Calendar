@@ -7,8 +7,9 @@ import { dateIn, everyday, languageOf, written, writtenIn, type Parts } from '..
  */
 export function Written({ date, parts, beside }: { date: Date; parts: Parts; beside?: boolean | Parts }) {
   const { settings } = useSettings(), also = beside ? everyday(date, settings, beside === true ? { day: 'numeric', month: 'short' } : beside) : null;
+  if (settings.primaryCalendar === 'gregorian') return <>{written(date, settings, parts)}</>;
   // Next to other calendars the weekday is in the app's own language, and has a place of its own in the line.
-  const split = parts.weekday && (parts.day || parts.month) && settings.primaryCalendar !== 'gregorian' && writtenIn(settings, { weekday: 'long' }) !== languageOf(settings);
+  const split = parts.weekday && (parts.day || parts.month) && writtenIn(settings, { weekday: 'long' }) !== languageOf(settings);
   return (
     <>
       {split && `${written(date, settings, { weekday: parts.weekday })}, `}

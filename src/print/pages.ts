@@ -3,8 +3,9 @@ import { addDays } from '../utils/hijriCalendar';
 import { clock, moonRiseSet, riseSet } from '../utils/astro';
 import { getMoonPhase } from '../utils/moonPhase';
 import { weekdayColor } from '../utils/weekdays';
-import { dayNumberOf, describeDay, findMonth, keyDays, LUNAR_DAYS, monthGrid, monthNameOf, shiftMonth, spanTitle, startsMonth, yearOf, type Basis } from '../utils/monthView';
+import { dayNumberOf, describeDay, findMonth, hijriOf, keyDays, LUNAR_DAYS, monthGrid, monthNameOf, panchangOf, shiftMonth, spanTitle, startsMonth, yearOf, type Basis } from '../utils/monthView';
 import { weekdayNames } from '../utils/numberSystems';
+import { weekdayLanguage } from '../utils/written';
 
 /** What a printed month may carry besides its dates. */
 export interface Shown {
@@ -23,7 +24,7 @@ export interface PrintDay {
 export interface PrintMonth {
   title: string; year: string; language: LanguageOption; index: number;
   spans: { text: string; calendar: CalendarType; language: LanguageOption }[];
-  weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; /** Whether names may fall on dates, in this month or any other of the year. */ named: boolean; /** The names stand in a list beside the dates. */ listed: boolean; south: boolean; key: string;
+  weekdays: { name: string; day: number; tint: string }[]; /** The weekdays are in the calendar's own letters where it is printed alone. */ weekdaysIn: LanguageOption; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; /** Whether names may fall on dates, in this month or any other of the year. */ named: boolean; /** The names stand in a list beside the dates. */ listed: boolean; south: boolean; key: string;
 }
 
 /** The app's settings, as this print wants them. */
@@ -55,14 +56,23 @@ export function printMonth(anchor: Date, index: number, app: Settings, events: C
       const { language } = settings[`${calendar}Settings`], t = spanTitle({ first, last }, calendar, language, 'full', basis);
       return { text: `${t.months} ${t.year}`, calendar, language };
     }),
-    weekdays: days.slice(0, 7).map((d) => ({ name: weekdayNames.english.short[d.dayOfWeek], day: d.dayOfWeek, tint: tint(d.dayOfWeek) })),
+    weekdays: days.slice(0, 7).map((d) => ({ name: weekdayNames[weekdayLanguage(settings)].short[d.dayOfWeek], day: d.dayOfWeek, tint: tint(d.dayOfWeek) })),
+    weekdaysIn: weekdayLanguage(settings),
     // With no colours at all every day is plain ink; otherwise Sunday is red unless the app says more.
     tinted: shown.colors === 'none' || [0, 1, 5, 6].some((n) => tint(n)),
     days: printed,
     listed: !!shown.list && printed.some((d) => d.inside && d.marks.length > 0),
     rows: days.length / 7, named: shown.events || shown.holidays || shown.festivals.length > 0, south: settings.userLocation.latitude < 0,
-    key: `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`,
+    key: keyOf(first, main, settings),
   };
+}
+
+/** The month in the name of a file, by the year and the number it has in its own calendar. An extra month, and what comes after it of the month it stands in, have a letter with them. */
+function keyOf(first: Date, main: CalendarType, b: Basis): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  if (main === 'gregorian') return `${first.getFullYear()}-${two(first.getMonth() + 1)}`;
+  const mid = addDays(first, 12), { masa } = panchangOf(mid, b), before = panchangOf(addDays(first, -1), b).masa;
+  return main === 'hijri' ? `${hijriOf(mid, b).year}-${two(hijriOf(mid, b).month)}` : `${yearOf(addDays(first, 20), main, b)}-${two(masa.month)}${masa.isAdhik ? 'a' : before.isAdhik && before.month === masa.month && b.monthSystem === 'purnimanta' ? 'b' : ''}`;
 }
 
 function printDay(d: DayData, settings: Settings, others: CalendarType[], shown: Shown, tint: string): PrintDay {
@@ -94,10 +104,10 @@ function times(d: DayData, settings: Settings, shown: Shown): Pick<PrintDay, 'su
   return out;
 }
 
-/** The first days of every month of a year of the main calendar. A Hindu year with an extra month has thirteen. */
+/** The first days of every month of a year of the main calendar. A Hindu year with an extra month has thirteen, or fourteen where months begin with their dark half, as the extra one then stands inside its namesake. */
 export function monthsOfYear(settings: Settings, year: number): Date[] {
   const main = settings.primaryCalendar, out = [findMonth(main, year, 1, settings)];
-  while (out.length < 13) {
+  while (out.length < 14) {
     const next = shiftMonth(out[out.length - 1], main, 1, settings);
     if (out.length >= 12 && !(main === 'panchang' && yearOf(addDays(next, 20), main, settings) === year)) break;
     out.push(next);

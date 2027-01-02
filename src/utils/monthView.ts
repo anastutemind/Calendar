@@ -64,10 +64,10 @@ export function fallsOn(event: CalendarEvent, date: Date, b: Basis): boolean {
     return h.day === a.day || (a.day === 30 && h.day === 29 && getDaysInHijriMonth(h.year, h.month, hijriOptions(b)) === 29);
   }
   if (event.calendarType === 'panchang') {
-    // What began in a leap month comes round in the next year, and not already in the ordinary month that follows.
-    if (yearly && dayNumber(date) - dayNumber(first) < 300) return false;
-    const a = panchangOf(first, b);
-    return holdsTithi(date, a.tithi, b, yearly ? a.masa.month : undefined);
+    const a = panchangOf(first, b), p = panchangOf(date, b);
+    if (yearly && (a.masa.month !== p.masa.month || p.masa.isAdhik)) return false;
+    const held = [p.repeated ? null : p.tithi, p.skipped];
+    return held.some((t) => t?.number === a.tithi.number && t.paksha === a.tithi.paksha);
   }
   if (yearly && first.getMonth() !== date.getMonth()) return false;
   const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
