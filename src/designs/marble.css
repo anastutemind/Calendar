@@ -17,6 +17,8 @@
 .marble-title p:has(span + span) { line-height: 1.2; }
 .marble-title p button span { display: block; height: 17px; line-height: 17px; text-align: right; }
 .marble-title p button::after { content: ''; position: absolute; inset: -8px -6px; }
+/* One under the other, each reaches away from its neighbour and not over it. */
+:is(.marble-title, .tide-title) p button:not(:last-child)::after { bottom: 0; } :is(.marble-title, .tide-title) p button:not(:first-of-type)::after { top: 0; }
 :is(.marble-title, .marble-day-head) :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 :is(.marble-title, .marble-day-head) .hijri { color: var(--hijri); }
 :is(.marble-title, .marble-day-head) .panchang { color: var(--panchang); }

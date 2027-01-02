@@ -8,6 +8,8 @@
 .cal-floor { position: relative; touch-action: pan-y; }
 .cal-item { color: var(--text-primary); cursor: grab; transition: translate 260ms var(--glide); }
 .cal-item > * { pointer-events: none; }
+/* The name stands outside the round day it belongs to, and is tapped as often. */
+:is(.cal-marble, .cal-tide, .cal-matter) .cal-item:not(.held) > .cal-words { pointer-events: auto; }
 .cal-item.held { z-index: 5; translate: var(--dx) var(--dy); cursor: grabbing; transition: none; }
 .cal-words { display: grid; white-space: nowrap; }
 .cal-words b { font-size: 0.9375rem; font-weight: 600; line-height: 20px; }

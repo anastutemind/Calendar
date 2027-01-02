@@ -153,7 +153,7 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
   // Shown before it is saved, since a date that follows the moon lands somewhere else every year.
   const next = useMemo(() => {
     if (recurring === 'none' || !date) return null;
-    const first = parseISODateString(date), now = new Date(), from = first >= now ? addDays(first, 1) : now;
+    const first = parseISODateString(date), now = new Date(), from = date >= toISODateString(now) ? addDays(first, 1) : now;
     return nextEvent([{ id: '', title: '', date, recurring, calendarType } as CalendarEvent], from, settings, 400)?.date ?? null;
   }, [date, recurring, calendarType, settings]);
 
@@ -162,14 +162,14 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
       <div className="event-form" role="dialog" aria-modal="true" aria-label={editEvent ? 'Change event' : 'New event'}>
         <header className="form-top">
           <div className="form-bar"><button type="button" className="round" onClick={onClose} aria-label="Close without saving"><Icon name="close" size={24} /></button><h2>{editEvent ? 'Change event' : 'New event'}</h2><button type="submit" form="event-form" className="form-save">Save</button></div>
-          <EventFace phone={phone} day={day} time={time} color={color} holiday={holiday} onStep={step} picture={emoji ?? (imageUrl && <img src={imageUrl} alt="" />)}>
+          <EventFace phone={phone} day={day} date={date} onDate={setDate} time={time} color={color} holiday={holiday} onStep={step} picture={emoji ?? (imageUrl && <img src={imageUrl} alt="" />)}>
           <label><span>What is it?</span><input form="event-form" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dad’s birthday" required /></label>
           </EventFace>
         </header>
 
         <form id="event-form" onSubmit={handleSubmit}>
           <section>
-            <div className="form-head"><h3>{editEvent && !kept && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
+            <div className="form-head"><h3>{editEvent && !kept && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3>{!(phone && settings.design === 'tiles') && <WhenField type="date" aria-label="Date" value={date} onValue={setDate} required />}</div>
             <WeekPick phone={phone} week={week} date={date} onDate={setDate} onStep={step} />
           </section>
 

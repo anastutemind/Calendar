@@ -77,7 +77,7 @@ class MainActivity : Activity() {
                 val top = insets.systemWindowInsetTop / resources.displayMetrics.density
                 if (top != statusBar) {
                     statusBar = top
-                    webView.evaluateJavascript("document.documentElement.style.setProperty('--status-bar','${top}px')", null)
+                    webView.evaluateJavascript("document.documentElement?.style.setProperty('--status-bar','${top}px')", null)
                 }
                 insets
             }
