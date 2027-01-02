@@ -35,11 +35,11 @@ function usePlace(): Seen {
   const { settings: { userLocation: place } } = useSettings(), search = usePlaceSearch(), [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
   const way = useMemo(() => sunway(place, now), [place, now]), [name, region] = nameParts(place.name);
-  return { place, name, region, way, search, at: formatCoordinates(place.latitude, place.longitude), rise: clock(way.rise, place), set: clock(way.set, place) };
+  return { place, name, region, way, search, at: formatCoordinates(place.latitude, place.longitude), rise: way.rise === null ? 'None' : clock(way.rise, place), set: way.set === null ? 'None' : clock(way.set, place) };
 }
 
 /* ---------- Tide: the sun goes over the water by day, and through it by night ---------- */
-const swell = (width: number, y: number, high: number) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
+export const swell = (width: number, y: number, high: number) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
 function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
   const { width, height } = usePage(), ground = Math.round(Math.min(286, height * 0.29)), side = 40, r = 40, mid = width / 2, wide = mid - side, tall = ground - r - 14;
   const size = useFit(name, "600 $ 'Familjen Grotesk'", width - 48, 76, 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26;
@@ -50,7 +50,7 @@ function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
         {way.up && <circle className="sun" cx={x} cy={y} r={r} />}
         <path className="water" d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} />
         {!way.up && <><clipPath id="place-wet"><path d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} /></clipPath><circle className="wet" cx={x} cy={y} r={r} clipPath="url(#place-wet)" /></>}
-        <text className="time" x={side + 20} y={ground - 20}>{rise}</text><text className="time" x={width - side - 20} y={ground - 20} textAnchor="end">{set}</text>
+        {way.rise !== null && way.set !== null && <g className={`time ${way.up ? 'in-water' : ''}`}><text x={way.up ? 24 : side + 20} y={way.up ? ground + 36 : ground - 20}>{rise}</text><text x={width - (way.up ? 24 : side + 20)} y={way.up ? ground + 36 : ground - 20} textAnchor="end">{set}</text></g>}
       </svg>}
       <div className="scene-sea" data-design="tide" data-deep>
         {!search.asked && <><h3 style={{ fontSize: size }}>{name}</h3><p>{way.says}</p><small>{region && `${region}, `}{at}</small></>}
@@ -132,7 +132,7 @@ function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
         <svg className={way.up ? 'day' : 'night'} width={w} height={tall} viewBox={`0 0 ${w} ${tall}`} aria-hidden>
           <rect className="air" width={w} height={tall} />
           {way.up ? <g className="rays" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>{Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2, b = a + Math.PI / 24; return <path key={i} d={`M0 0L${(Math.cos(a) * 620).toFixed(1)} ${(Math.sin(a) * 620).toFixed(1)}L${(Math.cos(b) * 620).toFixed(1)} ${(Math.sin(b) * 620).toFixed(1)}Z`} />; })}</g>
-            : STARS.map(([a, b]) => <circle key={a} className="star" cx={(a / 100) * w} cy={(b / 100) * sea * 0.9} r="1.8" />)}
+            : STARS.filter(([a, b]) => Math.hypot((a / 100) * w - x, (b / 100) * sea * 0.9 - y) > r + 8).map(([a, b]) => <circle key={a} className="star" cx={(a / 100) * w} cy={(b / 100) * sea * 0.9} r="1.8" />)}
           <circle className="sun" cx={x} cy={y} r={r} />
           <path className="far" d={`M0 ${sea}V${sea * 0.93}C${w * 0.1} ${sea * 0.72} ${w * 0.24} ${sea * 0.66} ${w * 0.36} ${sea * 0.86}S${w * 0.52} ${sea} ${w * 0.56} ${sea}Z`} />
           <rect className="sea" y={sea} width={w} height={tall - sea} />
@@ -163,8 +163,8 @@ function TileMap({ place, width, height }: { place: UserLocation; width: number;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       let sum = 0; for (let b = 0; b < fine; b++) for (let a = 0; a < fine; a++) sum += all[((j * fine + b) * small.width + i * fine + a) * 4 + 3];
       if (sum < 255 * fine * fine * 0.5) continue;
-      const x = x0 + i * STEP, y = y0 + j * STEP, low = Math.max(0, Math.min(1, (height - 34 - y) / 90));
-      c.fillStyle = `rgba(255,255,255,${(0.1 + 0.25 * low).toFixed(3)})`; c.beginPath(); c.roundRect(x + 1.5, y + 1.5, STEP - 3, STEP - 3, 3.5); c.fill();
+      const x = x0 + i * STEP, y = y0 + j * STEP, low = Math.max(0, Math.min(1, (height - 78 - y) / 70));
+      c.fillStyle = `rgba(255,255,255,${(0.07 + 0.28 * low).toFixed(3)})`; c.beginPath(); c.roundRect(x + 1.5, y + 1.5, STEP - 3, STEP - 3, 3.5); c.fill();
     }
   }, [latitude, longitude, width, height]);
   return <canvas ref={ref} style={{ width, height }} aria-hidden />;

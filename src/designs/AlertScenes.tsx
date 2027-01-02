@@ -27,12 +27,12 @@ const Bell = ({ s, size }: { s: Scene; size: number }) => <span className={`bell
 
 /** The bell is the sun, half in the water. What is allowed is full of water. */
 function TideAlerts({ s }: { s: Scene }) {
-  const { width } = usePage(), r = Math.round(useRoom(236, 0.25) / 2), sky = r * 1.52 + 14, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
+  const { width } = usePage(), r = Math.round(useRoom(236, 0.25) / 2), sky = Math.round(r * 1.04) + 82, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
   return (
     <div className="scene scene-tide alert-tide">
       <Needs s={s}>{() => <svg className="fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden><path d="M0 6C20 0 32 1 50 5S82 12 100 5V12H0Z" /></svg>}</Needs>
       <div className="alert-sun" style={{ height: sky }}>
-        <button type="button" className={s.on ? '' : 'pale'} disabled={!s.phone} onClick={s.tap} style={{ width: 2 * r, height: 2 * r, paddingTop: r * 0.36 }}><Bell s={s} size={Math.round(r * 0.74)} /><b>{s.words}</b></button>
+        <button type="button" className={s.on ? '' : 'pale'} disabled={!s.phone} onClick={s.tap} style={{ width: 2 * r, height: 2 * r, paddingTop: r * 0.28 }}><Bell s={s} size={Math.round(r * 0.74)} /><b>{s.words}</b></button>
         <svg className="scene-sky" width={width} height="40" aria-hidden><path className="water" d={`M0 40${wave(14, width, 6)}L${width} 40Z`} /></svg>
       </div>
       <div className="scene-sea" data-design="tide" data-deep><Which s={s} /><Says s={s} /></div>
