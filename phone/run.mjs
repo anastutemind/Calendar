@@ -11,6 +11,7 @@ if (process.env.PART === 'probe') { await boot(); await install(); await import(
 if (/^allow/.test(process.env.PART)) { await boot(); await install(); await import('./allow.mjs'); }
 if (/^scene/.test(process.env.PART)) { await boot(); await install(); await import('./scene.mjs'); }
 if (/^stone/.test(process.env.PART)) { await boot(); await install(); await import('./stone.mjs'); }
+if (/^(soft16-)?(names|slice)/.test(process.env.PART)) { await boot(); await install(); await import('./names.mjs'); }
 if (/^(soft16-)?reach/.test(process.env.PART)) { await boot(); await install(); await import('./reach.mjs'); }
 if (/^(soft16-)?wide/.test(process.env.PART)) { await boot(); await install(); await import('./wide.mjs'); }
 if (/^odd/.test(process.env.PART)) { await boot(); await install(); await import('./odd.mjs'); }
