@@ -2,11 +2,12 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, keyDays, pakshaName, toISODateString } from '../utils/monthView';
-import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
-import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { weekdayColor } from '../utils/weekdays';
+import { spoken } from '../utils/written';
 import { TAIL } from './fit';
 import { useHold, type MonthPage } from './MonthGrid';
+import { WeekdayNames } from './WeekdayNames';
 import { clamp, prefersStill } from './motion';
 import { fonts } from './fonts';
 import { asStone, CAST, columnX, drawFace, drawWire, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
@@ -220,7 +221,7 @@ export function Stones({ sheet, before, after, width, theme, ref }: { sheet: She
 const Day = memo(function Day({ day, settings, others, chosen, style, onSelect, onHold }: { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; style: CSSProperties; onSelect: (d: Date) => void; onHold: (d: Date) => void }) {
   const press = useHold(() => onSelect(day.date), () => onHold(day.date)), notes = keyDays(day, [settings.primaryCalendar, ...others], settings);
   return <button {...press} type="button" style={style} aria-current={day.isToday ? 'date' : undefined} className={`marble-day ${chosen ? 'chosen' : ''} ${day.isCurrentMonth ? '' : 'outside'}`}
-    aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')} />;
+    aria-label={[spoken(day.date, settings, { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')} />;
 });
 
 /** Marbles: the month as stones on a steel track, a week to a turn of it. A finger rolls them along, and the next month follows. */
@@ -242,7 +243,7 @@ export function MarbleGrid({ page, before, after, settings, others, width, turne
   const place = { width, row, scale };
   return (
     <div className="month-grid marble-grid" {...fingers} onPointerDownCapture={(e) => { down.current = e.clientX - (field.current?.getBoundingClientRect().left ?? 0); }}>
-      <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i, c) => <span key={i} className={i === 0 ? 'sunday' : ''} style={{ left: columnX(c, width) }}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
+      <div className="grid-names"><WeekdayNames settings={settings} style={(_, c) => ({ left: columnX(c, width) })} /></div>
       <div ref={field} className="grid-days" style={{ height: weeks * row + TAIL }}>
         <Stones ref={stage} sheet={sheet} before={prior} after={later} width={width} theme={settings.theme} />
         <div ref={track} className="marble-days">

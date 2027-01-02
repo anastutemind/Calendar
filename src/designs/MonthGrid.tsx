@@ -6,9 +6,9 @@ import { SkyTimes } from '../components/Calendar/SkyTimes';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, keyDays, monthNameOf, pakshaName, startsMonth, toISODateString } from '../utils/monthView';
 import { getMoonPhase } from '../utils/moonPhase';
-import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
-import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { weekdayColor } from '../utils/weekdays';
+import { spoken } from '../utils/written';
 import { TIMES, type Fit } from './fit';
 import { Shape } from './marks';
 import { Marks, saidOf } from './TideGrid';
@@ -17,6 +17,7 @@ import { feel, play, tiles } from './sound';
 import { usePager, type Grab } from './usePager';
 import { fitsDay, fitsPlate, namesOf, printable, tinyMonth } from './words';
 import { useMonthWidth } from './room';
+import { WeekdayNames } from './WeekdayNames';
 
 export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
@@ -73,7 +74,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
   const named = line === 'name' && label ? day.events.find((e) => e.title === label.name)?.emoji : undefined;
   return (
     <button {...press} type="button" aria-current={day.isToday ? 'date' : undefined}
-      aria-label={[day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
+      aria-label={[spoken(day.date, settings, { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...notes.map((n) => n.name)].join(', ')}
       className={['cell', chosen && 'chosen', day.isToday && 'today', !day.isCurrentMonth && 'outside', settings.fadePast && day.isPast && 'past', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', tint && 'tint', opens.length > 0 && `opens ${opens[0]}`].filter(Boolean).join(' ')}
       style={{ '--at': at } as CSSProperties}>
       {design === 'matter' && <span className="cell-moon" data-lit={(moon.angle % 360 < 180) === south ? 180 : 0}>{(everyMoon || mainPhase) && <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(MOON * small * scale)} south={south} />}</span>}
@@ -154,7 +155,7 @@ export function MonthGrid({ page, before, after, settings, others, turned, onSel
   const sheets = [before && { page: before, at: -1 }, { page, at: 0 }, after && { page: after, at: 1 }].filter((s) => !!s);
   return (
     <div ref={root} className="month-grid" {...fingers} onClick={touch}>
-      <div className="grid-names">{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{settings.design === 'wall' ? weekdayNames.english.short[i] : weekdayNames.english.short[i].slice(0, settings.design === 'tiles' ? 1 : 3)}</span>)}</div>
+      <div className="grid-names"><WeekdayNames settings={settings} letter={design === 'tiles'} /></div>
       <div ref={track} className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.dayTimes ? 'timed' : ''} ${others.length > 1 ? 'pair' : ''} ${settings.cellShape}`} style={{ height: heightOf(page, settings.dayTimes) }}>
         {sheets.map((s) => <Weeks key={s.page.key} page={s.page} at={s.at} how={s.at === 0 ? turned : ''} settings={settings} others={others} onSelect={onSelect} onHold={onHold} />)}
       </div>
