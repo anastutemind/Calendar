@@ -52,10 +52,10 @@ interface SheetProps { page: WidePage; at: -1 | 0 | 1; from: number | null; sett
 const UNDER = 24;
 
 const Month = memo(function Month({ page: { days, focus, fit }, at, from, settings, others, width, height, moons, onSelect, onHold, onHand }: SheetProps) {
-  useLettering();
+  const letters = useLettering();
   const { design, primaryCalendar: main, moonRing } = settings, type = Object.values(settings.fonts).join();
   const named = useMemo(() => days.map((d) => { if (!d.isCurrentMonth) return null; const all = namesOf(d, [main, ...others], settings), first = all[0]; return first ? { text: shortName(first.name), tail: all.length > 1 ? ` +${all.length - 1}` : '', color: first.of === 'yours' && !first.holiday && settings.theme === 'dark' ? first.color.replace('62%', '48%') : first.color } : null; }), [days, main, others, settings]);
-  const written = useMemo(() => { const wide = (t: string) => inkWidth(t, 40, 'english', 600, LATIN[design]) / 40, filled = (d?: DayData) => !!d && design !== 'marble' && (d === focus || d.isToday); void type; return Array.from({ length: fit.weeks }, (_, w) => layNames(named.slice(w * 7, w * 7 + 7), fit, spreads(design), wide, 10, (i) => filled(days[w * 7 + i]))).flat(); }, [named, fit, design, type, days, focus]);
+  const written = useMemo(() => { const wide = (t: string) => inkWidth(t, 40, 'english', 600, LATIN[design]) / 40, filled = (d?: DayData) => !!d && design !== 'marble' && (d === focus || d.isToday); void type; void letters; return Array.from({ length: fit.weeks }, (_, w) => layNames(named.slice(w * 7, w * 7 + 7), fit, spreads(design), wide, 10, (i) => filled(days[w * 7 + i]))).flat(); }, [named, fit, design, type, days, focus, letters]);
   return (
     <div className="wide-page" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at, '--row': `${fit.row}px`, '--mid': `${fit.mid}px`, '--under': `${fit.under}px`, '--num': `${fit.num}px`, '--sub': `${fit.sub}px`, '--line': `${fit.line}px`, '--r': `${fit.r}px` } as CSSProperties}>
       {design === 'tide' && <Water days={days} fit={fit} width={width} height={height} at={at} from={from} onHand={onHand} />}
