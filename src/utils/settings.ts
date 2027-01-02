@@ -1,10 +1,17 @@
-import type { CalendarSettings, CalendarType, Settings } from '../types';
+import type { CalendarSettings, CalendarType, Design, FontChoices, Settings } from '../types';
+import { FONTS } from '../designs/fonts';
 import { DEFAULT_LOCATION } from './locations';
 
 const lettering = (u: Partial<CalendarSettings>): CalendarSettings =>
   ({ fontSize: 34, fontWeight: 'semibold', textColor: '', language: 'english', headerFormat: 'full', ...u });
 
+export const DESIGNS: Design[] = ['marble', 'matter', 'wall', 'tiles', 'tide', 'poster'];
+
+/** What a new install opens in, whatever the phone's own theme is. */
 export const defaultSettings: Settings = {
+  design: 'marble',
+  fonts: { english: 'own', hindi: 'Mukta', urdu: 'Nastaliq' },
+  sounds: { on: true, touch: true, roll: true, knock: true, water: true, drop: true, page: true, pin: true, light: true, glow: true, tear: true, press: true, tile: true },
   theme: 'light',
   layout: 'horizontal',
   cellShape: 'square',
@@ -30,6 +37,7 @@ export const defaultSettings: Settings = {
   monthSystem: 'purnimanta',
   panchangAdjustment: 0,
   moonIconStyle: 'realistic',
+  moonRing: true,
   userLocation: DEFAULT_LOCATION,
   placeAsked: '',
   englishOnly: false,
@@ -70,13 +78,13 @@ const OLD_COLOURS = new Set(['#000000', '#1f2937', '#059669', '#7c3aed', '#dc262
 /**
  * Turns whatever was saved, by this version or an earlier one, into complete settings.
  * Choices are kept; untouched old defaults give way to the theme. Typefaces are no longer a
- * choice, so any saved one is left behind.
+ * choice for each calendar, but one for each script; any saved the old way is left behind.
  */
 export function readSettings(saved: unknown): Settings {
   if (!isRecord(saved)) return defaultSettings;
   const earlier = !('hijriRule' in saved);
-  // Settings saved before days had a choice of shape came from the tall grid, in the dark.
-  const before = Object.keys(saved).length > 0 ? { cellShape: 'tall', theme: 'dark' } : {};
+  // Settings saved before there was a choice of shape or design came from the tall grid, in the dark. They stay so.
+  const before = Object.keys(saved).length > 0 ? { cellShape: 'tall', theme: 'dark', design: 'matter' } : {};
   const out: Record<string, unknown> = { ...defaultSettings, ...before };
   for (const [key, fallback] of Object.entries(defaultSettings)) {
     const value = saved[key];
@@ -101,6 +109,9 @@ export function readSettings(saved: unknown): Settings {
   const all = ALL_CALENDARS;
   const enabled = all.filter((c) => settings.enabledCalendars.includes(c));
   if (!all.includes(settings.primaryCalendar)) settings.primaryCalendar = 'gregorian';
+  settings.fonts = Object.fromEntries(Object.entries(FONTS).map(([k, all]) => [k, (all as { value: string }[]).some((f) => f.value === settings.fonts[k as keyof FontChoices]) ? settings.fonts[k as keyof FontChoices] : defaultSettings.fonts[k as keyof FontChoices]])) as unknown as FontChoices;
+  if (!DESIGNS.includes(settings.design)) settings.design = 'matter';
+  if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
   // Version 2 hid the others with a separate switch.
   if (saved.displayMode === 'single') settings.enabledCalendars = [settings.primaryCalendar];
   else settings.enabledCalendars = enabled.includes(settings.primaryCalendar) ? enabled : [settings.primaryCalendar, ...enabled];
@@ -109,6 +120,6 @@ export function readSettings(saved: unknown): Settings {
 
 /**
  * What to begin with when nothing has been saved. Someone who never opened Settings has
- * nothing saved either, so after an update they keep the look they had: dark, with tall days.
+ * nothing saved either, so after an update they keep the look they had: Dark matter, with tall days.
  */
-export const startingSettings = (updated: boolean): Settings => (updated ? { ...defaultSettings, theme: 'dark', cellShape: 'tall' } : defaultSettings);
+export const startingSettings = (updated: boolean): Settings => (updated ? { ...defaultSettings, design: 'matter', theme: 'dark', cellShape: 'tall' } : defaultSettings);

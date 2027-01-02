@@ -4,18 +4,22 @@ import { clock, dateAt, dayStart, eclipseAt, nextElongation, nextSunLongitude } 
 import { minorDays } from './civilDays';
 import { clockText } from './alerts';
 import { addDays, dayNumber } from './hijriCalendar';
-import { describeDay, keyDays, LUNAR_DAYS, startsMonth } from './monthView';
+import { describeDay, everyKeyDay, LUNAR_DAYS, startsMonth } from './monthView';
+import { sameOccasion } from './sameOccasion';
 
 export type Family = 'yours' | 'hijri' | 'panchang' | 'gregorian' | 'sky';
 export interface Occasion {
-  date: Date; name: string; family: Family; note?: string; color?: string; event?: CalendarEvent;
+  date: Date; name: string; family: Family; /** A day of yours that a calendar knows as well belongs to both. */ also?: Family; note?: string; color?: string; event?: CalendarEvent;
   /** Comes round every month or week, or is a lesser day, so it is shown small. */
   regular: boolean;
 }
 
+/** What a list of one calendar shows: its own days, yours, and with the everyday calendar the rare things in the sky. */
+export const inMain = (o: Occasion, main: CalendarType) => o.family === main || o.also === main || o.family === 'yours' || (main === 'gregorian' && o.family === 'sky' && !o.regular);
+
 const SEASONS: [number, string, string][] = [
-  [0, 'March equinox', 'Day and night are about equal'], [90, 'June solstice', 'Longest day in the north'],
-  [180, 'September equinox', 'Day and night are about equal'], [270, 'December solstice', 'Shortest day in the north'],
+  [0, 'March equinox', 'Equal day and night'], [90, 'June solstice', 'Longest day in the north'],
+  [180, 'September equinox', 'Equal day and night'], [270, 'December solstice', 'Shortest day in the north'],
 ];
 
 function skyOf(from: Date, to: Date, s: Settings): Occasion[] {
@@ -43,10 +47,10 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
   // National days belong to everyone, whichever calendars are on show.
   const asked: CalendarType[] = ['gregorian', ...shown.filter((c) => c !== 'gregorian')];
   for (let d = from; dayNumber(d) < dayNumber(to); d = addDays(d, 1)) {
-    const day = describeDay(d, events, s);
-    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', color: e.color, event: e, regular: e.recurring === 'weekly', note: [e.time && clockText(e.time), e.description].filter(Boolean).join(', ') || undefined });
-    for (const k of keyDays(day, asked, s)) {
-      if (k.name === "New Year's Day" && day.events.some((e) => e.title.startsWith('New Year'))) continue;
+    const day = describeDay(d, events, s), known = everyKeyDay(day, asked, s);
+    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', also: known.find((k) => sameOccasion(e.title, k.name))?.calendar, color: e.color, event: e, regular: e.recurring === 'weekly', note: [e.time && clockText(e.time), e.description].filter(Boolean).join(', ') || undefined });
+    for (const k of known) {
+      if (day.events.some((e) => sameOccasion(e.title, k.name))) continue;
       // A lunar day can hold two sunrises; once is enough here.
       if (/Ekadashi$|^Purnima$|^Amavasya$/.test(k.name) && day.panchang.repeated) continue;
       out.push({ date: d, name: k.name, family: k.calendar, regular: LUNAR_DAYS.has(k.name) });

@@ -5,15 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/app-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="A beautiful multi-calendar application supporting Gregorian, Hijri, and Panchang calendars" />
-    <meta name="theme-color" content="#fafbfc" />
+    <meta name="theme-color" content="#000000" />
     <title>Celestial Calendar | Gregorian, Hijri & Panchang</title>
     <script>
-      // The saved theme before the first paint, so the page never flashes the other one.
+      // The saved design and theme before the first paint, so the page never flashes another one.
       (function () {
-        var theme;
-        try { theme = JSON.parse(localStorage.getItem('calendar-settings-v4')).theme; } catch (e) { /* nothing saved yet */ }
-        if (!theme) theme = window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated() ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme);
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem('calendar-settings-v4')) || {}; } catch (e) { /* nothing saved yet */ }
+        // A new install opens in Marbles, in the light. One that was here before keeps the look it had.
+        var fresh = !Object.keys(saved).length && !(window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated());
+        document.documentElement.setAttribute('data-theme', fresh || saved.theme === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-design', fresh ? 'marble' : /^(wall|tiles|marble|tide|poster)$/.test(saved.design) ? saved.design : 'matter');
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>

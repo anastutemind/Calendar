@@ -1,4 +1,5 @@
-import { type Ctx } from './shapes';
+import { type Box, type Ctx } from './shapes';
+import { BETWEEN, LIST, list, rowsOf } from './list';
 import { grid, picture, shadow, spans, WIDE, write, type GridStyle, type Page } from './draw';
 
 /** What everything but the photograph is printed on. */
@@ -253,12 +254,23 @@ export const weekHeight = (page: Page) => page.height * 0.0715 + (page.month.day
 export const NAMED: Record<string, number> = { straight: 184, mist: 158, waves: 176, torn: 231, soft: 233, wash: 237, layers: 182, tide: 190, sheets: 239, corner: 146, haze: 122, silk: 198 };
 const HEAD = 54;
 
+/** The dates, and beside them the list of their names when it is wanted. Says how wide the dates are. */
+function dates(ctx: Ctx, page: Page, b: Box, t: Tone, least?: number, rules?: (w: number) => void): void {
+  const s = inks(t), rows = page.month.listed ? rowsOf(page.month) : [], w = rows.length ? b.w - LIST - BETWEEN : b.w;
+  rules?.(w);
+  grid(ctx, page, { ...b, w }, s, least);
+  if (!rows.length) return;
+  const x = b.x + w + BETWEEN;
+  ctx.fillStyle = clear(s.quiet, 0.3); ctx.fillRect(x - BETWEEN / 2, b.y + 8, 1.4, b.h - 16);
+  list(ctx, rows, page.pictures, { x, y: b.y + 12, w: LIST, h: b.h - 24 }, s);
+}
+
 const join = (j: Join, ctx: Ctx, page: Page, t: Tone) => {
   ctx.fillStyle = t.paper; ctx.fillRect(-40, -40, WIDE + 80, page.height + 80);
   const hue = accent(page, t), foot = signed(page) ? 64 : 0, tall = HEAD + weekHeight(page) * page.month.rows, from = j.draw(ctx, page, t, page.height - 34 - foot - tall - NAMED[j.id], hue);
   signature(ctx, page, t, hue);
   page.dates = from;
-  grid(ctx, page, { x: 48, y: from, w: WIDE - 96, h: tall }, inks(t));
+  dates(ctx, page, { x: 48, y: from, w: WIDE - 96, h: tall }, t);
 };
 
 export const DESIGNS: Design[] = JOINS.map((j): Design => ({ id: j.id, name: j.name, photo: true, draw: (ctx, page, t) => join(j, ctx, page, t) }));
@@ -271,8 +283,7 @@ export const PLAIN: Design = { id: 'plain', name: 'No picture', photo: false, dr
   if (page.month.spans.length) spans(ctx, page.month, 56, 232, ink, 30, 'left');
   const top = page.month.spans.length ? 284 : 226, b = { x: 48, y: top, w: WIDE - 96, h: page.height - top - 34 - foot }, row = (b.h - 54) / page.month.rows;
   page.dates = top;
-  ctx.fillStyle = clear(ink.quiet, 0.3); for (let i = 0; i < page.month.rows; i++) ctx.fillRect(b.x, b.y + 50 + i * row, b.w, 1.4);
-  grid(ctx, page, b, ink, (b.h - HEAD) / 6);
+  dates(ctx, page, b, t, (b.h - HEAD) / 6, (w) => { ctx.fillStyle = clear(ink.quiet, 0.3); for (let i = 0; i < page.month.rows; i++) ctx.fillRect(b.x, b.y + 50 + i * row, w, 1.4); });
 } };
 
 /** One design for each of twelve months, in an order that `seed` decides and every page agrees on. */

@@ -74,7 +74,26 @@ export interface WeekdayHeaderSettings {
   format: WeekdayFormat;
 }
 
+/** The looks of the app. Each has a light and a dark side. */
+export type Design = 'matter' | 'wall' | 'tiles' | 'marble' | 'tide' | 'poster';
+
+/** The lettering of each script, wherever the app writes in it. */
+export interface FontChoices {
+  english: 'own' | 'Figtree' | 'Barlow' | 'Literata' | 'Fraunces';
+  hindi: 'Mukta' | 'Baloo' | 'Laila' | 'Martel' | 'Tiro';
+  urdu: 'Nastaliq' | 'Gulzar' | 'Naskh' | 'Kitab' | 'Jadeed';
+}
+
+/** What is heard and felt. One switch for all sounds, and one for each movement. */
+export interface SoundChoices {
+  on: boolean; touch: boolean;
+  roll: boolean; knock: boolean; water: boolean; drop: boolean; page: boolean; pin: boolean; light: boolean; glow: boolean; tear: boolean; press: boolean; tile: boolean;
+}
+
 export interface Settings {
+  design: Design;
+  fonts: FontChoices;
+  sounds: SoundChoices;
   theme: ThemeMode;
   layout: LayoutDirection;
   /** Phone and desktop day cells: stretched to fill the screen, or square. */
@@ -84,7 +103,7 @@ export interface Settings {
   primaryCalendar: CalendarType;
   /** The main calendar and whichever others are shown alongside it. */
   enabledCalendars: CalendarType[];
-  /** The calendars with a button on the month page. None at all hides the row. */
+  /** The calendars with a quick button in the month chooser. None at all hides the row. */
   quickCalendars: CalendarType[];
   firstDayOfWeek: FirstDayOfWeek;
   /** Sunrise and sunset inside every day of the large month view. */
@@ -105,6 +124,8 @@ export interface Settings {
   monthSystem: MonthSystem;
   panchangAdjustment: PanchangAdjustment;
   moonIconStyle: MoonIconStyle;
+  /** Dark matter puts the moon of its evening over every date; without this, only the new, half and full moons. */
+  moonRing: boolean;
   userLocation: UserLocation;
   /** Whether a place was ever chosen, or the question about it put aside. */
   placeAsked: '' | 'chosen' | 'later';

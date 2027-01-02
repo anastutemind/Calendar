@@ -7,6 +7,8 @@ import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { useEvents } from '../../context/EventsContext';
+import { skyOf } from '../../designs/words';
+import { clock, sunAltitude } from '../../utils/astro';
 import { addDays } from '../../utils/hijriCalendar';
 import { dayNumberOf, describeDay } from '../../utils/monthView';
 import { getMoonPhase } from '../../utils/moonPhase';
@@ -14,10 +16,16 @@ import { weekdayNames } from '../../utils/numberSystems';
 import { softColor } from '../../utils/softColor';
 import { readsAt } from '../../utils/widgetData';
 import { ButtonGroup, Choice, ColorPicker, FormRow, Icon, NumberInput, Stepped, ThemeButton, Toggle } from '../ui';
+import { CalendarStage } from '../../designs/CalendarStage';
+import { DesignPage } from '../../designs/DesignPage';
+import { DESIGN_NAME } from '../../designs/palettes';
+import { FontsPage } from './FontsPage';
+import { SoundsPage } from './SoundsPage';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
-import { PAGES, type SettingsPage } from './pages';
+import { LOOKS, PAGES, type SettingsPage } from './pages';
 import { PrintPage } from './PrintPage';
+import { Hub, Lettering, Movements } from '../../designs/Hub';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
 const WEIGHT_LABEL = { light: 'Light', normal: 'Regular', semibold: 'Semi-bold', bold: 'Bold' };
@@ -37,19 +45,20 @@ const FORMAT_LABEL: Record<CalendarType, Record<HeaderDateFormat, string>> = {
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** Settings as a short list of pages, one subject each. The parent holds which page is open, so Back works. */
-export function SettingsView({ page, onPage, phone = false }: { page: SettingsPage | null; onPage: (p: SettingsPage | null) => void; phone?: boolean }) {
+export function SettingsView({ page, onPage, onNear, phone = false }: { page: SettingsPage | null; onPage: (p: SettingsPage | null) => void; /** Brings the month in view up to the whole screen. */ onNear?: () => void; phone?: boolean }) {
   const { settings, updateSettings, resetSettings } = useSettings();
   const { events } = useEvents();
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
   if (page) {
+    const looking = phone && LOOKS.includes(page);
     return (
-      <div className="settings">
+      <div className={`settings ${looking ? 'looking' : ''}`}>
         <div className="page-head">
           <button type="button" className="round" onClick={() => onPage(null)} aria-label="Back to settings"><Icon name="back" /></button>
           <h2>{PAGES[page].title}</h2>
           {phone && <ThemeButton />}
         </div>
-        <Page page={page} phone={phone} />
+        {looking ? <><button type="button" className="look-slot" onClick={onNear} aria-label="See the calendar larger"><i aria-hidden /></button><div className="look-body"><Page page={page} phone /></div></> : <Page page={page} phone={phone} />}
       </div>
     );
   }
@@ -58,14 +67,17 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
   const language = (c: CalendarType) => (settings.englishOnly ? '' : `, ${LANGUAGE_LABEL[settings[`${c}Settings`].language]}`);
   const holidays = events.filter((e) => e.holiday).length;
   const now: Partial<Record<SettingsPage, string>> = {
+    design: DESIGN_NAME[settings.design].name,
+    fonts: phone ? 'Panchang, Urdu, English' : 'Panchang, Urdu and English',
+    sounds: settings.sounds.on ? (Object.values(settings.sounds).every(Boolean) ? 'All on' : 'Some on') : 'Sounds off',
     gregorian: `${standing('gregorian')}${language('gregorian')}`,
     hijri: `${standing('hijri')}${language('hijri')}${settings.hijriAdjustment ? `, ${signed(settings.hijriAdjustment)} days` : ''}`,
     panchang: `${standing('panchang')}${language('panchang')}${settings.panchangAdjustment ? `, ${signed(settings.panchangAdjustment)} days` : ''}`,
-    look: `Colours, moon and ${settings.cellShape} days`,
+    look: phone ? 'Colours and moon' : `Colours, moon and ${settings.cellShape} days`,
     place: settings.userLocation.name,
     holidays: holidays ? `${holidays} added` : 'None added yet',
-    alerts: 'Notifications and alarms',
-    save: 'One month or the whole year',
+    alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',
+    save: phone ? 'A month or the year' : 'One month or the whole year',
   };
   const list = (pages: SettingsPage[]) => (
     <div className="settings-list">
@@ -78,17 +90,17 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
       ))}
     </div>
   );
+  const reset = () => { if (window.confirm('Put every setting back to how it came? Your events stay.')) resetSettings(); };
+  const english = <Toggle checked={settings.englishOnly} onChange={(englishOnly) => updateSettings({ englishOnly })} label="Everything in English" description="English month names and 0 to 9 in every calendar" />;
   return (
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
-      <section>
-        <h3>Calendars</h3>
-        {list(['gregorian', 'hijri', 'panchang'])}
-        <Toggle checked={settings.englishOnly} onChange={(englishOnly) => updateSettings({ englishOnly })} label="Everything in English" description="English month names and 0 to 9 in every calendar" />
-      </section>
-      <section><h3>Month and place</h3>{list(phone ? ['look', 'place'] : ['look', 'picture', 'place'])}</section>
-      <section><h3>Events and printing</h3>{list(['holidays', 'alerts', 'save'])}</section>
-      <button type="button" className="reset" onClick={() => { if (window.confirm('Put every setting back to how it came? Your events stay.')) resetSettings(); }}>Reset all settings</button>
+      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={['design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save']} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
+      {!phone && <>
+        <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
+        <section><h3>Events and printing</h3>{list(['holidays', 'alerts', 'save'])}</section>
+      </>}
+      {!phone && <button type="button" className="reset" onClick={reset}>Reset all settings</button>}
     </div>
   );
 }
@@ -96,6 +108,9 @@ export function SettingsView({ page, onPage, phone = false }: { page: SettingsPa
 function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
   switch (page) {
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
+    case 'design': return <DesignPage />;
+    case 'fonts': return phone ? <Lettering /> : <FontsPage />;
+    case 'sounds': return phone ? <Movements /> : <SoundsPage />;
     case 'look': return <LookPage phone={phone} />;
     case 'place': return <PlacePage />;
     case 'alerts': return <AlertsPage />;
@@ -119,6 +134,10 @@ function LookPage({ phone }: { phone: boolean }) {
     return Array.from({ length: 7 }, (_, i) => describeDay(addDays(first, i), [], settings));
   }, [settings]);
   const moon = getMoonPhase(week[3].date, place);
+  // Only Dark matter draws the moon as a ring.
+  const everyMoon = phone && settings.design === 'matter';
+  // Stones and the water have the one shape.
+  const shaped = !phone || (settings.design !== 'marble' && settings.design !== 'tide');
   const drawn = (style: MoonIconStyle) => <MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={26} south={place.latitude < 0} />;
   return (<>
     <div className="settings-card">
@@ -144,16 +163,17 @@ function LookPage({ phone }: { phone: boolean }) {
     </div>
     <div className="settings-card">
       <FormRow label="Moon">
-        <Choice label="Moon" value={settings.moonIconStyle} onChange={(moonIconStyle) => updateSettings({ moonIconStyle })}
+        <Choice<MoonIconStyle> label="Moon" value={settings.moonIconStyle} onChange={(moonIconStyle) => updateSettings({ moonIconStyle })}
           options={[{ value: 'realistic', name: 'Realistic', picture: drawn('realistic') }, { value: 'bw', name: 'Outline', picture: drawn('bw') }, { value: 'emoji', name: 'Emoji', picture: drawn('emoji') }]} />
+        {everyMoon && <Toggle checked={settings.moonRing} onChange={(moonRing) => updateSettings({ moonRing })} label="A moon for every date" description="Without it, only the new, half and full moons show" />}
       </FormRow>
-      <FormRow label="Shape of each day" hint={phone ? 'Tall days give the other calendars more room.' : undefined}>
-        <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
-          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />
+      <FormRow label={shaped ? 'Shape of each day' : 'In each day'} hint={phone && shaped ? 'Tall days give the other calendars more room.' : undefined}>
+        {shaped && <Choice label="Shape of each day" value={settings.cellShape} onChange={(cellShape) => updateSettings({ cellShape })}
+          options={[{ value: 'square', name: 'Square', picture: <i className="shape" /> }, { value: 'tall', name: 'Tall', picture: <i className="shape tall" /> }]} />}
         <Toggle checked={settings.fadePast} onChange={(fadePast) => updateSettings({ fadePast })} label="Grey out past dates" description="Days that are over fade back" />
-        <Toggle checked={settings.gridLines} onChange={(gridLines) => updateSettings({ gridLines })} label="Grid lines" description="Thin lines between the days, like a table" />
-        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
-          description={phone ? 'Sunrise, sunset, moonrise and moonset. The month gets taller' : undefined} />
+        {(!phone || settings.design === 'matter') && <Toggle checked={settings.gridLines} onChange={(gridLines) => updateSettings({ gridLines })} label="Grid lines" description="Thin lines between the days, like a table" />}
+        <Toggle checked={settings.dayTimes} onChange={(dayTimes) => updateSettings({ dayTimes })} label={phone && ['marble', 'tide', 'poster'].includes(settings.design) ? 'Rise and set times of the chosen day' : phone ? 'Rise and set times in each day' : 'Moonrise and moonset in each day'}
+          description={phone ? (['marble', 'tide', 'poster'].includes(settings.design) ? 'Of the sun and the moon, with the day under the month' : 'Sunrise, sunset, moonrise and moonset. The month gets taller') : undefined} />
       </FormRow>
       <FormRow label="Week starts on">
         <ButtonGroup options={['6', '0', '1'] as const} value={String(settings.firstDayOfWeek) as '0' | '1' | '6'} onChange={(v) => updateSettings({ firstDayOfWeek: Number(v) as 0 | 1 | 6 })} labels={{ 0: 'Sunday', 1: 'Monday', 6: 'Saturday' }} />
@@ -192,7 +212,7 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
         <ButtonGroup label="On the month" options={['main', 'beside', 'hidden'] as const} value={place} off={main ? ['beside', 'hidden'] : []} labels={{ main: 'Main', beside: 'Alongside', hidden: 'Hidden' }}
           onChange={(to) => (to === 'main' ? setMain(calendar) : setBeside(calendar, to === 'beside'))} />
       </FormRow>
-      {phone && <Toggle checked={settings.quickCalendars.includes(calendar)} label="Quick button above the month" description="With all three off, the row goes away"
+      {phone && <Toggle checked={settings.quickCalendars.includes(calendar)} label="Quick button in the month chooser" description="Tap the month’s name to find it. With all three off, the row goes away"
         onChange={(on) => updateSettings({ quickCalendars: ALL_CALENDARS.filter((x) => (x === calendar ? on : settings.quickCalendars.includes(x))) })} />}
     </div>
     <div className="settings-card">
@@ -229,16 +249,24 @@ function OneCalendar({ calendar, phone }: { calendar: CalendarType; phone: boole
   </>);
 }
 
+/** The sun's way over the chosen place today, with the place itself under it. */
 function PlacePage() {
-  const { name, latitude, longitude } = useSettings().settings.userLocation;
-  return (
+  const { settings } = useSettings(), { name, latitude, longitude } = settings.userLocation;
+  const { sun } = useMemo(() => skyOf(new Date(), settings), [settings]), high = Math.max(0, Math.sin((sunAltitude(sun.noon, settings.userLocation) * Math.PI) / 180));
+  const [opened] = useState(() => Date.now()), now = sunAltitude(opened, settings.userLocation);
+  const k = sun.sunrise !== null && sun.sunset !== null ? (opened - sun.sunrise) / (sun.sunset - sun.sunrise) : -1, a = Math.PI * (1 - k), tall = 30 + 100 * high;
+  return (<>
+    <div className="place-now">
+      <svg viewBox="0 0 380 190" preserveAspectRatio="xMidYMax slice" aria-hidden><path d={`M40 150A150 ${tall} 0 0 1 340 150`} /><rect y="150" width="380" height="40" />{k >= 0 && k <= 1 && <circle cx={190 + 150 * Math.cos(a)} cy={150 - tall * Math.sin(a)} r="13" />}</svg>
+      <p><Icon name="place" size={24} /><b>{name}</b><small>{now > 0 ? `The sun is ${Math.round(now)}° up` : 'The sun is down'}, {Math.round(sunAltitude(sun.noon, settings.userLocation))}° at noon</small></p>
+      <span><i>{clock(sun.sunrise, settings.userLocation)}</i><i>{clock(sun.sunset, settings.userLocation)}</i></span>
+    </div>
     <div className="settings-card">
-      <p className="form-label">{name}</p>
       <p className="form-hint mb-3">{formatCoordinates(latitude, longitude)}. Sun, moon, Hijri and Panchang are all worked out for here.</p>
       <PlaceChooser />
       <p className="form-hint mt-3">2,500 Indian towns and the main cities of every country, all kept in the app. Indian places from GeoNames, CC BY 4.0.</p>
     </div>
-  );
+  </>);
 }
 
 function PicturePage() {

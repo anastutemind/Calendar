@@ -1,0 +1,459 @@
+/* The month page, the dock and the week, for all three designs. Sizes inside a day follow --u, the room a day has. */
+.phone-app { background: var(--backdrop); }
+.phone-stage { width: 100%; min-width: 0; }
+/* Its own layer, so that nothing of the month shows through the pages that open over it. */
+.month-page { position: relative; z-index: 0; display: block; height: 100%; padding: 0 0 116px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.month-page > :not(header) { margin-inline: 0; }
+.phone-page { padding: 0 var(--edge) 116px; background: var(--backdrop); animation: none; }
+/* A page is there at once, whole, and only what is on it brightens. */
+.phone-page > * { animation: page-up 200ms ease-out; }
+@keyframes page-up { from { opacity: 0.4; } }
+.under-clock { background: var(--backdrop); }
+/* What is rolled up under the phone's clock, or under the name of a page, fades into it and is never cut through. */
+.under-clock::after, .phone-stage:has(> .under-clock.on) .page-head::after { content: ''; position: absolute; inset: 100% 0 auto; height: 16px; background: inherit; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); pointer-events: none; }
+.phone-stage:has(> .phone-page .page-head) > .under-clock::after { display: none; }
+[data-design='wall'] .phone-stage:has(> .page-events) .under-clock { background: var(--holiday-fill); }
+[data-design='wall'] .phone-stage:has(> .page-settings) .under-clock { background: var(--head); }
+.halo { position: relative; overflow: hidden; pointer-events: none; }
+.halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The trails end before the words begin. */
+.matter-sky .halo > canvas { -webkit-mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); mask-image: linear-gradient(#000 calc(100% - 108px), transparent calc(100% - 68px)); }
+.halo-body { position: absolute; left: 50%; display: block; transform: translateX(-50%); border-radius: 50%; }
+.turn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: inherit; cursor: pointer; }
+.turn:active { opacity: 0.55; }
+.turns-bar { display: flex; align-items: center; margin-left: auto; }
+.to-today { min-height: 32px; padding: 0 14px; margin-right: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); background: var(--face); border-radius: var(--r-pill); cursor: pointer; animation: pop 260ms var(--spring) both; }
+/* Every line of a design begins and ends at one edge. The pin and the last sign have air inside them, taken off here. */
+[data-design] { --edge: 20px; }
+[data-design='matter'] { --edge: 22px; }
+[data-design='wall'] { --edge: 18px; }
+[data-design='marble'] { --edge: 22px; }
+[data-design='tiles'] { --edge: 14px; }
+.head-top { position: absolute; z-index: 3; inset: calc(var(--status-bar, 0px) + 2px) calc(var(--edge) - 14px) auto calc(var(--edge) - 2.6px); display: flex; align-items: center; min-height: 44px; }
+.head-top .sky-place, .tiles-place .sky-place { min-height: 40px; margin: 0; font-size: 0.875rem; font-weight: 500; color: inherit; }
+.head-top .sky-place span, .tiles-place .sky-place span { text-decoration: none; }
+.head-top > :nth-child(2) { margin-left: auto; }
+.head-top > .sky-place, .tiles-place > .sky-place { flex: 0 1 auto; min-width: 0; }
+.head-top > :not(.sky-place), .tiles-place > .to-today { flex: none; }
+/* A small phone: the buttons stand a little closer, so that the place keeps its name. */
+@media (max-width: 389px) { .head-top .turn { width: 39px; } .head-top .to-today { padding: 0 11px; margin-right: 0; } }
+.head-top .theme-button, .page-head .theme-button, .tiles-top .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; border-radius: 50%; }
+.big-title { min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
+.big-title em { font-style: normal; }
+.spans { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 22px; white-space: nowrap; font-weight: 500; }
+.spans button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.spans button::after { content: ''; position: absolute; inset: -11px -4px; }
+.spans .hijri, .week-others .hijri, .dial-dates .hijri, .matter-others .hijri { color: var(--hijri); }
+.spans .panchang, .week-others .panchang, .dial-dates .panchang, .matter-others .panchang { color: var(--panchang); }
+.spans .gregorian, .week-others .gregorian, .dial-dates .gregorian, .matter-others .gregorian { color: var(--gregorian); }
+.spans .urdu { line-height: 32px; overflow: visible; }
+
+/* ---------- a month ---------- */
+/* The months beside this one may have more weeks; what is under the grid is never drawn over. */
+.month-grid { position: relative; overflow: clip; touch-action: pan-y; }
+.turning { overflow-x: clip; touch-action: pan-y; }
+.phone-page > .turning { margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); }
+/* The days on either side stand next to the one on show, a whole page away, and end where it ends. */
+.phone-page > .turning.days { min-height: 100%; padding: 0; overflow: clip; }
+.day-track { position: relative; }
+.day-side { position: relative; padding: 0 var(--edge); }
+.day-side[inert] { position: absolute; inset: 0 0 auto; }
+.day-side.calm :not(.leaf-gone, .leaf.back) { animation: none; }
+/* A date in Urdu or Arabic is read from the right: the day, the month, then the year. */
+:is(.spans, .matter-others, .dial-dates, .leaf-others, .tile, .open-dates, .week-others, .day-card-dates, .tiles-others) :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
+.tile :is(.urdu, .arabic) { text-align: left; }
+.grid-page { position: absolute; top: 0; left: calc(var(--side) * (100% + var(--gap, 0px))); width: 100%; height: 100%; }
+[data-design]:not([data-design='wall']) .grid-page { --gap: 28px; }
+.grid-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.grid-days { position: relative; transition: height 380ms var(--glide); }
+.grid-week { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--row); transition: transform 380ms var(--glide); }
+.grid-puck { position: absolute; top: 0; left: 0; width: calc(100% / 7); height: var(--row); transition: transform 420ms var(--spring); pointer-events: none; }
+.cell { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-width: 0; height: 100%; padding: 0; text-align: center; color: var(--text-primary); cursor: pointer; -webkit-touch-callout: none; user-select: none; }
+.cell > * { pointer-events: none; }
+.cell i, .cell em { font-style: normal; }
+.cell-main { display: block; font-variant-numeric: lining-nums; }
+.cell.sunday .cell-main, .cell.holiday .cell-main { color: var(--holiday); }
+.cell.outside { opacity: 0.32; }
+.cell.past:not(.chosen, .outside) { opacity: 0.55; }
+.cell.past:not(.chosen) > * { filter: grayscale(1); }
+.cell-others { display: flex; justify-content: center; }
+.cell-others .hijri { color: var(--hijri); }
+.cell-others .panchang { color: var(--panchang); }
+.cell-others .gregorian { color: var(--gregorian); }
+.cell-others i { font-weight: 600; font-variant-numeric: lining-nums; }
+/* Every script brought to the same height to the eye: Nastaliq digits are drawn small in their line. */
+.cell-others i:is(.urdu, .hindi) { font-size: 1.04em; line-height: inherit; }
+.cell-opens { display: block; }
+.cell-opens i span { display: block; }
+.cell-opens i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.cell-opens .hijri { background: var(--hijri-fill); }
+.cell-opens .panchang { background: var(--panchang-fill); }
+.cell-opens .gregorian { background: var(--gregorian-fill); }
+.cell-opens i.urdu { font-size: 0.6875rem; }
+.cell-marks { position: absolute; display: flex; gap: 2px; }
+.cell-icon { align-self: center; font-size: max(11px, calc(13px * var(--u))); line-height: 1; }
+.cell-half .cell-icon { margin-left: 3px; font-size: 0.6875rem; vertical-align: -1px; }
+.cell-half .cell-icon img { width: 11px; height: 11px; }
+.cell-icon img { display: inline-block; width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
+.cell-half { display: block; font-size: 0.5625rem; line-height: 1; color: var(--text-muted); }
+.cell .in-day-times { position: absolute; left: 50%; bottom: 2px; margin: 0; transform: translateX(-50%); }
+.from-right { animation: page-right 300ms var(--glide); }
+.from-left { animation: page-left 300ms var(--glide); }
+@keyframes page-right { from { opacity: 0; transform: translateX(16%); } }
+@keyframes page-left { from { opacity: 0; transform: translateX(-16%); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.7); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+.grid-opened { position: absolute; left: 0; right: 0; }
+
+/* ---------- a week ---------- */
+.week-list { display: grid; }
+.week-line { position: relative; animation: rise-in 420ms var(--glide) both; animation-delay: calc(var(--at) * 45ms); }
+.week-open { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; height: 100%; text-align: left; color: inherit; cursor: pointer; }
+.week-date { display: grid; justify-items: center; }
+.week-date b { font-size: 2.5rem; line-height: 1; font-weight: 300; }
+.week-date small { margin-top: 3px; font-size: 0.875rem; font-weight: 600; opacity: 0.75; }
+.week-line:is(.holiday, .sunday) .week-date b { color: var(--holiday); }
+.week-text { display: grid; align-content: center; gap: 2px; min-width: 0; }
+.week-line.with-event .week-text strong { max-width: 49%; }
+.week-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+.week-others { display: flex; align-items: center; gap: 12px; height: 19px; white-space: nowrap; font-size: 0.8125rem; font-weight: 500; line-height: 1.35; }
+.week-others i { font-style: normal; }
+.week-others .urdu { line-height: 1.9; }
+.week-bar { position: relative; display: block; height: 15px; margin-top: 1px; }
+.week-bar::before { content: ''; position: absolute; inset: 0 0 auto; height: 9px; background: var(--track); border-radius: 5px; }
+.week-bar i { position: absolute; }
+.week-bar .sun { top: 0; height: 9px; background: var(--sun); border-radius: 5px; animation: draw 700ms var(--glide) both; transform-origin: left; }
+.week-bar .moon { top: 12px; height: 3px; background: var(--moon-tone); border-radius: 2px; }
+@keyframes draw { from { transform: scaleX(0); } }
+.week-times { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: 0.75rem; line-height: 1.3; color: var(--text-muted); }
+.week-times i { font-style: normal; }
+[data-design='matter'] .week-times i { display: none; }
+/* A narrow phone: the bar above already says which times are the sun's. */
+@media (max-width: 400px) {
+  .week-times { font-size: 0.6875rem; letter-spacing: -0.02em; }
+  .week-times i { display: none; }
+  .week-open { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 0 8px; }
+  .week-line.with-event .week-text strong { max-width: 44%; }
+}
+.week-moon { align-self: start; padding-top: 12px; }
+.week-event { position: absolute; top: 2px; right: 58px; max-width: 31%; min-height: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+
+/* ---------- the way between the pages ---------- */
+.dock { position: relative; z-index: 6; cursor: default; }
+.dock button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: color 160ms ease; }
+.dock span { display: grid; place-items: center; }
+.dock b { font-weight: inherit; }
+/* The mark under the open tab. It slides to the next one. */
+.dock-on { position: absolute; left: 0; pointer-events: none; transition: transform 340ms cubic-bezier(0.3, 1.25, 0.4, 1); }
+.dock:not(.dock-wall) { position: absolute; left: 14px; right: 14px; bottom: max(17px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 68px; background: var(--dock); box-shadow: 0 8px 26px rgb(0 0 0 / 0.3); }
+.dock:not(.dock-wall) button { height: 68px; font-size: 0.75rem; color: var(--dock-off); }
+.dock:not(.dock-wall) .dock-on { top: 50%; width: 20%; transform: translateX(calc(var(--on) * 100%)); }
+.dock-on::before { content: ''; position: absolute; left: 50%; }
+.dock .dock-add { justify-self: center; width: 54px; height: 54px !important; border-radius: 50%; transition: transform 160ms ease; }
+.dock .dock-add:active { transform: scale(0.9); }
+/* The page fades out behind the floating bar, so that no slice of it shows underneath. */
+[data-design]:not([data-design='wall']) .phone-stage::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: 104px; background: linear-gradient(transparent, var(--backdrop) 17%); pointer-events: none; }
+/* A bar that stands by itself needs a fade no higher than the room above it, so the last week keeps its colours. */
+:is([data-design='matter'], [data-design='tiles']) .phone-stage::after { height: 91px; background: linear-gradient(transparent, var(--backdrop) 10%); }
+
+/* ========== Dark matter ========== */
+.matter-head { position: relative; }
+.matter-sky { position: relative; }
+.matter-sky > .halo { position: absolute; inset: 0; }
+.matter-day { position: absolute; z-index: 2; inset: auto 22px 6px 18px; display: flex; align-items: flex-end; gap: 12px; text-align: left; cursor: pointer; animation: rise-in 460ms var(--glide) both; }
+.matter-day > b { font-size: calc(78px * max(var(--k), 0.7)); font-weight: 200; line-height: 0.82; letter-spacing: -0.065em; }
+.matter-day > b.urdu { font-weight: 400; letter-spacing: 0; line-height: 0.9; }
+.matter-day > b.hindi { letter-spacing: 0; }
+.matter-named { display: grid; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.3; }
+.matter-named small { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+.matter-named small:first-child { font-size: 0.9375rem; color: var(--text-primary); }
+.matter-named strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; font-weight: 600; }
+.matter-others { display: grid; justify-items: end; flex-shrink: 0; max-width: 40%; font-size: 0.8125rem; font-weight: 500; line-height: 20px; white-space: nowrap; }
+.matter-others i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.matter-others .urdu { overflow: visible; line-height: 30px; }
+.matter-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 48px; padding: 0 4px 0 22px; }
+.matter-bar .big-title { flex: 1; font-size: 1.4375rem; letter-spacing: -0.025em; }
+.matter-bar .big-title em { font-weight: 300; color: var(--text-muted); }
+.matter-head.in-week { padding-top: calc(var(--status-bar, 0px) + 6px); }
+.in-week .matter-bar { grid-template-columns: minmax(0, 1fr) auto auto; }
+.in-week .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; }
+[data-design='matter'] .spans { padding: 0 22px; font-size: 0.8125rem; font-weight: 400; }
+[data-design='matter'] .grid-names { height: 21px; padding: 0 14px; font-size: 0.71875rem; line-height: 21px; color: var(--text-muted); }
+[data-design='matter'] .grid-days { margin: 0 14px; }
+/* Each date under the moon of its own evening. The chosen one stands on a light of its own. */
+/* The round end of the chosen day has its middle where the moon has its own, so that the beads run between the two with equal room on either side.
+   It stands as far from the lines above and below it as from those at its sides, and touches none. */
+[data-design='matter'] .grid-puck::before { content: ''; position: absolute; inset: calc(3.5px * var(--u)) max(2.5px, calc(50% - 24px * var(--u))); background: var(--accent-fill); border-radius: 999px; }
+[data-design='matter'] .cell { padding-top: calc(13.5px * var(--u)); }
+[data-design='matter'] .cell-moon { display: grid; place-items: center; width: calc(28px * var(--u)); height: calc(28px * var(--u)); margin: 0 auto; border-radius: 50%; }
+[data-design='matter'] .cell-moon:empty::before { content: ''; width: 5px; height: 5px; background: var(--border-accent); border-radius: 50%; }
+[data-design='matter'] .cell.holiday .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--backdrop), 0 0 0 calc(4px * var(--u)) var(--holiday); }
+[data-design='matter'] .cell.holiday.chosen .cell-moon { box-shadow: 0 0 0 calc(2.5px * var(--u)) var(--accent-fill), 0 0 0 calc(4px * var(--u)) var(--holiday-fill); }
+[data-design='matter'] .cell-main { margin-top: calc(4px * var(--u)); font-size: max(13px, calc(17px * var(--u))); font-weight: 500; line-height: calc(20px * var(--u)); letter-spacing: -0.02em; transition: color 200ms ease; }
+[data-design='matter'] .cell-main.urdu { font-size: max(15px, calc(19px * var(--u))); }
+[data-design='matter'] .cell-main.urdu + .cell-others { margin-top: calc(-1.5px * var(--u)); }
+[data-design='matter'] .cell.chosen .cell-main { font-weight: 700; color: var(--on-accent) !important; }
+[data-design='matter'] .cell.chosen .cell-others .hijri { color: var(--hijri-chosen); }
+[data-design='matter'] .cell.chosen .cell-others .panchang { color: var(--panchang-chosen); }
+[data-design='matter'] .cell.chosen .cell-others .gregorian, [data-design='matter'] .cell.chosen :is(.in-day-times, .cell-half) { color: var(--on-accent); }
+[data-design='matter'] .cell.today:not(.chosen)::before { content: ''; position: absolute; inset: calc(3.5px * var(--u)) max(2.5px, calc(50% - 24px * var(--u))); border: 1.5px solid var(--text-primary); border-radius: 999px; }
+[data-design='matter'] .cell-others { margin-top: calc(-4px * var(--u)); gap: calc(8px * var(--u)); font-size: max(11px, calc(14px * var(--u))); line-height: calc(18px * var(--u)); }
+[data-design='matter'] .tall .cell-others { font-size: max(11.5px, calc(15px * var(--u))); }
+/* Panchang as the main calendar has one line more in the same room. */
+[data-design='matter'] .cell:has(> .cell-half) { padding-top: calc(10.8px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-moon { width: calc(22.4px * var(--u)); height: calc(22.4px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-marks { top: calc(22px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-main { margin-top: calc(3.3px * var(--u)); font-size: max(12.5px, calc(15px * var(--u))); line-height: calc(14px * var(--u)); }
+[data-design='matter'] .cell-half { font-size: max(8px, calc(9px * var(--u))); line-height: calc(10px * var(--u)); }
+[data-design='matter'] .cell:has(> .cell-half) .cell-others { margin-top: 1px; font-size: max(11px, calc(13px * var(--u))); line-height: calc(17px * var(--u)); }
+/* Two more dates stand closer on the chosen day, clear of its round end. */
+[data-design='matter'] .cell.chosen .cell-others:has(i + i) { gap: calc(4px * var(--u)); }
+/* With the day's four times the chosen day is one tall plate round them all. */
+[data-design='matter'] .timed .grid-puck::before, [data-design='matter'] .timed .cell.today:not(.chosen)::before { inset: calc(3.5px * var(--u)) 2px 2.5px 3px; border-radius: calc(24px * var(--u)) calc(24px * var(--u)) 12px 12px; }
+/* Two dates side by side need the width that a round end would take from them. */
+[data-design='matter'] .pair:not(.timed) :is(.grid-puck, .cell.today:not(.chosen))::before { border-radius: calc(24px * var(--u)) calc(24px * var(--u)) calc(13px * var(--u)) calc(13px * var(--u)); }
+[data-design='matter'] .timed .cell .in-day-times { bottom: 6px; }
+[data-design='matter'] .cell.chosen .in-day-times svg { color: inherit; }
+[data-design='matter'] .cell-opens { margin-top: calc(0.3px * var(--u)); padding: 0 5px; }
+[data-design='matter'] .cell:has(> .cell-half) .cell-opens { margin-top: calc(1px * var(--u)); }
+/* On the chosen day the name of the month stands on the day's own light, without a plate that would reach over its round end. */
+[data-design='matter'] .cell.chosen .cell-opens i { background: none; }
+[data-design='matter'] .cell.chosen .cell-opens .hijri { color: var(--hijri-chosen); }
+[data-design='matter'] .cell.chosen .cell-opens .panchang { color: var(--panchang-chosen); }
+[data-design='matter'] .cell.chosen .cell-opens .gregorian { color: var(--on-accent); }
+[data-design='matter'] .cell-opens i { height: calc(15.5px * var(--u)); font-size: max(9px, calc(10.4px * var(--u))); font-weight: 600; line-height: calc(15.5px * var(--u)); border-radius: 9px; }
+[data-design='matter'] .cell-marks { top: calc(27.5px * var(--u)); left: 50%; overflow: visible; }
+[data-design='matter'] .cell.holiday .cell-marks circle { stroke: var(--backdrop); stroke-width: 3; paint-order: stroke; }
+[data-design='matter'] .cell.holiday.chosen .cell-marks circle { stroke: var(--accent-fill); }
+/* The lines are drawn on the edges of the days and not inside them, one strength all over, whatever the days themselves look like. */
+[data-design='matter'] .lined .grid-week::before { content: ''; position: absolute; top: -0.5px; left: 0; right: 0; height: 1px; background: var(--border-subtle); }
+[data-design='matter'] .lined .cell + .cell::after { content: ''; position: absolute; top: 0; bottom: 0; left: -0.5px; width: 1px; background: var(--border-subtle); }
+[data-design='matter'] .cell.outside, [data-design='matter'] .cell.past:not(.chosen, .outside) { opacity: 1; }
+[data-design='matter'] .cell.outside > * { opacity: 0.32; }
+[data-design='matter'] .cell.past:not(.chosen, .outside) > * { opacity: 0.55; }
+[data-design='matter'] .week-list { padding: 4px var(--edge) 0; }
+[data-design='matter'] .week-line { height: var(--row); padding-bottom: 7px; }
+[data-design='matter'] .week-open { padding-right: 12px; background: var(--bg-card); border: 2px solid transparent; border-radius: 20px; }
+[data-design='matter'] .week-line.today .week-open { border-color: var(--accent-fill); }
+[data-design='matter'] .week-event { right: 62px; }
+.dock.dock-matter { left: clamp(10px, 20vw - 60px, var(--edge)); right: clamp(10px, 20vw - 60px, var(--edge)); border-radius: 26px; }
+.dock-matter button { gap: 4px; }
+.dock-matter .dock-on::before { top: -25px; width: 58px; height: 32px; margin-left: -29px; background: var(--dock-on); border-radius: 16px; }
+.dock-matter span { width: 58px; height: 32px; }
+.dock-matter b { line-height: 1.15; }
+.dock.dock-matter [aria-current] { font-weight: 700; color: var(--dock-label); }
+.dock.dock-matter [aria-current] span { color: var(--on-dock); }
+.dock-matter .dock-add { color: var(--on-add) !important; background: var(--dock-add); }
+
+/* ========== Wall calendar ========== */
+[data-design='wall'] .month-page { padding-bottom: 24px; }
+[data-design='wall'] .phone-page { padding-bottom: 28px; }
+.wall-head { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; color: #fff; background: var(--bar); }
+.wall-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: scene 620ms var(--glide) both; }
+@keyframes scene { from { opacity: 0; transform: scale(1.06); } }
+[data-theme='dark'] .wall-scene { filter: brightness(0.82); }
+/* Dark at the top for the phone's own clock, and at the foot for the name, where the page's blue comes up into the picture. */
+.wall-head::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgb(8 10 34 / 0.62), rgb(8 10 34 / 0.42) 40%, #0000 58%), linear-gradient(#0000 34%, color-mix(in srgb, var(--bar) 62%, #0000) 68%, var(--bar) 100%); }
+.wall-head > :not(.wall-scene) { z-index: 2; }
+.wall-head .head-top { filter: drop-shadow(0 1px 2px rgb(8 10 34 / 0.75)); }
+.wall-head .to-today { color: #1c2466; background: #fff; }
+.wall-head .turn { width: 42px; }
+.wall-title { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 18px 0 15px; text-align: left; font-family: var(--title); color: inherit; cursor: pointer; }
+.wall-title b { min-width: 0; white-space: nowrap; font-size: min(var(--size), calc((var(--head) - var(--status-bar, 0px) - 84px) / 0.82)); font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
+.wall-title b.urdu { font-size: calc(var(--size) * 0.62); line-height: 1.7; letter-spacing: 0; }
+.wall-title em { font-size: 2.25rem; font-style: normal; line-height: 1; color: var(--hue); }
+.wall-title em.urdu { line-height: 1.2; }
+.wall-title em.two { font-size: 1.25rem; white-space: nowrap; }
+.wall-head .spans { position: relative; height: 36px; padding: 0 18px 4px; font-size: 1.0625rem; font-weight: 600; }
+.wall-head .spans button { color: #fff; }
+.wall-head .spans .urdu { font-weight: 400; }
+[data-design='wall'] .grid-names { height: 30px; font-size: 0.9375rem; font-weight: 700; line-height: 31px; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: var(--bar); }
+[data-design='wall'] .grid-names .sunday { color: #ffb700; }
+[data-design='wall'] .grid-days { background: var(--bg-surface); }
+[data-design='wall'] .grid-week { border-bottom: 1px solid var(--border-subtle); }
+[data-design='wall'] .cell + .cell { border-left: 1px solid var(--border-subtle); }
+/* The lines keep one strength, also round the days of another month. */
+[data-design='wall'] .cell.outside, [data-design='wall'] .cell.past:not(.chosen, .outside) { opacity: 1; }
+[data-design='wall'] .cell.outside > * { opacity: 0.32; }
+[data-design='wall'] .cell.past:not(.chosen, .outside) > * { opacity: 0.55; }
+[data-design='wall'] .grid-puck { background: var(--holiday-fill); transition-timing-function: cubic-bezier(0.3, 1.1, 0.4, 1); }
+[data-design='wall'] .cell { padding-top: calc(8px * var(--u)); }
+[data-design='wall'] .cell-main { font-family: var(--title); font-size: calc(43px * var(--u)); font-weight: 400; line-height: calc(41px * var(--u)); letter-spacing: -0.02em; transition: color 180ms ease; }
+[data-design='wall'] .cell-main.urdu { font-size: calc(38px * var(--u)); }
+[data-design='wall'] .cell-others { justify-content: space-between; padding: 0 6px; font-size: max(12px, calc(16px * var(--u))); line-height: calc(20px * var(--u)); }
+[data-design='wall'] .cell-others i:only-child { margin: 0 auto; }
+/* With the half of the month above it, this line is set closer, or the names below would run out of the day. */
+[data-design='wall'] .cell-half + .cell-others { font-size: max(11px, calc(14px * var(--u))); line-height: calc(15px * var(--u)); }
+[data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
+[data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
+[data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 2px; overflow: hidden; font-size: max(9.5px, calc(11.4px * var(--u))); letter-spacing: -0.01em; font-weight: 700; line-height: 1.04; hyphens: manual; }
+[data-design='wall'] .cell-label.hijri { color: var(--hijri); }
+[data-design='wall'] .cell-label.panchang { color: var(--panchang); }
+[data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: 0; overflow: visible; overflow-x: clip; line-height: 1.7; text-align: center; white-space: nowrap; }
+[data-design='wall'] .cell.opens::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--hijri); }
+[data-design='wall'] .cell.opens .cell-others { padding-left: 9px; }
+[data-design='wall'] .cell.opens .cell-main { padding-left: 4px; }
+[data-design='wall'] .cell.opens.panchang::before { background: var(--panchang); }
+[data-design='wall'] .cell.opens.gregorian::before { background: var(--gregorian); }
+[data-design='wall'] .cell-moon { position: absolute; left: 0; right: 0; bottom: calc(6px * var(--u)); display: grid; justify-items: center; }
+[data-design='wall'] .cell:has(.cell-label) .cell-moon { display: none; }
+[data-design='wall'] .cell-marks { display: none; }
+[data-design='wall'] .cell.today:not(.chosen) { box-shadow: inset 0 0 0 3px var(--holiday-fill); }
+[data-design='wall'] .cell.chosen, [data-design='wall'] .cell.chosen :is(.cell-main, .cell-others i, .cell-label, .in-day-times, .cell-half) { color: #fff !important; }
+[data-design='wall'] .from-right .grid-week { animation: print 420ms steps(9) both; }
+[data-design='wall'] .from-left .grid-week { animation: print 420ms steps(9) both; }
+[data-design='wall'] :is(.from-right, .from-left) { animation: none; }
+/* The month comes off the press: a roller goes down the sheet and the ink is there behind it. */
+[data-design='wall'] .grid-weeks::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 30px; background: linear-gradient(#0003, var(--head) 30%, #fff9 50%, var(--head) 70%, #0004); border-radius: 6px; opacity: 0; pointer-events: none; }
+[data-design='wall'] :is(.from-right, .from-left)::after { animation: roller 620ms cubic-bezier(0.4, 0, 0.4, 1) both; }
+[data-design='wall'] .grid-week:nth-child(2) { animation-delay: 90ms !important; }
+[data-design='wall'] .grid-week:nth-child(3) { animation-delay: 180ms !important; }
+[data-design='wall'] .grid-week:nth-child(4) { animation-delay: 270ms !important; }
+[data-design='wall'] .grid-week:nth-child(n + 5) { animation-delay: 360ms !important; }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -2px 0); } }
+@keyframes roller { from { opacity: 1; top: -30px; } 92% { opacity: 1; } to { opacity: 0; top: 100%; } }
+.strip-room { background: var(--bg-card); border-top: 2px solid var(--text-primary); }
+.strip { display: flex; align-items: center; gap: 12px; height: 78px; padding: 0 18px; }
+.strip > button:first-child { display: grid; flex: 1; min-width: 0; min-height: 60px; align-content: center; text-align: left; cursor: pointer; }
+.strip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--title); font-size: 1.375rem; font-weight: 400; line-height: 1.25; color: var(--text-primary); }
+.strip small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; color: var(--text-primary); }
+.strip-add { display: grid; place-items: center; width: 50px; height: 50px; flex-shrink: 0; color: var(--on-accent); background: var(--accent-fill); border-radius: 50%; cursor: pointer; }
+[data-design='wall'] .week-line { height: var(--row); border-bottom: 1px solid var(--border-subtle); }
+[data-design='wall'] .week-line.today { color: #fff; background: var(--holiday-fill); }
+[data-design='wall'] .week-line.today :is(i, small, strong, b, .week-event) { color: #fff !important; }
+[data-design='wall'] .week-open { padding: 0 14px 0 8px; }
+[data-design='wall'] .week-date b { font-family: var(--title); font-size: 2.75rem; font-weight: 400; }
+[data-design='wall'] .week-text strong { font-size: 1.1875rem; font-weight: 700; }
+[data-design='wall'] :is(.week-bar::before, .week-bar .sun) { border-radius: 0; }
+[data-design='wall'] .week-bar .sun { background: #ffb700; }
+.dock-wall { display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; padding: 7px 6px max(9px, env(safe-area-inset-bottom)); background: var(--bar); }
+.dock-wall button { flex-direction: row; gap: 7px; min-height: 50px; font-size: 1.0625rem; font-weight: 600; color: #c6cbe8; }
+.dock-wall svg { width: 20px; height: 20px; }
+@media (max-width: 389px) { .dock-wall button { gap: 5px; font-size: 0.9375rem; } .dock-wall svg { width: 18px; height: 18px; } }
+.dock-wall [aria-current] { font-weight: 700; color: #1c2466; }
+.dock-wall .dock-on { top: 7px; left: 6px; width: calc((100% - 12px) / 4); height: 50px; transform: translateX(calc(var(--on) * 100%)); }
+.dock-wall .dock-on::before { inset: 0; background: #ffb700; border-radius: 5px; }
+
+/* ========== Colour tiles ========== */
+.tiles-head { position: relative; }
+.tiles-head .tiles-place { position: absolute; top: calc(var(--status-bar, 0px) - 2px); left: calc(var(--edge) - 2.6px); right: var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; color: var(--text-muted); }
+.tiles-head .tiles-place .sky-place { min-height: 32px; font-size: 0.8125rem; font-weight: 600; }
+.tiles-top { position: absolute; inset: auto calc(var(--edge) - 12px) 63px var(--edge); display: flex; align-items: center; }
+.tiles-top > .big-title { flex: 1 1 0; min-width: 0; overflow: visible; text-align: left; }
+.tiles-top > :not(.big-title) { flex: none; }
+.tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
+.tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
+.tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
+.tiles-top :is(.turn, .theme-button) { width: 40px; }
+.tiles-place .to-today { margin: 0; color: var(--text-primary); background: var(--bg-card); }
+.tiles-others { position: absolute; inset: auto var(--edge) 27px; display: flex; gap: clamp(9px, 3.6vw, 16px); height: 28px; white-space: nowrap; }
+.tiles-others > b { font-size: 0.9375rem; font-weight: 700; line-height: 28px; }
+.tiles-others .urdu { font-size: 0.93em; }
+.tiles-others button { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 0.875rem; font-weight: 700; line-height: 28px; cursor: pointer; }
+.tiles-others button::after { content: ''; position: absolute; inset: -8px -9px; }
+.tiles-others svg { flex-shrink: 0; }
+.tiles-others .hijri { color: var(--hijri); }
+.tiles-others .panchang { color: var(--panchang); }
+.tiles-others .gregorian { color: var(--gregorian); }
+[data-design='tiles'] .month-grid { margin-top: -24px; padding: 0 12px; }
+[data-design='tiles'] .grid-names { height: 24px; font-size: 0.8125rem; font-weight: 600; line-height: 20px; color: var(--text-muted); }
+[data-design='tiles'] .cell { height: calc(var(--row) - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
+[data-design='tiles'] .cell.tint { background: var(--hijri-soft); }
+[data-design='tiles'] .cell.outside { animation-name: pop-faint; }
+@keyframes pop-faint { from { opacity: 0; transform: scale(0.7); } to { opacity: 0.38; } }
+/* A month turns over tile by tile. */
+[data-design='tiles'] :is(.from-right, .from-left) { animation: none; }
+[data-design='tiles'] :is(.from-right, .from-left) .cell { animation: flip 480ms var(--glide) both; animation-delay: calc(var(--at) * 26ms); }
+@keyframes flip { from { transform: rotateY(90deg); } }
+/* The number, the other dates and the marks each have a place of their own, counted from the top of the tile. */
+[data-design='tiles'] .grid-week { perspective: 620px; }
+[data-design='tiles'] .cell { display: block; align-self: start; }
+[data-design='tiles'] .cell > * { position: absolute; left: 0; right: 0; margin: 0; }
+[data-design='tiles'] .cell-main { top: 33.5%; height: 26px; margin-top: -13px !important; font-size: calc(22px * var(--u)); font-weight: 800; line-height: 26px; letter-spacing: -0.02em; text-indent: -0.02em; }
+[data-design='tiles'] .cell-main.urdu { font-size: calc(24px * var(--u)); }
+[data-design='tiles'] .cell.sunday:not(.holiday) .cell-main { color: var(--text-primary); }
+[data-design='tiles'] .cell-others { top: 66%; height: 20px; margin-top: -10px !important; gap: calc(7px * var(--u)); font-size: max(11.5px, calc(14px * var(--u))); font-weight: 700; }
+[data-design='tiles'] .cell-others i { font-size: 1em; line-height: 20px; }
+[data-design='tiles'] .cell-opens { top: 66%; height: calc(20px * var(--u) - 2px); margin-top: calc(1px - 10px * var(--u)) !important; padding: 0 3px; }
+[data-design='tiles'] .cell-opens i { height: calc(20px * var(--u) - 2px); padding: 0 2px; font-size: max(8.5px, calc(10.6px * var(--u))); font-weight: 700; letter-spacing: -0.02em; line-height: calc(20px * var(--u) - 2px); border-radius: 9px; }
+[data-design='tiles'] .cell-opens i.hijri { background: #0a7a58; }
+[data-design='tiles'] .cell-opens i.urdu { font-size: calc(9.2px * var(--u)); letter-spacing: 0; line-height: calc(21.6px * var(--u)); }
+.cell-foot { display: flex; align-items: center; justify-content: center; gap: 3px; }
+[data-design='tiles'] .cell-foot { top: 86.5%; height: 10px; margin-top: -5px !important; }
+.cell-foot em { display: grid; }
+.cell-foot .cell-icon { font-size: 9.5px; line-height: 10px; }
+.cell-foot .cell-icon img { display: block; width: 10px; height: 10px; }
+/* With the Panchang as the main calendar, the half of the month stands over the number. */
+[data-design='tiles'] .cell-half { top: 13%; height: 12px; margin-top: -6px !important; line-height: 12px; }
+[data-design='tiles'] .cell:has(> .cell-half) .cell-main { top: 40%; }
+[data-design='tiles'] .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: 69%; }
+[data-design='tiles'] .cell.holiday { color: #fff; background: var(--holiday-fill); }
+[data-design='tiles'] .cell.today:not(.chosen) { box-shadow: inset 0 0 0 2.5px var(--text-primary); }
+[data-design='tiles'] .cell.chosen { background: var(--gregorian-fill); }
+[data-design='tiles'] .cell.chosen.holiday { background: var(--holiday-fill); }
+[data-design='tiles'] .grid-joined ~ .grid-weeks .cell.chosen { background: none !important; box-shadow: none; }
+.grid-joined { position: absolute; left: 0; overflow: visible; pointer-events: none; fill: var(--gregorian-fill); animation: open-in 380ms var(--glide) both; transition: fill 260ms ease; }
+.grid-joined.holiday { fill: var(--holiday-fill); }
+.grid-joined.hijri { fill: #0a7a58; }
+.grid-joined.panchang { fill: var(--panchang-fill); }
+[data-design='tiles'] .cell:is(.chosen, .holiday) :is(.cell-main, .cell-others i, .cell-half, .in-day-times) { color: #fff !important; }
+[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-foot em { color: #fff !important; }
+[data-design='tiles'] .cell:is(.chosen, .holiday) .cell-opens i { background: rgb(0 0 0 / 0.28); }
+[data-design='tiles'] .grid-puck { display: none; }
+[data-design='tiles'] .grid-opened { left: 2px; right: 2px; padding-bottom: 4px; }
+.open-day { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 100%; padding: 12px 14px 13px; color: #fff; animation: open-in 380ms var(--glide) both; }
+@keyframes open-in { from { opacity: 0; clip-path: inset(0 0 100% 0 round 22px); } to { clip-path: inset(-8px 0 0 0 round 0); } }
+.open-top { display: flex; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.open-top > span:first-child { flex: 1 1 0; display: grid; align-content: center; min-width: 0; }
+.open-top strong { font-size: clamp(22px, calc(460px / var(--long)), 46px); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; }
+.open-top small { font-size: 0.9375rem; font-weight: 600; }
+.open-moon { display: grid; justify-items: center; align-items: start; align-content: center; flex-shrink: 0; }
+.open-moon small { font-size: 0.8125rem; }
+.open-dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.open-dates:empty { display: none; }
+.open-dates span { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 10px; font-size: 0.875rem; font-weight: 700; background: rgb(255 255 255 / 0.2); border-radius: 13px; }
+.open-dates i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+.open-dates i.urdu { overflow: visible; font-size: 0.8125rem; line-height: 38px; }
+.open-dates svg { flex-shrink: 0; }
+.open-event { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; text-align: left; font-size: 0.9375rem; font-weight: 700; color: #fff; background: #17142e; border-radius: 15px; cursor: pointer; }
+.open-event b { flex-shrink: 0; color: #ffc928; }
+.open-event span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-design='tiles'] .week-list { margin-top: -30px; padding: 0 16px; }
+[data-design='tiles'] .week-line { height: var(--row); padding-bottom: 7px; }
+[data-design='tiles'] .week-open { padding-right: 14px; background: var(--bg-card); border-radius: 22px; }
+[data-design='tiles'] .week-date b { font-weight: 800; letter-spacing: -0.04em; }
+[data-design='tiles'] .week-text strong { font-weight: 800; }
+[data-design='tiles'] .week-line.holiday .week-open { color: #fff; background: var(--holiday-fill); }
+[data-design='tiles'] .week-line.holiday :is(i, small, b, .week-event) { color: #fff !important; }
+[data-design='tiles'] .week-line.today .week-open { box-shadow: inset 0 0 0 2.5px var(--text-primary); }
+.dock-tiles { border-radius: 33px; }
+.dock-tiles .dock-on::before { top: -26px; width: 52px; height: 52px; margin-left: -26px; background: #fff; border-radius: 50%; }
+.dock.dock-tiles [aria-current] { color: #17142e; }
+.dock-tiles [aria-current] svg { stroke-width: 2.6; }
+.dock-tiles .dock-add { width: 60px; height: 60px !important; color: #17142e !important; background: #ffc928; }
+
+/* Under the month: moons to come and what else the month holds. */
+.glance { margin: 18px 0 0; padding: 0 18px; }
+.glance-moons button { border-radius: var(--r-field); background: var(--bg-card); }
+
+/* What is under the month runs out before the floating bar, and is never half behind it. */
+[data-design='tiles'] .phone-stage::after { height: 97px !important; background: linear-gradient(transparent, var(--backdrop) 7%) !important; }
+[data-design='tiles'] .month-page .glance { margin-top: 0; padding: 16px var(--edge) 0; }
+[data-design='tiles'] .turn-line b { padding: 4px 9px 2px; line-height: 16px; }
+
+/* With the times of sun and moon in each day, the rest keeps the room that it has without them, and the times stand under it. */
+[data-design='tiles'] .timed .cell-main { top: calc((100% - 52px) * 0.335); }
+[data-design='tiles'] .timed :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.66); }
+[data-design='tiles'] .timed .cell-foot { top: calc((100% - 52px) * 0.865); }
+[data-design='tiles'] .timed .cell-half { top: calc((100% - 52px) * 0.13); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) .cell-main { top: calc((100% - 52px) * 0.4); }
+[data-design='tiles'] .timed .cell:has(> .cell-half) :is(.cell-others, .cell-opens) { top: calc((100% - 52px) * 0.69); }
+[data-design='tiles'] .timed .in-day-times { left: 50%; right: auto; bottom: 4px; }
+[data-design='wall'] .timed .cell-moon { bottom: calc(52px + 2px * var(--u)) !important; }
+.poster-day:has(> .in-day-times) .poster-line { bottom: 28px; border: 0; }
+.poster-day > .in-day-times { position: absolute; inset: auto 20px 4px; display: flex; justify-content: space-between; width: auto; height: 28px; margin: 0; font-size: 0.8125rem; line-height: 18px; letter-spacing: 0; border-bottom: 1px solid var(--border-subtle); animation: written 200ms ease-out both 330ms; }
+.poster-day > .in-day-times > span { height: 18px; }
+.poster-day > .in-day-times > span { gap: 4px; }
+.poster-day > .in-day-times svg { width: 15px; height: 9px; }
+/* On a low phone the dates of the other calendars keep clear of the number over them. */
+@media (max-height: 720px) { [data-design='matter'] .cell-others { transform: translateY(2px); } [data-design='matter'] .cell-opens { transform: translateY(1px); } }

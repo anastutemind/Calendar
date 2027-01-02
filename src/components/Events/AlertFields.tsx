@@ -1,11 +1,13 @@
+import { WhenField } from '../WhenField';
+import { DaySlider } from '../../designs/EventParts';
 import { allowAlerts } from '../../native';
 import { clockText, LEADS } from '../../utils/alerts';
 import { ButtonGroup, Icon } from '../ui';
 import { useAlertStatus } from '../useAlerts';
 
 /** When an event is, and how and when to be told about it. */
-export function AlertFields({ time, alerts, ring, onTime, onAlerts, onRing }: {
-  time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
+export function AlertFields({ day, time, alerts, ring, onTime, onAlerts, onRing }: {
+  /** Given on a phone, where the time is also set on the light of that day. */ day?: Date; time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
 }) {
   const status = useAlertStatus();
   const leads = LEADS.filter((l) => time || l.allDay), on = alerts.filter((a) => leads.some((l) => l.minutes === a));
@@ -15,12 +17,13 @@ export function AlertFields({ time, alerts, ring, onTime, onAlerts, onRing }: {
   };
   return (
     <div className="alert-fields">
-      <div>
+      <div className="time-part">
         <label className="form-label" htmlFor="event-time">Time</label>
         <div className="time-row">
-          <input id="event-time" type="time" className="field" value={time} onChange={(e) => onTime(e.target.value)} />
+          <WhenField id="event-time" type="time" value={time} onValue={onTime} />
           {time ? <button type="button" className="soft-button" onClick={() => onTime('')}>All day</button> : <span>All day</span>}
         </div>
+        {day && <DaySlider day={day} time={time} onTime={onTime} />}
       </div>
       <div role="group" aria-label="Alert me">
         <p className="form-label">Alert me</p>

@@ -77,6 +77,7 @@ class MainActivity : Activity() {
         }
         setContentView(frame)
         // The right colours from the first moment, before the page has loaded.
+        // A new install opens in the light. One that was here before had the dark until it chose otherwise.
         showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()))
 
         // Android 16 no longer calls onBackPressed for apps that target it.
@@ -99,6 +100,10 @@ class MainActivity : Activity() {
             mediaPlaybackRequiresUserGesture = true
             cacheMode = WebSettings.LOAD_DEFAULT
         }
+
+        // Every page scrolls by itself inside. The phone's own grey bars over it say nothing, and can flash up at an edge.
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
@@ -148,11 +153,10 @@ class MainActivity : Activity() {
         if (savedInstanceState == null) chosen(intent)
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(START_URL)
-        } else {
-            webView.restoreState(savedInstanceState)
-        }
+        // Android can start the screen over before the page has come (the phone just switched on, a new letter size).
+        // Nothing was kept then, and bringing nothing back left the app empty: the page is loaded as at any start.
+        val kept = savedInstanceState?.let { webView.restoreState(it) }
+        if (kept?.currentItem?.url?.startsWith("https://$ASSET_HOST/") != true) webView.loadUrl(START_URL)
     }
 
     /** An action from the app's icon: widgets are offered here, pages are opened by the page itself. */
@@ -211,6 +215,7 @@ class MainActivity : Activity() {
         path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
         path.endsWith(".webp") -> "image/webp"
         path.endsWith(".woff2") -> "font/woff2"
+        path.endsWith(".ogg") -> "audio/ogg"
         path.endsWith(".woff") -> "font/woff"
         path.endsWith(".ttf") -> "font/ttf"
         path.endsWith(".ico") -> "image/x-icon"
@@ -314,7 +319,7 @@ class MainActivity : Activity() {
 
     /** [clock] is false once the page is up: from then on the page says what colour the clock is, since it may sit on the sky. */
     private fun showTheme(light: Boolean, clock: Boolean = true) {
-        val color = if (light) LIGHT else DARK
+        val color = getPreferences(MODE_PRIVATE).getInt("page", if (!light) DARK else if (wasUpdated()) LIGHT else STONE)
         window.setBackgroundDrawable(ColorDrawable(color))
         frame.setBackgroundColor(color)
         webView.setBackgroundColor(color)
@@ -334,7 +339,27 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setTheme(light: Boolean) = runOnUiThread {
             getPreferences(MODE_PRIVATE).edit().putBoolean("light", light).apply()
+            // The screen that the phone itself shows while the app starts.
+            if (Build.VERSION.SDK_INT >= 31) splashScreen.setSplashScreenTheme(if (light) R.style.Theme_CelestialCalendar_Light else R.style.Theme_CelestialCalendar_Dark)
             showTheme(light, clock = false)
+        }
+
+        /** The strip behind the phone's own bar at the foot, where the page above it ends in another colour. */
+        @JavascriptInterface
+        fun setFoot(color: String, light: Boolean) = runOnUiThread {
+            val foot = try { android.graphics.Color.parseColor(color) } catch (e: IllegalArgumentException) { return@runOnUiThread }
+            frame.setBackgroundColor(foot)
+            val icons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+        }
+
+        /** The page's own colour in the chosen design, such as "#000000", shown behind it now and at the next start. */
+        @JavascriptInterface
+        fun setPage(color: String) = runOnUiThread {
+            val page = try { android.graphics.Color.parseColor(color) } catch (e: IllegalArgumentException) { return@runOnUiThread }
+            getPreferences(MODE_PRIVATE).edit().putInt("page", page).apply()
+            showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()), clock = false)
         }
 
         /** Height of the status bar in page pixels. */
@@ -358,6 +383,10 @@ class MainActivity : Activity() {
         /** A light tick as the sun or a date is passed while the sky is dragged. */
         @JavascriptInterface
         fun tick() = runOnUiThread { window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) }
+
+        /** Whether the phone is on silent or vibrate: the page's sounds follow it, though they play as media. */
+        @JavascriptInterface
+        fun isQuiet(): Boolean = (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
 
         /** Every alert still to come, soonest first. */
         @JavascriptInterface
@@ -487,8 +516,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val DARK = 0xFF10141C.toInt()
-        private const val LIGHT = 0xFFFAFBFC.toInt()
+        private const val DARK = 0xFF000000.toInt()
+        private const val LIGHT = 0xFFE8E6E1.toInt()
+        private const val STONE = 0xFFE6DFD2.toInt()
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$ASSET_HOST/index.html"
         private const val FILE_CHOOSER_REQUEST = 4711

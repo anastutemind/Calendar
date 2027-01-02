@@ -1,8 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { ready, setSounds } from '../designs/sound';
+import { setLettering } from '../designs/fonts';
+import { createContext, useCallback, useContext, useLayoutEffect, useEffect, useMemo, type ReactNode } from 'react';
 import type {
   CalendarSettings, CalendarType, HeaderTypography, PictureHeader, Settings, UserLocation, WeekdayColors, WeekdayHeaderSettings,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { PAGE } from '../designs/palettes';
 import { besideWith, defaultSettings, inEffect, leadWith, readSettings, startingSettings } from '../utils/settings';
 
 interface SettingsContextType {
@@ -22,7 +25,7 @@ interface SettingsContextType {
 
 const KEY = 'calendar-settings-v4';
 // Present only inside the Android app.
-const shell = () => (window as unknown as { AndroidBridge?: { setTheme?: (light: boolean) => void; wasUpdated?: () => boolean } }).AndroidBridge;
+const shell = () => (window as unknown as { AndroidBridge?: { setTheme?: (light: boolean) => void; setPage?: (color: string) => void; wasUpdated?: () => boolean } }).AndroidBridge;
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
@@ -52,10 +55,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     resetSettings: () => setStored(defaultSettings),
   }), [change, setStored]);
 
-  useEffect(() => {
+  // Known before anything is drawn: canvases and outlines cannot read it from the page.
+  useMemo(() => setLettering(settings.fonts), [settings.fonts]);
+  useMemo(() => setSounds(settings.sounds), [settings.sounds]);
+
+  // Before the paint, so that a design never shows for a moment in another one's colours.
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
+    document.documentElement.setAttribute('data-design', settings.design);
     shell()?.setTheme?.(settings.theme === 'light');
-  }, [settings.theme]);
+    shell()?.setPage?.(PAGE[settings.design][settings.theme]);
+  }, [settings.theme, settings.design]);
+
+  useEffect(() => ready(settings.design), [settings.design]);
 
   const value = useMemo(() => ({ settings, ...actions }), [settings, actions]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
