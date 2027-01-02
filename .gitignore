@@ -39,3 +39,6 @@ android/*.keystore
 
 # Claude Code
 .claude
+
+# Python
+__pycache__/
