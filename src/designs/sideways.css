@@ -1,0 +1,114 @@
+/*
+ * A screen that lies on its side: the way between the pages along the left edge, the month next to it, and the open page beside that.
+ * Each page is as wide as it was drawn for at most, and stands in the middle of its place on a tablet, also on one that is held upright.
+ * The screen is filled to its edges: --cut-left, --cut-right and --foot say what the phone lays over them. --pw is a hundredth of a page's width.
+ */
+.phone-app .month-page { --pw: calc(var(--month) / 100); }
+.phone-app :is(.phone-page, .form-overlay) { --pw: calc(var(--page) / 100); }
+:is(.broad, .paired) .month-page { padding-inline: calc((var(--place) - var(--month)) / 2); }
+.broad .phone-page { inset: 0 calc((var(--place) - var(--page)) / 2); }
+.broad > .dock:not(.dock-wall, .rail) { max-width: 520px; margin-inline: auto; }
+.broad > .form-overlay { background: var(--backdrop); } .broad .event-form { max-width: var(--page); height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
+.phone-app.sideways { --clock: 0px; --near: var(--cut-left, 0px); --far: var(--cut-right, 0px); flex-direction: row-reverse; padding-right: var(--far); }
+.phone-app.turned { --near: var(--cut-right, 0px); --far: var(--cut-left, 0px); flex-direction: row; padding: 0 0 0 var(--far); }
+.sideways .phone-stage { background: var(--backdrop); }
+/* On a phone, and in the two designs that have a frame of one colour, everything begins below the phone's own bar. */
+.phone-app.capped { --clock: var(--status-bar, 0px); padding-top: var(--clock); }
+.capped > * { --status-bar: 0px; }
+.capped > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
+.sideways > .modal-overlay:not(.form-overlay) { padding-left: calc(10px + var(--cut-left, 0px)); padding-right: calc(10px + var(--cut-right, 0px)); }
+[data-design='tide'] .phone-app.sideways { background: var(--sea); } [data-design='wall'] .phone-app.sideways { background: var(--bar); }
+.paired .under-clock { left: auto; width: var(--page); } .paired .under-clock.of-month { left: 0; width: var(--place); background: var(--backdrop); }
+/* The poles of the track go on behind the phone's own bar. */
+[data-design='marble'] .paired { --at: calc(var(--near) + var(--rail)); } [data-design='marble'] .turned { --at: var(--far); }
+[data-design='marble'] .capped.paired:not(.whole):has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--at) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; }
+[data-design='marble'][data-theme='dark'] .capped::before { filter: brightness(0.82); }
+.sideways .phone-stage::after { display: none; }
+.sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: calc(14px + var(--foot, 0px)); }
+/* One page at a time, where the screen is too narrow for two. */
+.sideways:not(.paired) .form-overlay { top: var(--clock); }
+.sideways .phone-page.look-page { height: 100%; }
+.sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 0.85fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; } .sideways .look-body { border: 0; }
+.sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
+.sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
+
+/* ---------- the two side by side ---------- */
+.paired .month-page { width: var(--place); }
+.paired .phone-page { left: auto; width: var(--page); box-shadow: -1px 0 0 var(--border-subtle); }
+.paired .month-page[inert] { opacity: 0.45; }
+.paired .phone-page > .settings, .paired .phone-page > .events { max-width: none; }
+.paired > .form-overlay { position: absolute; z-index: 5; inset: var(--clock) var(--far) 0 auto; width: var(--page); background: none; box-shadow: -1px 0 0 var(--border-subtle); }
+.paired.turned :is(.phone-page) { box-shadow: -1px 0 0 var(--border-subtle), 1px 0 0 var(--border-subtle); }
+.turned > .form-overlay { right: calc(var(--near) + var(--rail)); }
+.paired .event-form { max-width: none; height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
+.paired .look-slot { display: none; }
+/* Printing shows a sheet of its own, and takes the whole screen. */
+.whole .month-page { visibility: hidden; }
+.whole .phone-page { --pw: calc((var(--place) + var(--page)) / 100); width: 100%; box-shadow: none; }
+
+/* ---------- the way between the pages ---------- */
+.sideways > .dock.rail { --cell: min(100% / var(--many), 88px); position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), var(--cell)) / 100%; align-content: center; flex: none; align-self: center; --slim: 80px; width: var(--slim); height: min(100% - 16px - var(--foot, 0px), 88px * var(--many)); margin: 0 calc((var(--rail) - var(--slim)) / 2 + 2px) var(--foot, 0px) calc((var(--rail) - var(--slim)) / 2 - 2px + var(--near)); padding: 0; }
+.low > .dock.rail { --slim: 56px; }
+.turned > .dock.rail { margin: 0 calc((var(--rail) - var(--slim)) / 2 - 2px + var(--near)) var(--foot, 0px) calc((var(--rail) - var(--slim)) / 2 + 2px); }
+.sideways > .dock.rail button { width: 100%; height: auto; min-height: 0; padding: 0; }
+.sideways > .dock.rail .dock-on { left: 50%; top: calc((100% - var(--cell) * var(--many)) / 2 + var(--cell) / 2); width: 0; height: var(--cell); transform: translateY(calc(var(--on) * 100%)); }
+.sideways > .dock.rail[inert] { opacity: 0.45; }
+.sideways > .dock.rail .dock-add { align-self: center; width: 48px; height: 48px !important; }
+.low > .dock.rail button { font-size: 0.6875rem; }
+/* Below a frame of one colour nothing fades away: it goes under its edge. */
+:is([data-design='tide'], [data-design='wall']) .capped .under-clock { display: none; }
+.low:not(.paired) > .dock-matter.rail b { font-size: 0.625rem; line-height: 1; }
+/* The mark of the open page stays inside the strip. */
+.low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 54px; height: 38px; top: -19px; margin-left: -27px; } .low > .dock-matter.rail span, .low > .dock-matter.rail .dock-on::before { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
+/* The wall calendar's is a printed strip from top to foot. */
+.sideways > .dock.dock-wall.rail { align-self: stretch; box-sizing: border-box; width: calc(var(--rail) + var(--near)); height: auto; margin: 0; padding: 0 0 var(--foot, 0px) var(--near); } .turned > .dock.dock-wall.rail { padding: 0 var(--near) var(--foot, 0px) 0; }
+.sideways > .dock.dock-wall.rail button { flex-direction: column; gap: 4px; font-size: 0.8125rem; } .low > .dock.dock-wall.rail button { font-size: 0.75rem; letter-spacing: -0.01em; }
+.sideways > .dock.dock-wall.rail .dock-on { left: calc(4px + var(--near)); top: calc((100% - var(--foot, 0px) - var(--cell) * var(--many)) / 2); width: calc(var(--rail) - 8px); --cell: min((100% - var(--foot, 0px)) / var(--many), 88px); }
+.turned > .dock.dock-wall.rail .dock-on { left: 4px; }
+/* Tide's stands in the water, on which the month lies. */
+[data-design='tide'] .sideways > .dock { --dock-off: #e4efe8; --on-accent: #0c2f26; --accent-fill: #fff; --text-primary: #fff; }
+.sideways > .dock.dock-wall.rail .dock-on::before { inset: 4px 0; }
+.sideways > .dock.dock-wall.rail .dock-add { color: #1c2466; background: #fff; }
+
+/* ---------- a phone: one line over the month ---------- */
+.low .month-page .head-top { inset: 5px 4px auto auto; }
+.low .month-page :is(.head-top .sky-place, .head-top .theme-button, .tiles-place, .tiles-top .theme-button, .in-week .theme-button) { display: none; }
+.low .month-page .turn { width: 40px; height: 44px; }
+.low .month-page .turn.now { font-size: 0.75rem; font-weight: 600; }
+.low .month-page :is(.tide-title, .poster-title) { align-items: center; padding-right: 138px; padding-bottom: 0; }
+.low .month-page :is(.tide-names, .poster-grid .grid-names) { line-height: 20px; }
+.low .tide-title p { font-size: 0.75rem; } .low .tide-title p b, .low .tide-title p:has(span + span) b { height: 15px; font-size: 0.75rem; line-height: 15px; } .low .tide-title p button span { height: 15px; line-height: 15px; } .low .tide-title p button.urdu span { height: 19px; line-height: 19px; }
+.low .tide-head > .big-title { right: 132px; bottom: 4px; font-size: 1.375rem; }
+/* The track is as deep as ever while its weeks stand closer, so it would hang far below the weekdays. */
+.low .marble-grid .grid-days { margin-top: -32px; }
+.low .marble-title { z-index: 1; } .low .wall-head .spans button::after { top: -2px; }
+.low .marble-title { inset: 0 138px auto calc(var(--edge) - 2px); align-items: center; height: 54px; }
+.low .marble-title p { padding-bottom: 0; }
+.low .matter-head.in-week { padding-top: 0; }
+.low .in-week .matter-bar { grid-template-columns: minmax(0, 1fr) auto; }
+.low .wall-title { padding-right: 138px; } .low .wall-title b { font-size: var(--size); } .low .wall-title em { font-size: 1.25rem; }
+.low .wall-head .spans { height: 28px; font-size: 0.875rem; }
+.low .wall-scene { object-position: 50% 40%; }
+[data-design='wall'] .low .grid-names { height: 24px; line-height: 25px; font-size: 0.8125rem; }
+/* What follows the month begins below the screen, and is not cut in half by its edge. */
+.low .poster-sheet { height: calc(100% + var(--foot, 0px) + 8px); }
+.low .month-page main { padding-bottom: calc(var(--foot, 0px) + 12px); }
+.low .tiles-top { inset: 2px 4px auto var(--edge); height: 36px; } .low .tiles-top .turn { height: 38px; }
+.low .tiles-top .big-title.hindi { padding-top: 3px; font-size: min(25px, calc(var(--size) * 0.84)); line-height: 34px; } .low .tiles-top .big-title.urdu { font-size: 1.375rem; line-height: 36px; }
+[data-design='tiles'] .sideways .week-line { height: max(var(--row), 100px); }
+:is([data-design='tide'], [data-design='wall']) .sideways:not(.paired) > .form-overlay { background: inherit; }
+[data-design='tiles'] .low .week-list { margin-top: -12px; }
+.low .tiles-others { bottom: 20px; height: 24px; } .low .tiles-others :is(b, button) { line-height: 24px; } .low .tiles-others button::after { inset: -3px -9px -8px; }
+/* A day is too low there for the words under its date: a line in their colour stands for them, and the open day beside it has them in full. */
+[data-design='wall'] .low .cell-label { height: 3px; width: 16px; max-height: none; margin: calc(3px * var(--u)) auto 0; font-size: 0 !important; background: currentColor; border-radius: 2px; }
+[data-design='wall'] .low .cell-label.begins, [data-design='wall'] .low .cell-moon { display: none; }
+.low .print-room.wide .print-parts { --most: clamp(72px, calc(var(--room) - 156px), 420px) !important; }
+
+/* ---------- pop-ups, where there is more room beside than below ---------- */
+.low > .modal-overlay:not(.form-overlay) { padding-block: calc(8px + var(--clock)) calc(8px + var(--foot, 0px)); }
+.low .month-picker { display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 22px; max-width: 760px; height: 100%; }
+.low .month-picker > * { grid-column: 1; }
+.low .month-picker > :is(.picker-grid, .year-list) { grid-area: 1 / 2 / 5 / 3; max-height: none; height: 100%; }
+.low .month-picker > .main-button { grid-area: 5 / 2 / 6 / 3; }
+@media (max-width: 699px) { .low .month-picker { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 14px; padding-inline: 14px; } .low .calendar-switch { gap: 4px; } .low .calendar-switch b { font-size: 0.75rem; letter-spacing: -0.02em; } .low .calendar-switch small { font-size: 0.6875rem; } .low .calendar-switch button:first-child { padding-left: 7px; } .low .calendar-switch button + button { width: 21px; } .low .calendar-switch i { width: 15px; height: 15px; } }
+.low .day-card { max-height: calc(100dvh - 16px - var(--clock) - var(--foot, 0px)); }

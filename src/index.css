@@ -214,7 +214,7 @@
   .urdu, .arabic, .hindi { letter-spacing: 0; }
   .urdu { font-language-override: 'URD'; font-family: var(--font-urdu); line-height: 2.1; word-spacing: 0.18em; }
   /* Nastaliq digits are drawn small in their line, so dates are set larger and closer. */
-  .phone-main.urdu { font-size: clamp(1.25rem, 6.4vw, 1.625rem); line-height: 1.25; }
+  .phone-main.urdu { font-size: clamp(1.25rem, calc(6.4 * var(--pw)), 1.625rem); line-height: 1.25; }
   .phone-other.urdu { font-size: 1.125rem; line-height: 21px; }
   .day-main.urdu { font-size: 2.5rem; line-height: 1.1; }
   .other-day.urdu { font-size: 1.125rem; line-height: 22px; }
@@ -490,7 +490,7 @@
   .glance-ahead i.panchang { background: var(--panchang); }
 
   .day-grid.square .day-cell { aspect-ratio: 1; }
-  .phone-main { font-size: clamp(1rem, 5.2vw, 1.375rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-primary); }
+  .phone-main { font-size: clamp(1rem, calc(5.2 * var(--pw)), 1.375rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-primary); }
   .phone-half { font-size: 0.625rem; line-height: 1.2; color: var(--text-muted); }
   .phone-other { min-width: 24px; padding: 0 5px; font-size: 0.9375rem; font-weight: 500; line-height: 21px; border-radius: 6px; white-space: nowrap; }
   .phone-other small { font-size: 0.6875rem; opacity: 0.9; }
@@ -1542,7 +1542,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* The grid, when it is switched on */
 .month-lines .days { fill: none; stroke: color-mix(in srgb, var(--text-secondary) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 /* Rise and set times inside each day, when they are switched on: marks in one column, times ending in another */
-.in-day-times { display: grid; width: min(100% - 6px, 46px); margin-top: 2px; font-size: clamp(0.5625rem, 2.35vw, 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
+.in-day-times { display: grid; width: min(100% - 6px, 46px); margin-top: 2px; font-size: clamp(0.5625rem, calc(2.35 * var(--pw)), 0.625rem); font-weight: 500; line-height: 12px; letter-spacing: -0.02em; color: var(--text-secondary); }
 .in-day-times > span { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
 .in-day-times svg { flex: none; width: 11px; height: 7px; }
 .in-day-times .sun svg { color: #b45f00; }

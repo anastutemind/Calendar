@@ -15,6 +15,7 @@ import './designs/stone-pages.css'
 import './designs/scenes.css'
 import './designs/event-pages.css'
 import './designs/sync-pages.css'
+import './designs/sideways.css'
 import App from './App.tsx'
 
 function begin() {

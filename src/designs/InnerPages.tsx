@@ -10,12 +10,13 @@ import { PosterDays, PosterLight, PosterMoons, PosterYear } from './PosterPages'
 import { TideDays, TideLight, TideMoons, TideYear } from './TidePages';
 import { TileDays, TileLight, TileMoons, TileYear } from './TilePages';
 import { WallDays, WallLight, WallMoons, WallYear } from './WallPages';
+import { useMonthWidth, usePageWidth } from './room';
 
 /** The moons, the days of a list, a day's light and the year's events, each in the shape the design gives it. */
-const wide = () => Math.min(520, window.innerWidth);
+const useWide = () => Math.min(520, usePageWidth());
 
 export function Moons({ moons }: { moons: Moon[] }) {
-  const { settings: { design, userLocation } } = useSettings(), width = wide(), south = userLocation.latitude < 0;
+  const { settings: { design, userLocation } } = useSettings(), width = useMonthWidth(), south = userLocation.latitude < 0;
   if (design === 'tide') return <TideMoons {...{ moons, width }} />;
   if (design === 'poster') return <PosterMoons {...{ moons, width, south }} />;
   if (design === 'matter') return <MatterMoons {...{ moons, width }} />;
@@ -50,11 +51,11 @@ export function Light(p: LightProps) {
   return design === 'marble' ? <MarbleLight {...p} /> : <Lit {...p} design={design} />;
 }
 function Lit({ design, ...p }: LightProps & { design: Design }) {
-  const light = useLight(p), width = wide();
+  const light = useLight(p), width = useWide();
   return design === 'tide' ? <TideLight {...{ light, width }} /> : design === 'poster' ? <PosterLight {...{ light, width }} /> : design === 'matter' ? <MatterLight {...{ light, width }} /> : design === 'wall' ? <WallLight {...{ light, width }} /> : <TileLight light={light} />;
 }
 
 export function Year({ months, next, left }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; year: number } }) {
-  const { settings: { design } } = useSettings();
-  return design === 'tide' ? <TideYear {...{ months, next }} /> : design === 'poster' ? <PosterYear {...{ months, next }} width={wide()} /> : design === 'matter' ? <MatterYear {...{ months, next }} /> : design === 'wall' ? <WallYear {...{ months, next, left }} /> : <TileYear {...{ months, next }} />;
+  const { settings: { design } } = useSettings(), width = useWide();
+  return design === 'tide' ? <TideYear {...{ months, next }} /> : design === 'poster' ? <PosterYear {...{ months, next }} width={width} /> : design === 'matter' ? <MatterYear {...{ months, next }} /> : design === 'wall' ? <WallYear {...{ months, next, left }} /> : <TileYear {...{ months, next }} />;
 }

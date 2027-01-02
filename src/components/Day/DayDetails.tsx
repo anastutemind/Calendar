@@ -18,6 +18,7 @@ import { SunChart } from './SunChart';
 import { Days, Light, Moons } from '../../designs/InnerPages';
 import { hasEveryLight, itemOf } from '../../designs/inner';
 import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
+import { usePageWidth } from '../../designs/room';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
@@ -41,7 +42,7 @@ function NextInSky({ place }: { place: UserLocation }) {
 
 /** Everything about one day. The side panel, the sheet and the phone all show this. */
 export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false, ahead: showAhead = true }: { /** On a phone the head of the page has already told the date, the times and what is planned. */ brief?: boolean; /** What is coming in the next weeks. */ ahead?: boolean; date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void; onDay: (d: Date) => void }) {
-  const { settings } = useSettings();
+  const { settings } = useSettings(), across = usePageWidth();
   const { events } = useEvents();
   const place = settings.userLocation;
   const calendars = settings.enabledCalendars;
@@ -157,7 +158,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        {stones ? <MoonRun width={Math.min(520, window.innerWidth)} bleed={22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
+        {stones ? <MoonRun width={Math.min(520, across)} bleed={22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
           : brief ? <Moons moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
           : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>

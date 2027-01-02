@@ -3,19 +3,20 @@ import { useAlertStatus } from '../components/useAlerts';
 import { useTryAlert } from '../components/useTryAlert';
 import type { IconName } from '../components/ui';
 import { feel } from './sound';
+import { roomNow } from './room';
 
 /* What the Location, Event alerts and holidays pages of all designs have in common. */
 
 /** As large as the page has room for. */
 export function useRoom(most: number, tall: number) {
-  const room = () => Math.round(Math.min(most, window.innerWidth - 72, window.innerHeight * tall));
+  const room = () => Math.round(Math.min(most, roomNow().page - 72, window.innerHeight * tall));
   const [size, setSize] = useState(room);
   useEffect(() => { const look = () => setSize(room()); window.addEventListener('resize', look); return () => window.removeEventListener('resize', look); });
   return size;
 }
 /** How wide and tall the page is. */
 export function usePage() {
-  const now = () => ({ width: window.innerWidth, height: window.innerHeight }), [page, setPage] = useState(now);
+  const now = () => ({ width: roomNow().page, height: window.innerHeight }), [page, setPage] = useState(now);
   useEffect(() => { const look = () => setPage(now()); window.addEventListener('resize', look); return () => window.removeEventListener('resize', look); }, []);
   return page;
 }

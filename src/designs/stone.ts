@@ -112,8 +112,8 @@ export function railAt(x: number, week: number, { width, row }: Place): number {
   const down = u < -far ? at(-far) + (u + far) * 0.12 : u > far ? at(far) + (u - far) * 0.12 : at(u);
   return top(row, width) + (week * PITCH_UNITS + down) * ky;
 }
-/** The first line of the track, so that the first stone just clears the top. */
-export const top = (row: number, width: number) => 0.93 * (width / 412) * UNIT - 0.2 * (row / PITCH_UNITS) + 3;
+/** The first line of the track, so that the first stone just clears the top. Stones stay as large as on a phone, also where the track is wider. */
+export const top = (row: number, width: number) => 0.93 * Math.min(1.05, width / 412) * UNIT - 0.2 * (row / PITCH_UNITS) + 3;
 export const railTop = (row: number, width: number) => top(row, width) - TOP * (row / PITCH_UNITS);
 export const columnX = (column: number, width: number) => width / 2 + (column - 3) * STEP * (width / 412) * UNIT;
 /** The middle of a stone above the place where it stands. */

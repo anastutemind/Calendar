@@ -16,6 +16,12 @@
         var fresh = !Object.keys(saved).length && !(window.AndroidBridge && AndroidBridge.wasUpdated && AndroidBridge.wasUpdated());
         document.documentElement.setAttribute('data-theme', fresh || saved.theme === 'light' ? 'light' : 'dark');
         document.documentElement.setAttribute('data-design', fresh ? 'marble' : /^(wall|tiles|marble|tide|poster)$/.test(saved.design) ? saved.design : 'matter');
+        // What lies over the edges of the page when the screen is on its side.
+        window.__edges = function (all) {
+          all.split(',').forEach(function (x, i) { document.documentElement.style.setProperty(['--cut-left', '--cut-right', '--foot', '--turned'][i], i < 3 ? x + 'px' : x); });
+          window.dispatchEvent(new Event('resize'));
+        };
+        if (window.AndroidBridge && AndroidBridge.edges) window.__edges(AndroidBridge.edges());
         if (window.AndroidBridge && AndroidBridge.statusBar) document.documentElement.style.setProperty('--status-bar', AndroidBridge.statusBar() + 'px');
       })();
     </script>

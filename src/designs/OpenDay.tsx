@@ -11,6 +11,7 @@ import { Shape } from './marks';
 import { useLettering } from './MonthHead';
 import { inkWidth, mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
 import { useLed } from './led';
+import { useMonthWidth } from './room';
 
 interface Props { day: DayData; /** Height it has. A low one leaves out the other dates, which stand on the day itself. */ height?: number; onOpen: (d: Date) => void; onAdd: (d: Date) => void; onEdit: (d: Date, e: CalendarEvent) => void }
 
@@ -62,7 +63,7 @@ export function Strip({ day, today, events, onOpen, onAdd }: { day: DayData; tod
   const next = nextEvent(events.filter((e) => dayNumber(new Date(`${e.date}T12:00`)) !== dayNumber(day.date) || e.recurring !== 'none'), day.isToday ? addDays(today, 1) : today, settings);
   const when = day.isToday ? 'Today' : day.date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   useLettering();
-  const said = `${when}: ${name?.name ?? moon.name}`, size = Math.max(16, Math.min(22, (window.innerWidth - 102) / inkWidth(said, 1, 'english', 400, 'Rozha')));
+  const said = `${when}: ${name?.name ?? moon.name}`, size = Math.max(16, Math.min(22, (useMonthWidth() - 102) / inkWidth(said, 1, 'english', 400, 'Rozha')));
   return (
     <div className="strip">
       <button type="button" onClick={() => onOpen(day.date)}>

@@ -8,6 +8,7 @@ import type { Occasion } from '../utils/upcoming';
 import { Ball } from './Ball';
 import { MoonStone, Way, type Halt } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
+import { usePageWidth } from './room';
 
 /** What one line of the list says of an occasion. */
 export interface Told { name: string; detail: string; number: string; language: string; under: string; away: string }
@@ -16,7 +17,7 @@ const stoneOf = (o: Occasion, n: number): Stone => (n === 0 ? 'today' : o.event?
 
 /** The year as one winding track: a stone for every day worth knowing, the lesser ones small and the next one big. */
 export function MarbleYear({ months, next, today, settings, tell, onDay }: { months: { key: string; title: ReactNode; list: Occasion[] }[]; next?: Occasion; today: Date; settings: Settings; tell: (o: Occasion) => Told; onDay: (d: Date) => void }) {
-  const width = Math.min(520, window.innerWidth), room = width - 122 + (412 - Math.min(width, 412)) * 0.2 - 22, place = settings.userLocation, type = Object.values(settings.fonts).join();
+  const width = Math.min(520, usePageWidth()), room = width - 122 + (412 - Math.min(width, 412)) * 0.2 - 22, place = settings.userLocation, type = Object.values(settings.fonts).join();
   // The list grows month by month: a stone that is there already is not made again.
   const haltOf = useMemo(() => once((o: Occasion): Halt => {
     const n = dayNumber(o.date) - dayNumber(today), { name, detail, number, language, under, away } = tell(o), big = o === next, off = !!o.event?.holiday, emoji = o.event?.emoji && <><i className="emoji">{o.event.emoji}</i> </>;
