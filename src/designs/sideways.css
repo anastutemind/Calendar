@@ -95,6 +95,8 @@
 .wide-subs { display: grid; justify-items: start; min-width: calc(var(--sub) * 1.1); } .wide-subs i { height: calc(var(--sub) * 1.05); font-size: var(--sub); font-style: normal; font-weight: 600; line-height: calc(var(--sub) * 1.05) !important; letter-spacing: 0; } .wide-subs .urdu { font-size: calc(var(--sub) * 1.08); translate: 0 0.08em; } .wide-subs .half { font-size: calc(var(--sub) * 0.72); }
 .wide-subs .hijri { color: var(--hijri); } .wide-subs .panchang { color: var(--panchang); } .wide-subs .gregorian { color: var(--text-secondary); }
 .wide-name { position: absolute; z-index: 1; top: var(--under); left: 50%; display: grid; justify-items: center; font-weight: 600; line-height: var(--line); white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+/* On a phone the second line of a long name keeps clear of the day's own edge. */
+.low .wide-name:has(> span + span) { margin-top: -2.5px; line-height: calc(var(--line) - 0.5px); }
 .wide-cell.outside b { font-weight: 500; color: var(--text-muted); opacity: 0.55; }
 .wide-cell.past > * { opacity: 0.5; }
 
