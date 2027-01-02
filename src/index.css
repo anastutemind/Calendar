@@ -1340,6 +1340,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .reads-now b.urdu { line-height: 1.9; }
 .reads-now small { font-size: 0.8125rem; color: var(--text-secondary); }
 .choices :disabled { opacity: 0.45; cursor: default; }
+/* What is only there to be looked at never takes the finger from what lies under it. */
+[aria-hidden='true'] { pointer-events: none; }
 .sample-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .sample-week button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 82px; border: 1.5px solid transparent; border-radius: 8px; cursor: pointer; }
 .sample-week button[aria-pressed='true'] { background: var(--well); border-color: var(--border-accent); }

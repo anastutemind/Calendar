@@ -102,3 +102,11 @@ test('a switch keeps its hidden box to itself, and a page with the month above i
   for (const h of held) assert.match(all, new RegExp(`^\\s*${h.replace('.', '\\.')}(?: label)? \\{ position: relative`, 'm'), h);
   assert.match(all, /\.look-body \{ position: relative/); assert.match(all, /\.phone-page\.look-page, \.phone-app:has\(\.look-page\)\) \{ overflow: clip/);
 });
+
+test('a picture never takes the finger from the choice under it', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(css, /\n\[aria-hidden='true'\] \{ pointer-events: none; \}/);
+  // The stones over "Comes back" and the track under the week are only there to be looked at.
+  const parts = readFileSync('src/designs/EventParts.tsx', 'utf8');
+  assert.match(parts, /className="repeat-stones" aria-hidden/);
+});
