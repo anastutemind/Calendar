@@ -1257,6 +1257,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .allow-list b, .allow-list small { display: block; }
 .allow-list b { font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); }
 .allow-list small { font-size: 0.8125rem; color: var(--text-muted); }
+.placed-widgets button { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; text-align: left; cursor: pointer; }
+.placed-widgets svg { flex-shrink: 0; color: var(--text-muted); }
 .try-alerts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 6px; }
 .try-alerts button { min-height: 46px; justify-content: center; }
 .track-days.snug .phone-day { padding-top: 6px; }

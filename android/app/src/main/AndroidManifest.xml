@@ -55,6 +55,55 @@
             android:theme="@style/Theme.CelestialCalendar"
             android:turnScreenOn="true" />
 
+        <!-- Home screens open this one when a widget is put down or changed. It does nothing for a widget that is not this app's. -->
+        <activity
+            android:name=".WidgetDesignActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Widget design"
+            android:taskAffinity=""
+            android:theme="@style/Theme.CelestialCalendar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".FullWidget"
+            android:exported="false"
+            android:label="The whole month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/full_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".DayWidget"
+            android:exported="false"
+            android:label="Today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/day_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".HijriWidget"
+            android:exported="false"
+            android:label="Hijri date">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hijri_widget" />
+        </receiver>
+
         <receiver
             android:name=".SkyWidget"
             android:exported="false"

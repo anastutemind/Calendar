@@ -7,7 +7,7 @@ import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { useEvents } from '../../context/EventsContext';
-import { hasCalendar } from '../../native';
+import { hasCalendar, hasWidgets } from '../../native';
 import { skyOf } from '../../designs/words';
 import { clock, sunAltitude } from '../../utils/astro';
 import { addDays } from '../../utils/hijriCalendar';
@@ -30,6 +30,7 @@ import { HolidaysPage } from './HolidaysPage';
 import { LOOKS, PAGES, type SettingsPage } from './pages';
 import { GooglePage } from './GooglePage';
 import { PrintPage } from './PrintPage';
+import { WidgetsPage } from './WidgetsPage';
 import { Hub, Lettering, Movements, PolicyLink } from '../../designs/Hub';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
@@ -84,6 +85,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
     alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',
     google: !google.sync.on ? 'Off' : !google.allowed ? 'Needs to be allowed again' : `On, ${google.sync.shown.length === 1 ? '1 calendar' : `${google.sync.shown.length} calendars`}`,
     save: phone ? 'A month or the year' : 'One month or the whole year',
+    widgets: 'A design for each',
   };
   const list = (pages: SettingsPage[]) => (
     <div className="settings-list">
@@ -101,10 +103,10 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
   return (
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
-      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={[...(hasCalendar() ? ['google' as const] : []), 'design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save']} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
+      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={[...(hasCalendar() ? ['google' as const] : []), 'design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save', ...(hasWidgets() ? ['widgets' as const] : [])]} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
       {!phone && <>
         <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
-        <section><h3>Events and printing</h3>{list([...(hasCalendar() ? ['google' as const] : []), 'holidays', 'alerts', 'save'])}</section>
+        <section><h3>Events and printing</h3>{list([...(hasCalendar() ? ['google' as const] : []), 'holidays', 'alerts', 'save', ...(hasWidgets() ? ['widgets' as const] : [])])}</section>
       </>}
       {!phone && <><button type="button" className="reset" onClick={reset}>Reset all settings</button><PolicyLink /></>}
     </div>
@@ -125,6 +127,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
     case 'picture': return <PicturePage />;
     case 'google': return <GooglePage />;
     case 'save': return <PrintPage />;
+    case 'widgets': return <WidgetsPage />;
   }
 }
 
