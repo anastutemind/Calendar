@@ -1,3 +1,13 @@
+/* My holidays in another calendar than the everyday one: its figures are cut as outlines, and its months are written in full. */
+:is(.off-scene, .day-mark, .holiday-date) .drawn { display: grid !important; place-items: center; }
+.day-mark:has(.drawn) { gap: 3px; } .holiday-date .drawn { padding: 7px 0; } .holiday-next .holiday-date .drawn { padding: 11px 0; }
+.off-scene :is(.off-date, .off-stone) span.written { letter-spacing: 0; line-height: 1.35; } .off-scene :is(.off-date, .off-stone) span.written:is(.urdu, .arabic) { line-height: 1.8; }
+.settings :is(.day-mark, .holiday-date) small:is(.urdu, .arabic) { line-height: 1.8; letter-spacing: 0; word-spacing: 0; } .settings :is(.day-mark, .holiday-date) small.hindi { line-height: 1.4; }
+.off-months :is(span, b):is(.urdu, .arabic) { line-height: 1.2; word-spacing: 0; } .off-wall .off-months b:is(.urdu, .arabic) { translate: 0 -2px; }
+.off-months.thirteen { grid-template-columns: repeat(13, minmax(0, 1fr)); } .off-wall .off-months.thirteen { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px 6px; }
+.off-words p:has(.written:is(.urdu, .arabic)), .holiday-row small:has(.written:is(.urdu, .arabic)), .holiday-next p span:has(> .written:is(.urdu, .arabic)) { line-height: 1.8; }
+:is(.holiday-row, .holiday-next, .holiday-found) .written { white-space: normal; } .phone-page .holiday-found li:has(.written) { grid-template-columns: 8.5rem minmax(0, 1fr); } .holiday-found b:has(.written:is(.urdu, .arabic)) { line-height: 2; }
+
 /* Location and Event alerts on a phone, each design in its own way. Marbles has its own sheet. */
 .scene { display: grid; gap: 0; color: var(--text-primary); }
 .scene :is(p, small, h3) { margin: 0; }

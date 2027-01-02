@@ -84,6 +84,15 @@ class WidgetTest {
                 { save("$design-${kind.javaClass.simpleName}-$w-$high", draw(kind, t, w, high, 21)); save("$design-hijri-${kind.javaClass.simpleName}-$w-$high", draw(kind, h, w, high)) } }
     }
 
+    /** With one calendar on, other than the everyday one, no widget may fall back on the everyday one's names. */
+    @Test fun `a calendar alone names its own days`() {
+        for ((name, sunday) in listOf("panchang" to "रविवार", "hijri-alone" to "اتوار")) for (design in WidgetLook.DESIGNS) {
+            val t = WidgetTable(javaClass.getResource("/widgets/$name.json")!!.readText(), WidgetLook(design, WidgetLook.Mode.LIGHT)); val d = t.days[t.at(day)!!]
+            assertEquals(sunday, t.weekdays!![0][0]); assertTrue(WidgetPen(AppKit(RuntimeEnvironment.getApplication()), t).words(day.atTime(12, 0), t.at(day)!!).startsWith(sunday)); assertTrue(d.said!!.dated.none { it in 'A'..'z' })
+            for (kind in listOf(FullWidget(), MonthWidget(), ComingWidget(), WeekWidget(), DayWidget(), HijriWidget(), HolidayWidget(), DatesWidget())) save("$design-$name-${kind.javaClass.simpleName}", draw(kind, t))
+        }
+    }
+
     /** Home screens refuse a widget whose pictures hold more than one and a half screens of points. */
     @Test fun `no widget is too heavy for the home screen`() {
         val m = RuntimeEnvironment.getApplication().resources.displayMetrics; val most = 1.5 * m.widthPixels * m.heightPixels

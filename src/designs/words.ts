@@ -29,7 +29,15 @@ export function inkWidth(text: string, px: number, language: string, weight = 50
   pen ??= typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   if (!pen?.measureText) return text.length * px * (language === 'english' ? 0.58 : 0.52);
   pen.font = `${weight} 100px ${canvasFont(language, latin)}`;
-  return (pen.measureText(text).width * px * 1.03) / 100;
+  // Urdu words stand further apart on the page (index.css) than a canvas sets them.
+  const apart = language === 'urdu' ? 18 * (text.split(' ').length - 1) : 0;
+  return ((pen.measureText(text).width * 1.03 + apart) * px) / 100;
+}
+/** How far its letters reach up over their line, at one pixel. */
+export function inkUp(text: string, language: string, weight = 500, latin = 'Geist'): number {
+  const plain = language === 'english' ? 0.75 : language === 'urdu' ? 1.15 : 0.98;
+  inkWidth('', 1, language, weight, latin);
+  return (pen?.measureText && pen.measureText(text).actualBoundingBoxAscent / 100) || plain;
 }
 
 export interface Laid { lines: string[][]; px: number; width: number }

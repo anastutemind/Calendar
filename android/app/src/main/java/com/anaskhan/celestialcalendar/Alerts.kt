@@ -86,16 +86,16 @@ object Alerts {
             // All-day events are kept in UTC, and both of their days turn at the same hour.
             val due = LocalDateTime.parse(a.getString("at")).plus(java.time.Duration.ofMillis(at - begin)); val from = if (g.optBoolean("allDay")) java.time.ZoneOffset.UTC else zone
             val start = java.time.Instant.ofEpochMilli(at).atZone(from).toLocalDateTime()
-            JSONObject(a.toString()).put("at", due.toString().take(16)).put("date", start.toLocalDate().toString()).put("text", wording(start, due, g.optBoolean("allDay"))).put("google", JSONObject(g.toString()).put("begin", at))
+            JSONObject(a.toString()).put("at", due.toString().take(16)).put("date", start.toLocalDate().toString()).put("text", wording(start, due, g.optBoolean("allDay"), g.optBoolean("counted"))).put("google", JSONObject(g.toString()).put("begin", at))
         }.sortedBy { it.getString("at") }
         prefs(c).edit().putString(LIST, JSONArray(next).toString()).apply(); arm(c)
     }
 
-    /** "Tomorrow at 7:00 PM", the same words the page gives it. */
-    fun wording(start: LocalDateTime, due: LocalDateTime, allDay: Boolean): String {
+    /** "Tomorrow at 7:00 PM", the same words the page gives it. [counted]: the dates are another calendar's, which only the page can write, so the days to it are counted. */
+    fun wording(start: LocalDateTime, due: LocalDateTime, allDay: Boolean, counted: Boolean = false): String {
         val n = java.time.temporal.ChronoUnit.DAYS.between(due.toLocalDate(), start.toLocalDate()); val en = java.util.Locale.US
-        val day = when (n) { 0L -> "Today"; 1L -> "Tomorrow"; else -> start.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", en)) }
-        if (allDay) return if (n > 1) "$day, in $n days" else day
+        val day = when (n) { 0L -> "Today"; 1L -> "Tomorrow"; else -> if (counted) "In $n days" else start.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", en)) }
+        if (allDay) return if (n > 1 && !counted) "$day, in $n days" else day
         val time = start.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", en)); val left = java.time.temporal.ChronoUnit.MINUTES.between(due, start)
         return when { left == 0L -> "Now, $time"; left in 1..59 -> "In $left minutes, at $time"; left == 60L -> "In 1 hour, at $time"; else -> "$day at $time" }
     }

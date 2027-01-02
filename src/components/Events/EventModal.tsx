@@ -10,7 +10,9 @@ import { GoogleEvent, usePlaces } from './GoogleEvent';
 import { readsOn } from '../../designs/words';
 import { addDays } from '../../utils/hijriCalendar';
 import { describeDay, parseISODateString, toISODateString } from '../../utils/monthView';
+import { ownCalendar } from '../../utils/ownCalendar';
 import { ALL_CALENDARS } from '../../utils/settings';
+import { Written } from '../../designs/Written';
 import { ImageCropperModal } from '../ImageCropper';
 import { ButtonGroup, ColorPicker, Icon, Toggle } from '../ui';
 import { AlertFields } from './AlertFields';
@@ -66,6 +68,10 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
   const moveTo = (key: string) => { if (color === colorOf(to)) setColor(colorOf(key)); setTo(key); };
   const [recurring, setRecurring] = useState<CalendarEvent['recurring']>(kept ? (kept.again && kept.again !== 'other' ? kept.again : 'none') : editEvent?.recurring ?? 'none');
   const [calendarType, setCalendarType] = useState<CalendarType>(editEvent?.calendarType ?? settings.primaryCalendar);
+  // With the Gregorian calendar hidden an event comes back by one of those on show. One that was saved by another keeps it, and shows it.
+  const byDate = (r?: string) => r === 'monthly' || r === 'yearly', savedBy = editEvent && byDate(kept ? kept.again : editEvent.recurring) ? editEvent.calendarType : null;
+  const own = ownCalendar(settings), choices = own ? ALL_CALENDARS.filter((c) => settings.enabledCalendars.includes(c) || c === savedBy) : ALL_CALENDARS;
+  const comeBack = (r: CalendarEvent['recurring']) => { if (own && !savedBy && !byDate(recurring) && byDate(r)) setCalendarType(own); setRecurring(r); };
   const [description, setDescription] = useState(editEvent?.description ?? '');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageCropper, setShowImageCropper] = useState(false);
@@ -218,11 +224,11 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
           {kept?.again === 'other' ? <section className="repeat"><h3>Comes back</h3><p className="form-hint">In a way of its own that was set in Google Calendar, and is changed there.</p></section> : <section className="repeat">
             <h3>Comes back</h3>
             {phone && <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />}
-            <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={setRecurring} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
-            {recurring !== 'none' && recurring !== 'weekly' && <div className="repeat-by" role="radiogroup" aria-label="By which calendar">
-              {ALL_CALENDARS.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}
+            <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={comeBack} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
+            {recurring !== 'none' && recurring !== 'weekly' && choices.length > 1 && <div className="repeat-by" role="radiogroup" aria-label="By which calendar" style={choices.length < 3 ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } : undefined}>
+              {choices.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}
             </div>}
-            {next && <p className="form-hint">Next: {next.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{calendarType !== 'gregorian' && recurring !== 'weekly' && `, worked out for ${settings.userLocation.name}`}</p>}
+            {next && <p className="form-hint">Next: <Written date={next} parts={{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }} beside />{calendarType !== 'gregorian' && recurring !== 'weekly' && `, worked out for ${settings.userLocation.name}`}</p>}
             {to !== HERE && byMoon({ recurring, calendarType }) && <p className="form-hint sync-hint"><Icon name="sync" size={17} /><span>Google Calendar only repeats by the English calendar, so it gets the next {AHEAD} dates, kept up to date by this app.</span></p>}
           </section>}
 

@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { tick } from '../native';
 import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
 import { Icon } from '../components/ui';
-import { clock, dateAt, sunAltitude, utcOffset, type SunDay } from '../utils/astro';
+import { clock, dateAt, sunAltitude, type SunDay } from '../utils/astro';
 import { clockText } from '../utils/alerts';
 import { hoursAndMinutes, placeInYear } from '../utils/dayFacts';
 import { partOf } from '../utils/google';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { describeDay } from '../utils/monthView';
 import { limbEnds, rahuKaal, tithisBetween } from '../utils/panchangCalculator';
+import { dayAndMonth, dayOfMoment } from '../utils/ownDay';
 import { clamp } from './motion';
+import { Said } from './DayWords';
 import { mainOthers, namesOf, skyOf } from './words';
 
 /* What the heads of the Day page share, whatever the design. */
@@ -31,9 +33,9 @@ export function useDay(date: Date) {
   useEffect(() => reach(date), [reach, date]);
   return useMemo(() => {
     const day = describeDay(date, events, settings), { sun, moon, rise } = skyOf(date, settings), calendars = [settings.primaryCalendar, ...mainOthers(settings)];
-    const time = (ms: number | null) => clock(ms, place), dated = (ms: number) => new Date(ms + utcOffset(place, ms) * HOUR).toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-    const until = (ms: number) => `until ${time(ms)}${dayNumber(dateAt(ms, place)) !== dayNumber(date) ? `, ${dated(ms)}` : ''}`;
-    const rows: { name: string; value: string; short: string; of: 'panchang' | 'hijri' | 'gregorian' }[] = [];
+    const time = (ms: number | null) => clock(ms, place), main = settings.primaryCalendar;
+    const until = (ms: number) => { const on = dateAt(ms, place); return <>until {time(ms)}{dayNumber(on) !== dayNumber(date) && <>, <Said of={dayOfMoment(on, settings, { day: 'numeric', month: 'short' })} /></>}</>; };
+    const rows: { name: string; value: ReactNode; short: ReactNode; of: 'panchang' | 'hijri' | 'gregorian' }[] = [];
     let rahu: [number, number] | null = null;
     if (calendars.includes('panchang')) {
       const hindi = settings.panchangSettings.language === 'hindi', word = (x: { name: string; nameHindi: string }) => (hindi ? x.nameHindi : x.name), limbs = limbEnds(date, place), dawn = sun.sunrise ?? sun.start + 6 * HOUR;
@@ -41,9 +43,9 @@ export function useDay(date: Date) {
       rows.push({ name: 'Tithi', value: word(day.panchang.tithi), short: settings.panchangAdjustment === 0 ? until(tithi.to) : '', of: 'panchang' }, { name: 'Nakshatra', value: word(day.panchang.nakshatra), short: until(limbs.nakshatra), of: 'panchang' });
       if (sun.sunrise && sun.sunset) { rahu = rahuKaal(date.getDay(), sun.sunrise, sun.sunset); rows.push({ name: 'Rahu Kaal', value: between(time(rahu[0]), time(rahu[1])), short: '', of: 'panchang' }); }
     }
-    if (calendars.includes('hijri') && sun.sunset !== null) { const next = describeDay(addDays(date, 1), [], settings).hijri; rows.push({ name: 'Hijri date', value: `${next.day} ${next.monthName}`, short: `from sunset, ${time(sun.sunset)}`, of: 'hijri' }); }
-    // The wall calendar prints this on its leaf.
-    if (settings.design !== 'wall') { const y = placeInYear(date); rows.push({ name: 'Day of the year', value: `${y.day} of ${y.of}`, short: `week ${y.week}`, of: 'gregorian' }); }
+    if (calendars.includes('hijri') && sun.sunset !== null) { const on = addDays(date, 1), next = describeDay(on, [], settings).hijri; rows.push({ name: 'Hijri date', value: main === 'hijri' ? <Said of={[dayAndMonth(on, settings)]} /> : `${next.day} ${next.monthName}`, short: `from sunset, ${time(sun.sunset)}`, of: 'hijri' }); }
+    // The wall calendar prints this on its leaf. It is told of the Gregorian year, so not where that calendar is hidden.
+    if (calendars.includes('gregorian') && !(settings.design === 'wall' && main === 'gregorian')) { const y = placeInYear(date); rows.push({ name: 'Day of the year', value: `${y.day} of ${y.of}`, short: `week ${y.week}`, of: 'gregorian' }); }
     const times: [string, string][] = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ['Moonrise', rise.rise === null ? 'None' : time(rise.rise)], ['Moonset', rise.set === null ? 'None' : time(rise.set)]];
     return { settings, day, sun, moon, rise, rows, rahu, times, names: namesOf(day, calendars, settings), place };
   }, [date, events, settings, place]);
