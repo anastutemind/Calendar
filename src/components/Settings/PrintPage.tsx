@@ -9,7 +9,7 @@ import { monthsOfYear, printMonth, settingsFor, yearToPrint, type Shown } from '
 import { dropPhoto, keepPhoto, keptPhotos, openPhoto, readyLogo, readyPhoto, seasonal, type Kept, type Open } from '../../print/photos';
 import type { CalendarType } from '../../types';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { monthName } from '../../utils/numberSystems';
+import { convertNumber, monthName, numeralsOf } from '../../utils/numberSystems';
 import moonPhoto from '../../assets/moon-large.webp';
 import { usePager } from '../../designs/usePager';
 import { useHanging, type Printing } from '../../print/wall/useHanging';
@@ -20,9 +20,14 @@ interface Plan extends Shown { paper: string; /** The same design on every page,
 const PLAN: Plan = { paper: 'wall', style: 'each', design: 'mist', seed: 1, picks: {}, tone: 0, photo: true, bleed: false, main: 'gregorian', beside: [], festivals: [], events: true, holidays: true, icons: true, list: false, starts: true, spans: true, colors: 'app', english: false, moon: false, sunTimes: false, moonTimes: false, name: '', phone: '', address: '', web: '' };
 
 const CALENDARS: CalendarType[] = ['gregorian', 'hijri', 'panchang'], NAMES: Record<CalendarType, string> = { gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' };
-type Saved = Partial<Plan> & { mine?: boolean; known?: boolean; others?: boolean };
-/** What was chosen before, over what the app itself shows. */
-function planFrom(saved: Saved, app: { primaryCalendar: CalendarType; enabledCalendars: CalendarType[] }): Plan {
+type Saved = Partial<Plan> & { mine?: boolean; known?: boolean; others?: boolean; /** The calendars the app showed when the pages were last changed. */ app?: string };
+type Shows = { primaryCalendar: CalendarType; enabledCalendars: CalendarType[] };
+const showing = (app: Shows) => [app.primaryCalendar, ...CALENDARS.filter((c) => c !== app.primaryCalendar && app.enabledCalendars.includes(c))].join();
+/** What was chosen before, over what the app itself shows. Once the app shows other calendars the pages follow it again. */
+function planFrom(kept: Saved, app: Shows): Plan {
+  const { app: then, ...all } = kept, saved: Saved = all;
+  const everyday = app.primaryCalendar === 'gregorian', moved = then ? then !== showing(app) && !(everyday && then.startsWith('gregorian')) : !everyday && app.enabledCalendars.every((c) => c === app.primaryCalendar);
+  if (moved) for (const part of ['main', 'beside', 'festivals', 'others', 'known'] as const) delete saved[part];
   const { mine = true, known = true, others = true, ...rest } = saved, main = rest.main ?? app.primaryCalendar, shown = CALENDARS.filter((c) => c === app.primaryCalendar || app.enabledCalendars.includes(c));
   return {
     ...PLAN, events: mine, holidays: mine, festivals: known ? shown : [], beside: others ? shown.filter((c) => c !== main) : [],
@@ -55,7 +60,7 @@ export function PrintPage() {
   const [said, setSaid] = useState<{ ok: boolean; text: string; open?: () => void } | null>(null);
   const stop = useRef(false), halt = useRef<(() => void) | null>(null), badge = useRef<HTMLInputElement>(null), chosen = useRef<HTMLInputElement>(null), drag = useRef<{ x: number; y: number; from: Kept } | null>(null), body = useRef<HTMLDivElement>(null);
   const [printing, setPrinting] = useState<Printing | null>(null), [stopping, setStopping] = useState(false), [filed, setFiled] = useState(false);
-  const change = (part: Partial<Plan>) => { setSaid(null); setPlan({ ...plan, ...part }); };
+  const change = (part: Partial<Plan>) => { setSaid(null); setPlan({ ...plan, ...part, app: showing(app) }); };
   const toggled = (list: CalendarType[], c: CalendarType, on: boolean) => CALENDARS.filter((x) => (x === c ? on : list.includes(x)));
 
   const paper = PAPERS.find((p) => p.id === plan.paper) ?? PAPERS[1], tone = TONES[plan.tone] ?? TONES[0];
@@ -175,7 +180,7 @@ export function PrintPage() {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => { const e = row.current, on = e?.querySelector<HTMLElement>('[aria-checked="true"]'); if (e && on) e.scrollTo({ left: on.offsetLeft - (e.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' }); }, [now, part, ready, busy, said]);
 
-  const { language } = settings[`${main}Settings`], only = `Only ${main === 'gregorian' ? monthName('gregorian', index + 1, 'english') : 'this month'}`;
+  const { language } = settings[`${main}Settings`], yearly = main === 'gregorian' ? year : <span className={language === 'english' ? undefined : `written ${language}`}>{convertNumber(year, numeralsOf(language))}</span>, only = `Only ${main === 'gregorian' ? monthName('gregorian', index + 1, 'english') : 'this month'}`;
   const page = printing && printing.pages > 1 ? Math.min(printing.pages, Math.floor((progress ?? 0) * printing.pages) + 1) : 0;
   return (
     <div ref={wall.room} className={`print-room ${wall.wide ? 'wide' : ''} ${wall.tight ? 'tight' : ''} ${wall.low ? 'low' : ''}`} style={{ '--room': `${wall.height}px` } as CSSProperties}>
@@ -191,7 +196,7 @@ export function PrintPage() {
 
       <div className="print-panel" style={{ height: tall }}><div className="print-card"><div className="print-clip"><div ref={body}>
         {busy ? <div className="print-now">
-          <h3>Printing {page ? year : `${month.title} ${month.year}`}</h3>
+          <h3>Printing {page ? yearly : main === 'gregorian' || language === 'english' ? `${month.title} ${month.year}` : <span className={`written ${language}`}>{month.title} {month.year}</span>}</h3>
           <p>{page ? `Page ${page} of ${printing!.pages}` : `${paper.name}, ${paper.note}`}</p>
           <div className="print-progress"><progress max={1} value={progress} aria-label="Printing" /><b>{Math.round(progress * 100)}%</b></div>
           <button type="button" className="soft-button w-full" disabled={stopping} onClick={() => { stop.current = true; setStopping(true); halt.current?.(); }}>{filed ? 'It is saved. Show it now' : stopping ? 'Stopping' : 'Stop'}</button>
@@ -238,7 +243,7 @@ export function PrintPage() {
       </>}
       {part === 'dates' && <>
       <FormRow label="Year">
-        <div className="stepped"><button type="button" aria-label="Year before" onClick={() => setYear(year - 1)}>−</button><output>{year}</output><button type="button" aria-label="Next year" onClick={() => setYear(year + 1)}>+</button></div>
+        <div className="stepped"><button type="button" aria-label="Year before" onClick={() => setYear(year - 1)}>−</button><output>{yearly}</output><button type="button" aria-label="Next year" onClick={() => setYear(year + 1)}>+</button></div>
       </FormRow>
       <FormRow label="Calendar"><ButtonGroup label="Calendar the pages follow" options={CALENDARS} value={main} labels={NAMES} onChange={(c) => { change({ main: c, beside: CALENDARS.filter((x) => x !== c && (x === main ? beside.length > 0 : beside.includes(x))) }); setYear(yearToPrint({ ...settings, primaryCalendar: c }, new Date())); setAt(0); }} /></FormRow>
       <FormRow label="Dates beside it">

@@ -1,13 +1,14 @@
-import { inkWidth, layOthers } from './words';
-import { useLettering } from './MonthHead';
+import { BigTitle, layHeading } from './MonthHead';
+import { useLettering } from './lettering';
+import { WeekdayNames } from './WeekdayNames';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
+import { spoken } from '../utils/written';
 import { dayNumberOf, keyDays, pakshaName, toISODateString } from '../utils/monthView';
 import { getMoonPhase } from '../utils/moonPhase';
-import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
-import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { weekdayColor } from '../utils/weekdays';
 import { MAIN_PHASES, useHold, type MonthPage } from './MonthGrid';
 import { leadTo } from './led';
 import { clamp, prefersStill } from './motion';
@@ -25,7 +26,7 @@ export function Marks({ day, settings, calendars }: { day: DayData; settings: Se
   if (!events.length && !notes.length && !moon) return null;
   return <span className="flat-marks" aria-hidden>{events.map((e) => <i key={e.id} className={e.holiday ? 'off' : ''} />)}{notes.slice(0, 1).map((n) => <em key={n.name} className={n.calendar} />)}{moon && <em className={`moon ${moon}`} />}</span>;
 }
-export const saidOf = (day: DayData, settings: Settings, calendars: CalendarType[]) => [day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...keyDays(day, calendars, settings).map((n) => n.name)].join(', ');
+export const saidOf = (day: DayData, settings: Settings, calendars: CalendarType[]) => [spoken(day.date, settings, { weekday: 'long', day: 'numeric', month: 'long' }), ...day.events.map((e) => (e.time ? `${e.title}, ${clockText(e.time)}` : e.title)), ...keyDays(day, calendars, settings).map((n) => n.name)].join(', ');
 
 const Day = memo(function Day({ day, settings, others, chosen, onSelect, onHold }: { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; onSelect: (d: Date) => void; onHold: (d: Date) => void }) {
   const press = useHold(() => onSelect(day.date), () => onHold(day.date)), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], calendars = [main, ...others], here = day.isCurrentMonth;
@@ -122,18 +123,17 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
   const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
   useWater({ root, sea, shore, rest, from, at, head, onHand, days, cells: '.tide-day', box: '.tide-days', here: here >= 0 });
 
-  // Two other calendars have a line each and no more, so that the year above them stays clear of the buttons.
+  // Two other calendars have a line each and no more, so that they stay clear of the buttons.
   useLettering();
-  const latin = own && !/urdu|arabic|hindi/.test(own.language), room = width - 58, name = own ? inkWidth(own.months, 1, own.language, 600) : 1, most = latin ? 60 : 44;
-  const laid = layOthers(beside, beside.length > 1 ? 12 : 14, room - name * Math.min(36, (room * 0.66) / name), { split: beside.length > 1 ? 99 : 16 }), size = Math.min(most, (room - Math.max(laid.width, inkWidth(own?.year ?? '', 17, own?.language ?? 'english'))) / name);
+  const set = own && layHeading('tide', own, width, { beside, px: beside.length > 1 ? 12 : 14, split: beside.length > 1 ? 99 : 16, aim: 34, high: 76 });
   return (
     <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3), '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties}>
       <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} />{here >= 0 && <path className="tide-now" d={dayPath(here, shore)} />}</svg>
       <div className="tide-title" style={{ height: fit.title }}>
-        {own && <button type="button" className={`big-title ${own.language}`} style={{ fontSize: size }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>}
-        <p style={{ fontSize: laid.px }}>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{laid.lines[i].map((l) => <span key={l}>{l}</span>)}</button>)}</p>
+        {set && <BigTitle own={own} title={set.title} onPick={onPick} />}
+        {set && beside.length > 0 && <p style={{ fontSize: set.laid.px }}>{beside.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{set.laid.lines[i].map((l) => <span key={l}>{l}</span>)}</button>)}</p>}
       </div>
-      <div className="tide-names" style={{ height: fit.names }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
+      <div className="tide-names" style={{ height: fit.names }}><WeekdayNames settings={settings} /></div>
       <div className="tide-days">{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
     </div>
   );

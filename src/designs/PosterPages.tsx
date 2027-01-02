@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import type { DayLight, Item, Moon } from './inner';
+import { MoonWhen } from './MoonWhen';
 import { heightFor } from './bigNumber';
 import { useHalves } from './halves';
 import { BackTo, Evening, Figure, FlatMoon, LightHead, Lines, Stages } from './InnerParts';
@@ -12,7 +13,7 @@ export function PosterMoons({ moons, width, south }: { moons: Moon[]; width: num
   const room = width - 40 - (moons.length - 1) * 10, sizes = moons.map((m) => 0.8 + 0.4 * ((1 - Math.cos((m.angle * Math.PI) / 180)) / 2) ** 1.6), sum = sizes.reduce((a, b) => a + b, 0), most = moons.length < 4 ? few : 999;
   return (
     <div className="poster-moons">
-      {moons.map((m, i) => { const d = Math.floor(Math.min(most, (room * sizes[i]) / sum)); return <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick} style={{ width: d }}><FlatMoon angle={m.angle} size={d} south={south} /><b>{m.name}</b><small>{m.sub}</small></button>; })}
+      {moons.map((m, i) => { const d = Math.floor(Math.min(most, (room * sizes[i]) / sum)); return <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick} style={{ width: d }}><FlatMoon angle={m.angle} size={d} south={south} /><b>{m.name}</b><small><MoonWhen of={m} room={d + (moons.length < 4 ? (halves ? 20 : 36) : 6)} px={13.5} /></small></button>; })}
     </div>
   );
 }
