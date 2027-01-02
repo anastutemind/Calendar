@@ -116,7 +116,7 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     protected fun Canvas.box(x: Float, y: Float, w: Float, h: Float, r: Float, color: Int, alpha: Float = 1f) = drawRoundRect(x, y, x + w, y + h, r, r, fill(color).apply { if (alpha < 1) this.alpha = (this.alpha * alpha).toInt() })
     protected fun Canvas.dot(x: Float, y: Float, r: Float, color: Int, alpha: Float = 1f) = drawCircle(x, y, r, fill(color).apply { if (alpha < 1) this.alpha = (this.alpha * alpha).toInt() })
     protected fun Canvas.rule(x: Float, y: Float, X: Float, Y: Float, w: Float, color: Int) = drawLine(x, y, X, Y, fill(color).apply { style = Paint.Style.STROKE; strokeWidth = w })
-    protected fun Canvas.put(b: Bitmap, x: Float, y: Float, w: Float, h: Float, alpha: Float = 1f, mode: PorterDuff.Mode? = null) = drawBitmap(b, null as Rect?, RectF(x, y, x + w, y + h), fill(Color.BLACK).apply { this.alpha = (255 * alpha).toInt(); if (mode != null) xfermode = PorterDuffXfermode(mode) })
+    protected fun Canvas.put(b: Bitmap, x: Float, y: Float, w: Float, h: Float, alpha: Float = 1f) = drawBitmap(b, null as Rect?, RectF(x, y, x + w, y + h), fill(Color.BLACK).apply { this.alpha = (255 * alpha).toInt() })
     /** A picture that fills its place without being stretched; [low] says which part of a taller one is shown. */
     protected fun Canvas.cover(b: Bitmap, x: Float, y: Float, w: Float, h: Float, low: Float = 0f) {
         val k = max(w / b.width, h / b.height); val sw = (w / k).toInt().coerceIn(1, b.width); val sh = (h / k).toInt().coerceIn(1, b.height); val l = (b.width - sw) / 2; val top = ((b.height - sh) * low).toInt()

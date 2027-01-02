@@ -3,6 +3,7 @@ package com.anaskhan.celestialcalendar
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -196,7 +197,8 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         val kind = if (c.today) "today" else if (!c.inside) "other" else if (c.holiday) "holiday" else if (c.past) "past" else "ahead"; val s = stones.getValue(kind); val main = c.d.reads.first()
         save(); translate(x, y); save(); clipPath(Path().apply { addCircle(0f, 0f, r - 0.25f, Path.Direction.CW) }); drawColor(s.color)
         val grain = image(s.grain, 2 * r); val turn = ((c.d.date.toEpochDay() % 97) * 137.5f)
-        fun grained(a: Float) { save(); rotate(turn); put(grain, -r * 1.02f, -r * 1.02f, r * 2.04f, r * 2.04f, a, PorterDuff.Mode.MULTIPLY); restore() }
+        // Android's MULTIPLY multiplies how solid things are too, so a faint grain is laid on as a solid one that is nearly white.
+        fun grained(a: Float) { val w = 255 * (1 - a); val p = fill(Color.BLACK).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY); colorFilter = ColorMatrixColorFilter(floatArrayOf(a, 0f, 0f, 0f, w, 0f, a, 0f, 0f, w, 0f, 0f, a, 0f, w, 0f, 0f, 0f, 1f, 0f)) }; save(); rotate(turn); drawBitmap(grain, null as Rect?, RectF(-r * 1.02f, -r * 1.02f, r * 1.02f, r * 1.02f), p); restore() }
         grained(1f)
         fun print(text: String, language: String, px: Float, py: Float, size: Float, face: Int, most: Float, color: Int) {
             val p = pen(size * (if (language == "english") 1f else 1.045f), color, face, language, text.all { it.isDigit() }); val b = Rect(); p.textSize *= 8; p.getTextBounds(text, 0, text.length, b); var k = 1f / 8; if (b.width() * k > most) k = most / b.width(); p.textSize *= k
