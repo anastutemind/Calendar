@@ -185,14 +185,14 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     protected fun weekOf(now: Int): List<Cell> { val from = (now - (t.days[now].weekday - t.week + 7) % 7).coerceAtLeast(0); val month = t.days[now].title; return (from until from + 7).filter { it in t.days.indices }.map { Cell(it, t.days[it].title == month, now) } }
 
     enum class What { PLAN, HOLIDAY, MARK }
-    protected class Next(val title: String, val far: String, val what: What, val color: Int?, val today: Boolean)
+    protected class Next(val title: String, val far: String, val date: String, val what: What, val color: Int?, val today: Boolean)
     /** What comes next, soonest first. What is over today is left out. */
     protected fun coming(now: Int, minute: Int, most: Int): List<Next> = sequence {
         for (i in now..t.days.lastIndex) for (e in t.days[i].events.sortedBy { it.at }) if (i > now || e.at < 0 || e.at >= minute) {
             val gap = i - now; val day = t.days[i].date; val clock = if (e.at >= 0) time(e.at) else ""
             val far = when { gap == 0 -> clock.ifEmpty { "Today" }; gap == 1 -> "Tomorrow" + (if (clock.isEmpty()) "" else " $clock"); gap < 7 -> "${weekdayShort(day)}, in $gap days"; else -> "in $gap days" }
             // "(traditional date)" and the like belong on the day's own page.
-            yield(Next(listOf(e.icon, e.title.substringBefore(" (")).filter { it.isNotEmpty() }.joinToString(" "), far, if (e.holiday) What.HOLIDAY else if (e.mine) What.PLAN else What.MARK, if (e.mine) e.color else if (e.calendar == "panchang") dress.panchang else dress.hijri, gap == 0))
+            yield(Next(listOf(e.icon, e.title.substringBefore(" (")).filter { it.isNotEmpty() }.joinToString(" "), far, if (gap < 2) clock.ifEmpty { far } else "${day.dayOfMonth} ${month(day).take(3)}", if (e.holiday) What.HOLIDAY else if (e.mine) What.PLAN else What.MARK, if (e.mine) e.color else if (e.calendar == "panchang") dress.panchang else dress.hijri, gap == 0))
         }
     }.take(most).toList()
 
