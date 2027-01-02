@@ -83,6 +83,8 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
+        // The phone would lay a pale strip of its own behind its three buttons, over the page's colour.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         // The right colours from the first moment, before the page has loaded.
         // A new install opens in the light. One that was here before had the dark until it chose otherwise.
         showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()))
@@ -175,7 +177,7 @@ class MainActivity : Activity() {
     /** Lets one of this app's widgets be chosen, and asks the home screen to take it. */
     private fun offerWidget() {
         val widgets = getSystemService(android.appwidget.AppWidgetManager::class.java)
-        val all = widgets.getInstalledProvidersForPackage(packageName, null)
+        val all = widgets.getInstalledProvidersForPackage(packageName, null).sortedBy { w -> Widgets.kinds.indexOfFirst { it.name == w.provider.className } }
         fun byHand() = android.widget.Toast.makeText(this, "Hold an empty part of the home screen, then choose Widgets", android.widget.Toast.LENGTH_LONG).show()
         if (!widgets.isRequestPinAppWidgetSupported || all.isEmpty()) return byHand()
         val look = if (getPreferences(MODE_PRIVATE).getBoolean("light", true)) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert else android.R.style.Theme_DeviceDefault_Dialog_Alert
@@ -414,6 +416,16 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setWidgets(json: String) = Widgets.keep(applicationContext, json)
+
+        /** The widgets on the home screen and what each wears, for the page's own list of them. */
+        @JavascriptInterface
+        fun widgets(): String = org.json.JSONArray(Widgets.here(applicationContext).map { (id, name, look) -> org.json.JSONObject().put("id", id).put("name", name).put("design", look?.design).put("mode", look?.mode?.name?.lowercase()) }).toString()
+
+        @JavascriptInterface
+        fun addWidget() = runOnUiThread { offerWidget() }
+
+        @JavascriptInterface
+        fun dressWidget(id: Int) = runOnUiThread { startActivity(WidgetDesignActivity.intent(this@MainActivity, id)) }
 
         @JavascriptInterface
         fun alertStatus(): String = org.json.JSONObject()

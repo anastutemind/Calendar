@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { besideWith, defaultSettings, leadWith, readSettings, startingSettings } from '../src/utils/settings';
 import { getMoonPhase } from '../src/utils/moonPhase';
-import { softColor } from '../src/utils/softColor';
+import { plainHex, softColor } from '../src/utils/softColor';
 import { addDays } from '../src/utils/hijriCalendar';
 import { DEFAULT_LOCATION } from '../src/utils/locations';
 
@@ -90,4 +90,10 @@ test('the grid and the times in each day start hidden, also after an update, and
   assert.equal(readSettings({ hijriRule: 'local', gridLines: true }).gridLines, true);
   assert.equal(readSettings({ hijriRule: 'local' }).dayTimes, false);
   assert.equal(readSettings({ hijriRule: 'local', dayTimes: true }).dayTimes, true);
+});
+
+test('a softened colour can be written the way Android reads it', () => {
+  assert.equal(plainHex('#17589a'), '#17589a'); assert.equal(plainHex(''), '');
+  // White, and CSS's own red, as oklch.
+  assert.equal(plainHex('oklch(1.000 0.000 0.0)'), '#ffffff'); assert.equal(plainHex('oklch(0.628 0.258 29.2)'), '#ff0000');
 });
