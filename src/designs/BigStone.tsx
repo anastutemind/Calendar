@@ -1,9 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import drop from '../assets/marble/drop.webp';
 import shade from '../assets/marble/shade.webp';
-import { useAlertStatus } from '../components/useAlerts';
 import { usePlaceSearch } from '../components/usePlaceSearch';
-import { useTryAlert } from '../components/useTryAlert';
 import { ButtonGroup, Icon, type IconName } from '../components/ui';
 import { useSettings } from '../context/SettingsContext';
 import { allowAlerts } from '../native';
@@ -12,22 +10,15 @@ import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 
 import { Ball } from './Ball';
-import { between, landPath, seen, spotOf, sunOverhead, viewOf, type Spot, type View } from './globe';
-import { clamp, easeInOut, prefersStill } from './motion';
-import { feel } from './sound';
+import { landPath, seen, type Spot, type View } from './globe';
+import { clamp } from './motion';
+import { ALLOW, useAlertScene, useRoom } from './settingParts';
 import { stillBall } from './still';
 import { drawFace, DROP, pictures, type Pictures } from './stone';
+import { useEarth } from './useEarth';
 import { skyOf } from './words';
 
 /* Two pages with one great stone each: the earth, turned to the place the calendar is worked out for, and a bell to try an alert. */
-
-/** As large as the page has room for. */
-function useRoom(most: number, tall: number) {
-  const room = () => Math.round(Math.min(most, window.innerWidth - 72, window.innerHeight * tall));
-  const [size, setSize] = useState(room);
-  useEffect(() => { const look = () => setSize(room()); window.addEventListener('resize', look); return () => window.removeEventListener('resize', look); });
-  return size;
-}
 
 const SEA = stillBall('past', 3), PIN = 26;
 /** What stays the same while the earth turns, made once for each size: the bare stone, and the pale one that the land is cut from. */
@@ -61,40 +52,19 @@ function paint(c: CanvasRenderingContext2D, { px, sea, land }: Stuff, view: View
   c.globalCompositeOperation = 'source-over';
 }
 
-/** The earth. It turns to a new place when one is chosen, and can be turned by hand; let go, it comes back. */
+/** The earth of stone. */
 export function Globe({ place, size }: { place: UserLocation; size: number }) {
-  const face = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLSpanElement>(null), now = useRef<View>(viewOf(place)), art = useRef<Pictures | null>(null), stuff = useRef<Stuff[]>([]), frame = useRef(0);
-  const sun = useMemo(() => sunOverhead(Date.now()), []), { latitude, longitude } = place;
-  const held = useRef<{ x: number; from: number } | null>(null), r = size / 2;
-  const draw = (fine: boolean) => {
-    const c = face.current, ctx = c?.getContext('2d'), p = art.current; if (!c || !ctx) return;
-    const [x, y, z] = seen(spotOf(latitude, longitude), now.current), s = pin.current;
-    if (s) { s.style.transform = `translate(${r + x * r - PIN / 2}px, ${r - y * r - PIN / 2}px)`; s.style.opacity = String(Math.max(0, Math.min(1, z * 6))); }
-    if (!p) return;
+  const art = useRef<Pictures | null>(null), stuff = useRef<Stuff[]>([]), r = size / 2, d = r * DROP;
+  const { face, pin, held, again } = useEarth(place, size, PIN, (c, view, sun, fine) => {
+    const ctx = c.getContext('2d'), p = art.current; if (!ctx || !p) return;
     const px = Math.round(size * Math.min(fine ? 3 : 1.25, window.devicePixelRatio || 1)), ready = stuff.current.find((t) => t.px === px) ?? stuffFor(p, px);
     if (!stuff.current.includes(ready)) stuff.current = [...stuff.current.slice(-1), ready];
     if (c.width !== px) c.width = c.height = px;
-    paint(ctx, ready, now.current, sun);
-  };
-  const latest = useRef(draw); useLayoutEffect(() => { latest.current = draw; });
-  const go = (to: View) => {
-    cancelAnimationFrame(frame.current);
-    const from = { ...now.current }, far = Math.hypot(to.latitude - from.latitude, between(from, to, 1).longitude - from.longitude);
-    if (far < 0.05 || prefersStill()) { now.current = to; latest.current(true); return; }
-    const long = 420 + Math.min(900, far * 9); let start = 0;
-    const step = (t: number) => { start ||= t; const k = Math.min(1, (t - start) / long); now.current = between(from, to, easeInOut(k)); latest.current(k === 1); if (k < 1) frame.current = requestAnimationFrame(step); };
-    frame.current = requestAnimationFrame(step);
-  };
-  const turn = useRef(go); useLayoutEffect(() => { turn.current = go; });
-  useLayoutEffect(() => { latest.current(true); }, [size]);
-  useEffect(() => { let on = true; void pictures().then((p) => { if (on) { art.current = p; latest.current(true); } }).catch(() => undefined); return () => { on = false; cancelAnimationFrame(frame.current); }; }, []);
-  useEffect(() => { turn.current(viewOf({ latitude, longitude })); }, [latitude, longitude]);
-  const down = (e: PointerEvent) => { if (!e.isPrimary) return; cancelAnimationFrame(frame.current); held.current = { x: e.clientX, from: now.current.longitude }; e.currentTarget.setPointerCapture(e.pointerId); };
-  const move = (e: PointerEvent) => { const h = held.current; if (!h) return; now.current = { ...now.current, longitude: h.from - ((e.clientX - h.x) / r) * 57.3 }; cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => latest.current(false)); };
-  const up = () => { if (!held.current) return; held.current = null; feel(); go(viewOf(place)); };
-  const d = r * DROP;
+    paint(ctx, ready, view, sun);
+  });
+  useEffect(() => { let on = true; void pictures().then((p) => { if (on) { art.current = p; again(); } }).catch(() => undefined); return () => { on = false; }; }, [again]);
   return (
-    <div className="stone great-stone globe" style={{ width: size, height: size }} role="img" aria-label={`The earth, turned to ${place.name}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div className="stone great-stone globe" style={{ width: size, height: size }} role="img" aria-label={`The earth, turned to ${place.name}`} {...held}>
       <img className="stone-drop" src={drop} alt="" style={{ width: d, height: d, left: (size - d) / 2, top: (size - d) / 2 }} />
       <canvas ref={face} className="stone-face" />
       <img className="stone-light" src={shade} alt="" />
@@ -130,25 +100,16 @@ export function StonePlace() {
   );
 }
 
-const ALLOW: { key: 'notify' | 'exact' | 'full'; icon: IconName; name: string; without: string }[] = [
-  { key: 'notify', icon: 'bell', name: 'Notifications', without: 'Without notifications, no event can alert you.' },
-  { key: 'exact', icon: 'clock', name: 'On the minute', without: 'Without the exact minute, alerts can come a little late.' },
-  { key: 'full', icon: 'screen', name: 'Fill the screen', without: 'Without the full screen, an alarm shows only a small banner.' },
-];
-
 export function StoneAlerts() {
-  const phone = useAlertStatus(), status = phone ?? { notify: true, exact: true, full: true }, size = useRoom(284, 0.32);
-  const { tried, attempt } = useTryAlert(status.notify), [ring, setRing] = useState<'notice' | 'alarm'>('notice');
-  const on = status.notify, left = tried?.left ?? 0, off = ALLOW.filter((a) => !status[a.key]);
-  const words: ReactNode = !on ? 'Tap to allow' : left > 0 ? `In ${left}` : 'Tap to try';
+  const size = useRoom(284, 0.32), { phone, status, on, left, ring, setRing, words, lock, tap, off } = useAlertScene();
   return (
     <div className="big-stone-page">
-      <button type="button" className={`great-stone bell ${left > 0 ? 'rung' : ''}`} style={{ width: size, height: size }} disabled={!phone} onClick={() => { feel(); attempt(ring === 'alarm'); }}>
+      <button type="button" className={`great-stone bell ${left > 0 ? 'rung' : ''}`} style={{ width: size, height: size }} disabled={!phone} onClick={tap}>
         <Ball look={stillBall(on ? 'today' : 'past', 1)} size={size} />
         <span className={on ? '' : 'pale'} style={{ paddingTop: size * 0.2 }}><Cut name={ring === 'alarm' ? 'alarm' : 'bell'} size={Math.round(size * 0.42)} /><b>{words}</b></span>
       </button>
-      <ButtonGroup label="Which to try" options={['notice', 'alarm'] as const} value={ring} onChange={(r) => { feel(); setRing(r); }} labels={{ notice: 'Notification', alarm: 'Alarm' }} />
-      <p role="status">{!phone ? 'Alerts work in the Android app. Here you can still set them.' : left > 0 && tried?.ring ? 'Lock your phone now to see it fill the screen.' : '\u00a0'}</p>
+      <ButtonGroup label="Which to try" options={['notice', 'alarm'] as const} value={ring} onChange={setRing} labels={{ notice: 'Notification', alarm: 'Alarm' }} />
+      <p role="status">{lock || '\u00a0'}</p>
       <ul className="allow-stones">
         {ALLOW.map(({ key, icon, name }, i) => (
           <li key={key} className={status[key] ? '' : 'off'}>
@@ -157,7 +118,7 @@ export function StoneAlerts() {
           </li>
         ))}
       </ul>
-      {off.length > 0 && <p>{off.map((a) => a.without).join(' ')}</p>}
+      {off && <p>{off}</p>}
       <p className="credit">No time on an event? It alerts you at 9:00 AM.</p>
     </div>
   );

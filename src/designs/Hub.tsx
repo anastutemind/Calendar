@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Icon } from '../components/ui';
+import { Icon, type IconName } from '../components/ui';
 import { PAGES, type SettingsPage } from '../components/Settings/pages';
 import { useSettings } from '../context/SettingsContext';
 import type { FontChoices, SoundChoices } from '../types';
@@ -112,6 +112,32 @@ function Glass({ on, set, name, sub, hear, big = false }: { on: boolean; set: (o
     </div>
   );
 }
+const BRIEF: Partial<Record<keyof SoundChoices, string>> = { roll: 'Roll', knock: 'Knock', water: 'Water', drop: 'Drop', page: 'Page', pin: 'Pin', light: 'Bend', glow: 'Glow', tear: 'Tear', press: 'Print', tile: 'Turn' };
+/** In Marbles the two great switches are stones that light up, and every other one is a stone that rolls across its groove. */
+function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Partial<SoundChoices>) => void; heard: (id: keyof SoundChoices, play: () => void) => void }) {
+  const big = Math.min(200, Math.round(window.innerWidth * 0.47)), small = Math.round(big * 0.72);
+  const great = (size: number, on: boolean, name: string, icon: IconName, turn: (on: boolean) => void) => (
+    <label className={`great-switch ${on ? 'on' : ''}`} style={{ width: size, height: size }}>
+      <input type="checkbox" role="switch" aria-label={name} checked={on} onChange={(e) => turn(e.target.checked)} /><Ball look={stillBall(on ? 'today' : 'past', size > 160 ? 1 : 3)} size={size} />
+      <span><Icon name={icon} size={Math.round(size * 0.34)} /><b style={{ fontSize: Math.min(17, Math.round(size * 0.108)) }}>{name} {on ? 'on' : 'off'}</b></span>
+    </label>
+  );
+  return (
+    <div className="stone-sounds">
+      <div className="great-two">{great(big, sounds.on, 'Sounds', 'sound', (on) => set({ on }))}{great(small, sounds.touch, 'Vibration', 'shake', (touch) => { set({ touch }); if (touch) feel(); })}</div>
+      <p className="form-hint">Quiet when your phone is on silent. Vibration is light ticks under your finger.</p>
+      {sounds.on && <ul>{MOVEMENTS.map((m, row) => (
+        <li key={m.design}><h3>{m.design}</h3>{m.sounds.map((s, i) => (
+          <div key={s.id} className={`groove ${sounds[s.id] ? 'on' : ''}`}>
+            <label><input type="checkbox" role="switch" aria-label={s.name} checked={sounds[s.id]} onChange={(e) => { set({ [s.id]: e.target.checked }); if (e.target.checked) s.try(); }} /><span>{BRIEF[s.id] ?? s.name}</span><i><Ball look={stillBall(sounds[s.id] ? 'today' : 'past', row * 2 + i)} size={small < 128 ? 28 : 32} shadow={false} /></i></label>
+            <button type="button" aria-label={`Hear it: ${s.name}`} onClick={() => heard(s.id, s.try)}><Icon name="play" size={14} /></button>
+          </div>
+        ))}</li>
+      ))}</ul>}
+      {sounds.on && <p className="form-hint">Tap one to switch it, or its arrow to hear it.</p>}
+    </div>
+  );
+}
 /** One switch for all sounds, one for the ticks, and one for every movement. */
 export function Movements() {
   const { settings, updateSettings } = useSettings(), { sounds, design } = settings;
@@ -119,6 +145,7 @@ export function Movements() {
   /** A sound can be heard even where its switch is off. */
   const heard = (id: keyof SoundChoices, play: () => void) => { setSounds({ ...sounds, [id]: true }); play(); setTimeout(() => setSounds(now.current), 1500); };
   const set = (u: Partial<SoundChoices>) => { const next = { ...sounds, ...u }; setSounds(next); updateSettings({ sounds: next }); };
+  if (design === 'marble') return <StoneSounds sounds={sounds} set={set} heard={heard} />;
   return (
     <div className={`glasses glasses-${design}`}>
       <section className="masters">
