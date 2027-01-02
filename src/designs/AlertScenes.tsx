@@ -3,6 +3,7 @@ import { ButtonGroup, Icon } from '../components/ui';
 import { allowAlerts } from '../native';
 import { Field } from './Field';
 import { Punched } from './PlaceScenes';
+import { useShare } from './room';
 import { ALLOW, useAlertScene, usePage, useRoom } from './settingParts';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
@@ -27,7 +28,7 @@ const Bell = ({ s, size }: { s: Scene; size: number }) => <span className={`bell
 
 /** The bell is the sun, half in the water. What is allowed is full of water. */
 function TideAlerts({ s }: { s: Scene }) {
-  const { width } = usePage(), r = Math.round(useRoom(236, 0.25) / 2), sky = Math.round(r * 1.04) + 82, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
+  const room = useShare(), { width } = usePage(), own = Math.round(useRoom(236, 0.25) / 2), r = !room.side ? own : room.low ? 92 : 122, sky = !room.side ? Math.round(r * 1.04) + 82 : room.low ? 180 : 250, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
   return (
     <div className="scene scene-tide alert-tide">
       <Needs s={s}>{() => <svg className="fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden><path d="M0 6C20 0 32 1 50 5S82 12 100 5V12H0Z" /></svg>}</Needs>

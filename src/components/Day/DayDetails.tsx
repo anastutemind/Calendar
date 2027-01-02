@@ -33,7 +33,7 @@ function Below({ deep, design, children }: { deep: boolean; design: Design; chil
 const later = (n: number, today: boolean) => (today ? inDays(n) : n === 1 ? 'Next day' : `${n} days later`);
 
 /** What the sun or moon does next, counted down while the page is open. */
-function NextInSky({ place }: { place: UserLocation }) {
+export function NextInSky({ place }: { place: UserLocation }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 20_000); return () => clearInterval(t); }, []);
   const next = nextInSky(now, place);
@@ -159,7 +159,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
           </div>
         )}
         {stones ? <MoonRun width={Math.min(520, across)} bleed={22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
-          : brief ? <Moons moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
+          : brief ? <Moons whole moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
           : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>

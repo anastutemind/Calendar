@@ -8,6 +8,9 @@ import { formatCoordinates } from '../utils/locations';
 import { Field } from './Field';
 import { landPath, seen, type View } from './globe';
 import { usePage, useFit, useRoom } from './settingParts';
+import { edgeOf, isBroad } from './edge';
+import { Part } from './Part';
+import { useShare } from './room';
 import { nameParts, sunway } from './sunway';
 import { useEarth } from './useEarth';
 
@@ -41,20 +44,21 @@ function usePlace(): Seen {
 /* ---------- Tide: the sun goes over the water by day, and through it by night ---------- */
 export const swell = (width: number, y: number, high: number) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
 function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width, height } = usePage(), ground = Math.round(Math.min(286, height * 0.29)), side = 40, r = 40, mid = width / 2, wide = mid - side, tall = ground - r - 14;
-  const size = useFit(name, "600 $ 'Familjen Grotesk'", width - 48, 76, 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26;
+  const room = useShare(), flat = room.low, edge = edgeOf(room), { width, height } = usePage(), ground = flat ? 92 : Math.round(Math.min(286, height * 0.29)), side = room.side ? edge + 96 : 40, r = flat ? 22 : 40, mid = width / 2, wide = mid - side, tall = ground - r - (flat ? 8 : 14);
+  const size = useFit(name, "600 $ 'Familjen Grotesk'", isBroad(room) ? (width - 2 * edge - 32) / 2 : width - 48, flat ? 62 : 76, flat ? 34 : 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26, deep = ground + (flat ? 52 : 70);
   return (
-    <div className="scene scene-tide">
-      {!search.asked && <svg className="scene-sky" width={width} height={ground + 70} aria-hidden>
+    <div className="scene scene-tide place-tide">
+      {!search.asked && <svg className="scene-sky" width={width} height={deep} aria-hidden>
         <path className="way" d={`M${side} ${ground}A${wide} ${tall} 0 0 1 ${width - side} ${ground}`} />
         {way.up && <circle className="sun" cx={x} cy={y} r={r} />}
-        <path className="water" d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} />
-        {!way.up && <><clipPath id="place-wet"><path d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} /></clipPath><circle className="wet" cx={x} cy={y} r={r} clipPath="url(#place-wet)" /></>}
-        {way.rise !== null && way.set !== null && <g className={`time ${way.up ? 'in-water' : ''}`}><text x={way.up ? 24 : side + 20} y={way.up ? ground + 36 : ground - 20}>{rise}</text><text x={width - (way.up ? 24 : side + 20)} y={way.up ? ground + 36 : ground - 20} textAnchor="end">{set}</text></g>}
+        <path className="water" d={`M0 ${deep}${swell(width, ground, 5)}L${width} ${deep}Z`} />
+        {!way.up && <><clipPath id="place-wet"><path d={`M0 ${deep}${swell(width, ground, 5)}L${width} ${deep}Z`} /></clipPath><circle className="wet" cx={x} cy={y} r={r} clipPath="url(#place-wet)" /></>}
+        {/* On its side the times stand on the water, outside the sun's way, by day and by night. */}
+        {way.rise !== null && way.set !== null && (room.side ? <g className="time"><text x={edge} y={ground - 14}>{rise}</text><text x={width - edge} y={ground - 14} textAnchor="end">{set}</text></g> : <g className={`time ${way.up ? 'in-water' : ''}`}><text x={way.up ? 24 : side + 20} y={way.up ? ground + 36 : ground - 20}>{rise}</text><text x={width - (way.up ? 24 : side + 20)} y={way.up ? ground + 36 : ground - 20} textAnchor="end">{set}</text></g>)}
       </svg>}
       <div className="scene-sea" data-design="tide" data-deep>
-        {!search.asked && <><h3 style={{ fontSize: size }}>{name}</h3><p>{way.says}</p><small>{region && `${region}, `}{at}</small></>}
-        <Finder search={search} mine="Use mine" />
+        {!search.asked && <Part of="place-name"><h3 style={{ fontSize: size }}>{name}</h3><p>{way.says}</p><small>{region && `${region}, `}{at}</small></Part>}
+        <Part of="place-find"><Finder search={search} mine="Use mine" /></Part>
       </div>
     </div>
   );
