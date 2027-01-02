@@ -1,0 +1,9 @@
+[
+  {
+    "now": "- The app declares no internet permission at all, so nothing you enter can leave your phone",
+    "new": [
+      "- The app has no internet permission, and we never receive what you enter",
+      "- It stays on your phone, unless you save it in Google Calendar or your phone's backup is on"
+    ]
+  }
+]
