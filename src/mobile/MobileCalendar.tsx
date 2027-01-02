@@ -176,8 +176,8 @@ export function MobileCalendar() {
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
   const writing = event !== null;
-  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' && design !== 'tide' && design !== 'wall' : writing ? settings.theme === 'light' && (design !== 'tide' || share.place > share.page) : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
-  useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing, side]);
+  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' && (choosing || whole || design !== 'tide' && design !== 'wall') : writing ? settings.theme === 'light' && (design !== 'tide' || share.place > share.page) : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
+  useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing, side, choosing, whole]);
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {
     const paint = () => {
@@ -225,9 +225,12 @@ export function MobileCalendar() {
   const wideFor = useCallback((weeks: number): WideFit => fitWide({ design, height: room.height, low, field: share.field, left: share.left, right: share.right, clock: clock0, foot: share.foot, weeks, narrow }), [design, room.height, low, share, clock0, narrow]);
   const wideOf = useCallback((list: DayData[], first: Date): WidePage => ({ key: `${first.getTime()}`, days: list, focus: focusIn(list), fit: wideFor(list.length / 7) }), [focusIn, wideFor]);
   const wide = useMemo(() => side ? wideOf(days, first) : null, [side, wideOf, days, first]), wideBefore = useMemo(() => side && beside.before ? wideOf(beside.before.days, beside.before.first) : null, [side, wideOf, beside.before]), wideAfter = useMemo(() => side && beside.after ? wideOf(beside.after.days, beside.after.first) : null, [side, wideOf, beside.after]);
-  const seen = choosing && wide ? sceneIn({ width: window.innerWidth, height: room.height }, { left: share.left + 14, top: clock0 + 10, right: share.page + share.right + 16, foot: share.foot + 12 }) : null;
-  const scene = wide && (
-    <div className={`vista ${tab !== 'month' && !choosing || writing ? 'away' : ''} ${seen ? 'seen' : ''}`} inert={!!seen || whole} style={seen ? { transform: `translate(${seen.x}px, ${seen.y}px) scale(${seen.scale})`, '--seen': seen.scale } as CSSProperties : undefined}>
+  // While the look is being changed the scene stands under the heading, as wide as the choices leave room for, and one thing about the page stands under it.
+  const heading = low ? 52 : 68, seen = choosing && wide ? sceneIn({ width: window.innerWidth, height: room.height }, { left: share.left + 14, top: clock0 + heading + (design === 'wall' ? 12 : 4), right: share.page + share.right + 12, foot: share.foot + 104 },
+    { left: Math.max(0, wide.fit.edge - (low ? 22 : 34)), top: clock0 * 0.75, right: share.right * 0.8, foot: share.foot * 0.25 }) : null;
+  const scene = wide && (<>
+    {seen && <i className="seen-edge" style={{ left: seen.left, top: seen.top, width: seen.width, height: seen.height }} aria-hidden />}
+    <div className={`vista ${tab !== 'month' && !choosing || writing ? 'away' : ''} ${seen ? 'seen' : ''}`} inert={!!seen || whole} style={seen ? { transform: `translate(${seen.x}px, ${seen.y}px) scale(${seen.scale})`, clipPath: seen.clip } : undefined}>
       <WideDay day={focus} own={{ ...span(main, { first, last }) }} others={others.map((c) => span(c, { first, last }))} width={share.aside - wide.fit.edge - (low ? 14 : 22)} edge={wide.fit.edge} aside={share.aside} foot={share.foot} k={wide.fit.k} low={low} onPick={setPicking} onOpen={openDay} onEdit={setEvent} />
       <div className="wide-field" inert={tab !== 'month' || writing}>
         <WideGrid page={wide} before={wideBefore} after={wideAfter} settings={settings} others={others} width={share.field} height={room.height - clock0 - wide.fit.bar - wide.fit.names} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
@@ -235,10 +238,10 @@ export function MobileCalendar() {
       </div>
       <WideBar tab={choosing ? 'month' : tab} here={hasToday && focus.isToday} still={writing} size={low ? 1 : Math.min(1.36, wide.fit.k)} onTab={(t) => open(() => { setPage(null); if (t !== 'day') catchUp(); setTab(t); stage.current?.querySelector('.phone-page')?.scrollTo({ top: 0 }); })} onStep={(by) => { if (tab === 'day') show(addDays(focus.date, by)); else turn(by); }} onToday={goToday} onAdd={() => add(focus.date)} />
     </div>
-  );
+  </>);
   return (
     <div className={`phone-app ${side ? 'sideways' : ''} ${low ? 'low' : ''} ${!side && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
-      style={{ '--month': `${share.month}px`, '--place': `${share.place}px`, '--page': `${share.page}px`, ...(wide && { '--aside': `${share.aside}px`, '--bar': `${wide.fit.bar}px`, '--large': low ? 1 : Math.min(1.36, wide.fit.k), '--inset': low ? '18px' : '26px' }) } as CSSProperties}>
+      style={{ '--month': `${share.month}px`, '--place': `${share.place}px`, '--page': `${share.page}px`, ...(wide && { '--aside': `${share.aside}px`, '--bar': `${wide.fit.bar}px`, '--large': low ? 1 : Math.min(1.36, wide.fit.k), '--inset': low ? '18px' : '26px' }), ...(seen && { '--heading': `${heading}px`, '--seen-left': `${seen.left}px`, '--seen-width': `${seen.width}px`, '--seen-foot': `${seen.top + seen.height}px` }) } as CSSProperties}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         {scene || <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''} ${looking ? (near ? 'looked-at near' : 'looked-at') : ''}`} inert={tab !== 'month'}>
@@ -292,8 +295,10 @@ function weekTitle(from: Date, to: Date): string {
   return from.getMonth() === to.getMonth() ? `${from.getDate()} – ${to.getDate()} ${month(to, 'long')}` : `${from.getDate()} ${month(from, 'short')} – ${to.getDate()} ${month(to, 'short')}`;
 }
 
-/** Where the whole scene goes, and how small, to be seen in what is left beside the choices. */
-function sceneIn(page: { width: number; height: number }, room: { left: number; top: number; right: number; foot: number }) {
-  const width = page.width - room.left - room.right, height = page.height - room.top - room.foot, scale = Math.min(1, width / page.width, height / page.height);
-  return { scale, x: room.left + (width - page.width * scale) / 2, y: room.top + (height - page.height * scale) / 2 };
+interface Sides { left: number; top: number; right: number; foot: number }
+/** Where the whole scene goes, and how small, to be seen beside the choices. What it keeps free for the phone's own bar, camera and line is cut off it, so that the rest is larger. */
+function sceneIn(page: { width: number; height: number }, room: Sides, free: Sides) {
+  const wide = page.width - free.left - free.right, tall = page.height - free.top - free.foot, scale = Math.min(1, (page.width - room.left - room.right) / wide, (page.height - room.top - room.foot) / tall);
+  return { scale, x: room.left - free.left * scale, y: room.top - free.top * scale, left: room.left, top: room.top, width: wide * scale, height: tall * scale, clip: `inset(${free.top}px ${free.right}px ${free.foot}px ${free.left}px round ${SEEN_CORNER / scale}px)` };
 }
+const SEEN_CORNER = 16;

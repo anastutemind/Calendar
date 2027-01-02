@@ -1,1 +1,45 @@
 /* The pages that every design has in the same form, on a screen that lies on its side. */
+.sideways .phone-page :is(.settings, .events) { max-width: none; }
+
+/*
+ * ---------- the pages that change the look ----------
+ * At the left the heading, the whole scene under it, and under that the one thing that is about all of it. At the right the choices, down the whole screen.
+ * --heading is the height of the heading; --seen-left, --seen-width and --seen-foot are where the scene stands. They come from MobileCalendar.
+ */
+.seen-edge { position: absolute; border-radius: 16px; box-shadow: 0 0 0 1px var(--border-accent), 0 8px 24px -6px rgb(20 16 10 / 0.3); pointer-events: none; animation: fade-in 220ms 160ms ease both; }
+.sideways .phone-page.look-page { --edge: 14px; inset: 0; width: auto; height: auto; padding: 0; background: none; }
+.sideways .look-page > .settings { display: grid; grid-template: calc(var(--clock) + var(--heading)) minmax(0, 1fr) / minmax(0, 1fr) calc(var(--page) + var(--cut-right, 0px)); height: 100%; margin: 0; }
+/* The arrow begins where the scene does, and the sun or moon ends where it ends. */
+.sideways .phone-page.look-page .page-head { position: static; grid-area: 1 / 1; min-height: 0; margin: 0; padding: var(--clock) 0 0 calc(var(--cut-left, 0px) + 7px) !important; background: none; }
+.sideways .phone-page.look-page .page-head h2 { overflow: hidden; white-space: nowrap; font-size: min(1.75rem, calc((100vw - var(--page)) * 0.058)); line-height: 1.3; }
+.sideways:not(.low) .phone-page.look-page .page-head h2 { font-size: 2rem; }
+.sideways .look-page .look-body { position: static; grid-area: 1 / 2 / 3 / 3; margin: var(--clock) 0 0; padding: 12px calc(var(--edge) + var(--cut-right, 0px)) calc(18px + var(--foot, 0px)) var(--edge); border: 0; }
+/* The wall calendar's heading is a printed band, from one side of the screen to the other. */
+[data-design='wall'] .sideways .phone-page.look-page .page-head { grid-column: 1 / -1; padding-right: calc(var(--cut-right, 0px) + 7px) !important; background: var(--head); } [data-design='wall'] .sideways .look-page .look-body { grid-row: 2; margin: 0; }
+[data-design='wall'] .sideways .look-page .look-body:has(> .letters-wall) { padding-top: 0; }
+
+/* These stand under the scene, in its width, and do not scroll with the choices. */
+.sideways .look-page :is(.sample-week, .reads-now, .letters > .form-hint) { position: absolute; top: calc(var(--seen-foot) + 12px); left: var(--seen-left); width: var(--seen-width); margin: 0; }
+.sideways .look-page .sample-week { gap: 4px; } .sideways .look-page .sample-week button { min-height: 82px; }
+.sideways .look-page .reads-now { padding: 9px 16px; } .sideways .look-page .reads-now small { display: block; line-height: 17px; } .sideways .look-page .reads-now b { overflow: hidden; white-space: nowrap; font-size: 1.625rem; line-height: 34px; } .sideways .look-page .reads-now b:is(.urdu, .arabic) { line-height: 42px; }
+.sideways .look-page .letters > .form-hint { padding: 0; }
+.sideways:not(.low) .look-page :is(.sample-week, .reads-now, .letters > .form-hint) { top: calc(var(--seen-foot) + 18px); } .sideways:not(.low) .look-page .sample-week button { min-height: 104px; }
+.sideways .look-page .settings-card:last-child { margin-bottom: 0; }
+
+/* What goes from side to side of the choices goes on to the edge of the screen, and is soft where it ends short of it. */
+.sideways .look-page .letter-picks { overflow-x: clip; }
+.sideways .look-page .letter-picks > :is(.bed, .field-lines) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - var(--cut-right, 0px) * 0.6), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - var(--cut-right, 0px) * 0.6), transparent); }
+.sideways .look-page :is(.letters-tide, .letters-wall) { --far: calc(var(--edge) + var(--cut-right, 0px)); margin-right: calc(var(--far) * -1); }
+.sideways .look-page .letters-tide .letter-set { padding-right: var(--far); } .sideways .look-page .letters-tide .letter-picks { margin-right: calc(var(--far) * -1); padding-right: calc(4px + var(--cut-right, 0px)); }
+.sideways .look-page .letters-wall :is(header, .letter-word, .letter-picks) { padding-right: var(--far); }
+
+/* A small phone: the choices are narrower than on any upright one. */
+@media (max-width: 860px) {
+  .sideways .look-page .letter-set header span { display: none; } .sideways .look-page .letter-set header b::after { content: ''; }
+  [data-design='wall'] .sideways .look-page .swatches button { width: 100%; }
+}
+@media (max-width: 720px) {
+  .sideways .look-page .swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sideways .look-page .letter-picks small { font-size: 0.65rem; letter-spacing: -0.02em; } .sideways .look-page .letter-word { font-size: 2.25rem; }
+  .sideways .look-page .reads-now b { font-size: 1.375rem; }
+}
