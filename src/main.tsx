@@ -23,7 +23,6 @@ import './designs/wide-poster.css'
 import './designs/wide-matter.css'
 import './designs/wide-wall.css'
 import './designs/wide-tiles.css'
-import './designs/own-day.css'
 import App from './App.tsx'
 
 function begin() {

@@ -7,7 +7,6 @@ import {
   CRESCENT_TEXT, crescentTonight, dayNumberOf, keyDays, monthNameOf, pakshaName, startsMonth, sunTimes,
 } from '../../utils/monthView';
 import { softColor } from '../../utils/softColor';
-import { spokenDay } from '../../utils/ownDay';
 import { weekdayColor } from '../../utils/weekdays';
 import { MoonIcon } from './MoonIcon';
 import { SkyTimes } from './SkyTimes';
@@ -50,7 +49,7 @@ export const DayCell = memo(function DayCell({ day, settings, isSelected, first,
   const notes = keyDays(day, shown, settings);
   const { sunrise, sunset } = sunTimes(day, settings);
   const tint = softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), settings.theme), holiday = day.events.some((e) => e.holiday);
-  const label = spokenDay(day.date, settings, true);
+  const label = day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <button

@@ -49,8 +49,3 @@ export function rests(row: Stone[]): boolean {
   row.forEach((s) => { s.o = 0; s.v = 0; });
   return true;
 }
-
-/** How long the box of a month takes to change its height (see .grid-days), with a little to spare. */
-export const GROWS = 460;
-/** How far down the month is drawn while its box goes from one height to another, and whether that is its last height. It never stays cut off where the box once was. */
-export const reaches = (box: number, full: number, since: number) => (since < GROWS && Math.abs(box - full) >= 1 ? { h: box, still: false } : { h: full, still: true });

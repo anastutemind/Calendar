@@ -2,30 +2,28 @@ import { WhenField } from './WhenField';
 import { useState, type FormEvent } from 'react';
 import type { Tracker } from '../types';
 import { useEvents } from '../context/EventsContext';
-import { useSettings } from '../context/SettingsContext';
-import { Written } from '../designs/Written';
 import { toISODateString } from '../utils/monthView';
-import { readTracker, WHOLE_DATE } from '../utils/trackers';
+import { readTracker } from '../utils/trackers';
 import { ButtonGroup, Icon, Toggle } from './ui';
 
 const EMOJI = ['🎂', '💍', '🎓', '💼', '🏠', '✈️', '👶', '🕌', '🛕', '⭐'];
 
 /** Favourite dates: how long since, or how long until. */
 export function Trackers({ today }: { today: Date }) {
-  const { trackers } = useEvents(), { settings } = useSettings();
+  const { trackers } = useEvents();
   const [open, setOpen] = useState<Tracker | 'new' | null>(null);
   if (open) return <TrackerForm key={open === 'new' ? 'new' : open.id} tracker={open === 'new' ? null : open} today={today} onClose={() => setOpen(null)} />;
   return (
     <div className="trackers">
       {trackers.length === 0 && <p className="quiet">Keep the dates that matter to you here: your age, an anniversary, or the days left until a trip.</p>}
       {trackers.map((t) => {
-        const r = readTracker(t, today, settings);
+        const r = readTracker(t, today);
         return (
           <button key={t.id} type="button" className="tracker" onClick={() => setOpen(t)}>
             <span className="tracker-count"><b>{r.value}</b><small>{r.unit}</small></span>
             <span className="min-w-0 flex-1">
               <strong>{t.emoji} {t.title}</strong>
-              <span>{r.date ? <Written date={r.date} parts={WHOLE_DATE} /> : r.line}</span>
+              <span>{r.line}</span>
               {r.note && <small>{r.note}</small>}
               {r.part !== null && <i className="tracker-bar" aria-hidden><i style={{ width: `${Math.round(r.part * 100)}%` }} /></i>}
             </span>

@@ -8,8 +8,6 @@ import { clock, moonRiseSet, sunDay } from '../utils/astro';
 import { phaseAt } from '../utils/moonPhase';
 import { dayNumberOf, describeDay, keyDays } from '../utils/monthView';
 import { clockText } from '../utils/alerts';
-import { spokenDay, weekdayHalf } from '../utils/ownDay';
-import { Said } from '../designs/DayWords';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { Icon } from '../components/ui';
 
@@ -27,7 +25,7 @@ export function DayCard({ date, onClose, onOpen, onAdd, onEdit }: {
     return { sun, moonTimes: moonRiseSet(sun.start, place), moon: phaseAt(sun.sunset ?? sun.start + 18 * 3_600_000) };
   }, [date, place]);
   const notes = keyDays(day, calendars, settings), first = namesOf(day, calendars, settings)[0]?.name;
-  const name = spokenDay(date, settings);
+  const name = date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -45,7 +43,7 @@ export function DayCard({ date, onClose, onOpen, onAdd, onEdit }: {
           {settings.design === 'matter' && <Halo x={0.76} y={92} r={46} height={190} floor={184} stir={name} />}
           <button type="button" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
           <span className="day-card-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle === 'emoji' ? 'emoji' : 'realistic'} size={settings.design === 'tiles' ? 84 : 92} south={place.latitude < 0} /></span>
-          <h3><Said of={weekdayHalf(date, 'long', settings)} /></h3>
+          <h3>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h3>
           <b className={`day-card-number ${settings[`${main}Settings`].language}`}>{dayNumberOf(day, main, settings[`${main}Settings`].language)}</b>
           {first && <strong>{first}</strong>}
           <p className="day-card-dates">

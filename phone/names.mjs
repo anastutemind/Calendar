@@ -1,5 +1,5 @@
 // names-DESIGN: no letter of a Hijri or Hindi name is cut off, in any month, font or page. slice-DESIGN: the month is drawn whole, however its height came about.
-import { log, start, js, settle, awake, use, shot, sh, wait, close, send, drag, pixels, dpr } from './phone.mjs';
+import { log, start, js, settle, awake, use, shot, sh, wait, close, send, drag, pixels, dpr, tap } from './phone.mjs';
 import { two, events, trackers } from './samples.mjs';
 import { readFileSync } from 'node:fs';
 const [kind, design, size] = process.env.PART.replace('soft16-', '').split('-');
@@ -32,7 +32,19 @@ const last=[...g.querySelectorAll('.marble-day')].pop().getBoundingClientRect();
 else{const q=g.getBoundingClientRect(),p=[...g.querySelectorAll('.grid-page:not([inert]) .cell, .cell')].filter((e)=>!e.closest('[inert]')&&e.getClientRects().length).map((e)=>e.getBoundingClientRect().bottom);if(p.length&&Math.max(...p)>q.bottom+3)out.push('days '+Math.round(Math.max(...p)-q.bottom)+' past their box')}
 return JSON.stringify({bad:out.length,first:out.slice(0,3),box:g.clientHeight,to:g.style.height})})()`;
   const whole = async (what, pic = true) => { const r = String(await js(WHOLE)); log(/"bad":0/.test(r) ? 'ok ' : 'BAD', what, r); if (pic || !/"bad":0/.test(r)) shot(what.replace(/\W+/g, '-')); };
-  for (const theme of size === 'dark' ? ['dark'] : ['light']) for (const main of ['panchang', 'gregorian']) {
+  // The phone's own keyboard comes up for a tracker's name and goes again, with the month waiting underneath.
+  const keyboard = async (name) => {
+    sh('settings put secure show_ime_with_hard_keyboard 1'); await wait(500);
+    for (const end of ['Save', 'Close']) {
+      await press('.dock button', 'Month'); await wait(500); await press('.glance button', 'trackers'); await wait(700); await press('button', 'Add a tracker'); await wait(900);
+      const before = await js('innerHeight'); await tap('input.field', 0, 3500); sh('input text Trip'); await wait(1200); const low = await js('innerHeight'); shot(`${name}-writing-${end}`); await whole(`${name}-while-writing-${end}`, false);
+      if (end === 'Save') { await js("[...document.querySelectorAll('button[type=submit]')].filter((e)=>e.getClientRects().length).pop()?.click()"); } else { sh('input keyevent 4'); await wait(900); await press('button[aria-label]', 'Close'); }
+      await wait(2500); log('window', String(before), String(low), String(await js('innerHeight'))); await whole(`${name}-written-${end}`);
+      await js("document.querySelector('.month-page').scrollTop=400"); await wait(700); shot(`${name}-written-down-${end}`); await js("document.querySelector('.month-page').scrollTop=0");
+    }
+  };
+  if (size === 'kbd') for (const main of ['panchang', 'gregorian']) { await use(set({ primaryCalendar: main, enabledCalendars: [main] }), events, trackers); await send('Page.reload'); await wait(2500); await settle(900); await keyboard(`light-${main}`); }
+  else for (const theme of size === 'dark' ? ['dark'] : ['light']) for (const main of ['panchang', 'gregorian']) {
     const name = `${theme}-${main}`;
     await use(set({ theme, primaryCalendar: main }), events, trackers); await send('Page.reload'); await wait(1800); await settle(900); await whole(`${name}-opened`, false);
     const [w0, h0] = JSON.parse(await js('JSON.stringify([innerWidth,innerHeight])'));

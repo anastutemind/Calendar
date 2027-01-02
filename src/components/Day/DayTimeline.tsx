@@ -1,13 +1,11 @@
 import { Fragment } from 'react';
 import type { CalendarType, DayData, Settings } from '../../types';
 import { addDays } from '../../utils/hijriCalendar';
-import { clock, dateAt, dayStart, riseSet } from '../../utils/astro';
+import { clock, dayStart, riseSet, utcOffset } from '../../utils/astro';
 import { hijriOf, monthNameOf, pakshaName, type Basis } from '../../utils/monthView';
 import { convertNumber, numeralsOf } from '../../utils/numberSystems';
 import { tithisBetween } from '../../utils/panchangCalculator';
 import { CALENDAR_LABEL } from '../../utils/labels';
-import { dayOfMoment } from '../../utils/ownDay';
-import { Said } from '../../designs/DayWords';
 
 interface Piece { from: number; to: number; number: string }
 
@@ -29,7 +27,7 @@ export function DayTimeline({ day, settings, basis, calendars }: { day: DayData;
   const [from, to] = main === 'hijri' ? [dusk(-1), dusk(0)] : main === 'panchang' ? [dawn(0), dawn(1)] : [midnight(0), midnight(1)];
   const at = (ms: number) => Math.min(100, Math.max(0, ((ms - from) / (to - from)) * 100));
   const digits = (c: CalendarType, n: number) => convertNumber(n, numeralsOf(settings[`${c}Settings`].language));
-  const dated = (ms: number) => <Said of={dayOfMoment(dateAt(ms, place), settings, { weekday: 'short', day: 'numeric', month: 'short' }, 'long')} />;
+  const dated = (ms: number) => new Date(ms + utcOffset(place, ms) * 3_600_000).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 
   const rows = [main, ...calendars.filter((c) => c !== main)].map((calendar) => {
     const every: Piece[] = calendar === 'panchang'

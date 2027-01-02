@@ -5,7 +5,6 @@ import { clock } from '../utils/astro';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, toISODateString } from '../utils/monthView';
 import { softColor } from '../utils/softColor';
-import { spokenDay, weekdayIn, weekdayOf } from '../utils/ownDay';
 import { weekdayColor } from '../utils/weekdays';
 import { mainOthers, namesOf, readsOn, skyOf } from './words';
 
@@ -27,8 +26,8 @@ function Line({ day, settings, at, chosen, onOpen, onHold, onEdit }: { day: DayD
   const end = sun.start + 24 * HOUR, up = rise.rise === null && rise.set === null ? [] : rise.rise !== null && rise.set !== null && rise.rise < rise.set ? [span(rise.rise, rise.set)] : [span(sun.start, rise.set), span(rise.rise, end)];
   return (
     <article className={['week-line', day.isToday && 'today', timed && 'with-event', chosen && 'chosen', holiday && 'holiday', day.dayOfWeek === 0 && 'sunday', settings.fadePast && day.isPast && 'past'].filter(Boolean).join(' ')} style={{ '--at': at } as CSSProperties} onContextMenu={(e) => { e.preventDefault(); onHold(); }}>
-      <button type="button" className="week-open" onClick={onOpen} aria-label={`${spokenDay(day.date, settings)}, open the day`}>
-        <span className="week-date"><b className={language} style={{ color: holiday ? undefined : softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), settings.theme) || undefined }}>{dayNumberOf(day, main, language)}</b><small className={weekdayIn(settings)}>{weekdayOf(day.date, 'short', settings)}</small></span>
+      <button type="button" className="week-open" onClick={onOpen} aria-label={`${day.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, open the day`}>
+        <span className="week-date"><b className={language} style={{ color: holiday ? undefined : softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), settings.theme) || undefined }}>{dayNumberOf(day, main, language)}</b><small>{day.date.toLocaleDateString('en-US', { weekday: 'short' })}</small></span>
         <span className="week-text">
           <strong>{names[0]?.name ?? moon.name}</strong>
           <span className="week-others">{mainOthers(settings).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</span>

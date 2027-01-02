@@ -46,11 +46,11 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         // On a narrow or a low widget the words need all the room there is.
         val left = if (W < 290 || H < 96) 0f else min(122f, W * 0.37f)
         if (left > 0) { save(); clipRect(0f, 0f, left, H); face(left, H, now, m, other = false); restore() }
-        val x = if (left > 0) left + 16 else 18f; val X = W - 18; val beside = other(now); val read = beside?.now(m); val lang = beside?.language ?: "english"; var y = 0f
+        val x = if (left > 0) left + 16 else 18f; val X = W - 18; val read = other(now)?.now(m); val lang = other(now)?.language ?: "english"; var y = 0f
         if (H >= 96) {
-            if (left > 0 && read != null) say("${read.number} ${read.month} ${read.year}".trim(), x, 33f, 16.5f, tint(beside), dress.strong, lang, max = X - x)
-            else if (left > 0) say(d.said?.dated ?: "${d.date.dayOfMonth} ${month(d.date)} ${d.date.year}", x, 33f, 16f, dress.ink, dress.strong, if (d.said == null) "english" else d.reads.first().language, max = X - x)
-            else { val r = if (read != null) say("${read.number} ${read.month}", X, 31f, 15f, tint(beside), dress.strong, lang, At.RIGHT, (X - x) * 0.45f) else 0f; dated(d, false, x, 31f, 16f, dress.ink, dress.strong, max = X - x - r - 8) }
+            if (left > 0 && read != null) say("${read.number} ${read.month} ${read.year}".trim(), x, 33f, 16.5f, dress.hijri, dress.strong, lang, max = X - x)
+            else if (left > 0) say("${d.date.dayOfMonth} ${month(d.date)} ${d.date.year}", x, 33f, 16f, dress.ink, dress.strong, max = X - x)
+            else { val r = if (read != null) say("${read.number} ${read.month}", X, 31f, 15f, dress.hijri, dress.strong, lang, At.RIGHT, (X - x) * 0.45f) else 0f; say("${weekdayShort(d.date)}, ${d.date.dayOfMonth} ${month(d.date)}", x, 31f, 16f, dress.ink, dress.strong, max = X - x - r - 8) }
             y = 44f
             if (H >= 140 && d.sunrise >= 0 && d.sunset >= 0) { val half = (X - x) / 2 - 4; say("Sunrise ${time(d.sunrise)}", x, 54f, 11.5f, dress.soft, max = half); say("Sunset ${time(d.sunset)}", X, 54f, 11.5f, dress.soft, at = At.RIGHT, max = half); y = 65f }
             rule(x, y, X, y, 0.7f, dress.rule)
@@ -64,14 +64,14 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         val days = weekOf(now); val top = if (H >= 124) 44f else 0f
         when (design) { "marble" -> marbleWeek(W, H, days, top); "tide" -> tideWeek(W, H, days, top); else -> plainWeek(W, H, days, top) }
         if (top > 0) {
-            val p = t.days[now]; val ink = if (design == "tide") white else dress.ink; val r = other(now)?.let { o -> say("${o.at.first().month} ${o.at.first().year}", W - 18, 30f, 14f, if (design == "tide") FOAM else tint(o), dress.strong, o.language, At.RIGHT, W * 0.42f) } ?: 0f
+            val p = t.days[now]; val ink = if (design == "tide") white else dress.ink; val r = other(now)?.let { o -> say("${o.at.first().month} ${o.at.first().year}", W - 18, 30f, 14f, if (design == "tide") FOAM else dress.hijri, dress.strong, o.language, At.RIGHT, W * 0.42f) } ?: 0f
             say("${p.title} ${p.year}", 18f, 30f, 19f, ink, dress.title, p.reads.first().language, max = W - 48 - r, spacing = -0.3f)
         }
     }
 
     /** The Hijri date, large. Where that calendar is off, the next one that is on. */
     fun hijri(w: Int, h: Int, at: LocalDateTime, now: Int): Bitmap = card(w, h) { W, H ->
-        val d = t.days[now]; val r = lunar(now) ?: d.reads.first(); val v = r.now(minute(at)); val m = W / 2; val k = min(W, H) / 166f
+        val d = t.days[now]; val r = other(now) ?: d.reads.first(); val v = r.now(minute(at)); val m = W / 2; val k = min(W, H) / 166f
         val (big, mid, small) = when (design) {
             "tide" -> { drawColor(dress.main); Triple(white, FOAM, white) }
             "wall" -> { drawColor(dress.page); drawRect(0f, 0f, W, 34 * k, fill(dress.main)); Triple(dress.ink, dress.hijri, dress.soft) }
@@ -83,10 +83,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         val low = foot - 15 * k; val size = min(20 * k, 24f); say("${v.month} ${v.year}".trim(), m, low, size, mid, dress.strong, r.language, At.MIDDLE, W - 24)
         number(v.number, r.language, m, top + (if (design == "wall") 12 else 20) * k, low - size * (if (r.language == "english") 1.05f else 1.3f), W * 0.6f, big, dress.title)
         rule(18 * k, foot, W - 18 * k, foot, 0.7f, if (design == "tide") 0x59FFFFFF else if (design == "tiles") dress.hijri and 0x40FFFFFF else dress.rule)
-        // Under it the main calendar's date. Where that is the large one already, the everyday date, or the weekday alone.
-        val y = H - 18 * k; val z = 13.5f * k; val o = other(now).takeIf { d.said != null && r.calendar == d.reads.first().calendar }; val own = d.reads.first().language
-        if (d.said == null || r.calendar != d.reads.first().calendar) { if (design == "wall") say(d.said?.dated ?: "${d.date.dayOfMonth} ${month(d.date)} ${d.date.year}", m, y, z, small, dress.plain, if (d.said == null) "english" else own, At.MIDDLE, W - 24) else dated(d, false, m, y, z, small, dress.plain, At.MIDDLE, W - 24) }
-        else if (o != null) o.now(minute(at)).let { say("${it.number} ${it.month}", m, y, z, small, dress.plain, o.language, At.MIDDLE, W - 24) } else if (design != "wall") say(weekday(d.date), m, y, z, small, dress.plain, at = At.MIDDLE, max = W - 24)
+        say(if (design == "wall") "${d.date.dayOfMonth} ${month(d.date)} ${d.date.year}" else "${weekdayShort(d.date)}, ${d.date.dayOfMonth} ${month(d.date)}", m, H - 18 * k, 13.5f * k, small, dress.plain, at = At.MIDDLE, max = W - 24)
     }
 
     // ---------- parts they share ----------
@@ -106,12 +103,12 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     /** Things to come, one under the other: a bar in its colour, its name, and when. [at] is the middle of each line. */
     private fun Canvas.entries(all: List<Next>, x: Float, X: Float, size: Float, square: Boolean = false, at: (Int) -> Float) {
         val from = x + if (square) 16 else 11; val small = 0.91f
-        fun whole(n: Next, far: String, language: String = "english") = wide(n.title, size, dress.strong) + wide(far, size * small, language = language) + 10
+        fun whole(n: Next, far: String) = wide(n.title, size, dress.strong) + wide(far, size * small) + 10
         // Where the names need the room, the weekday goes first. If that is not enough every line says the date in place of the days to it, and then all of it is set a little smaller.
-        val brief = all.any { whole(it, it.far.substringAfter(", ")) > X - from }; val k = if (!brief) 1f else ((X - from) / all.maxOf { whole(it, it.date, it.dateIn) }).coerceIn(0.88f, 1f); val z = size * k
+        val brief = all.any { whole(it, it.far.substringAfter(", ")) > X - from }; val k = if (!brief) 1f else ((X - from) / all.maxOf { whole(it, it.date) }).coerceIn(0.88f, 1f); val z = size * k
         all.forEachIndexed { i, n ->
             val mid = at(i); val c = entryColor(n); if (square) box(x, mid - 4.4f, 8.8f, 8.8f, if (n.what == What.MARK) 4.4f else 2.4f, c) else box(x, mid - size * 0.46f, 3f, size * 0.92f, 1.5f, c)
-            val far = say(if (brief) n.date else if (whole(n, n.far) > X - from) n.far.substringAfter(", ") else n.far, X, mid + z * 0.34f, z * small, dress.soft, language = if (brief) n.dateIn else "english", at = At.RIGHT, max = (X - x) * 0.45f)
+            val far = say(if (brief) n.date else if (whole(n, n.far) > X - from) n.far.substringAfter(", ") else n.far, X, mid + z * 0.34f, z * small, dress.soft, at = At.RIGHT, max = (X - x) * 0.45f)
             cut(n.title + if (n.what == What.HOLIDAY && X - x > 250) ", day off" else "", from, mid + z * 0.34f, z, if (n.what == What.HOLIDAY) dress.holiday else dress.ink, dress.strong, X - far - 8 - from)
         }
     }
@@ -123,8 +120,8 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     /** Today in words, the sun, and what comes next. [y] is the top of it. */
     private fun Canvas.foot(W: Float, y: Float, now: Int, at: LocalDateTime, n: Int, step: Float, size: Float = 15.5f, side: Float = 18f) {
         if (n < 0) return; val d = t.days[now]; val m = minute(at); val X = W - side; val r = other(now); val v = r?.now(m)
-        val wide = if (v != null) say("${v.number} ${v.month}", X, y + 19, size, tint(r), dress.strong, r.language, At.RIGHT, W * 0.36f) else 0f
-        dated(d, true, side, y + 19, size, dress.ink, dress.strong, max = X - side - wide - 10, spacing = -0.1f)
+        val wide = if (v != null) say("${v.number} ${v.month}", X, y + 19, size, dress.hijri, dress.strong, r.language, At.RIGHT, W * 0.36f) else 0f
+        say("${weekday(d.date)}, ${d.date.dayOfMonth} ${month(d.date)}", side, y + 19, size, dress.ink, dress.strong, max = X - side - wide - 10, spacing = -0.1f)
         sun(d, side, X, y + 37); if (n == 0) return
         rule(side, y + 45.5f, X, y + 45.5f, 0.7f, dress.rule); list(now, m, n, side, X, y + 46.5f, step)
     }
@@ -153,7 +150,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
 
     private fun Canvas.face(W: Float, H: Float, now: Int, minute: Int, other: Boolean) {
         val c = Cell(now, true, now); val d = c.d; val r = d.reads.first(); val m = W / 2; val k = (min(W / (if (other) 166f else 122f), H / 166f)).coerceIn(0.6f, 2.2f); val name = weekday(d.date)
-        val v = if (other && d.said == null) other(now)?.let { it to it.now(minute) } else null; val word = v?.let { (_, x) -> "${x.number} ${x.month}" } ?: d.said?.under ?: "${month(d.date)} ${d.date.year}"; val lang = v?.first?.language ?: if (d.said == null) "english" else r.language
+        val v = if (other) other(now)?.let { it to it.now(minute) } else null; val word = v?.let { (_, x) -> "${x.number} ${x.month}" } ?: "${month(d.date)} ${d.date.year}"; val lang = v?.first?.language ?: "english"
         when (design) {
             "marble" -> {
                 val rail = H * 0.59f; val R = min(W * 0.34f, rail * 0.43f).coerceAtMost(rail / 2 - 6); val y = rail - R * 0.985f
@@ -314,7 +311,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         val top = y + drop + (H - drop - b.height() * k) / 2; rule(from, y, from, top + touch + 1, 1.6f, dress.main); dot(from, y, 3.4f, dress.main)
         path.transform(Matrix().apply { setScale(k, k); postTranslate(left - b.left * k, top - b.top * k) }); drawPath(path, fill(dress.main))
         val wide = b.width() * k; val before = left; val after = W - left - wide; val atLeft = before >= after; val room = max(before, after) - 18 - 12; if (room < 56) return; val x = if (atLeft) 18f else W - 18; val side = if (atLeft) At.LEFT else At.RIGHT; val d = t.days[p.now]; val o = other(p.now); val v = o?.now(minute(at)); val base = clear + (y + H - clear) / 2
-        say(weekday(d.date), x, base - 9, 18f, dress.ink, dress.title, at = side, max = room, spacing = -0.3f); if (v != null) say("${v.number} ${v.month}", x, base + 14, 16f, tint(o), dress.strong, o.language, side, room)
+        say(weekday(d.date), x, base - 9, 18f, dress.ink, dress.title, at = side, max = room, spacing = -0.3f); if (v != null) say("${v.number} ${v.month}", x, base + 14, 16f, dress.hijri, dress.strong, o.language, side, room)
         if (y + H - clear > 84) { if (d.sunrise >= 0) say("Sunrise ${time(d.sunrise)}", x, base + 35, 11.5f, dress.soft, at = side, max = room); if (d.sunset >= 0) say("Sunset ${time(d.sunset)}", x, base + 50, 11.5f, dress.soft, at = side, max = room) }
     }
 
@@ -351,7 +348,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         drawColor(dress.page); val d = t.days[p.now]; val x0 = 12f; val cw = (W - 24) / 7; val tall = H >= 430; val dark = if (light) 0xFF2B2B2E.toInt() else 0xFF0C0C0E.toInt(); val step = 23f; val top = if (tall) 137f else 64f
         if (tall) {
             val mx = W - 74; halo(mx, 58f, 37f, W, H, 0.6f, 118f, 0.30f); moon(mx, 58f, 37f, d.angle.toFloat(), dark, earth = if (light) 0.16f else 0.12f); val r = d.reads.first(); val v = other(p.now)
-            val thin = if (r.language == "english") R.font.sora_200 else dress.plain; val wide = say(r.day, 17f, 66f, 62f, dress.ink, thin, r.language, spacing = -2f); val x = 17 + wide + 11; say(weekday(d.date), x, 38f, 15f, dress.ink, dress.strong, max = mx - 50 - x, spacing = -0.3f); v?.now(minute(at))?.let { say("${it.number} ${it.month}", x, 62f, 15f, tint(v), dress.strong, v.language, max = mx - 50 - x) }
+            val thin = if (r.language == "english") R.font.sora_200 else dress.plain; val wide = say(r.day, 17f, 66f, 62f, dress.ink, thin, r.language, spacing = -2f); val x = 17 + wide + 11; say(weekday(d.date), x, 38f, 15f, dress.ink, dress.strong, max = mx - 50 - x, spacing = -0.3f); v?.now(minute(at))?.let { say("${it.number} ${it.month}", x, 62f, 15f, dress.hijri, dress.strong, v.language, max = mx - 50 - x) }
             say("${p.name} ${p.year}", 18f, 90f, 13.5f, dress.ink, dress.title, p.language, max = W * 0.5f, spacing = -0.2f); var ox = 18f; val two = p.others.size > 1; p.others.forEach { (n, l, c) -> ox += say(n, ox, 107f, if (two) 11f else 12f, dress.tone(c), language = l, max = W * if (two) 0.34f else 0.5f) + 9 }
         } else { val wide = others(p, W - 18, if (p.others.size > 1) 23f else 33f, 13f, W * 0.48f, step = 15f); say("${p.name} ${p.year}", 18f, 33f, 17f, dress.ink, dress.title, p.language, max = W - 50 - wide, spacing = -0.4f) }
         names(x0, cw, top - 7, 10.5f, dress.soft, dress.plain, dress.holiday); val foot = { n: Int -> if (n <= 0) 8f else 11 + step * n }; val n = (3 downTo 0).first { it == 0 || (H - top - foot(it)) / p.rows >= 46 }; val row = (H - top - foot(n)) / p.rows
@@ -409,7 +406,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
             drawPath(Path().apply { moveTo(a + q, y); lineTo(b - q, y); arcTo(RectF(b - 2 * q, y, b, y + 2 * q), -90f, 90f); if (r) lineTo(R, cy) else { lineTo(b, cy - edge); arcTo(RectF(b, cy - 2 * edge, b + 2 * edge, cy), 180f, -90f); lineTo(R - z, cy); arcTo(RectF(R - 2 * z, cy, R, cy + 2 * z), -90f, 90f) }
                 lineTo(R, foot2 - z); arcTo(RectF(R - 2 * z, foot2 - 2 * z, R, foot2), 0f, 90f); lineTo(L + z, foot2); arcTo(RectF(L, foot2 - 2 * z, L + 2 * z, foot2), 90f, 90f); if (l) lineTo(L, cy) else { lineTo(L, cy + z); arcTo(RectF(L, cy, L + 2 * z, cy + 2 * z), 180f, 90f); lineTo(a - edge, cy); arcTo(RectF(a - 2 * edge, cy - 2 * edge, a, cy), 90f, -90f) }; lineTo(a, y + q); arcTo(RectF(a, y, a + 2 * q, y + 2 * q), 180f, 90f); close() }, fill(dress.main))
             val c = p.cells[p.at]!!; tileCell(c, a, y, cw - gap, row - gap, false, joined = true); val o = other(p.now); val v = o?.now(m); moon(R - 35, cy + 33, 21f, c.d.angle.toFloat(), 0xFF17142E.toInt()); say(weekday(c.d.date), L + 15, cy + 30, 22f, white, dress.title, max = R - 76 - L, spacing = -0.6f)
-            if (v != null) say("${v.number} ${v.month}", L + 15, cy + 53, 16f, white, dress.strong, o.language, max = R - 76 - L) else say(c.d.said?.date ?: "${c.d.date.dayOfMonth} ${month(c.d.date)}", L + 15, cy + 51, 14f, white, language = if (c.d.said == null) "english" else c.first.language, max = R - 76 - L)
+            if (v != null) say("${v.number} ${v.month}", L + 15, cy + 53, 16f, white, dress.strong, o.language, max = R - 76 - L) else say("${c.d.date.dayOfMonth} ${month(c.d.date)}", L + 15, cy + 51, 14f, white, max = R - 76 - L)
             box(L + 10, cy + 63, R - L - 20, 24f, 9f, white, 0.2f); val far = first?.let { say(it.far, R - 20, cy + 79.5f, 12.5f, white, at = At.RIGHT, max = 130f) } ?: 0f; cut(first?.title ?: "Nothing coming up", L + 20, cy + 79.5f, 12.5f, white, dress.strong, R - L - 50 - far)
         }
         if (n > 0) list(p.now, m, n, 18f, W - 18, H - foot(n) + 1, 21f, square = true, without = if (open) first?.title else null)

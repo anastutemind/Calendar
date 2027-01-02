@@ -1,35 +1,22 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
-import type { Settings } from '../types';
 import { PlaceName } from '../components/PlaceChooser';
 import { Icon, ThemeButton } from '../components/ui';
 import { dayNumber } from '../utils/hijriCalendar';
-import { dayNumberOf } from '../utils/monthView';
-import { dateLines, fullDate, monthOf, weekdayIn, weekdayOf } from '../utils/ownDay';
-import { written, yearIn } from '../utils/written';
-import { LATIN } from './DayWords';
-import { useLettering } from './lettering';
+import { dayNumberOf, monthNameOf } from '../utils/monthView';
 import { NamesLine, Planned, Rows, useHour, type Day, type DayProps } from './dayParts';
 import { BigNumber } from './Poster';
 import { clamp, prefersStill } from './motion';
 import { dayPath, fitOf, seaPath, type Shore } from './sea';
-import { inkWidth, mainOthers, readsOn } from './words';
+import { mainOthers, readsOn } from './words';
 import { clockRoom, usePageWidth, useShare } from './room';
 import { NextInSky } from '../components/Day/DayDetails';
 import { Part } from './Part';
 
+const monthOf = (d: Day, date: Date) => { const main = d.settings.primaryCalendar; return main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(d.day, main, d.settings[`${main}Settings`].language); };
 const TOP = 130;
 
-/** The date beside the large weekday of Tide: on one line with its year, and on more of them where it is too long for that and no other date needs them. */
-function besideWeekday(date: Date, s: Settings, width: number): { lines: string[]; px?: number } {
-  const whole = fullDate(date, s), l = whole.language;
-  if (s.primaryCalendar === 'gregorian') return { lines: [whole.text] };
-  const big = { english: width > 380 ? 48 : 38, hindi: 40, urdu: 32, arabic: 32 }[weekdayIn(s)], room = width - 54 - inkWidth(weekdayOf(date, 'long', s), big, weekdayIn(s), 600, LATIN.tide), fits = (lines: string[]) => Math.min(17, room / Math.max(...lines.map((t) => inkWidth(t, 1, l, 500, LATIN.tide))));
-  const day = written(date, s, { day: 'numeric', month: 'long' }), free = 3 - mainOthers(s).length, ways = [[whole.text], [day, yearIn(date, s)], [...dateLines(date, s), yearIn(date, s)], [day]].filter((w) => w.length <= free), lines = ways.find((w) => fits(w) >= 14) ?? ways[ways.length - 1];
-  return { lines, px: fits(lines) };
-}
 /** Tide: the day as its twenty-four hours, with the water at this one. On its side the morning is one line and the rest of the day the next, from edge to edge. */
 export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
-  useLettering();
   const { settings, day, sun, rise } = d, main = settings.primaryCalendar, { language } = settings[`${main}Settings`], ago = dayNumber(today) - dayNumber(date), isToday = ago === 0, { now, picked, setPicked, turn, time, sun: state, hours } = useHour(d, isToday);
   const { side, low, page: width, right } = useShare(), columns = !side ? 6 : width - right < 540 ? 8 : 12, rows = 24 / columns, end = side ? right + 8 : 8;
   const row = Math.round(!side ? 74 * Math.min(1.1, width / 412) : columns === 8 ? 56 : Math.min(low ? 72 : 98, ((width - right) / 12) * 1.36)), top = side ? 0 : clockRoom() + TOP, level = ago > 0 ? rows : isToday ? Math.floor(now) / columns : -1;
@@ -44,7 +31,6 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
     flood(-1); frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); opened.current = true; flood(level); };
   }, [shore, level, side, rows, columns, height]);
-  const dated = besideWeekday(date, settings, width);
   const marks: Record<number, string> = {}, put = (t: number | null, name: string) => { if (t !== null) { const h = Math.floor(hours(t)); if (h >= 0 && h < 24) marks[h] = marks[h] ? `${marks[h]}` : name; } };
   put(sun.sunrise, 'Sunrise'); put(sun.sunset, 'Sunset'); put(rise.rise, 'Moonrise'); put(rise.set, 'Moonset');
   return (
@@ -53,8 +39,8 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
         <svg className="tide-sea" width={width} height={side ? height + 24 : height} style={{ top: 0 }} aria-hidden><path ref={sea} />{isToday && <path className="tide-now" d={dayPath(Math.floor(now), shore)} />}</svg>
         <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
         <div className="tide-day-head">
-          <h2 className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</h2>
-          <p>{dated.lines.map((t) => <b key={t} className={language} style={{ fontSize: dated.px }}>{t}</b>)}{mainOthers(settings).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>
+          <h2>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h2>
+          <p><b className={language}>{dayNumberOf(day, main, language)} {monthOf(d, date)}</b>{mainOthers(settings).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>
         </div>
         <div className="hour-grid" style={side ? { top, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, paddingRight: end } : { top }}>
           {Array.from({ length: 24 }, (_, h) => {
@@ -78,17 +64,14 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
 
 /** Poster: the number and nothing beside it, then the hours along a printed scale. */
 export function PosterDayPage({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
-  useLettering();
   const { settings, day, sun, rahu } = d, main = settings.primaryCalendar, { language } = settings[`${main}Settings`], isToday = dayNumber(date) === dayNumber(today), { hour, picked, setPicked, time, said, hours, at, line, knob } = useHour(d, isToday);
   const width = Math.min(520, usePageWidth()), tall = Math.round(Math.min(330, Math.max(230, window.innerHeight * 0.34)));
-  // Beside the weekday the month and its year are as large as they have room.
-  const text = monthOf(date, settings), month = { text, px: main === 'gregorian' ? undefined : Math.min(14, (width - 54 - inkWidth(weekdayOf(date, 'long', settings), 28, weekdayIn(settings), 600, LATIN.poster)) / inkWidth(text, 1, language, 500, LATIN.poster)) };
   const up = (h: number) => sun.sunrise !== null && sun.sunset !== null && h >= hours(sun.sunrise) && h <= hours(sun.sunset);
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}
         <span className="turns-bar"><button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button><button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button></span><ThemeButton /></div>
-      <div className="poster-day-head"><h2 className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</h2><span><i className={language} style={{ fontSize: month.px }}>{month.text}</i>{mainOthers(settings).slice(0, 2).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</span></div>
+      <div className="poster-day-head"><h2>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h2><span><i className={language}>{monthOf(d, date)}</i>{mainOthers(settings).slice(0, 2).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</span></div>
       <div className="poster-big" style={{ height: tall }}>
         <BigNumber text={dayNumberOf(day, main, language)} language={language} width={width} height={tall - 26} />
       </div>

@@ -28,20 +28,13 @@ class WidgetTable(json: String, look: WidgetLook? = null, night: Boolean = false
     val south = all.optBoolean("south"); val place: String = all.optString("place"); val week = all.optInt("week")
     val sky = all.getJSONArray("sky").let { s -> List(s.length()) { i -> s.getJSONArray(i).let { Color.parseColor(it.getString(0)) to Color.parseColor(it.getString(1)) } } }
     val days = all.getJSONArray("days").let { d -> List(d.length()) { Day(d.getJSONObject(it), light == app) } }
-    /** The names of the weekdays from Sunday on, where the only calendar there is has names of its own, and the language they are in. */
-    val weekdays = all.optJSONObject("weekdays")?.let { o -> listOf("full", "short").map { k -> o.getJSONArray(k).let { a -> List(a.length()) { a.getString(it) } } } }
-    val weekdaysIn: String = if (weekdays == null) "english" else days.first().reads.first().language
     private val first = days.first().date
     fun at(date: LocalDate): Int? = ChronoUnit.DAYS.between(first, date).toInt().takeIf { it in days.indices }
 
     class Reading(val from: Int, val number: String, val month: String, val year: String)
     class Reads(val calendar: String, val language: String, val day: String, val at: List<Reading>) { fun now(minute: Int) = at.lastOrNull { it.from <= minute } ?: at.first() }
     class Event(val title: String, val at: Int, val color: Int?, val holiday: Boolean, val mine: Boolean, val icon: String, val calendar: String)
-    /** A day in the main calendar's own words: "पौष शुक्ल ७", the same with its year, and only its month and year. */
-    class Said(val date: String, val dated: String, val under: String)
     class Day(o: JSONObject, own: Boolean) {
-        /** Null where the main calendar is the Gregorian one, whose dates are worked out here. */
-        val said = o.optJSONObject("said")?.let { Said(it.getString("date"), it.getString("dated"), it.getString("under")) }
         val date: LocalDate = LocalDate.parse(o.getString("date")); val weekday = o.getInt("weekday"); val first = o.getBoolean("first"); val title: String = o.getString("title"); val year: String = o.getString("year")
         val sunrise = o.getInt("sunrise"); val sunset = o.getInt("sunset"); val moonrise = o.getInt("moonrise"); val moonset = o.getInt("moonset"); val angle = o.getInt("angle"); val color = tint(o, own)
         val sun = o.getJSONArray("sun").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }; val moon = o.getJSONArray("moon").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }
@@ -119,7 +112,7 @@ class WidgetArt(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit, t,
         val d = t.days[i]; val gap = i - today; val size = min(58f, H - 100); val word = when (gap) { 0 -> "Today"; 1 -> "Tomorrow"; else -> null }
         if (word != null) say(word, mid, 34 + (H - 80) / 2 + 10, min(30f, size), dress.holiday, dress.title, at = At.MIDDLE, max = W - 24)
         else { val y = 32 + (H - 80 + size * 0.72f - 15) / 2; say("$gap", mid, y, size, dress.holiday, dress.title, at = At.MIDDLE); say("days", mid, y + 16, 13f, dress.soft, at = At.MIDDLE) }
-        say(d.events.first { it.holiday }.title, mid, H - 29, 14.5f, dress.ink, dress.strong, at = At.MIDDLE, max = W - 20); dated(d, false, mid, H - 12, 12.5f, dress.soft, at = At.MIDDLE, max = W - 20)
+        say(d.events.first { it.holiday }.title, mid, H - 29, 14.5f, dress.ink, dress.strong, at = At.MIDDLE, max = W - 20); say("${weekdayShort(d.date)}, ${d.date.dayOfMonth} ${month(d.date)}", mid, H - 12, 12.5f, dress.soft, at = At.MIDDLE, max = W - 20)
     }
 
     /** The four risings and settings of today; the one that comes next stands out. */

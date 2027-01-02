@@ -140,7 +140,7 @@ function planAt(ctx: Ctx, page: Page, w: number, h: number, most: number): Plan 
 /** The dates, with whatever falls on them written under each. */
 export function grid(ctx: Ctx, page: Page, b: Box, s: GridStyle, least?: number): void {
   const { month } = page, head = 54, cw = b.w / 7, rh = (b.h - head) / month.rows;
-  month.weekdays.forEach((w, i) => write(ctx, w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4, { size: 27, weight: 700, color: dayColor(month, w.tint, w.day, s), language: month.weekdaysIn, max: month.weekdaysIn === 'english' ? undefined : cw - 8 }));
+  month.weekdays.forEach((w, i) => write(ctx, w.name.toUpperCase(), b.x + cw * (i + 0.5), b.y + head / 2 - 4, { size: 27, weight: 700, color: dayColor(month, w.tint, w.day, s) }));
   const plan = planOf(ctx, page, cw, rh, least);
   month.days.forEach((d, i) => {
     if (!d.inside && !page.showMoon) return;

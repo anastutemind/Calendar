@@ -2,7 +2,6 @@ import { useMemo, type CSSProperties, type PointerEvent, type ReactNode } from '
 import { useSettings } from '../context/SettingsContext';
 import { sunAltitude } from '../utils/astro';
 import type { DayLight, Item, Moon } from './inner';
-import { MoonWhen, moreUnder } from './MoonWhen';
 import { along, Evening, heightOf, LightHead, Lines, Stages } from './InnerParts';
 import { washing } from './sound';
 import { edgeOf, isBroad } from './edge';
@@ -12,11 +11,10 @@ const wave = (width: number, y: number, high: number, from = 0) => Array.from({ 
 
 /** The moons float: as much of each is out of the water as is lit. */
 export function TideMoons({ moons, width }: { moons: Moon[]; width: number }) {
-  const { settings } = useSettings();
   const edge = 20, step = (width - 2 * edge) / moons.length, r = Math.min(34, step / 2 - 9), line = 2 * r + 14, tall = line + 2 * r + 16;
   const at = (i: number) => edge + step * (i + 0.5), surface = (x: number) => line + Math.sin((x / width) * Math.PI * 2) * 4;
   return (
-    <div className="tide-moons" style={{ height: tall + 42 + moreUnder(moons, settings) }}>
+    <div className="tide-moons" style={{ height: tall + 42 }}>
       <svg width={width} height={tall} aria-hidden>
         <path className="water" d={`M0 ${tall}${wave(width, line, 4)}L${width} ${tall}Z`} />
         {moons.map((m, i) => {
@@ -24,7 +22,7 @@ export function TideMoons({ moons, width }: { moons: Moon[]; width: number }) {
           return <g key={m.key}><clipPath id={id}><path d={`M0 ${2 * tall}${wave(width, line, 4)}L${width} ${2 * tall}Z`} /></clipPath><circle className="dry" cx={x} cy={y} r={r} />{lit < 0.97 && <circle className="wet" cx={x} cy={y} r={r + 0.4} clipPath={`url(#${id})`} />}</g>;
         })}
       </svg>
-      {moons.map((m, i) => <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick} style={{ left: at(i) - step / 2, width: step }}><b>{m.name}</b><small><MoonWhen of={m} room={step - 6} px={13.5} /></small></button>)}
+      {moons.map((m, i) => <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick} style={{ left: at(i) - step / 2, width: step }}><b>{m.name}</b><small>{m.sub}</small></button>)}
     </div>
   );
 }

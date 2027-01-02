@@ -73,18 +73,16 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
   grained(1);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   /** Set in the middle by what is seen of it, and smaller when it would run off the stone. */
-  const set = ({ text, language, ink: own }: Print, x: number, y: number, size: number, weight: number, width: number, fallback: string, high = Infinity) => {
+  const set = ({ text, language, ink: own }: Print, x: number, y: number, size: number, weight: number, width: number, fallback: string) => {
     let s = size * GROW(language); const font = () => { c.font = `${weight} ${s.toFixed(2)}px ${canvasFont(language, 'Geist')}`; };
     font(); let m = c.measureText(text), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
     if (w > width) { s *= width / w; font(); m = c.measureText(text); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
-    // A word in Nastaliq can stand as high as the number over it.
-    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; if (h > high) { s *= high / h; font(); m = c.measureText(text); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     c.fillStyle = own ?? fallback; c.fillText(text, x - w / 2 + m.actualBoundingBoxLeft, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
   const { subs, over } = look, few = subs.length > 0, y = few ? -0.235 : over ? 0.06 : 0;
   if (look.big && few) { set(look.main, 0, (over ? -0.1 : -0.15) * r, (over ? 1.02 : 1.16) * r, 600, 1.38 * r, ink); subs.forEach((s, i, all) => set(s, (all.length > 1 ? (i ? 0.25 : -0.25) : 0) * r, 0.57 * r, 0.33 * r, 600, 0.44 * r, sub)); }
   else set(look.main, 0, (y + (over && few ? 0.05 : 0)) * r, (few ? 0.82 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
-  if (look.big && few) { /* Its other dates are set. */ } else if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub, 0.52 * r);
+  if (look.big && few) { /* Its other dates are set. */ } else if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub);
   else subs.forEach((s, i) => set(s, (i ? 0.36 : -0.36) * r, 0.425 * r, 0.51 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
   // What the stone's colour does not say is let into it as small dots: a further event, or a day the calendars mark.

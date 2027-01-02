@@ -2,7 +2,6 @@
 import type { CalendarEvent, Settings } from '../types';
 import { addDays, dayNumber } from './hijriCalendar';
 import { eventsOn, toISODateString } from './monthView';
-import { spoken } from './written';
 
 const DAY = 1440;
 /** An event without a time is announced at nine in the morning. */
@@ -19,15 +18,15 @@ export const clockText = (time: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 
-export interface DueAlert { id: string; at: string; title: string; text: string; note: string; emoji: string; date: string; ring: boolean; /** Looked up again in Google Calendar before it is shown. */ google?: { event: number; begin: number; allDay: boolean; /** If it was moved meanwhile, the phone can only count the days to it: the date in words is another calendar's. */ counted?: true } }
+export interface DueAlert { id: string; at: string; title: string; text: string; note: string; emoji: string; date: string; ring: boolean; /** Looked up again in Google Calendar before it is shown. */ google?: { event: number; begin: number; allDay: boolean } }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const local = (d: Date) => `${toISODateString(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** "Tomorrow at 7:00 PM", as it reads at the moment of the alert. */
-function wording(event: CalendarEvent, day: Date, at: Date, s: Settings): string {
+function wording(event: CalendarEvent, day: Date, at: Date): string {
   const n = dayNumber(day) - dayNumber(at), time = event.time ? clockText(event.time) : '';
-  const when = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : spoken(day, s, { weekday: 'long', day: 'numeric', month: 'long' });
+  const when = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   if (!time) return n > 1 ? `${when}, in ${n} days` : when;
   const [h, m] = event.time!.split(':').map(Number), left = (new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m).getTime() - at.getTime()) / 60_000;
   if (left === 0) return `Now, ${time}`;
@@ -47,7 +46,7 @@ export function dueAlerts(events: CalendarEvent[], now: Date, s: Settings, days 
         // Whole days are counted on the calendar, so a change of clocks does not move the hour.
         const from = addDays(day, -Math.floor(lead / DAY)), at = new Date(from.getFullYear(), from.getMonth(), from.getDate(), h, m - (lead % DAY));
         if (at <= now) continue;
-        out.push({ id: `${e.id}/${toISODateString(day)}/${lead}`, at: local(at), title: e.title, text: wording(e, day, at, s), note: e.description ?? '', emoji: e.emoji ?? '', date: toISODateString(day), ring: !!e.ring, ...(e.google && e.recurring === 'none' && { google: { event: e.google.event, begin: e.google.begin, allDay: e.google.allDay, ...(s.primaryCalendar !== 'gregorian' && { counted: true as const }) } }) });
+        out.push({ id: `${e.id}/${toISODateString(day)}/${lead}`, at: local(at), title: e.title, text: wording(e, day, at), note: e.description ?? '', emoji: e.emoji ?? '', date: toISODateString(day), ring: !!e.ring, ...(e.google && e.recurring === 'none' && { google: { event: e.google.event, begin: e.google.begin, allDay: e.google.allDay } }) });
       }
     }
   }

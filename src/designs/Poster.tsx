@@ -5,8 +5,7 @@ import { clockText, inDays, nextEvent } from '../utils/alerts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { dayNumberOf, toISODateString } from '../utils/monthView';
 import { layNumber } from './bigNumber';
-import { shortDay, weekdayIn, weekdayOf } from '../utils/ownDay';
-import { Said } from './DayWords';
+import { shortDate } from './OpenDay';
 import { mainOthers, namesOf, readsOn, skyOf } from './words';
 
 /** A number as big as its room. */
@@ -28,7 +27,7 @@ export function PosterDay({ day, width, height, column, onOpen, onAdd, onEdit }:
     <section className={`poster-day ${day.isToday ? 'is-today' : ''}`}>
       <button key={toISODateString(day.date)} type="button" className="poster-number" style={{ height: height - foot }} onClick={() => onOpen(day.date)} aria-label="Open the day"><BigNumber text={dayNumberOf(day, main, language)} language={language} width={width} height={height - foot} from={x} /></button>
       <div className="poster-line">
-        <b className={weekdayIn(settings)}>{weekdayOf(day.date, 'long', settings)}</b>
+        <b>{day.date.toLocaleDateString('en-US', { weekday: 'long' })}</b>
         {first ? <button type="button" className={first.holiday ? 'off' : ''} onClick={() => onEdit(day.date, first)}>{first.title}{first.time ? `, ${clockText(first.time)}` : first.holiday ? ', day off' : ''}{more > 0 && ` +${more}`}</button>
           : names[0] ? <button type="button" onClick={() => onOpen(day.date)} style={{ color: names[0].color }}>{names[0].name}</button> : <button type="button" className="quiet" onClick={() => onAdd(day.date)}>{moon.name}</button>}
         <span>{others.slice(0, 1).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</span>
@@ -42,5 +41,5 @@ export function PosterDay({ day, width, height, column, onOpen, onAdd, onEdit }:
 export function PosterNext({ day, today, events, onOpen }: { day: DayData; today: Date; events: CalendarEvent[]; onOpen: (d: Date) => void }) {
   const { settings } = useSettings(), next = nextEvent(events, addDays(day.date > today ? day.date : today, 1), settings);
   if (!next) return <div className="poster-next" />;
-  return <button type="button" className="poster-next" onClick={() => onOpen(next.date)}><small>Next</small><b className={next.event.holiday ? 'off' : ''}>{next.event.title}{next.event.holiday && ', day off'}</b><span>{day.isToday ? inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase() : <Said of={shortDay(next.date, settings)} />}</span></button>;
+  return <button type="button" className="poster-next" onClick={() => onOpen(next.date)}><small>Next</small><b className={next.event.holiday ? 'off' : ''}>{next.event.title}{next.event.holiday && ', day off'}</b><span>{day.isToday ? inDays(dayNumber(next.date) - dayNumber(today)).toLowerCase() : shortDate(next.date)}</span></button>;
 }

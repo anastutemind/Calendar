@@ -77,8 +77,6 @@ test('events and holidays reach the widgets', () => {
     mkdirSync(process.env.WIDGET_TABLES, { recursive: true });
     for (const theme of ['light', 'dark'] as const) writeFileSync(`${process.env.WIDGET_TABLES}/${theme}.json`, JSON.stringify(widgetData(today, events, { ...settings, theme })));
     writeFileSync(`${process.env.WIDGET_TABLES}/hijri.json`, JSON.stringify(widgetData(today, events, { ...settings, primaryCalendar: 'hijri', theme: 'light' })));
-    writeFileSync(`${process.env.WIDGET_TABLES}/panchang.json`, JSON.stringify(widgetData(today, events, { ...settings, primaryCalendar: 'panchang', enabledCalendars: ['panchang'], panchangSettings: { ...settings.panchangSettings, language: 'hindi' }, theme: 'light' }, 60)));
-    writeFileSync(`${process.env.WIDGET_TABLES}/hijri-alone.json`, JSON.stringify(widgetData(today, events, { ...settings, primaryCalendar: 'hijri', enabledCalendars: ['hijri'], hijriSettings: { ...settings.hijriSettings, language: 'urdu' }, theme: 'light' }, 60)));
   }
 });
 

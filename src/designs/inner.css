@@ -1,12 +1,6 @@
 /* The pages under the month, of a day's light and of the year's events, in the five designs that are drawn and not built of stone. */
 
 /* ---------- what they share ---------- */
-/* A date in letters of its own inside a line: cut at the side where it has to be, and never above or below. */
-:is(.line-name small, .halt .told small, .lead-stone > small):has(.written) { overflow-x: clip; overflow-y: visible; }
-:is(.line-name, .halt .told) small:has(.written:is(.urdu, .arabic)) { line-height: 1.5; }
-:is(.tide-next, .poster-soon, .fall.big, .lead-body, .big-leaf, .big-tile) small .written { white-space: normal; }
-:is(.tide-next, .poster-soon, .fall.big, .lead-body, .big-leaf, .big-tile) small:has(.written:is(.urdu, .arabic)) { line-height: 1.8; }
-.day-tile > small > span.written, .next-up span span.written { display: inline; }
 .flat-moon { display: block; flex-shrink: 0; }
 .flat-moon .dark { fill: var(--moon-off, var(--moon-dark)); }
 .flat-moon .lit { fill: var(--moon-on, var(--moon-lit)); }
@@ -19,7 +13,7 @@
 .line-far { flex-shrink: 0; max-width: 42%; margin-left: 12px; text-align: right; white-space: nowrap; font-size: 0.9375rem; line-height: 20px; color: var(--text-muted); }
 .line-far i { font-style: normal; }
 .emoji { font-style: normal; }
-.lines .past, .day-leaf.past, .day-tile.past { opacity: 0.62; }
+.lines .past, .day-leaf.past, .day-tile.past, .fall.past > * { opacity: 0.62; }
 [data-design]:not([data-design='marble']) .phone-page .light-head h3 { font-size: 1.75rem; font-weight: var(--title-weight); line-height: 36px; color: var(--text-primary); }
 .light-head span { text-align: right; }
 .light-back { padding: 4px 12px; font-size: 0.875rem; font-weight: 600; color: var(--on-accent); background: var(--accent-fill); border-radius: var(--r-pill); cursor: pointer; }
@@ -296,7 +290,7 @@
 .fall.big .mass { color: var(--on-accent); --mass: var(--accent-fill); }
 .fall.big.off .mass { color: #fff; --mass: #c9401f; }
 /* Paler by its colour: a bead that was seen through lost its upper half in Android's browser of 2024. */
-.fall.past > .mass { background: color-mix(in srgb, var(--mass) 62%, var(--backdrop)); }
+.fall.past > .mass { opacity: 1; background: color-mix(in srgb, var(--mass) 62%, var(--backdrop)); }
 .mass:is(.urdu, .arabic) b { line-height: 1.5; letter-spacing: 0; }
 .fall .line-name b { font-size: 0.9375rem; font-weight: 400; line-height: 20px; color: var(--text-secondary); }
 .fall .line-name small { font-size: 0.8125rem; line-height: 18px; }
@@ -308,11 +302,6 @@
 .fall .line-far { margin-left: 10px; font-size: 0.8125rem; }
 .fall .line-far b { display: flex; align-items: center; justify-content: flex-end; gap: 7px; font-weight: 500; color: var(--text-primary); }
 .fall .line-far i { display: block; }
-/* What is over is mixed into the page, not made see-through: some phones cut see-through words in two where the page is drawn in pieces. */
-.fall.past :is(.line-name b, .line-far, .line-far b) { color: color-mix(in srgb, var(--text-primary) 62%, var(--backdrop)); }
-.fall.past.light :is(.line-name b, .line-far) { color: color-mix(in srgb, var(--text-secondary) 62%, var(--backdrop)); }
-.fall.past.off .line-name b { color: color-mix(in srgb, var(--holiday) 62%, var(--backdrop)); }
-.fall.past :is(.line-name small, .line-far i) { color: color-mix(in srgb, var(--text-muted) 74%, var(--backdrop)); }
 [data-design='matter'] .glance > .choices { gap: 22px; margin-bottom: 0; padding: 0; background: none; border-bottom: 1px solid var(--border-subtle); border-radius: 0; }
 [data-design='matter'] .glance > .choices button, [data-design='matter'] .glance > .choices [aria-checked='true'] { flex: 0 0 auto; min-height: 38px; margin-bottom: -1px; padding: 0; font-weight: 400; color: var(--text-muted); background: none; border-radius: 0; border-bottom: 2px solid transparent; }
 [data-design='matter'] .glance > .choices [aria-checked='true'] { font-weight: 500; color: var(--text-primary); border-color: var(--text-primary); }

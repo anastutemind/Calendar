@@ -4,14 +4,13 @@ import { stageAt } from '../utils/skyColor';
 import { Half } from './Half';
 import { useHalves } from './halves';
 import { bento, type DayLight, type Item, type Moon } from './inner';
-import { MoonWhen } from './MoonWhen';
 import { BackTo, Evening, FlatMoon, kinds, Stages } from './InnerParts';
 import { play } from './sound';
 
 /** The moons as tiles, each in a colour of its own. */
-export const TileMoons = ({ moons, south, width }: { moons: Moon[]; south: boolean; width: number }) => (
+export const TileMoons = ({ moons, south }: { moons: Moon[]; south: boolean }) => (
   <div className="tile-moons">
-    {moons.map((m) => <button key={m.key} type="button" className={m.name.toLowerCase().replace(/^next /, '').split(' ')[0]} aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick}><FlatMoon angle={m.angle} size={54} south={south} /><b>{m.name}</b><small><MoonWhen of={m} room={Math.min(150, (width - 60) / moons.length - 8)} /></small></button>)}
+    {moons.map((m) => <button key={m.key} type="button" className={m.name.toLowerCase().replace(/^next /, '').split(' ')[0]} aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick}><FlatMoon angle={m.angle} size={54} south={south} /><b>{m.name}</b><small>{m.sub}</small></button>)}
   </div>
 );
 
@@ -29,7 +28,7 @@ function Blocks({ items, foot, corner }: { items: Item[]; foot: (i: Item) => Rea
     </div>
   );
 }
-export const TileDays = ({ items }: { items: Item[] }) => <Blocks items={items} foot={(i) => <span>{i.sub}{i.off && ', day off'}</span>} />;
+export const TileDays = ({ items }: { items: Item[] }) => <Blocks items={items} foot={(i) => <>{i.sub}{i.off && ', day off'}</>} />;
 
 /** A tile for every hour, in the colour of its light. A finger goes over them from hour to hour. */
 export function TileLight({ light }: { light: DayLight }) {

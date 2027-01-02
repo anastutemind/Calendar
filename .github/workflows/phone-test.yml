@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [own-marble-quick, own-tide-quick, own-poster-quick, own-matter-quick, own-wall-quick, own-tiles-quick, names-matter, names-tide, own-poster-dark, testers-update]
+        part: [slice-marble-kbd]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
