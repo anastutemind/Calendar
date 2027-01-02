@@ -11,7 +11,7 @@ export interface Shown {
   /** The calendar the pages follow, and those written small beside it. */ main: CalendarType; beside: CalendarType[];
   events: boolean; holidays: boolean; /** Whose festivals and public days are named. */ festivals: CalendarType[]; /** Small pictures beside the dates. */ icons: boolean;
   /** A label where another calendar's month begins. */ starts: boolean; /** The other calendars' months under the title. */ spans: boolean;
-  colors: 'app' | 'sunday' | 'none'; /** English names and digits, whatever the app uses. */ english: boolean; moon: boolean; /** Rising and setting times. */ sunTimes: boolean; moonTimes: boolean }
+  colors: 'app' | 'sunday' | 'none'; /** English names and digits, whatever the app uses. */ english: boolean; moon: boolean; /** The names in a list down the right, instead of under their dates. */ list: boolean; /** Rising and setting times. */ sunTimes: boolean; moonTimes: boolean }
 
 export interface Mark { name: string; icon?: string; image?: string; kind: 'holiday' | 'event' | 'known'; color?: string }
 export interface PrintDay {
@@ -23,7 +23,7 @@ export interface PrintDay {
 export interface PrintMonth {
   title: string; year: string; language: LanguageOption; index: number;
   spans: { text: string; calendar: CalendarType; language: LanguageOption }[];
-  weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; /** Whether names may fall on dates, in this month or any other of the year. */ named: boolean; south: boolean; key: string;
+  weekdays: { name: string; day: number; tint: string }[]; /** Weekdays follow the colours chosen in the app. */ tinted: boolean; days: PrintDay[]; rows: number; /** Whether names may fall on dates, in this month or any other of the year. */ named: boolean; /** The names stand in a list beside the dates. */ listed: boolean; south: boolean; key: string;
 }
 
 /** The app's settings, as this print wants them. */
@@ -48,7 +48,7 @@ export function printMonth(anchor: Date, index: number, app: Settings, events: C
   const settings = settingsFor(app, shown), main = shown.main, own = settings[`${main}Settings`], basis: Basis = settings;
   const others = settings.enabledCalendars.filter((c) => c !== main), tint = (day: number) => (shown.colors === 'app' ? weekdayColor(day, settings.weekdayColors) : '');
   const { first, last, days } = monthGrid(anchor, main, settings.firstDayOfWeek, events.filter((e) => (e.holiday ? shown.holidays : shown.events)), basis);
-  const title = spanTitle({ first, last }, main, own.language, 'full', basis);
+  const title = spanTitle({ first, last }, main, own.language, 'full', basis), printed = days.map((d) => printDay(d, settings, others, shown, tint(d.dayOfWeek)));
   return {
     title: title.months, year: title.year, language: own.language, index,
     spans: (shown.spans ? others : []).map((calendar) => {
@@ -58,7 +58,8 @@ export function printMonth(anchor: Date, index: number, app: Settings, events: C
     weekdays: days.slice(0, 7).map((d) => ({ name: weekdayNames.english.short[d.dayOfWeek], day: d.dayOfWeek, tint: tint(d.dayOfWeek) })),
     // With no colours at all every day is plain ink; otherwise Sunday is red unless the app says more.
     tinted: shown.colors === 'none' || [0, 1, 5, 6].some((n) => tint(n)),
-    days: days.map((d) => printDay(d, settings, others, shown, tint(d.dayOfWeek))),
+    days: printed,
+    listed: !!shown.list && printed.some((d) => d.inside && d.marks.length > 0),
     rows: days.length / 7, named: shown.events || shown.holidays || shown.festivals.length > 0, south: settings.userLocation.latitude < 0,
     key: `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`,
   };

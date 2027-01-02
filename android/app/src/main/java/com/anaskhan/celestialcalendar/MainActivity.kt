@@ -153,11 +153,10 @@ class MainActivity : Activity() {
         if (savedInstanceState == null) chosen(intent)
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(START_URL)
-        } else {
-            webView.restoreState(savedInstanceState)
-        }
+        // Android can start the screen over before the page has come (the phone just switched on, a new letter size).
+        // Nothing was kept then, and bringing nothing back left the app empty: the page is loaded as at any start.
+        val kept = savedInstanceState?.let { webView.restoreState(it) }
+        if (kept?.currentItem?.url?.startsWith("https://$ASSET_HOST/") != true) webView.loadUrl(START_URL)
     }
 
     /** An action from the app's icon: widgets are offered here, pages are opened by the page itself. */
