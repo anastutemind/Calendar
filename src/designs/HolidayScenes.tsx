@@ -38,7 +38,7 @@ function MatterMonths({ months, now }: { months: number[]; now: number }) {
   );
 }
 
-export function HolidayScene({ next, left, year, months }: Ahead) {
+export function HolidayScene({ next, left, year, months, part }: Ahead & { /** Only the next day off, or only the year, where a page that lies on its side has them apart. */ part?: 'day' | 'year' }) {
   const { settings: { design } } = useSettings(), size = useRoom(248, 0.27), { width, height } = usePage();
   const total = months.reduce((a, b) => a + b, 0), d = next && parseISODateString(next.date), now = d && d.getFullYear() === year ? d.getMonth() : -1;
   const when = d && `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}`;
@@ -50,13 +50,13 @@ export function HolidayScene({ next, left, year, months }: Ahead) {
       {design === 'tide' && <svg className="off-swell" width={width} height="16" aria-hidden><path d={`M0 16${swell(width, 7, 5)}L${width} 16Z`} /></svg>}
       {design === 'marble' ? d && <div className="great-stone off-stone" style={{ width: size, height: size, '--s': `${size}px` } as CSSProperties}><Ball look={stillBall('holiday', 2)} size={size} /><p>{date}</p></div>
         : design === 'matter' ? d && <div className="scene-field" style={{ height: round + 88 }}><Field width={width} height={round + 88} bodies={[{ x: width / 2, y: round / 2 + 44, r: round / 2 + 3 }]} /><p className="off-date" style={{ width: round, height: round }}>{date}</p></div>
-          : d && <div className="off-date" style={{ '--s': `${round}px` } as CSSProperties}>{design === 'wall' && <Punched n={15} />}{date}{design === 'wall' && words}</div>}
-      {design !== 'wall' || !d ? words : null}
-      <div className="off-year">
+          : d && part !== 'year' && <div className="off-date" style={{ '--s': `${round}px` } as CSSProperties}>{design === 'wall' && <Punched n={15} />}{date}{design === 'wall' && words}</div>}
+      {part !== 'year' && (design !== 'wall' || !d) ? words : null}
+      {part !== 'day' && <div className="off-year">
         <p><b>{year}</b><span>{total} day{total === 1 ? '' : 's'} off</span></p>
         <span className="sr-only">{months.map((n, m) => (n ? `${monthName(m, 'long')} ${n}` : '')).filter(Boolean).join(', ') || 'No days off'}</span>
         {design === 'marble' ? <StoneMonths months={months} now={now} /> : design === 'matter' ? <MatterMonths months={months} now={now} /> : <Months months={months} now={now} />}
-      </div>
+      </div>}
       {design === 'tide' && <svg className="off-shore" width={width} height="16" aria-hidden><path d={`M0 0${swell(width, 8, 5)}L${width} 0Z`} /></svg>}
     </section>
   );

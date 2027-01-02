@@ -10,7 +10,9 @@ import { Field } from './Field';
 import { Figure } from './InnerParts';
 import { Bed, seatOn } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
-import { usePageWidth } from './room';
+import { heightFor } from './bigNumber';
+import { useHalves } from './halves';
+import { usePageWidth, useShare } from './room';
 
 /** How far off the page a calendar has to be let go to be put away. */
 const OFF = 26;
@@ -31,6 +33,9 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), width = Math.min(520, usePageWidth());
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
   const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = useMemo(() => spotsOf(design, width), [design, width]);
+
+  // On its side Poster has the three one under the other, each with its name beside it.
+  const halves = useHalves(), { side } = useShare(), figure = (n: string, language: string, first: boolean) => (halves ? heightFor(n, language, halves.hero - 86, first ? (halves.tall > 320 ? 84 : 64) : 40) : side ? (first ? 84 : 44) : first ? 158 : 54);
 
   const hold = (c: CalendarType) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); },
@@ -66,7 +71,7 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
           return (
             <button key={c} type="button" {...hold(c)} className={`cal-item ${c} ${['first', 'second', 'third'][i]} ${on ? '' : 'off'} ${held ? 'held' : ''}`} style={style} aria-label={`${CALENDAR_LABEL[c]}, ${standing.toLowerCase()}. Open its settings`}>
               {design === 'marble' && s ? <Ball size={2 * s.r} look={{ type: Object.values(settings.fonts).join(), stone: on ? STONES[c] : 'past', main: { text: n, language }, subs: [], dots: [], seed: i * 7 + 2 }} />
-                : design === 'poster' ? <Figure text={n} language={language} size={i ? 54 : 158} />
+                : design === 'poster' ? <Figure text={n} language={language} size={figure(n, language, !i)} />
                 : <b className={`cal-day ${language}`}>{design === 'wall' && <i className="cal-top" aria-hidden />}{n}</b>}
               <span className="cal-words"><b>{CALENDAR_LABEL[c]}</b><small>{standing}</small></span>
             </button>

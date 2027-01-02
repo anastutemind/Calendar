@@ -3,6 +3,7 @@ import { ButtonGroup, Icon } from '../components/ui';
 import { allowAlerts } from '../native';
 import { Field } from './Field';
 import { Punched } from './PlaceScenes';
+import { useHalves } from './halves';
 import { ALLOW, useAlertScene, usePage, useRoom } from './settingParts';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
@@ -41,11 +42,13 @@ function TideAlerts({ s }: { s: Scene }) {
 }
 /** Lines of print, and a bell as large as the page allows. */
 function PosterAlerts({ s }: { s: Scene }) {
-  const size = useRoom(262, 0.27);
+  const halves = useHalves(), size = useRoom(262, halves ? 0.29 : 0.27), bell = <button type="button" className={`great-bell ${s.on ? '' : 'pale'}`} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={size} /><b>{s.words}</b></button>;
+  // On its side the bell stands at the left with what it rings as, and what the phone allows at the right.
+  if (halves) return <div className="scene scene-poster alert-poster halves"><div className="half">{bell}<Which s={s} /></div><div className="half"><Needs s={s} /><Says s={s} /></div></div>;
   return (
     <div className="scene scene-poster alert-poster">
       <Needs s={s} />
-      <button type="button" className={`great-bell ${s.on ? '' : 'pale'}`} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={size} /><b>{s.words}</b></button>
+      {bell}
       <Which s={s} /><Says s={s} />
     </div>
   );

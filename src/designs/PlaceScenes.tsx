@@ -6,7 +6,9 @@ import type { UserLocation } from '../types';
 import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 import { Field } from './Field';
+import { Half } from './Half';
 import { landPath, seen, type View } from './globe';
+import { useHalves } from './halves';
 import { usePage, useFit, useRoom } from './settingParts';
 import { nameParts, sunway } from './sunway';
 import { useEarth } from './useEarth';
@@ -62,17 +64,18 @@ function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
 
 /* ---------- Poster: the name as large as the page allows ---------- */
 function PosterPlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width } = usePage(), size = useFit(name, "500 $ 'Bodoni Moda'", width - 40, 190, 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
+  // On its side the name has the left of the page, as large as that allows, and finding another town the right.
+  const { width } = usePage(), halves = useHalves(), two = !!halves, size = useFit(name, "500 $ 'Bodoni Moda'", halves ? Math.round((halves.inner - 32) * 0.55) : width - 40, halves?.low ? 140 : 190, halves?.low ? 46 : 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
   return (
-    <div className="scene scene-poster">
-      {!search.asked && <>
+    <div className={`scene scene-poster ${two ? 'halves' : ''}`}>
+      {!search.asked && <Half on={two}>
         <h3 style={{ fontSize: size }}>{name}</h3>
         <small>{region && `${region}, `}{at}</small>
-        {way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
+        {two ? null : way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
         <div className={`poster-way ${way.up ? '' : 'night'}`} style={{ '--k': way.k } as CSSProperties} aria-hidden><i /></div>
         <p>{way.says}</p>
-      </>}
-      <Finder search={search} mine="Use where I am" />
+      </Half>}
+      <Half on={two}><Finder search={search} mine="Use where I am" /></Half>
     </div>
   );
 }

@@ -1,1 +1,134 @@
 /* poster: its other pages on a screen that lies on its side. */
+
+/* A page whose name is lit in the line of buttons does not say it again. It is still read out. */
+[data-design='poster'] .sideways :is(.events, .settings:has(> .cal-stage)) > .page-head { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
+[data-design='poster'] .sideways :is(.events, .settings:has(> :is(.cal-stage, .scene, .halves, .glasses, .holiday-bar))) { max-width: none; }
+[data-design='poster'] .sideways .settings:has(> :is(.scene, .halves, .glasses, .holiday-bar)) > .page-head { min-height: 52px; padding-block: 4px !important; }
+[data-design='poster'] .two-up .halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; margin: 0; }
+[data-design='poster'] .two-up .half { min-width: 0; }
+
+/* ---------- the day: its hours over the whole page, and under them what is planned beside what the calendars say ---------- */
+[data-design='poster'] .sideways .day-poster { margin: 0; padding-top: 4px !important; }
+[data-design='poster'] .sideways .day-poster > :is(.day-planned, .day-details, .day-names, .day-rows, .day-times, .hour-said, .scale) { margin-left: 0; margin-right: 0; }
+/* When the sun rises and sets stands at the left, and on a tablet the moon's times as well. */
+[data-design='poster'] .sideways.low .day-poster > .day-times > :nth-child(-n + 2) { display: none; }
+[data-design='poster'] .sideways:not(.low) .day-poster > .day-times { display: none; }
+[data-design='poster'] .sideways .sunset > :is(.rise, .set) { display: none; }
+[data-design='poster'] .two-up .day-poster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 32px; align-items: start; }
+[data-design='poster'] .two-up .day-poster > :is(.scale, .hour-said) { grid-column: 1 / -1; }
+[data-design='poster'] .two-up .day-poster > .scale { grid-row: 1; }
+[data-design='poster'] .two-up .day-poster > .hour-said { grid-row: 2; }
+[data-design='poster'] .two-up.low .day-poster > .hour-said { margin-right: 148px; }
+[data-design='poster'] .two-up .day-poster > .day-times { display: grid; grid-row: 2; grid-column: 1 / -1; grid-template-columns: auto auto; justify-self: end; align-self: center; gap: 14px; margin: 0 !important; }
+[data-design='poster'] .two-up .day-poster > .day-planned { grid-row: 3 / span 2; }
+[data-design='poster'] .two-up .day-poster > .day-names { grid-column: 2; grid-row: 3; margin: 0; padding: 10px 0; border-top: 1.5px solid var(--text-primary); }
+[data-design='poster'] .two-up .day-poster > .day-rows { grid-column: 2; grid-row: 4; margin: 0; border-top: 1.5px solid var(--text-primary); }
+[data-design='poster'] .two-up .day-poster .day-rows dd small { white-space: nowrap; }
+[data-design='poster'] .sideways .day-poster > .day-details { margin-top: 16px; }
+[data-design='poster'] .two-up .day-poster > .day-details { grid-column: 1 / -1; grid-row: 5; }
+
+/* The sun goes down at the left behind the night that the page ends with, and the evening gets darker at the right. */
+[data-design='poster'] .sideways .poster-light { margin: 6px calc(var(--edge) * -1) -10px; }
+[data-design='poster'] .sideways .poster-light :is(.light-head, .light-back-line) { margin-inline: var(--edge); }
+[data-design='poster'] .sideways .blinds .reach { padding-inline: var(--edge); }
+[data-design='poster'] .two-up .poster-light { display: grid; grid-template-columns: var(--half) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
+[data-design='poster'] .two-up .poster-light > * { grid-column: 1; }
+[data-design='poster'] .two-up .poster-light > :is(.light-head, .light-back-line) { margin-right: 20px; }
+[data-design='poster'] .two-up .poster-light > .light-head { padding-top: 8px; }
+[data-design='poster'] .two-up .poster-light > .sunset { grid-row: 3 / span 2; align-self: end; }
+[data-design='poster'] .two-up .poster-light > .blinds { grid-column: 2; grid-row: 1 / span 3; border-top-color: var(--text-primary); }
+[data-design='poster'] .two-up .poster-light > .light-length { grid-column: 2; grid-row: 4; }
+[data-design='poster'] .two-up .blinds .reach { padding-left: 24px; }
+[data-design='poster'] .two-up.low .blinds .reach { height: 54px; } [data-design='poster'] .two-up.low .blinds .reach.civil { height: 58px; } [data-design='poster'] .two-up.low .blinds .reach.nautical { height: 63px; } [data-design='poster'] .two-up.low .blinds .reach.astronomical { height: 51px; } [data-design='poster'] .two-up.low .blinds .reach.night { height: 66px; }
+
+[data-design='poster'] .sideways .deep { padding-bottom: calc(26px + var(--foot, 0px)); }
+[data-design='poster'] .two-up .deep { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+[data-design='poster'] .two-up .deep > .on-wall { margin: 14px 0 8px; } [data-design='poster'] .two-up .deep:not(:has(> .on-wall > h4)) > .on-wall { grid-column: 1 / -1; }
+/* The next days and the moon come first, side by side, and what takes a whole line after them. */
+[data-design='poster'] .two-up .deep > .details-card { grid-column: 1 / -1; order: 1; }
+[data-design='poster'] .two-up .deep .card-head { align-items: center; margin-bottom: 0; }
+[data-design='poster'] .two-up .turns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; }
+[data-design='poster'] .two-up .turns > .turn-list { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+[data-design='poster'] .two-up .details-card:has(> .details-row) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; } [data-design='poster'] .two-up .details-card:has(> .details-row) > h4 { grid-column: 1 / -1; } [data-design='poster'] .two-up .details-card > .details-row:nth-of-type(2) { border-top: 0; }
+[data-design='poster'] .two-up .deep .poster-moons { gap: 28px; }
+
+/* ---------- the year's events: the next one stands still at the left, and the year goes past it ---------- */
+[data-design='poster'] .sideways .page-events .events > .family-picker { position: sticky; top: 0; z-index: 5; justify-content: flex-start; gap: clamp(6px, calc((var(--page) - 430px) / 8), 24px); margin: 0 calc(var(--edge) * -1) 12px; padding: 6px var(--edge); background: var(--backdrop); }
+[data-design='poster'] .sideways .page-events .events > .family-picker::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(var(--backdrop), transparent); pointer-events: none; }
+/* Red is for today and for days off. */
+[data-design='poster'] .sideways .poster-soon:not(.off) > .big-figure { color: var(--text-primary); }
+[data-design='poster'] .sideways .poster-lines .line-number { width: 80px; }
+[data-design='poster'] .two-up .poster-year:has(> .poster-soon) { display: grid; grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr); grid-template-rows: repeat(11, auto) 1fr; column-gap: 32px; align-items: start; }
+[data-design='poster'] .two-up .poster-year > .poster-soon { position: sticky; top: 64px; grid-column: 1; grid-row: 1 / span 12; flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 0 20px; }
+[data-design='poster'] .two-up .poster-year > .poster-soon ~ section { grid-column: 2; }
+[data-design='poster'] .two-up .poster-soon > .big-figure { max-width: none; }
+[data-design='poster'] .two-up .poster-soon > span { flex: none; width: 100%; min-width: 0; text-align: left; } [data-design='poster'] .two-up .poster-soon span b { justify-content: flex-start; }
+[data-design='poster'] .two-up .events > section { display: inline-block; width: calc(50% - 16px); vertical-align: top; } [data-design='poster'] .two-up .events > section:first-of-type { margin-right: 32px; }
+[data-design='poster'] .two-up .events > section > :is(h3, .card-head) { display: flex; align-items: center; height: 44px; margin: 6px 0 8px; } [data-design='poster'] .two-up .events > section > .card-head h3 { margin: 0; }
+
+/* ---------- Settings: the three calendars one under the other, and the pages beside them ---------- */
+[data-design='poster'] .sideways .settings:has(> .cal-stage) { padding-top: 12px; }
+[data-design='poster'] .sideways .cal-poster { margin: 0; } [data-design='poster'] .sideways .cal-poster .cal-floor { margin: 0 0 12px; } [data-design='poster'] .sideways .cal-poster .cal-item { height: 138px; }
+[data-design='poster'] .sideways.low .hub-poster button:not(.reset) { min-height: 45px; }
+[data-design='poster'] .two-up .settings:has(> .cal-stage) { display: grid; grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr); column-gap: 32px; align-items: start; }
+[data-design='poster'] .two-up .cal-poster { position: sticky; top: 12px; }
+[data-design='poster'] .two-up .cal-poster .cal-floor { display: block; margin: 0; padding: 0; touch-action: none; border-top: 2px solid var(--text-primary); }
+[data-design='poster'] .two-up .cal-poster .cal-item { display: grid; grid-template-columns: minmax(0, 1fr) 76px; grid-template-rows: none; align-items: center; justify-items: start; gap: 0 10px; width: 100%; height: auto; padding: 6px 0; text-align: left; border-bottom: 1px solid var(--border-subtle); } [data-design='poster'] .two-up .cal-poster .third { border-bottom: 2px solid var(--text-primary); }
+[data-design='poster'] .two-up .cal-poster .cal-item.held { border-color: transparent; }
+[data-design='poster'] .two-up .cal-poster .cal-item svg { align-self: center; } [data-design='poster'] .two-up .cal-poster .first svg { color: var(--text-primary); }
+[data-design='poster'] .two-up .cal-poster > p { max-width: none; margin: 10px 0 0; padding: 0; text-align: left; text-wrap: pretty; }
+[data-design='poster'] .two-up .hub-poster .hub-pages { border-top: 2px solid var(--text-primary); }
+[data-design='poster'] .two-up .hub-poster .hub-words { gap: 8px; }
+
+/* ---------- a new event: its name is written in the line with Save, when it is at the left and how it comes back at the right ---------- */
+[data-design='poster'] .sideways .event-form .form-bar { border-bottom: 2px solid var(--text-primary); }
+[data-design='poster'] .sideways .event-form:not(.reading) .form-bar h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-design='poster'] .sideways .event-form:not(.reading) .form-bar { justify-content: space-between; }
+[data-design='poster'] .sideways .event-face .face-day { display: none; }
+[data-design='poster'] .sideways .event-form:not(.reading) .event-face { position: sticky; top: 2px; z-index: 5; height: 50px; margin: -54px calc(var(--edge) + 84px) 4px calc(var(--edge) + 42px); padding: 0; }
+[data-design='poster'] .sideways .event-form .face-name { align-items: center; margin: 0; border: 0; } [data-design='poster'] .sideways .event-form .face-picture { margin: 0; }
+[data-design='poster'] .sideways .event-form .form-top input { min-height: 50px; font-size: 1.875rem; }
+[data-design='poster'] .sideways .event-form:not(.reading) .save-button { display: none; }
+[data-design='poster'] .two-up .event-form:not(.reading) form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+[data-design='poster'] .two-up .event-form form > .half { padding: 0; border: 0; } [data-design='poster'] .two-up .event-form .half > * { padding: 16px 0; border: 0; border-bottom: 1px solid var(--border-subtle); } [data-design='poster'] .two-up .event-form .half > :last-child { border: 0; }
+[data-design='poster'] .two-up .event-form form > .reset { grid-column: 1 / -1; }
+[data-design='poster'] .two-up .event-form .week-pick { gap: 2px; } [data-design='poster'] .two-up .event-form .week-pick b { font-size: 1.25rem; }
+[data-design='poster'] .sideways .event-form .time-row > span:not(.when-field) { font-size: 1.0625rem; }
+/* The arrows reach past the week, so that a finger finds them. */
+[data-design='poster'] .sideways .event-form .week-pick > button:is(:first-of-type, :last-of-type) { position: relative; } [data-design='poster'] .sideways .event-form .week-pick > button:is(:first-of-type, :last-of-type)::after { content: ''; position: absolute; inset: 0 0 0 -14px; } [data-design='poster'] .sideways .event-form .week-pick > button:last-of-type::after { inset: 0 -14px 0 0; }
+[data-design='poster'] .two-up .event-form .repeat .choices { margin: 0 calc(var(--edge) * -1) 0 0; } [data-design='poster'] .two-up .event-form .repeat .choices button { padding: 0 16px; } [data-design='poster'] .two-up .event-form .repeat .choices [aria-checked='true'] { min-height: 56px; font-size: 1.875rem; }
+[data-design='poster'] .two-up .event-form .repeat-by button { padding: 8px 5px; }
+[data-design='poster'] .two-up .event-form.reading form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; } [data-design='poster'] .two-up .reading form > * { grid-column: 2; } [data-design='poster'] .two-up .reading form > .read-facts { grid-column: 1; grid-row: 1 / span 3; border: 0; }
+[data-design='poster'] .two-up .event-form.reading .save-button { margin: 8px calc(var(--edge) * -1) 0 0; padding: 0 20px; min-height: 64px; font-size: 1.375rem; }
+
+/* ---------- the place: its name as large as half a page allows ---------- */
+[data-design='poster'] .two-up .scene-poster.halves::before { grid-column: 1 / -1; margin: 0; }
+[data-design='poster'] .two-up .scene-poster.halves:not(.alert-poster) { grid-template-columns: minmax(0, 0.55fr) minmax(0, 0.45fr); }
+[data-design='poster'] .two-up .scene-poster > .half > h3 { margin-top: 14px; } [data-design='poster'] .two-up .scene-poster > .half > small { display: block; font-size: 0.9375rem; }
+[data-design='poster'] .two-up .scene-poster .poster-way { margin: 20px 13px 0 0; } [data-design='poster'] .two-up .scene-poster .poster-way + p { margin-top: 16px; font-size: 1rem; font-weight: 500; line-height: 1.4; }
+[data-design='poster'] .two-up .scene-poster .finder { gap: 16px; margin-top: 2px; } [data-design='poster'] .two-up .scene-poster .finder-field { margin: 0; }
+[data-design='poster'] .two-up .scene-poster .finder-mine { width: calc(100% + var(--edge)); padding: 0 var(--edge) 0 18px; }
+[data-design='poster'] .two-up .scene-poster .half > :is(.scene-credit, .scene-says) { margin-top: 14px; }
+/* What is found takes the room of the name. */
+[data-design='poster'] .two-up .scene-poster > .half:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 0.45fr); grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; } [data-design='poster'] .two-up .scene-poster > .half:only-child > * { grid-column: 1; } [data-design='poster'] .two-up .scene-poster > .half:only-child > .finder { grid-column: 2; grid-row: 1 / span 2; }
+[data-design='poster'] .two-up .scene-poster .finder-found { margin-top: 4px; }
+
+/* ---------- alerts: the bell at the left, and what the phone allows at the right ---------- */
+[data-design='poster'] .two-up .alert-poster .great-bell { width: 100%; margin: 0; padding: 12px 0; border-top: 0; }
+[data-design='poster'] .two-up .alert-poster .needs li { margin: 0; } [data-design='poster'] .two-up .alert-poster .needs .off { margin-right: calc(var(--edge) * -1); padding-left: 16px; }
+[data-design='poster'] .two-up .alert-poster .needs { border-bottom: 2px solid var(--text-primary); }
+
+/* ---------- sounds: the two great switches side by side, and the movements in two columns ---------- */
+[data-design='poster'] .two-up .glasses-poster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2px; align-items: start; }
+[data-design='poster'] .two-up .glasses-poster > :is(.masters, .form-hint) { grid-column: 1 / -1; }
+[data-design='poster'] .two-up .glasses-poster .masters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2px; } [data-design='poster'] .two-up .glasses-poster .masters .glass label { min-height: 104px; }
+
+/* ---------- my holidays: the next one stands still at the left ---------- */
+[data-design='poster'] .two-up .settings:has(> .halves) > .page-head { margin-bottom: 0; }
+[data-design='poster'] .two-up .half.stays { position: sticky; top: 52px; }
+[data-design='poster'] .two-up .half > .off-poster { margin: 0; } [data-design='poster'] .two-up .half > .off-poster::before { margin: 0; }
+[data-design='poster'] .two-up .half > .off-poster .off-date { padding: 18px 0 0; } [data-design='poster'] .two-up .half > .off-poster .off-date span { font-size: 1.25rem; }
+[data-design='poster'] .two-up .half > .off-poster .off-words { padding: 18px 0 0; }
+[data-design='poster'] .two-up .half > .off-poster .off-year { margin: 0; padding-top: 10px; border-top: 0; }
+[data-design='poster'] .two-up .half > .holiday-bar.on-phone { margin: 20px 0 10px; }
+[data-design='poster'] .two-up .holiday-add .choices button { padding: 0 4px; font-size: 0.8125rem; }

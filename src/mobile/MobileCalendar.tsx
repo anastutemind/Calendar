@@ -16,6 +16,7 @@ import { useAskedDay, useAskedPage } from '../components/useAlerts';
 import { DayPages } from '../designs/DayPages';
 import { Dock, type Tab } from '../designs/Dock';
 import { DOCK, fitDesign, monthIn, noteDrop } from '../designs/fit';
+import { twoUp } from '../designs/halves';
 import { clockRoom, roomNow, setChoosing, statusBar, useShare } from '../designs/room';
 import { fitWide, type WideFit } from '../designs/wide';
 import { WideBar } from '../designs/WideBar';
@@ -237,7 +238,7 @@ export function MobileCalendar() {
     </div>
   );
   return (
-    <div className={`phone-app ${side ? 'sideways' : ''} ${low ? 'low' : ''} ${!side && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
+    <div className={`phone-app ${side ? 'sideways' : ''} ${low ? 'low' : ''} ${twoUp(share) ? 'two-up' : ''} ${!side && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
       style={{ '--month': `${share.month}px`, '--place': `${share.place}px`, '--page': `${share.page}px`, ...(wide && { '--aside': `${share.aside}px`, '--bar': `${wide.fit.bar}px`, '--large': low ? 1 : Math.min(1.36, wide.fit.k), '--inset': low ? '18px' : '26px' }) } as CSSProperties}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches('.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
