@@ -61,7 +61,7 @@ export function MobileCalendar() {
   const [picking, setPicking] = useState<CalendarType | null>(null);
   const [held, setHeld] = useState<Date | null>(null);
   const [event, setEvent] = useState<CalendarEvent | 'new' | null>(null);
-  const [stage, room] = useRoom(), share = useShare(), { side, paired, low } = share;
+  const [stage, room] = useRoom(), share = useShare(), { side, paired, low } = share, /** The open day has no place among the weeks: it stands beside them, or the screen is too low. */ apart = paired || low;
   // Beside the month there is always a page: the chosen day, until another is asked for. Printing takes the whole screen.
   const pane = paired && tab === 'month' ? 'day' : tab, whole = paired && pane === 'settings' && page === 'save';
   // While the look is being changed the real month stands above the options, whole, and can be brought nearer.
@@ -76,7 +76,7 @@ export function MobileCalendar() {
   const focusIn = useCallback((list: DayData[]) => { const own = list.filter((d) => d.isCurrentMonth); return own.find((d) => dayNumber(d.date) === dayNumber(date)) ?? own.find((d) => d.isToday) ?? own[0]; }, [date]);
   const focus = focusIn(days);
   const row = Math.floor(days.indexOf(focus) / 7), weekDays = days.slice(row * 7, row * 7 + 7);
-  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, beside: paired && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: low ? share.foot : side ? 14 + share.foot : DOCK, low }), [design, room, tall, others.length, side, paired, low, share.foot]);
+  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, beside: apart && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: low ? share.foot : side ? 14 + share.foot : DOCK, low }), [design, room, tall, others.length, side, apart, low, share.foot]);
   const fit = useMemo(() => fitFor(week ? 5 : days.length / 7), [fitFor, week, days.length]);
 
   /** The one month a day is in, with its year. */
@@ -211,8 +211,8 @@ export function MobileCalendar() {
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
     const day = focusIn(list), size = fitFor(list.length / 7), last = list.filter((d) => d.isCurrentMonth).at(-1)!.date;
     const spans = design === 'tide' || design === 'poster' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis), one: only(c, day.date) })) : undefined;
-    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 24 } : undefined, opened: design === 'poster' && !tall && !paired ? <PosterDay day={day} width={room.width} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall && !paired ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
-  }, [focusIn, fitFor, design, tall, paired, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
+    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 24 } : undefined, opened: design === 'poster' && !tall && !apart ? <PosterDay day={day} width={room.width} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall && !apart ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
+  }, [focusIn, fitFor, design, tall, apart, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
     <div className={`phone-app ${side ? 'sideways' : ''} ${paired ? 'paired' : ''} ${low ? 'low' : ''} ${!paired && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''} ${share.capped ? 'capped' : ''} ${share.turned ? 'turned' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
