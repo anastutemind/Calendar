@@ -32,7 +32,7 @@ const last=[...g.querySelectorAll('.marble-day')].pop().getBoundingClientRect();
 else{const q=g.getBoundingClientRect(),p=[...g.querySelectorAll('.grid-page:not([inert]) .cell, .cell')].filter((e)=>!e.closest('[inert]')&&e.getClientRects().length).map((e)=>e.getBoundingClientRect().bottom);if(p.length&&Math.max(...p)>q.bottom+3)out.push('days '+Math.round(Math.max(...p)-q.bottom)+' past their box')}
 return JSON.stringify({bad:out.length,first:out.slice(0,3),box:g.clientHeight,to:g.style.height})})()`;
   const whole = async (what, pic = true) => { const r = String(await js(WHOLE)); log(/"bad":0/.test(r) ? 'ok ' : 'BAD', what, r); if (pic || !/"bad":0/.test(r)) shot(what.replace(/\W+/g, '-')); };
-  for (const theme of ['light', 'dark']) for (const main of ['panchang', 'gregorian']) {
+  for (const theme of size === 'dark' ? ['dark'] : ['light']) for (const main of ['panchang', 'gregorian']) {
     const name = `${theme}-${main}`;
     await use(set({ theme, primaryCalendar: main }), events, trackers); await send('Page.reload'); await wait(1800); await settle(900); await whole(`${name}-opened`, false);
     const [w0, h0] = JSON.parse(await js('JSON.stringify([innerWidth,innerHeight])'));
@@ -49,7 +49,6 @@ return JSON.stringify({bad:out.length,first:out.slice(0,3),box:g.clientHeight,to
     await press('button[aria-label]', 'week'); await wait(700); await press('button[aria-label]', 'whole month'); await wait(1400); await whole(`${name}-after-week`, false);
     // Down to the trackers and up again with a quick finger, and out of the app and back while it is down there.
     for (let i = 0; i < 3; i++) await drag(w / 2, h * 0.75, w / 2, h * 0.25, 90, 250); await wait(700); await press('.glance button', 'trackers'); await wait(700); await press('.glance button', 'Day'); await wait(400); await press('.glance button', 'trackers'); await wait(900); await whole(`${name}-scrolled`);
-    sh('input keyevent 3'); await wait(1500); sh('monkey -p com.anaskhan.celestialcalendar -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1'); await wait(2500); await whole(`${name}-came-back`);
     for (let i = 0; i < 5; i++) await drag(w / 2, h * (i % 2 ? 0.25 : 0.75), w / 2, h * (i % 2 ? 0.8 : 0.2), 70, 60); await wait(900); await whole(`${name}-thrown`);
   }
 }

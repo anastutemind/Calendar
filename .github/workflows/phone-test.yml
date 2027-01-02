@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [own-poster, own-matter, own-wall, own-tiles, slice-tide, slice-tiles, names-tide, names-poster]
+        part: [own-marble-quick, own-tide, own-poster, own-matter, own-wall, own-tiles, slice-marble, slice-poster, slice-matter, slice-wall, names-tide, names-poster, names-matter]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'soft16') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'odd') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look') || contains(matrix.part, 'cards') || contains(matrix.part, 'first') || contains(matrix.part, 'reach') || contains(matrix.part, 'side') || contains(matrix.part, 'wide') || endsWith(matrix.part, 'update') || contains(matrix.part, 'board')) && 'swangle_indirect' || 'swiftshader_indirect' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'own') || contains(matrix.part, 'names') || contains(matrix.part, 'slice') || contains(matrix.part, 'odd') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look') || contains(matrix.part, 'cards') || contains(matrix.part, 'first') || contains(matrix.part, 'reach') || contains(matrix.part, 'side') || contains(matrix.part, 'wide') || endsWith(matrix.part, 'update') || contains(matrix.part, 'board')) && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
