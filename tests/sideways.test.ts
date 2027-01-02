@@ -6,7 +6,7 @@ import { shareOut } from '../src/designs/room';
 const DESIGNS = ['marble', 'tide', 'poster', 'matter', 'wall', 'tiles'] as const;
 
 test('an upright phone is shared out as it always was: one page over the whole width', () => {
-  for (const [w, h] of [[320, 640], [360, 800], [412, 915], [430, 932]]) for (const d of DESIGNS) assert.deepEqual(shareOut(w, h, d), { side: false, paired: false, low: false, rail: 0, month: w, place: w, page: w });
+  for (const [w, h] of [[320, 640], [360, 800], [412, 915], [430, 932]]) for (const d of DESIGNS) assert.deepEqual(shareOut(w, h, d), { side: false, paired: false, low: false, rail: 0, month: w, place: w, page: w, turned: false, foot: 0, capped: false });
 });
 
 test('on its side the strip, the month and the open page fill the screen exactly, and each has the room it needs', () => {
@@ -15,6 +15,9 @@ test('on its side the strip, the month and the open page fill the screen exactly
     assert.ok(r.side && r.paired, `${w} x ${h}`); assert.equal(r.low, h < 560);
     assert.equal(r.rail + r.place + r.page, w); assert.ok(r.month <= r.place && r.month >= 276); assert.ok(r.page >= 392 && r.page <= 520);
   }
+  // The camera and the phone's buttons are kept clear of, and the screen is still filled.
+  for (const turned of [false, true]) { const r = shareOut(927, 421, 'marble', { left: turned ? 0 : 45, right: turned ? 45 : 0, foot: 24, turned }); assert.equal(r.rail + r.place + r.page + 45, 927); assert.equal(r.turned, turned); assert.equal(r.foot, 24); assert.ok(r.capped); }
+  const tablet = { left: 0, right: 0, foot: 24, turned: false }; assert.ok(!shareOut(1280, 800, 'matter', tablet).capped); assert.ok(shareOut(1280, 800, 'tide', tablet).capped);
   const narrow = shareOut(640, 360); assert.ok(narrow.side && !narrow.paired); assert.ok(narrow.page <= 640 - narrow.rail);
 });
 

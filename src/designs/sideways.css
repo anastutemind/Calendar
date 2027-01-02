@@ -1,7 +1,7 @@
 /*
  * A screen that lies on its side: the way between the pages along the left edge, the month next to it, and the open page beside that.
  * Each page is as wide as it was drawn for at most, and stands in the middle of its place on a tablet, also on one that is held upright.
- * Everything begins below the phone's own bar, so that no heading has to leave room for it. --pw is a hundredth of a page's width.
+ * The screen is filled to its edges: --cut-left, --cut-right and --foot say what the phone lays over them. --pw is a hundredth of a page's width.
  */
 .phone-app .month-page { --pw: calc(var(--month) / 100); }
 .phone-app :is(.phone-page, .form-overlay) { --pw: calc(var(--page) / 100); }
@@ -9,23 +9,35 @@
 .broad .phone-page { inset: 0 calc((var(--place) - var(--page)) / 2); }
 .broad > .dock:not(.dock-wall, .rail) { max-width: 520px; margin-inline: auto; }
 .broad > .form-overlay { background: var(--backdrop); } .broad .event-form { max-width: var(--page); height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
-.phone-app.sideways { --clock: var(--status-bar, 0px); flex-direction: row-reverse; padding-top: var(--clock); }
-.sideways > * { --status-bar: 0px; }
-.sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
+.phone-app.sideways { --clock: 0px; --near: var(--cut-left, 0px); --far: var(--cut-right, 0px); flex-direction: row-reverse; padding-right: var(--far); }
+.phone-app.turned { --near: var(--cut-right, 0px); --far: var(--cut-left, 0px); flex-direction: row; padding: 0 0 0 var(--far); }
+.sideways .phone-stage { background: var(--backdrop); }
+/* On a phone, and in the two designs that have a frame of one colour, everything begins below the phone's own bar. */
+.phone-app.capped { --clock: var(--status-bar, 0px); padding-top: var(--clock); }
+.capped > * { --status-bar: 0px; }
+.capped > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
+.sideways > .modal-overlay:not(.form-overlay) { padding-left: calc(10px + var(--cut-left, 0px)); padding-right: calc(10px + var(--cut-right, 0px)); }
+[data-design='tide'] .phone-app.sideways { background: var(--sea); } [data-design='wall'] .phone-app.sideways { background: var(--bar); }
+.paired .under-clock { left: auto; width: var(--page); } .paired .under-clock.of-month { left: 0; width: var(--place); background: var(--backdrop); }
+/* The poles of the track go on behind the phone's own bar. */
+[data-design='marble'] .capped.paired:has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--far) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; } [data-design='marble'] .capped.paired:not(.turned)::before { left: calc(var(--near) + var(--rail) + (var(--place) - var(--month)) / 2); }
+[data-design='marble'][data-theme='dark'] .capped::before { filter: brightness(0.82); }
 .sideways .phone-stage::after { display: none; }
-.sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: 14px; }
+.sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: calc(14px + var(--foot, 0px)); }
 /* One page at a time, where the screen is too narrow for two. */
 .sideways:not(.paired) .form-overlay { top: var(--clock); }
 .sideways .phone-page.look-page { height: 100%; }
 .sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; }
-.sideways .phone-page .print-room { padding-bottom: 12px; }
+.sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
+.sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
 
 /* ---------- the two side by side ---------- */
 .paired .month-page { width: var(--place); }
 .paired .phone-page { left: auto; width: var(--page); box-shadow: -1px 0 0 var(--border-subtle); }
 .paired .month-page[inert] { opacity: 0.45; }
 .paired .phone-page > .settings, .paired .phone-page > .events { max-width: none; }
-.paired > .form-overlay { position: absolute; z-index: 5; inset: var(--clock) 0 0 auto; width: var(--page); background: none; box-shadow: -1px 0 0 var(--border-subtle); }
+.paired > .form-overlay { position: absolute; z-index: 5; inset: var(--clock) var(--far) 0 auto; width: var(--page); background: none; box-shadow: -1px 0 0 var(--border-subtle); }
+.turned > .form-overlay { right: calc(var(--near) + var(--rail)); }
 .paired .event-form { max-width: none; height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
 .paired .look-slot { display: none; }
 /* Printing shows a sheet of its own, and takes the whole screen. */
@@ -33,18 +45,22 @@
 .whole .phone-page { --pw: calc((var(--place) + var(--page)) / 100); width: 100%; box-shadow: none; }
 
 /* ---------- the way between the pages ---------- */
-.sideways > .dock.rail { --cell: min(100% / var(--many), 88px); position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), var(--cell)) / 100%; align-content: center; flex: none; align-self: center; width: calc(var(--rail) - 10px); height: min(100% - 16px, 88px * var(--many)); margin: 0 0 0 10px; padding: 0; }
+.sideways > .dock.rail { --cell: min(100% / var(--many), 88px); position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), var(--cell)) / 100%; align-content: center; flex: none; align-self: center; width: calc(var(--rail) - 12px); height: min(100% - 16px - var(--foot, 0px), 88px * var(--many)); margin: 0 8px var(--foot, 0px) calc(4px + var(--near)); padding: 0; }
+.turned > .dock.rail { margin: 0 calc(4px + var(--near)) var(--foot, 0px) 8px; }
 .sideways > .dock.rail button { width: 100%; height: auto; min-height: 0; padding: 0; }
 .sideways > .dock.rail .dock-on { left: 50%; top: calc((100% - var(--cell) * var(--many)) / 2 + var(--cell) / 2); width: 0; height: var(--cell); transform: translateY(calc(var(--on) * 100%)); }
 .sideways > .dock.rail[inert] { opacity: 0.45; }
 .sideways > .dock.rail .dock-add { align-self: center; width: 48px; height: 48px !important; }
 .low > .dock.rail button { font-size: 0.6875rem; }
 /* The mark of the open page stays inside the strip. */
-.low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 58px; height: 38px; top: -19px; margin-left: -29px; } .low > .dock-matter.rail span, .low > .dock-matter.rail .dock-on::before { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
+.low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 54px; height: 38px; top: -19px; margin-left: -27px; } .low > .dock-matter.rail span, .low > .dock-matter.rail .dock-on::before { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
 /* The wall calendar's is a printed strip from top to foot. */
-.sideways > .dock.dock-wall.rail { align-self: stretch; width: var(--rail); height: auto; margin: 0; }
+.sideways > .dock.dock-wall.rail { align-self: stretch; box-sizing: border-box; width: calc(var(--rail) + var(--near)); height: auto; margin: 0; padding: 0 0 var(--foot, 0px) var(--near); } .turned > .dock.dock-wall.rail { padding: 0 var(--near) var(--foot, 0px) 0; }
 .sideways > .dock.dock-wall.rail button { flex-direction: column; gap: 4px; font-size: 0.8125rem; } .low > .dock.dock-wall.rail button { font-size: 0.75rem; letter-spacing: -0.01em; }
-.sideways > .dock.dock-wall.rail .dock-on { left: 4px; top: calc((100% - var(--cell) * var(--many)) / 2); width: calc(100% - 8px); }
+.sideways > .dock.dock-wall.rail .dock-on { left: calc(4px + var(--near)); top: calc((100% - var(--foot, 0px) - var(--cell) * var(--many)) / 2); width: calc(var(--rail) - 8px); --cell: min((100% - var(--foot, 0px)) / var(--many), 88px); }
+.turned > .dock.dock-wall.rail .dock-on { left: 4px; }
+/* Tide's stands in the water, on which the month lies. */
+[data-design='tide'] .sideways > .dock { --dock-off: #e4efe8; --on-accent: #0c2f26; --accent-fill: #fff; --text-primary: #fff; }
 .sideways > .dock.dock-wall.rail .dock-on::before { inset: 4px 0; }
 .sideways > .dock.dock-wall.rail .dock-add { color: #1c2466; background: #fff; }
 
@@ -76,9 +92,9 @@
 .low .print-room.wide .print-parts { --most: clamp(72px, calc(var(--room) - 156px), 420px) !important; }
 
 /* ---------- pop-ups, where there is more room beside than below ---------- */
-.low > .modal-overlay:not(.form-overlay) { padding-block: calc(8px + var(--clock)) 8px; }
+.low > .modal-overlay:not(.form-overlay) { padding-block: calc(8px + var(--clock)) calc(8px + var(--foot, 0px)); }
 .low .month-picker { display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 22px; max-width: 760px; height: 100%; }
 .low .month-picker > * { grid-column: 1; }
 .low .month-picker > :is(.picker-grid, .year-list) { grid-area: 1 / 2 / 5 / 3; max-height: none; height: 100%; }
 .low .month-picker > .main-button { grid-area: 5 / 2 / 6 / 3; }
-.low .day-card { max-height: calc(100dvh - 16px - var(--clock)); }
+.low .day-card { max-height: calc(100dvh - 16px - var(--clock) - var(--foot, 0px)); }

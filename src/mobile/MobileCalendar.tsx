@@ -76,7 +76,7 @@ export function MobileCalendar() {
   const focusIn = useCallback((list: DayData[]) => { const own = list.filter((d) => d.isCurrentMonth); return own.find((d) => dayNumber(d.date) === dayNumber(date)) ?? own.find((d) => d.isToday) ?? own[0]; }, [date]);
   const focus = focusIn(days);
   const row = Math.floor(days.indexOf(focus) / 7), weekDays = days.slice(row * 7, row * 7 + 7);
-  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, beside: paired && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: side ? 14 : DOCK, low }), [design, room, tall, others.length, side, paired, low]);
+  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, beside: paired && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: low ? share.foot : side ? 14 + share.foot : DOCK, low }), [design, room, tall, others.length, side, paired, low, share.foot]);
   const fit = useMemo(() => fitFor(week ? 5 : days.length / 7), [fitFor, week, days.length]);
 
   /** The one month a day is in, with its year. */
@@ -151,7 +151,7 @@ export function MobileCalendar() {
   }, [near, event, held, picking, page, tab, pane, paired, catchUp]);
 
   // Once the top of a page has scrolled away, a plain strip keeps the rest from running through the phone's own clock.
-  const [covered, setCovered] = useState(false);
+  const [covered, setCovered] = useState(false), [under, setUnder] = useState(false);
   // Where a page goes on down into the night, the bar at the foot lies over that and has its colours.
   const [deep, setDeep] = useState<false | 'foot' | 'whole'>(false);
   const measure = useCallback((at: Element | null | undefined) => {
@@ -171,17 +171,17 @@ export function MobileCalendar() {
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
   const writing = event !== null;
-  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' : writing ? settings.theme === 'light' && (design !== 'tide' || share.place > share.page) : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
+  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' && design !== 'tide' && design !== 'wall' : writing ? settings.theme === 'light' && (design !== 'tide' || share.place > share.page) : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
   useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing, side]);
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {
     const paint = () => {
-      const app = stage.current?.parentElement, above = side ? app : writing ? app?.querySelector('.event-form') : design === 'wall' && !looking ? app?.querySelector('.dock') : app;
+      const app = stage.current?.parentElement, above = side ? (share.foot > 0 ? stage.current : app) : writing ? app?.querySelector('.event-form') : design === 'wall' && !looking ? app?.querySelector('.dock') : app;
       if (above) setFoot(getComputedStyle(above).backgroundColor);
     }, frame = requestAnimationFrame(paint);
     window.addEventListener('app-foot', paint);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('app-foot', paint); };
-  }, [stage, design, settings.theme, deep, tab, writing, looking, side]);
+  }, [stage, design, settings.theme, deep, tab, writing, looking, side, share.foot]);
   useLayoutEffect(() => {
     const box = stage.current, month = box?.querySelector<HTMLElement>('.month-page'), slot = box?.querySelector<HTMLElement>('.look-slot');
     if (!box || !month || !looking || !slot) return;
@@ -215,16 +215,17 @@ export function MobileCalendar() {
   }, [focusIn, fitFor, design, tall, paired, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
-    <div className={`phone-app ${side ? 'sideways' : ''} ${paired ? 'paired' : ''} ${low ? 'low' : ''} ${!paired && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
+    <div className={`phone-app ${side ? 'sideways' : ''} ${paired ? 'paired' : ''} ${low ? 'low' : ''} ${!paired && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''} ${share.capped ? 'capped' : ''} ${share.turned ? 'turned' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
       style={{ '--rail': `${share.rail}px`, '--month': `${share.month}px`, '--place': `${share.place}px`, '--page': `${share.page}px` } as CSSProperties}>
-      <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches(paired ? '.phone-page' : '.month-page, .phone-page')) measure(t); }}>
+      <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (paired && t.matches('.month-page')) setUnder(t.scrollTop > 4); else if (t.matches('.month-page, .phone-page')) measure(t); }}>
+        {paired && <div className={`under-clock of-month ${under ? 'on' : ''}`} aria-hidden="true" />}
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''} ${looking ? (near ? 'looked-at near' : 'looked-at') : ''}`} inert={paired ? writing || whole : tab !== 'month'}>
           <MonthHead focus={focus} own={own} month={span(main)} others={others.map((c) => span(c))} height={fit.head} week={week} here={hasToday && focus.isToday}
             onPick={setPicking} onStep={turn} onToday={goToday} onWeek={() => { setDate(focus.date); updateSettings({ monthView: week ? 'month' : 'week' }); }} onPlace={openPlace} onOpen={() => openDay(focus.date)} />
           <main>
             {week
-              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={side ? room.height - 14 - (low && design === 'matter' ? 76 : low && (design === 'tide' || design === 'poster') ? 54 : design === 'matter' ? 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0)) : room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? clockRoom() + 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0))} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
+              ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={side ? room.height - 14 - share.foot - (share.capped ? 0 : clockRoom()) - (low && design === 'matter' ? 76 : low && (design === 'tide' || design === 'poster') ? 54 : design === 'matter' ? 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0)) : room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? clockRoom() + 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0))} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
               : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={room.width} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
               : design === 'tide' ? <TideGrid page={sheet} before={before} after={after} settings={settings} others={others} width={room.width} head={fit.head} height={room.height} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : design === 'poster' ? <PosterGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />

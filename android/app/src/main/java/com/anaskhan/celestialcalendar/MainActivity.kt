@@ -40,6 +40,8 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var frame: FrameLayout
     @Volatile private var statusBar = 0f
+    /** On its side: what the camera or the buttons take at the left and the right, the line to swipe on at the foot, and whether the camera is at the right. */
+    @Volatile private var edges = "0,0,0,0"
     /** The day of the notification that opened the app, until the page has asked for it. */
     @Volatile private var startDate: String? = null
     /** The page chosen from the app's icon, until the page has asked for it. */
@@ -65,16 +67,29 @@ class MainActivity : Activity() {
         // targetSdk 35+ draws edge to edge. The page is kept clear of the sides, the bottom bar and
         // the keyboard by padding a frame around it: padding a WebView itself does not move the page
         // inside. Its sky runs up behind the status bar, so the page is told how tall that is.
+        // On its side the page fills the whole screen, so that its colours reach every edge, and keeps clear of these by itself.
         frame = FrameLayout(this).apply {
             addView(webView)
             setOnApplyWindowInsetsListener { view, insets ->
+                val one = resources.displayMetrics.density
+                val side = resources.configuration.let { it.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE && it.screenWidthDp >= 560 }
                 @Suppress("DEPRECATION")
-                view.setPadding(
-                    insets.systemWindowInsetLeft, 0,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
-                )
+                val left = insets.systemWindowInsetLeft
                 @Suppress("DEPRECATION")
-                val top = insets.systemWindowInsetTop / resources.displayMetrics.density
+                val right = insets.systemWindowInsetRight
+                @Suppress("DEPRECATION")
+                val bottom = insets.systemWindowInsetBottom
+                // A keyboard, or three buttons, keep their place below the page. The thin line to swipe on lies over it.
+                val thin = side && bottom < 40 * one
+                view.setPadding(if (side) 0 else left, 0, if (side) 0 else right, if (thin) 0 else bottom)
+                val camera = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout else null
+                val now = if (!side) "0,0,0,0" else "${left / one},${right / one},${if (thin) bottom / one else 0f},${if ((camera?.safeInsetRight ?: 0) > (camera?.safeInsetLeft ?: 0)) 1 else 0}"
+                if (now != edges) {
+                    edges = now
+                    webView.evaluateJavascript("window.__edges?.('$now')", null)
+                }
+                @Suppress("DEPRECATION")
+                val top = insets.systemWindowInsetTop / one
                 if (top != statusBar) {
                     statusBar = top
                     webView.evaluateJavascript("document.documentElement?.style.setProperty('--status-bar','${top}px')", null)
@@ -387,6 +402,10 @@ class MainActivity : Activity() {
         /** Height of the status bar in page pixels. */
         @JavascriptInterface
         fun statusBar(): Float = statusBar
+
+        /** What lies over the page's left and right edge and its foot on its side, in page pixels. */
+        @JavascriptInterface
+        fun edges(): String = edges
 
         /** White clock and icons over the sky, dark ones over a light page. */
         @JavascriptInterface

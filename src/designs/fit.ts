@@ -37,7 +37,7 @@ const between = (x: number, least: number, most: number) => Math.round(Math.min(
 export function fitDesign(design: Design, o: { height: number; width: number; weeks: number; tall: boolean; bar: number; others: boolean; /** How much the way between the pages covers at the foot. */ dock?: number; /** A phone on its side. */ low?: boolean; /** The open day stands beside the month, and not in it. */ beside?: boolean }): Fit {
   const { height, width, weeks, bar, dock: DOCK = 91 } = o, tall = o.tall || !!o.beside, wide = Math.min(1.1, width / 412), least = bar > 4 ? bar - 34 : -30;
   const lines = design === 'poster' ? { title: POSTER_TITLE, names: POSTER_NAMES } : { title: TIDE_TITLE, names: TIDE_NAMES };
-  if (o.low) return fitLow(design, o, wide);
+  if (o.low) return fitLow(design, { ...o, height: height - DOCK }, wide);
   if (design === 'matter') {
     const fixed = BAR + (o.others ? SPANS : 0) + NAMES, free = height - DOCK - fixed;
     const head = between(free - 6 * (tall ? 82 : 70), 158 + least, 306 + least), row = between((free - head) / weeks, 56, tall ? 132 : 88);
