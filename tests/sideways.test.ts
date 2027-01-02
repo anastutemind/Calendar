@@ -18,7 +18,7 @@ test('on its side the strip, the month and the open page fill the screen exactly
   // The camera and the phone's buttons are kept clear of, and the screen is still filled.
   for (const turned of [false, true]) { const r = shareOut(927, 421, 'marble', { left: turned ? 0 : 45, right: turned ? 45 : 0, foot: 24, turned }); assert.equal(r.rail + r.place + r.page + 45, 927); assert.equal(r.turned, turned); assert.equal(r.foot, 24); assert.ok(r.capped); }
   const tablet = { left: 0, right: 0, foot: 24, turned: false }; assert.ok(!shareOut(1280, 800, 'matter', tablet).capped); assert.ok(shareOut(1280, 800, 'tide', tablet).capped);
-  const narrow = shareOut(640, 360); assert.ok(narrow.side && !narrow.paired); assert.ok(narrow.page <= 640 - narrow.rail);
+  const narrow = shareOut(640, 360); assert.ok(narrow.side && !narrow.paired); assert.equal(narrow.page + narrow.rail, 640); assert.ok(narrow.page <= 520);
 });
 
 test('a tablet that is held upright has one page, and water and pictures reach its edges', () => {

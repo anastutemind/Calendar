@@ -21,14 +21,14 @@
 .paired .under-clock { left: auto; width: var(--page); } .paired .under-clock.of-month { left: 0; width: var(--place); background: var(--backdrop); }
 /* The poles of the track go on behind the phone's own bar. */
 [data-design='marble'] .paired { --at: calc(var(--near) + var(--rail)); } [data-design='marble'] .turned { --at: var(--far); }
-[data-design='marble'] .capped.paired:has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--at) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; }
+[data-design='marble'] .capped.paired:not(.whole):has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--at) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; }
 [data-design='marble'][data-theme='dark'] .capped::before { filter: brightness(0.82); }
 .sideways .phone-stage::after { display: none; }
 .sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: calc(14px + var(--foot, 0px)); }
 /* One page at a time, where the screen is too narrow for two. */
 .sideways:not(.paired) .form-overlay { top: var(--clock); }
 .sideways .phone-page.look-page { height: 100%; }
-.sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 0.85fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; }
+.sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 0.85fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; } .sideways .look-body { border: 0; }
 .sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
 .sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
 
@@ -38,6 +38,7 @@
 .paired .month-page[inert] { opacity: 0.45; }
 .paired .phone-page > .settings, .paired .phone-page > .events { max-width: none; }
 .paired > .form-overlay { position: absolute; z-index: 5; inset: var(--clock) var(--far) 0 auto; width: var(--page); background: none; box-shadow: -1px 0 0 var(--border-subtle); }
+.paired.turned :is(.phone-page) { box-shadow: -1px 0 0 var(--border-subtle), 1px 0 0 var(--border-subtle); }
 .turned > .form-overlay { right: calc(var(--near) + var(--rail)); }
 .paired .event-form { max-width: none; height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
 .paired .look-slot { display: none; }
@@ -46,13 +47,17 @@
 .whole .phone-page { --pw: calc((var(--place) + var(--page)) / 100); width: 100%; box-shadow: none; }
 
 /* ---------- the way between the pages ---------- */
-.sideways > .dock.rail { --cell: min(100% / var(--many), 88px); position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), var(--cell)) / 100%; align-content: center; flex: none; align-self: center; width: calc(var(--rail) - 12px); height: min(100% - 16px - var(--foot, 0px), 88px * var(--many)); margin: 0 8px var(--foot, 0px) calc(4px + var(--near)); padding: 0; }
-.turned > .dock.rail { margin: 0 calc(4px + var(--near)) var(--foot, 0px) 8px; }
+.sideways > .dock.rail { --cell: min(100% / var(--many), 88px); position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), var(--cell)) / 100%; align-content: center; flex: none; align-self: center; --slim: 80px; width: var(--slim); height: min(100% - 16px - var(--foot, 0px), 88px * var(--many)); margin: 0 calc((var(--rail) - var(--slim)) / 2 + 2px) var(--foot, 0px) calc((var(--rail) - var(--slim)) / 2 - 2px + var(--near)); padding: 0; }
+.low > .dock.rail { --slim: 56px; }
+.turned > .dock.rail { margin: 0 calc((var(--rail) - var(--slim)) / 2 - 2px + var(--near)) var(--foot, 0px) calc((var(--rail) - var(--slim)) / 2 + 2px); }
 .sideways > .dock.rail button { width: 100%; height: auto; min-height: 0; padding: 0; }
 .sideways > .dock.rail .dock-on { left: 50%; top: calc((100% - var(--cell) * var(--many)) / 2 + var(--cell) / 2); width: 0; height: var(--cell); transform: translateY(calc(var(--on) * 100%)); }
 .sideways > .dock.rail[inert] { opacity: 0.45; }
 .sideways > .dock.rail .dock-add { align-self: center; width: 48px; height: 48px !important; }
 .low > .dock.rail button { font-size: 0.6875rem; }
+/* Below a frame of one colour nothing fades away: it goes under its edge. */
+:is([data-design='tide'], [data-design='wall']) .capped .under-clock { display: none; }
+.low:not(.paired) > .dock-matter.rail b { font-size: 0.625rem; line-height: 1; }
 /* The mark of the open page stays inside the strip. */
 .low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 54px; height: 38px; top: -19px; margin-left: -27px; } .low > .dock-matter.rail span, .low > .dock-matter.rail .dock-on::before { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
 /* The wall calendar's is a printed strip from top to foot. */
@@ -90,6 +95,9 @@
 .low .month-page main { padding-bottom: calc(var(--foot, 0px) + 12px); }
 .low .tiles-top { inset: 2px 4px auto var(--edge); height: 36px; } .low .tiles-top .turn { height: 38px; }
 .low .tiles-top .big-title.hindi { padding-top: 3px; font-size: min(25px, calc(var(--size) * 0.84)); line-height: 34px; } .low .tiles-top .big-title.urdu { font-size: 1.375rem; line-height: 36px; }
+[data-design='tiles'] .sideways .week-line { height: max(var(--row), 100px); }
+:is([data-design='tide'], [data-design='wall']) .sideways:not(.paired) > .form-overlay { background: inherit; }
+[data-design='tiles'] .low .week-list { margin-top: -12px; }
 .low .tiles-others { bottom: 20px; height: 24px; } .low .tiles-others :is(b, button) { line-height: 24px; } .low .tiles-others button::after { inset: -3px -9px -8px; }
 /* A day is too low there for the words under its date: a line in their colour stands for them, and the open day beside it has them in full. */
 [data-design='wall'] .low .cell-label { height: 3px; width: 16px; max-height: none; margin: calc(3px * var(--u)) auto 0; font-size: 0 !important; background: currentColor; border-radius: 2px; }

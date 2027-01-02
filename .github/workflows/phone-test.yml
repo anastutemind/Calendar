@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [side-marble, side-tide, side-poster, side-matter, side-wall, side-tiles, side-marble-small, side-tide-small, side-poster-small, side-matter-small, side-wall-small, side-tiles-small, side-marble-tab, side-tide-tab, side-poster-tab, side-matter-tab, side-wall-tab, side-tiles-tab, board-marble, board-wall, reach-marble, reach-tide, reach-poster, reach-matter, reach-wall, reach-tiles, soft16-side-marble, soft16-side-wall-tab]
+        part: [side-marble, side-tide, side-poster, side-matter, side-wall, side-tiles, side-marble-small, side-tide-small, side-wall-small, side-tiles-small, side-tiles-tab, side-wall-tab, soft16-side-matter, soft16-side-tide-tab, soft16-reach-marble, board-tide-buttons, board-wall-buttons, board-marble-buttons, board-marble-tab, update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
