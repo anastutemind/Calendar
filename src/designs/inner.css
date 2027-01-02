@@ -1,6 +1,12 @@
 /* The pages under the month, of a day's light and of the year's events, in the five designs that are drawn and not built of stone. */
 
 /* ---------- what they share ---------- */
+/* A date in letters of its own inside a line: cut at the side where it has to be, and never above or below. */
+:is(.line-name small, .halt .told small, .lead-stone > small):has(.written) { overflow-x: clip; overflow-y: visible; }
+:is(.line-name, .halt .told) small:has(.written:is(.urdu, .arabic)) { line-height: 1.5; }
+:is(.tide-next, .poster-soon, .fall.big, .lead-body, .big-leaf, .big-tile) small .written { white-space: normal; }
+:is(.tide-next, .poster-soon, .fall.big, .lead-body, .big-leaf, .big-tile) small:has(.written:is(.urdu, .arabic)) { line-height: 1.8; }
+.day-tile > small > span.written, .next-up span span.written { display: inline; }
 .flat-moon { display: block; flex-shrink: 0; }
 .flat-moon .dark { fill: var(--moon-off, var(--moon-dark)); }
 .flat-moon .lit { fill: var(--moon-on, var(--moon-lit)); }

@@ -13,8 +13,8 @@ export interface Parts { weekday?: 'short' | 'long' | 'narrow'; day?: 'numeric';
 export const languageOf = (s: DateSettings, c: CalendarType = s.primaryCalendar): LanguageOption => s[`${c}Settings`].language;
 /** Only the main calendar is switched on. Everything then follows it, the names of the weekdays too. */
 export const isPure = (s: Pick<DateSettings, 'primaryCalendar' | 'enabledCalendars'>) => !s.enabledCalendars.some((c) => c !== s.primaryCalendar);
-/** The language of the weekdays: that of the only calendar there is, and otherwise the app's own. */
-export const weekdayLanguage = (s: DateSettings): LanguageOption => (isPure(s) ? languageOf(s) : 'english');
+/** The language of the weekdays: that of the only calendar there is, and otherwise the app's own. Beside Gregorian dates, or alone with them, they are English as they always were. */
+export const weekdayLanguage = (s: DateSettings): LanguageOption => (isPure(s) && s.primaryCalendar !== 'gregorian' ? languageOf(s) : 'english');
 export const weekdayName = (day: number, how: 'short' | 'long' | 'narrow', s: DateSettings) => weekdayNames[weekdayLanguage(s)][how === 'long' ? 'full' : how === 'short' ? 'short' : 'letter'][day];
 
 /** The day's own number in a calendar: the tithi in the panchang. */
@@ -48,12 +48,14 @@ export function dateIn(d: Date, s: DateSettings, c: CalendarType, o: Parts): str
 }
 /** A date as the person reads their calendar: always the main one. */
 export function written(d: Date, s: DateSettings, o: Parts): string {
+  // Whatever letters its numbers have in the month, a Gregorian date in words stays as it was.
+  if (s.primaryCalendar === 'gregorian') return d.toLocaleDateString('en-US', o);
   // A weekday alone, beside other calendars, stays in the app's own words.
   if (o.weekday && !o.day && !o.month && !o.year) return weekdayName(d.getDay(), o.weekday, s);
   return dateIn(d, s, s.primaryCalendar, o);
 }
 /** The language its letters are in, for the class that gives them their font. */
-export const writtenIn = (s: DateSettings, o: Parts): LanguageOption => (o.weekday && !o.day && !o.month && !o.year ? weekdayLanguage(s) : languageOf(s));
+export const writtenIn = (s: DateSettings, o: Parts): LanguageOption => (s.primaryCalendar === 'gregorian' ? 'english' : o.weekday && !o.day && !o.month && !o.year ? weekdayLanguage(s) : languageOf(s));
 /** The everyday date, to stand beside one of another calendar: only where that calendar is switched on and is not the main one. */
 export const everyday = (d: Date, s: DateSettings, o: Parts): string | null => (s.primaryCalendar !== 'gregorian' && s.enabledCalendars.includes('gregorian') ? dateIn(d, s, 'gregorian', o) : null);
 /** For a sentence, or a label that is read aloud: Urdu and Arabic keep their own direction inside it. */

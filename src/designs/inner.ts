@@ -1,5 +1,5 @@
 /** What the pages under the month, of a day's light and of the year's events tell, before any design gives it a shape. */
-import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { createElement, Fragment, useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { CalendarEvent, DayData, Settings, UserLocation } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
@@ -7,9 +7,10 @@ import { clock, sunAltitude, type SunDay } from '../utils/astro';
 import { daylight, hoursAndMinutes } from '../utils/dayFacts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { comingPhases } from '../utils/moonPhase';
-import { hijriOf, panchangOf } from '../utils/monthView';
+import { hijriOf, pakshaName, panchangOf } from '../utils/monthView';
 import { STAGES, stageAt, type StageName } from '../utils/skyColor';
 import { inMain, occasions, type Occasion } from '../utils/upcoming';
+import { everyday, languageOf, spoken, weekdayLanguage, weekdayName } from '../utils/written';
 import { clamp } from './motion';
 import { feel } from './sound';
 import { inDigits } from './words';
@@ -19,18 +20,39 @@ export interface Moon { key: string; name: string; sub: string; angle: number; o
 export interface Item {
   key: string; /** The main calendar's own number. */ number: string; language: string; name: string; emoji?: string;
   /** A day off. */ off: boolean; /** One of your own events. */ own: boolean; /** Comes round every month, or is a small day. */ lesser: boolean; past: boolean;
-  family: Occasion['family']; /** The weekday, or the everyday date where another calendar leads. */ sub: string; /** What else there is to say of it. */ detail?: string; away?: string; /** The moon of its evening, as an angle, where that is told. */ moon?: number; say: string; onPick: () => void;
+  family: Occasion['family']; /** The weekday, or the everyday date where another calendar leads and that one is on as well. */ sub: ReactNode; /** What else there is to say of it. */ detail?: ReactNode; away?: string; /** The moon of its evening, as an angle, where that is told. */ moon?: number; say: string; onPick: () => void;
 }
 
 const inEnglish = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', o);
 export const shortDay = (d: Date) => inEnglish(d, { weekday: 'short', day: 'numeric', month: 'short' });
 
-export function itemOf(o: Occasion, settings: Settings, today: Date, onPick: () => void, more: { long?: boolean; detail?: string; away?: string } = {}): Item {
+/** A word in the letters of its own language, for the middle of an English line. */
+export const inLetters = (text: string, language: string): ReactNode => (language === 'english' ? text : createElement('span', { className: `written ${language}` }, text));
+/** What there is of these, with the same mark between them: one string, as long as all of them are. */
+export function strung(parts: ReactNode[], by: string): ReactNode {
+  const some = parts.filter((p) => p !== null && p !== undefined && p !== false && p !== '');
+  return some.every((p) => typeof p === 'string') ? some.join(by) : createElement(Fragment, null, ...some.flatMap((p, i) => (i ? [by, p] : [p])));
+}
+/** What stands small beside the main calendar's number: the weekday, or the everyday date where the Gregorian calendar is on beside another. */
+export function under(d: Date, s: Settings, long = false): { text: string; language: string } {
+  if (s.primaryCalendar === 'gregorian') return { text: inEnglish(d, { weekday: long ? 'long' : 'short' }), language: 'english' };
+  const also = everyday(d, s, { ...(long && { weekday: 'short' as const }), day: 'numeric', month: 'short' });
+  return also !== null ? { text: also, language: languageOf(s, 'gregorian') } : { text: weekdayName(d.getDay(), long ? 'long' : 'short', s), language: weekdayLanguage(s) };
+}
+/** The half of the lunar month, where no everyday date beside the tithi says which of the two days with its number is meant. */
+export function halfAlone(d: Date, s: Settings): ReactNode {
+  if (s.primaryCalendar !== 'panchang' || s.enabledCalendars.includes('gregorian')) return null;
+  const l = languageOf(s);
+  return inLetters(`${pakshaName(panchangOf(d, s).tithi.paksha, l)} ${l === 'hindi' ? 'पक्ष' : 'Paksha'}`, l);
+}
+
+export function itemOf(o: Occasion, settings: Settings, today: Date, onPick: () => void, more: { long?: boolean; detail?: ReactNode; away?: string } = {}): Item {
   const main = settings.primaryCalendar, off = !!o.event?.holiday, n = main === 'gregorian' ? o.date.getDate() : main === 'hijri' ? hijriOf(o.date, settings).day : panchangOf(o.date, settings).tithi.number;
+  const small = under(o.date, settings, more.long), aloud = { weekday: 'long', day: 'numeric', month: 'long' } as const;
   return {
     key: `${o.date.getTime()}${o.family}${o.event?.id ?? o.name}`, number: inDigits(n, settings, main), language: settings[`${main}Settings`].language, name: o.name, emoji: o.event?.emoji, off, own: o.family === 'yours' && !off, lesser: o.regular, past: dayNumber(o.date) < dayNumber(today), family: o.family,
-    sub: main === 'gregorian' ? inEnglish(o.date, { weekday: more.long ? 'long' : 'short' }) : more.long ? shortDay(o.date) : inEnglish(o.date, { day: 'numeric', month: 'short' }), detail: more.detail, away: more.away,
-    say: [o.name, inEnglish(o.date, { weekday: 'long', day: 'numeric', month: 'long' }), off && 'day off', more.away].filter(Boolean).join(', '), onPick,
+    sub: more.long && main !== 'gregorian' ? strung([halfAlone(o.date, settings), inLetters(small.text, small.language)], ', ') : inLetters(small.text, small.language), detail: more.detail, away: more.away,
+    say: [o.name, spoken(o.date, settings, aloud), everyday(o.date, settings, { day: 'numeric', month: 'long' }), off && 'day off', more.away].filter(Boolean).join(', '), onPick,
   };
 }
 

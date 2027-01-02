@@ -55,7 +55,7 @@ function Lit({ design, ...p }: LightProps & { design: Design }) {
   return design === 'tide' ? <TideLight {...{ light, width }} /> : design === 'poster' ? <PosterLight {...{ light, width }} /> : design === 'matter' ? <MatterLight {...{ light, width }} /> : design === 'wall' ? <WallLight {...{ light, width }} /> : <TileLight light={light} />;
 }
 
-export function Year({ months, next, left }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; year: number } }) {
+export function Year({ months, next, left }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; year: ReactNode } }) {
   const { settings: { design } } = useSettings(), width = useWide();
   return design === 'tide' ? <TideYear {...{ months, next }} /> : design === 'poster' ? <PosterYear {...{ months, next }} width={width} /> : design === 'matter' ? <MatterYear {...{ months, next }} /> : design === 'wall' ? <WallYear {...{ months, next, left }} /> : <TileYear {...{ months, next }} />;
 }
