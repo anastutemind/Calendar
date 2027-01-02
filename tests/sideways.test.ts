@@ -62,3 +62,7 @@ test('the dry days begin with a round corner at the water that the chosen day st
   assert.ok(seaPath(0, shore, 3).includes(corner(0))); assert.ok(seaPath(2, shore, 3).includes(corner(2))); assert.ok(seaPath(2 + 3 / 7, shore, 3).includes(corner(3))); assert.ok(!seaPath(6, shore, 3).includes('A'));
   assert.equal(seaPath(-1, { ...shore, cove: false }, 3), 'M0 0Z');
 });
+
+test('a month of six weeks on a phone has room for two lines of a name, but on the rails of Marbles', () => {
+  for (const design of DESIGNS) for (const [w, h] of [[915, 412], [640, 360]]) { const r = shareOut(w, h, design, { left: 30, right: 0, foot: 24 }), f = fitWide({ design, height: h, low: true, field: r.field, left: 30, right: 0, clock: 24, foot: 24, weeks: w > 700 ? 6 : 5, narrow: 2 }); assert.equal(f.lines, design === 'marble' ? 1 : 2, `${design} ${w} ${f.row}`); assert.ok(f.under + f.lines * f.line <= f.row + 0.5, `${design} fits`); }
+});

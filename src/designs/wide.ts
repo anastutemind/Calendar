@@ -22,10 +22,12 @@ export function fitWide({ design, height, low, field, left, right, clock, foot, 
   const bar = Math.round(low ? 42 * Math.min(1, k) : 56 * k), names = Math.round(low ? 22 : 24 * k), edge = Math.round(low ? left + (left > 20 ? 11 : 20) : Math.max(left + 20, 34 * k));
   const boxed = BOXED.has(design), side = boxed ? 0 : low ? 8 : 14, end = boxed ? right + (design === 'tiles' ? (low ? 14 : 28) : 0) : Math.max(right + 8, low ? 26 : 40), pitch = (field - side - end) / 7;
   const row = Math.floor(((height - clock - bar - names - Math.max(foot, low ? 6 : 14)) / weeks) * 2) / 2;
+  // A low week is set a little closer, so that a long name has its second line there too. A stone needs its own size.
+  const close = low && design !== 'marble' && (boxed || row < 58);
   // The name first: it is what this page is for. The date has what is left, and is never too small to read.
-  const name = low ? between(row * 0.2, 10.5, boxed ? 11 : 11.75) : between(11.5 * k, 13, 16.5), line = Math.round(name * (low && boxed ? 1.16 : 1.22) * 2) / 2;
-  const r = between((row - line - 4) / 2.24, 9, Math.min(46, pitch * 0.27)), num = design === 'marble' ? r : between(Math.min((row - line - 7) * 0.56, pitch * 0.27), 14, low && boxed ? 22 : 40);
-  const sub = between((design === 'marble' ? r * 0.6 : num * 0.54) * (narrow > 2 ? 0.86 : 1), 9.5, low && boxed ? 10.75 : 19);
+  const name = low ? between(row * 0.2, 10.5, close ? 11 : 11.75) : between(11.5 * k, 13, 16.5), line = Math.round(name * (close ? 1.16 : 1.22) * 2) / 2;
+  const r = between((row - line - 4) / 2.24, 9, Math.min(46, pitch * 0.27)), num = design === 'marble' ? r : between(Math.min((row - line - 7) * 0.56, pitch * 0.27), 14, close ? 22 : 40);
+  const sub = between((design === 'marble' ? r * 0.6 : num * 0.54) * (narrow > 2 ? 0.86 : 1), 9.5, close ? 10.75 : 19);
   const date = design === 'marble' ? r * 2.24 : Math.max(num * 1.02, sub * 1.05 * narrow), pad = design === 'marble' ? 0 : boxed ? (low ? 2 : 4) : 2, used = date + line + pad + (design === 'marble' ? 4 : 3), lines = row - used >= line ? 2 : 1;
   // A second line is rare. The week is set as if it had none, and is moved up only as far as the second one needs.
   const room = row - used, top = Math.max(0, Math.min(room / 2, lines === 2 ? room - line : Infinity)) + pad / 2, rail = top + date;
