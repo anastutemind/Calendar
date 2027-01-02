@@ -142,8 +142,8 @@ button.plan { width: 100%; cursor: pointer; }
 .leaf-top b { font-size: 1.875rem; font-weight: 400; line-height: 1.2; }
 .leaf-top i { font-size: 1.625rem; font-style: normal; color: var(--panchang); }
 .leaf.red .leaf-top i { color: #ffd98a; }
-.leaf-number { margin: -6px 0 2px; text-align: center; font-family: var(--title); font-size: min(74vw, 306px); line-height: 0.84; letter-spacing: -0.035em; }
-.leaf-number:is(.urdu, .hindi, .arabic) { font-size: min(56vw, 230px); line-height: 1.12; letter-spacing: 0; }
+.leaf-number { margin: -6px 0 2px; text-align: center; font-family: var(--title); font-size: min(calc(74 * var(--pw)), 306px); line-height: 0.84; letter-spacing: -0.035em; }
+.leaf-number:is(.urdu, .hindi, .arabic) { font-size: min(calc(56 * var(--pw)), 230px); line-height: 1.12; letter-spacing: 0; }
 .leaf-month { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 8px; border-bottom: 1.5px solid; border-color: color-mix(in srgb, currentColor 45%, transparent); }
 .leaf-month b { font-family: var(--title); font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
 .leaf-month small { font-size: 1rem; font-weight: 600; }
@@ -189,7 +189,7 @@ button.plan { width: 100%; cursor: pointer; }
 .tile.date p { display: flex; align-items: center; justify-content: space-between; font-size: 1.1875rem; font-weight: 700; }
 .tile.date p span { position: relative; z-index: 1; display: flex; margin: -8px -10px -8px 0; }
 .tile.date p button { display: grid; place-items: center; width: 40px; height: 44px; cursor: pointer; }
-.tile.date > b { margin: -6px 0 0 -5px; font-size: min(41vw, 168px); font-weight: 800; line-height: 0.86; letter-spacing: -0.07em; animation: pop 320ms var(--spring); }
+.tile.date > b { margin: -6px 0 0 -5px; font-size: min(calc(41 * var(--pw)), 168px); font-weight: 800; line-height: 0.86; letter-spacing: -0.07em; animation: pop 320ms var(--spring); }
 .tile.date > b:is(.urdu, .hindi, .arabic) { margin-left: 0; font-size: 7rem; line-height: 1.2; letter-spacing: 0; }
 .tile:is(.hijri, .panchang, .gregorian):not(.pale, .named) { display: flex; flex-direction: column; justify-content: space-between; }
 .tile.gregorian { background: var(--gregorian-fill); }
@@ -254,7 +254,7 @@ button.plan { width: 100%; cursor: pointer; }
 .family-picker::before { display: none; }
 .family-picker button { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 58px; padding: 0; background: var(--bg-card); border-radius: var(--r-field); transition: background 200ms ease; }
 .family-picker button svg { width: 20px; height: 20px; }
-.family-picker span { white-space: nowrap; font-size: clamp(0.625rem, 2.8vw, 0.71875rem); font-weight: 600; line-height: 14px; color: var(--text-primary); }
+.family-picker span { white-space: nowrap; font-size: clamp(0.625rem, calc(2.8 * var(--pw)), 0.71875rem); font-weight: 600; line-height: 14px; color: var(--text-primary); }
 .family-picker [aria-checked='true'] { background: var(--accent-fill); }
 .family-picker [aria-checked='true'], .family-picker [aria-checked='true'] span { color: var(--on-accent); }
 [data-design='tiles'] .family-picker [aria-checked='true'] { background: var(--chip); }
@@ -588,9 +588,5 @@ button.plan { width: 100%; cursor: pointer; }
 .month-page.looked-at.near { z-index: 5; }
 .look-scrim { position: absolute; z-index: 4; inset: 0 0 auto; height: 100dvh; background: rgb(0 0 0 / 0.62); cursor: zoom-out; animation: fade-in 200ms ease; }
 .phone-stage:has(> .look-page)::after { display: none; }
-@media (max-width: 389px) { .looking .page-head h2 { font-size: 6.3vw !important; white-space: nowrap; } }
-@media (max-height: 480px) and (orientation: landscape) {
-  .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; }
-  .looking .page-head { grid-column: 1 / -1; }
-}
+@media (max-width: 389px) { .looking .page-head h2 { font-size: calc(6.3 * var(--pw)) !important; white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .month-page.looked-at { transition: none; } }

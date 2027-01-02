@@ -16,6 +16,7 @@ import { field, isFelt } from './field';
 import { feel, play, tiles } from './sound';
 import { usePager, type Grab } from './usePager';
 import { fitsDay, fitsPlate, namesOf, printable, tinyMonth } from './words';
+import { useMonthWidth } from './room';
 
 export const MAIN_PHASES = new Set(['new', 'first-quarter', 'full', 'last-quarter']);
 
@@ -48,7 +49,7 @@ const MOON = 28, BEAD = 2.3, ORBIT = 14 + 2.7 + BEAD, REACH = 26;
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
   const { design, primaryCalendar: main, userLocation: place, moonIconStyle: style } = settings, own = settings[`${main}Settings`];
-  const moon = getMoonPhase(day.date, place), south = place.latitude < 0;
+  const moon = getMoonPhase(day.date, place), south = place.latitude < 0, across = useMonthWidth();
   // Dark matter gives every date its own moon, or only the four that turn the month.
   const everyMoon = design === 'matter' && settings.moonRing;
   const press = useHold(() => onSelect(day.date), () => onHold(day.date));
@@ -79,9 +80,9 @@ const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale
       <b className={`cell-main ${own.language}`} style={{ color: holiday ? undefined : color }}>{dayNumberOf(day, main, own.language)}</b>
       {main === 'panchang' && <small className="cell-half">{pakshaName(day.panchang.tithi.paksha, own.language)}{line === 'half' && design !== 'tiles' && badge}</small>}
       {opens.length > 0 && design !== 'wall'
-        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); const set = fitsPlate(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, Math.min(window.innerWidth, 560) / 7 - (chosen && design === 'matter' ? 22 : 14), (design === 'matter' ? 15.5 : 20) * scale - (design === 'matter' ? 0 : 2)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: set.px }}><span style={{ translate: `0 ${set.down}px` }}>{name}</span></i>; })}</span>
+        ? <span className="cell-opens">{opens.map((c) => { const { language } = settings[`${c}Settings`], name = tinyMonth(monthNameOf(day, c, language)); const set = fitsPlate(name, language, (/urdu|arabic/.test(language) ? 9.2 : 10.5) * scale, across / 7 - (chosen && design === 'matter' ? 22 : 14), (design === 'matter' ? 15.5 : 20) * scale - (design === 'matter' ? 0 : 2)); return <i key={c} className={`${c} ${language}`} style={{ fontSize: set.px }}><span style={{ translate: `0 ${set.down}px` }}>{name}</span></i>; })}</span>
         : <span className="cell-others">{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}{line === 'others' && design !== 'tiles' && badge}</span>}
-      {label ? <span className="cell-label" style={{ color: label.color, fontSize: fitsDay(label.text ?? '', Math.max(9.5, 11.4 * scale), Math.min(window.innerWidth, 560)) }}>{named && `${named} `}{label.text}</span>
+      {label ? <span className="cell-label" style={{ color: label.color, fontSize: fitsDay(label.text ?? '', Math.max(9.5, 11.4 * scale), across) }}>{named && `${named} `}{label.text}</span>
         : design === 'wall' && opens.length > 0 && <Begins name={monthNameOf(day, opens[0], settings[`${opens[0]}Settings`].language)} of={`${opens[0]} ${settings[`${opens[0]}Settings`].language}`} />}
       {design === 'wall' && mainPhase && <span className="cell-moon"><MoonIcon phase={moon.phase} angle={moon.angle} style={style} size={Math.round(19 * scale)} south={south} /></span>}
       {settings.dayTimes && <SkyTimes date={day.date} place={place} />}

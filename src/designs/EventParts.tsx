@@ -13,8 +13,9 @@ import { feel, play } from './sound';
 import { asStone } from './stone';
 import { clamp } from './motion';
 import { stillBall } from './still';
+import { usePageWidth } from './room';
 
-const wide = () => Math.min(520, window.innerWidth);
+const useWide = () => Math.min(520, usePageWidth());
 /** Black or white, whichever reads better on a colour. */
 const inkOn = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.299 * r + 0.587 * g + 0.114 * b > 0.58 ? '#17142e' : '#fff'; };
 /** Yellows and ambers, which the gold stone stands for. */
@@ -23,7 +24,7 @@ const Holes = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Arr
 
 /** The day of the event, as this design shows a day, with its name written on it. */
 export function EventFace({ phone, day, date, time, color, holiday, picture, onDate, onStep, children }: { phone: boolean; day: Date; /** As it is written, empty while it is being changed. */ date?: string; time: string; color: string; holiday: boolean; /** Its emoji or photo. */ picture?: ReactNode; /** Left out where the date cannot be changed here. */ onDate?: (d: string) => void; onStep: (by: number) => void; children: ReactNode }) {
-  const { settings } = useSettings(), { design } = settings, w = wide(), n = String(day.getDate()), weekday = day.toLocaleDateString('en-US', { weekday: 'long' }), month = day.toLocaleDateString('en-US', { month: 'long' }), when = time ? clockText(time) : 'All day';
+  const { settings } = useSettings(), { design } = settings, w = useWide(), n = String(day.getDate()), weekday = day.toLocaleDateString('en-US', { weekday: 'long' }), month = day.toLocaleDateString('en-US', { month: 'long' }), when = time ? clockText(time) : 'All day';
   const at = holiday ? '#d3330f' : color, name = <div className="face-name">{picture && <span className="face-picture">{picture}</span>}{children}</div>;
   const arrow = (by: -1 | 1) => <button type="button" className="face-step" onClick={() => onStep(by)} aria-label={by < 0 ? 'A day earlier' : 'A day later'}><Icon name={by < 0 ? 'back' : 'next'} size={18} /></button>;
   const look = { type: Object.values(settings.fonts).join(), stone: holiday ? 'holiday' : golden(color) ? 'today' : asStone(color), main: { text: n, language: 'english' }, subs: [{ text: day.toLocaleDateString('en-US', { weekday: 'short' }), language: 'english' }], dots: [], seed: day.getDate() * 3 };
@@ -40,7 +41,7 @@ export function EventFace({ phone, day, date, time, color, holiday, picture, onD
 
 /** A week to pick the day from. In Marbles it is seven stones on a piece of track. */
 export function WeekPick({ phone, week, date, onDate, onStep }: { phone: boolean; week: Date[]; date: string; onDate: (d: string) => void; onStep: (by: number) => void }) {
-  const { settings } = useSettings(), stones = phone && settings.design === 'marble', w = wide(), k = Math.min(1, w / 412), type = Object.values(settings.fonts).join(), at = week.findIndex((d) => toISODateString(d) === date);
+  const { settings } = useSettings(), stones = phone && settings.design === 'marble', w = useWide(), k = Math.min(1, w / 412), type = Object.values(settings.fonts).join(), at = week.findIndex((d) => toISODateString(d) === date);
   return (
     <div className={`week-pick ${stones ? 'of-stones' : ''}`}>
       {stones && <Bed width={w} top={54} />}
@@ -61,7 +62,7 @@ export function WeekPick({ phone, week, date, onDate, onStep }: { phone: boolean
 
 /** How often it comes back, as stones that grow, where the design has them. */
 export function StonesFor({ n, at }: { n: number; at: number }) {
-  const { settings: { design } } = useSettings(), w = wide(), k = Math.min(1, w / 412);
+  const { settings: { design } } = useSettings(), w = useWide(), k = Math.min(1, w / 412);
   if (design !== 'marble') return null;
   return <div className="repeat-stones" aria-hidden><Bed width={w} top={66} />{Array.from({ length: n }, (_, i) => { const r = (i === at ? 30 : 13 + i * 3.4) * k, x = (w / n) * (i + 0.5); return <span key={i} style={{ left: x - r, top: seatOn(w, 66, 1, x, r) - r }}><Ball size={2 * r} look={stillBall(i === at ? 'today' : 'ahead', i * 5 + 3)} /></span>; })}</div>;
 }

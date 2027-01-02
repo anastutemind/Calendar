@@ -1,7 +1,7 @@
 /* Marbles. The wall is plain, and everything that is not stone or steel is written straight on it. */
 [data-design='marble'] .month-page { background: var(--backdrop); }
 /* The two posts that carry the track go from the top of the page to its foot, and past it when it is scrolled. */
-[data-design='marble'] .month-page:not(.week)::before { content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: min(100%, 520px); height: max(100%, 100vh); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; transform: translateX(-50%); }
+[data-design='marble'] .month-page:not(.week)::before { content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: min(100%, var(--month)); height: max(100%, 100vh); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; transform: translateX(-50%); }
 [data-design='marble'][data-theme='dark'] :is(.month-page::before, .marble-stones, .bench-rail, .stone, .rod-steel) { filter: brightness(0.82); }
 
 .marble-head { position: relative; }
@@ -23,7 +23,7 @@
 :is(.marble-title, .marble-day-head) .hijri { color: var(--hijri); }
 :is(.marble-title, .marble-day-head) .panchang { color: var(--panchang); }
 
-.month-grid.marble-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
+.month-grid.marble-grid { max-width: var(--month); margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .marble-grid .grid-names { position: relative; display: block; height: 24px; }
 .marble-grid .grid-names span { position: absolute; font-size: 0.78125rem; font-weight: 500; line-height: 20px; color: var(--text-secondary); transform: translateX(-50%); }
 .marble-grid .grid-names .sunday { color: var(--holiday); }

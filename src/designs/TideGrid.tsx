@@ -1,5 +1,5 @@
 import { inkWidth, layOthers } from './words';
-import { useLettering } from './MonthHead';
+import { TURNS, useLettering } from './MonthHead';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
@@ -8,13 +8,13 @@ import { getMoonPhase } from '../utils/moonPhase';
 import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
 import { weekdayColor, weekOrder } from '../utils/weekdays';
-import { TIDE_NAMES, TIDE_TITLE } from './fit';
 import { MAIN_PHASES, useHold, type MonthPage } from './MonthGrid';
 import { leadTo } from './led';
 import { clamp, prefersStill } from './motion';
 import { dayPath, fitOf, levelOf, seaPath, type Shore } from './sea';
 import { feel, play, washing } from './sound';
 import { usePager, type Grab } from './usePager';
+import { useShare } from './room';
 
 const SIDE = 8;
 const smooth = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
@@ -47,7 +47,7 @@ interface PageProps { onHand?: (g: Grab) => void; page: MonthPage; at: -1 | 0 | 
 /** A month with its name, its days and its own water. */
 const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, from, settings, others, width, head, height, onSelect, onHold, onPick, onHand }: PageProps) {
   const root = useRef<HTMLDivElement>(null), sea = useRef<SVGPathElement>(null), rest = levelOf(days), weeks = days.length / 7, [own, ...beside] = spans;
-  const shore = useMemo<Shore>(() => ({ width, height, top: head + TIDE_TITLE + TIDE_NAMES, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit.row, weeks]);
+  const shore = useMemo<Shore>(() => ({ width, height, top: head + fit.title + fit.names, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit, weeks]);
   const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
   const level = useRef(rest), going = useRef(0), once = useRef(false);
 
@@ -116,16 +116,17 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
 
   // Two other calendars have a line each and no more, so that the year above them stays clear of the buttons.
   useLettering();
-  const latin = own && !/urdu|arabic|hindi/.test(own.language), room = width - 58, name = own ? inkWidth(own.months, 1, own.language, 600) : 1, most = latin ? 60 : 44;
+  const { low } = useShare();
+  const latin = own && !/urdu|arabic|hindi/.test(own.language), room = width - 58 - (low ? TURNS : 0), name = own ? inkWidth(own.months, 1, own.language, 600) : 1, most = latin ? 60 : 44;
   const laid = layOthers(beside, beside.length > 1 ? 12 : 14, room - name * Math.min(36, (room * 0.66) / name), { split: beside.length > 1 ? 99 : 16 }), size = Math.min(most, (room - Math.max(laid.width, inkWidth(own?.year ?? '', 17, own?.language ?? 'english'))) / name);
   return (
     <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3), '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties}>
       <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} />{here >= 0 && <path className="tide-now" d={dayPath(here, shore)} />}</svg>
-      <div className="tide-title" style={{ height: TIDE_TITLE }}>
+      <div className="tide-title" style={{ height: fit.title }}>
         {own && <button type="button" className={`big-title ${own.language}`} style={{ fontSize: size }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>}
         <p style={{ fontSize: laid.px }}>{own && <button type="button" className={own.language} onClick={() => onPick(own.calendar)} aria-label="Choose a month"><b>{own.year}</b></button>}{beside.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{laid.lines[i].map((l) => <span key={l}>{l}</span>)}</button>)}</p>
       </div>
-      <div className="tide-names" style={{ height: TIDE_NAMES }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
+      <div className="tide-names" style={{ height: fit.names }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <div className="tide-days">{days.map((d) => <Day key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} onSelect={onSelect} onHold={onHold} />)}</div>
     </div>
   );
@@ -156,7 +157,7 @@ export function TideGrid({ page, before, after, settings, others, width, head, h
   const sheets = [before && { page: before, at: -1 as const }, { page, at: 0 as const }, after && { page: after, at: 1 as const }].filter((s) => !!s);
   return (
     <div className="month-grid tide-grid" {...fingers} onClick={ripple}>
-      <div ref={track} className="grid-days" style={{ height: TIDE_TITLE + TIDE_NAMES + (page.days.length / 7) * page.fit.row }}>
+      <div ref={track} className="grid-days" style={{ height: page.fit.title + page.fit.names + (page.days.length / 7) * page.fit.row }}>
         {sheets.map((s) => <Page key={`${s.page.key}${s.at === 0 && was.from !== null ? 'flow' : ''}`} page={s.page} at={s.at} from={s.at === 0 ? was.from : null} settings={settings} others={others} width={width} head={head} height={height} onSelect={onSelect} onHold={onHold} onPick={onPick} onHand={s.at === 0 ? onHand : undefined} />)}
       </div>
     </div>

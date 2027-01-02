@@ -10,6 +10,7 @@ import { Field } from './Field';
 import { Figure } from './InnerParts';
 import { Bed, seatOn } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
+import { usePageWidth } from './room';
 
 /** How far off the page a calendar has to be let go to be put away. */
 const OFF = 26;
@@ -27,7 +28,7 @@ function spotsOf(design: string, w: number): Spot[] | undefined {
 /** The three calendars as things to move: the large one leads the month, and one dropped off the page is hidden. */
 export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void }) {
   const { settings, setMain, setBeside } = useSettings(), { design, primaryCalendar: main, enabledCalendars } = settings;
-  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), width = Math.min(520, window.innerWidth);
+  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), width = Math.min(520, usePageWidth());
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
   const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = useMemo(() => spotsOf(design, width), [design, width]);
 

@@ -8,6 +8,7 @@ import { BigNumber } from './Poster';
 import { clamp, prefersStill } from './motion';
 import { dayPath, fitOf, seaPath, type Shore } from './sea';
 import { mainOthers, readsOn } from './words';
+import { clockRoom, usePageWidth } from './room';
 
 const monthOf = (d: Day, date: Date) => { const main = d.settings.primaryCalendar; return main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(d.day, main, d.settings[`${main}Settings`].language); };
 const COLUMNS = 6, TOP = 130;
@@ -15,7 +16,7 @@ const COLUMNS = 6, TOP = 130;
 /** Tide: the day as its twenty-four hours, with the water at this one. */
 export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
   const { settings, day, sun, rise } = d, main = settings.primaryCalendar, { language } = settings[`${main}Settings`], ago = dayNumber(today) - dayNumber(date), isToday = ago === 0, { now, picked, setPicked, turn, time, sun: state, hours } = useHour(d, isToday);
-  const width = Math.min(520, window.innerWidth), bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--status-bar')) || 0, row = Math.round(74 * Math.min(1.1, width / 412)), top = bar + TOP, level = ago > 0 ? 4 : isToday ? Math.floor(now) / COLUMNS : -1;
+  const width = Math.min(520, usePageWidth()), bar = clockRoom(), row = Math.round(74 * Math.min(1.1, width / 412)), top = bar + TOP, level = ago > 0 ? 4 : isToday ? Math.floor(now) / COLUMNS : -1;
   const height = top + 4 * row, sea = useRef<SVGPathElement>(null), root = useRef<HTMLDivElement>(null), opened = useRef(calm);
   const shore = useMemo<Shore>(() => ({ width, height, top, row, rows: 4, columns: COLUMNS, side: 8 }), [width, height, top, row]), { half, radius } = fitOf(shore);
   useLayoutEffect(() => {
@@ -56,7 +57,7 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
 /** Poster: the number and nothing beside it, then the hours along a printed scale. */
 export function PosterDayPage({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
   const { settings, day, sun, rahu } = d, main = settings.primaryCalendar, { language } = settings[`${main}Settings`], isToday = dayNumber(date) === dayNumber(today), { hour, picked, setPicked, time, said, hours, at, line, knob } = useHour(d, isToday);
-  const width = Math.min(520, window.innerWidth), tall = Math.round(Math.min(330, Math.max(230, window.innerHeight * 0.34)));
+  const width = Math.min(520, usePageWidth()), tall = Math.round(Math.min(330, Math.max(230, window.innerHeight * 0.34)));
   const up = (h: number) => sun.sunrise !== null && sun.sunset !== null && h >= hours(sun.sunrise) && h <= hours(sun.sunset);
   return (
     <>
