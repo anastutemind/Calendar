@@ -22,7 +22,12 @@ for (const theme of ['light', 'dark']) {
   await status({ notify: true, exact: true, full: false }); await settle(500); await look(`${theme}-alerts-one`); if (small) await down(`${theme}-alerts-foot`);
   await status({ notify: false, exact: true, full: true }); await settle(500); await look(`${theme}-alerts-off`); await status({ notify: true, exact: true, full: true });
   await open('holidays'); await look(`${theme}-holidays`); await down(`${theme}-holidays-foot`);
+  const press = async (q, at, n) => { await js(`(()=>{const e=document.querySelectorAll('${q}')[${at}];e.click();const s=document.querySelector('.phone-page');s.scrollTop=0;s.scrollTop=e.getBoundingClientRect().top-170})()`); await settle(700); await look(n); };
+  await press('.holiday-list h3 button', 0, `${theme}-list-open`); await js(`document.querySelectorAll('.holiday-list h3 button')[0].click()`);
+  await press('.holiday-bar .soft-button', 0, `${theme}-holidays-add`); await down(`${theme}-holidays-add-foot`);
+  if (theme === 'light') { await use(set(theme), [], []); await open('holidays'); await look('no-holidays'); await use(set(theme), [...events, ...days], []); }
   await open('sounds'); await look(`${theme}-sounds`); if (design === 'marble') await down(`${theme}-sounds-foot`);
+  if (design === 'marble') { await js(`(()=>{const a=[...document.querySelectorAll('.stone-sounds ul input')];[0,3,5,10].forEach((i)=>a[i].click())})()`); await settle(900); await look(`${theme}-sounds-some`); await js(`document.querySelector('.great-two input').click()`); await settle(600); await look(`${theme}-sounds-off`); await js(`document.querySelector('.great-two input').click()`); await settle(300); await js(`(()=>{const a=[...document.querySelectorAll('.stone-sounds ul input')];[0,3,5,10].forEach((i)=>a[i].click())})()`); }
 }
 for (const [name, latitude, longitude, timezone, off] of [['New York', 40.71, -74.01, 'America/New_York', -5], ['Thiruvananthapuram, Kerala', 8.49, 76.95, 'Asia/Kolkata', 5.5], ['Longyearbyen', 78.22, 15.65, 'Europe/Oslo', 1]]) {
   await use(set('light', { userLocation: { name, latitude, longitude, timezone, timezoneOffset: off } }), events, []); await open('place'); await look(`town-${name.split(/[ ,]/)[0].toLowerCase()}`);
