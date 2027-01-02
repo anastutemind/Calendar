@@ -7,6 +7,7 @@ import type { ThemeMode } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { sunAltitude } from '../utils/astro';
 import type { DayLight, Item, Moon } from './inner';
+import { MoonWhen, moreUnder, whenWidth } from './MoonWhen';
 import { Evening, LightHead, Lines, Stages } from './InnerParts';
 import { ready } from './rails';
 import { play } from './sound';
@@ -33,12 +34,12 @@ export function MatterMoons({ moons, width }: { moons: Moon[]; width: number }) 
     }
   }, [laid, width, mid, settings.theme]);
   return (
-    <div className="matter-moons" style={{ height: tall + 46 }}>
+    <div className="matter-moons" style={{ height: tall + 46 + moreUnder(moons, settings) }}>
       <canvas ref={canvas} style={{ width, height: tall }} aria-hidden />
-      {moons.map((m, i) => { const { r, x } = laid[i], w = Math.max(74, 2 * r); return (
+      {moons.map((m, i) => { const { r, x } = laid[i], w = Math.max(74, 2 * r, m.time ? Math.min(160, whenWidth(m, settings, 12.5)) : 0); return (
         <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick} style={{ left: Math.max(4, Math.min(width - w - 4, x - w / 2)), width: w }}>
           <span style={{ top: mid - r - 3, left: x - r - 3 - Math.max(4, Math.min(width - w - 4, x - w / 2)), width: 2 * r + 6, height: 2 * r + 6 }}><MoonIcon phase={PHASE(m.angle)} angle={m.angle} style={settings.moonIconStyle} size={Math.round(2 * r)} south={settings.userLocation.latitude < 0} /></span>
-          <b>{m.name}</b><small>{m.sub}</small>
+          <b>{m.name}</b><small><MoonWhen of={m} room={m.time ? w : Math.max(w, 78)} px={12.5} /></small>
         </button>); })}
     </div>
   );
@@ -102,7 +103,7 @@ export function MatterYear({ months, next }: { months: { key: string; title: Rea
     <button key={i.key} type="button" className={`fall ${big ? 'big' : r > 10 ? 'body' : 'light'} ${i.off ? 'off' : i.own ? 'own' : ''} ${i.past ? 'past' : ''}`} aria-label={i.say} onClick={i.onPick} style={{ backgroundImage: streamsOf(r, theme), minHeight: big ? 2 * r + 46 : r > 10 ? 2 * r + 34 : 42 }}>
       <span className={`mass ${i.language}`} style={{ width: 2 * r, height: 2 * r }}>{r > 10 && <b>{i.number}</b>}{r > 20 && <small>{i.sub}</small>}</span>
       <span className="line-name"><b>{i.emoji && <><i className="emoji">{i.emoji}</i> </>}{i.name}</b>{i.detail && !i.lesser && <small>{i.detail}</small>}{big && <em>{i.away}<Evening of={i} /></em>}</span>
-      {!big && <span className="line-far">{r > 10 ? <b>{i.away}<Evening of={i} /></b> : (/\d/.test(i.sub) ? <><span className={i.language}>{i.number}</span>, {i.sub}</> : `${i.sub} ${i.number}`)}{r > 10 && r <= 20 && <i>{i.sub}</i>}</span>}
+      {!big && <span className="line-far">{r > 10 ? <b>{i.away}<Evening of={i} /></b> : (typeof i.sub !== 'string' ? <>{i.sub} <span className={i.language}>{i.number}</span></> : /\d/.test(i.sub) ? <><span className={i.language}>{i.number}</span>, {i.sub}</> : `${i.sub} ${i.number}`)}{r > 10 && r <= 20 && <i>{i.sub}</i>}</span>}
     </button>
   );
   return (

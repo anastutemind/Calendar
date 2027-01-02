@@ -8,7 +8,7 @@ import { weekdayColor } from '../utils/weekdays';
 import { field, isFelt } from './field';
 import { lookOf, Stones, type Sheet, type Stage } from './MarbleGrid';
 import { MAIN_PHASES, useHold } from './MonthGrid';
-import { useLettering } from './MonthHead';
+import { useLettering } from './lettering';
 import { dayPath, fitOf, levelOf, type Shore } from './sea';
 import { prefersStill } from './motion';
 import { feel, play, tiles } from './sound';

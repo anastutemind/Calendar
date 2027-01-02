@@ -1,4 +1,5 @@
-import { BigTitle, layHeading, useLettering } from './MonthHead';
+import { BigTitle, layHeading } from './MonthHead';
+import { useLettering } from './lettering';
 import { WeekdayNames } from './WeekdayNames';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';

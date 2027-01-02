@@ -14,7 +14,8 @@ import { Halo } from './Halo';
 import { useLed } from './led';
 import { lookOf } from './MarbleGrid';
 import { Shape } from './marks';
-import { useLettering, type Span } from './MonthHead';
+import { useLettering } from './lettering';
+import type { Span } from './MonthHead';
 import type { MarbleLook } from './stone';
 import { inLine, weekdayLanguage, weekdayName } from '../utils/written';
 import { inkUp, inkWidth, layOthers, mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
@@ -41,7 +42,7 @@ export function WideDay({ day: chosen, own, others, width, edge, aside, foot, k,
       {others.length > 0 && <p className="wide-others" style={{ fontSize: laid.px }}>{others.map((o, i) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{laid.lines[i].join(' ')}</button>)}</p>}
       <div key={toISODateString(day.date)} className="wide-said" style={{ width }}>
         {design !== 'wall' && <button type="button" className="wide-when" style={{ fontSize: dayPx }} onClick={open} aria-label="Open the day"><span className={tongue === 'english' ? undefined : tongue}>{when}{number && ' '}{number && <span className={settings[`${main}Settings`].language}>{number}</span>}</span><Icon name="next" size={Math.round(dayPx * 0.66)} /></button>}
-        {design !== 'wall' && beside.length > 0 && <p className="wide-reads">{main === 'panchang' && <i className={`panchang ${settings.panchangSettings.language}`}>{pakshaName(day.panchang.tithi.paksha, settings.panchangSettings.language)}</i>}{beside.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>}
+        {design !== 'wall' && (beside.length > 0 || main === 'panchang') && <p className="wide-reads">{main === 'panchang' && <i className={`panchang ${settings.panchangSettings.language}`}>{pakshaName(day.panchang.tithi.paksha, settings.panchangSettings.language)}</i>}{beside.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>}
         <div className="wide-items">{seen.map((l) => <button key={l.key} type="button" style={{ '--own': shade(l.color) } as CSSProperties} onClick={l.act}><b>{l.name}</b>{l.when && <span> {l.when}</span>}</button>)}
           {items.length > seen.length && <button type="button" className="more" onClick={open}>{items.length - seen.length} more</button>}
           {items.length === 0 && <button type="button" className="quiet" onClick={open}><b>{moon.name}</b><span> {moon.illumination}% lit</span></button>}</div>
