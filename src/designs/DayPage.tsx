@@ -11,8 +11,6 @@ import { clock, sunAltitude } from '../utils/astro';
 import { clockText, inDays } from '../utils/alerts';
 import { daylight, hoursAndMinutes, howFar, placeInYear } from '../utils/dayFacts';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
-import { called, monthOf, weekdayIn, weekdayOf } from '../utils/ownDay';
-import { yearIn } from '../utils/written';
 import { dayNumberOf, describeDay, monthNameOf, toISODateString } from '../utils/monthView';
 import { tithisBetween } from '../utils/panchangCalculator';
 import { occasions } from '../utils/upcoming';
@@ -24,11 +22,9 @@ import { MarbleDay } from './MarbleDay';
 import { Part } from './Part';
 import { useHalves } from './halves';
 import { INK } from './palettes';
-import { usePageWidth, useShare } from './room';
+import { useShare } from './room';
 import { Shape } from './marks';
-import { Said } from './DayWords';
-import { useLettering } from './lettering';
-import { inDigits, inkWidth, mainOthers, otherScript, readsOn } from './words';
+import { inDigits, mainOthers, otherScript, readsOn } from './words';
 import { useBeside } from './beside';
 
 const HOUR = 3_600_000;
@@ -132,11 +128,10 @@ function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }:
 }
 
 function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }) {
-  const { settings } = useSettings();
   return (
     <div className="day-title">
       <button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button>
-      <h2 className={settings.primaryCalendar === 'gregorian' ? undefined : 'own'}><Said of={called(date, settings)} /></h2>
+      <h2>{date.toLocaleDateString('en-US', { weekday: 'long' })} {date.getDate()} {date.toLocaleDateString('en-US', { month: 'long' })}</h2>
       <button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button>
     </div>
   );
@@ -175,15 +170,12 @@ function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit,
 
 function Leaf({ date, className = '', onAdd, onEdit, onTear }: { date: Date; className?: string; onAdd?: () => void; onEdit?: (e: CalendarEvent) => void; onTear?: () => void }) {
   const { settings, day, names, moon } = useDay(date), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], year = placeInYear(date), name = names[0]?.name ?? moon.name, holiday = day.events.some((e) => e.holiday);
-  // The name of the month fills the line up to its year, and is set smaller where it would run into it.
-  useLettering();
-  const own = main !== 'gregorian', room = usePageWidth() - 116, month = monthOf(date, settings, true, !own), px = own ? Math.min(language === 'urdu' ? 24 : 28, room / inkWidth(month, 1, language, 400, 'Rozha')) : undefined;
   const script = otherScript(settings), [mine, next] = day.events.filter((e) => !e.holiday);
   return (
     <article className={`leaf ${holiday || date.getDay() === 0 ? 'red' : ''} ${className}`}>
-      <p className="leaf-top"><b className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</b>{script && <i className={script}>{date.toLocaleDateString({ urdu: 'ur-PK', arabic: 'ar', hindi: 'hi-IN' }[script], { weekday: 'long' })}</i>}</p>
+      <p className="leaf-top"><b>{date.toLocaleDateString('en-US', { weekday: 'long' })}</b>{script && <i className={script}>{date.toLocaleDateString({ urdu: 'ur-PK', arabic: 'ar', hindi: 'hi-IN' }[script], { weekday: 'long' })}</i>}</p>
       <p className={`leaf-number ${language}`}>{dayNumberOf(day, main, language)}</p>
-      <p className="leaf-month"><b className={own ? language : undefined} style={{ fontSize: px }}>{month}</b>{own ? <small className={language}>{yearIn(date, settings)}</small> : <small>Day {year.day}, week {year.week}</small>}</p>
+      <p className="leaf-month"><b>{main === 'gregorian' ? `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getFullYear()}` : monthNameOf(day, main, language)}</b><small>Day {year.day}, week {year.week}</small></p>
       <div className="leaf-foot">
         <span><strong style={{ '--long': Math.max(10, name.length) } as CSSProperties}>{name}</strong>{mine && mine.title === name
           ? <><button type="button" onClick={() => onEdit?.(mine)}>{mine.time ? clockText(mine.time) : 'All day'}</button>{next ? <button type="button" onClick={() => onEdit?.(next)}>{next.title}{next.time && `, ${clockText(next.time)}`}</button> : names.length > 1 && <small>{names[1].name}</small>}</>
@@ -222,9 +214,9 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
       <div className="tile-board">
         {!side && <><div className={`tile date ${holiday ? 'red' : ''}`}>
-          <p><i className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</i><span><button type="button" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={22} /></button><button type="button" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={22} /></button></span></p>
+          <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}<span><button type="button" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={22} /></button><button type="button" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={22} /></button></span></p>
           <b key={toISODateString(date)} className={language}>{dayNumberOf(day, main, language)}</b>
-          <p><i className={main === 'gregorian' ? undefined : language}>{monthOf(date, settings)}</i></p>
+          <p>{main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, language)}</p>
         </div>
         {mainOthers(settings).map((c, _, all) => {
           const s = settings[`${c}Settings`];

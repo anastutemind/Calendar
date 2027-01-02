@@ -10,8 +10,6 @@ import { convertNumber, numeralsOf } from '../utils/numberSystems';
 import { tithisBetween } from '../utils/panchangCalculator';
 import { CALENDAR_LABEL } from '../utils/labels';
 import { landAt, skyAround, stageAt, STAGES } from '../utils/skyColor';
-import { weekdayIn, weekdayOf } from '../utils/ownDay';
-import { yearIn } from '../utils/written';
 import { Icon } from './ui';
 import { MoonIcon } from './Calendar/MoonIcon';
 
@@ -135,10 +133,10 @@ export function Sky({ date, settings, short = false, arc, legend = true, corner,
         <div className="sky-date" aria-live="polite">
           <span className={`sky-day ${own}`}>{reads(main).number}</span>
           <div className="sky-reads">
-            <strong className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</strong>
+            <strong>{date.toLocaleDateString('en-US', { weekday: 'long' })}</strong>
             {order.map((c, i) => {
               const r = reads(c), { language } = settings[`${c}Settings`];
-              return <span key={c} className={language}>{i > 0 && `${r.number} `}{r.month}{i === 0 && ` ${c === 'gregorian' ? date.getFullYear() : yearIn(date, settings)}`}</span>;
+              return <span key={c} className={language}>{i > 0 && `${r.number} `}{r.month}{i === 0 && ` ${c === 'gregorian' ? date.getFullYear() : ''}`}</span>;
             })}
             {onPlace && !legend && <PlaceName onOpen={onPlace} />}
           </div>

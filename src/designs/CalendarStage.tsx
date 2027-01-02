@@ -76,7 +76,7 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
         {design === 'matter' && spots && <Field bodies={spots} width={width} height={236} gap={5.6} />}
         {design === 'tide' && <svg className="cal-water" viewBox="0 0 412 190" preserveAspectRatio="none" aria-hidden><path d="M0 9C70 16 130 9 206 5S350 2 412 9V190H0Z" /></svg>}
         {order.map((c, i) => {
-          const on = enabledCalendars.includes(c), { language } = settings[`${c}Settings`], held = drag?.c === c, n = dayNumberOf(today, c, language), s = spots?.[i], standing = c === main ? 'Main' : on ? 'Alongside' : 'Hidden';
+          const on = enabledCalendars.includes(c), language = on ? settings[`${c}Settings`].language : 'english', held = drag?.c === c, n = dayNumberOf(today, c, language), s = spots?.[i], standing = c === main ? 'Main' : on ? 'Alongside' : 'Hidden';
           const style = { ...(s && { left: s.x, top: s.y, '--r': `${s.r}px`, '--y': `${s.y}px` }), ...(held && { '--dx': `${drag.x}px`, '--dy': `${drag.y}px` }), ...(design === 'tide' && s && { '--under': `${Math.max(0, Math.min(100, (((line ? 53 * line.v : 139) - (s.y - s.r)) / (2 * s.r)) * 100))}%` }) } as CSSProperties;
           return (
             <button key={c} type="button" {...hold(c)} className={`cal-item ${c} ${['first', 'second', 'third'][i]} ${on ? '' : 'off'} ${held ? 'held' : ''}`} style={style} aria-label={`${CALENDAR_LABEL[c]}, ${standing.toLowerCase()}. Open its settings`}>

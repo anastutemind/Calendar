@@ -34,9 +34,7 @@
 .phone-app[data-tide][data-wet-bar] .tide-head { color: #fff; }
 .phone-app[data-tide][data-wet-bar] .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
 .tide-head .head-top { color: inherit; transition: color 120ms ease; }
-.tide-head > .big-title { position: absolute; left: 22px; right: 22px; bottom: 6px; line-height: 1; letter-spacing: -0.035em; }
-.tide-head > .big-title:is(.urdu, .arabic, .hindi) { line-height: 1.25; letter-spacing: 0; }
-.tide-title .big-title em { transition: color 160ms ease; } .tide-title[data-wet] .big-title em { color: var(--foam); }
+.tide-head > .big-title { position: absolute; left: 22px; right: 22px; bottom: 6px; font-size: 2rem; letter-spacing: -0.035em; }
 .month-grid.tide-grid { max-width: var(--month); margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .tide-page { --gap: 0px !important; }
 .tide-sea { position: absolute; left: 0; display: block; pointer-events: none; }
@@ -45,12 +43,15 @@
 .tide-title .big-title { flex: 1 1 auto; line-height: 1; color: inherit; letter-spacing: -0.042em; overflow: visible; }
 .tide-title .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; line-height: 1.25; }
 .tide-title p { display: grid; justify-items: end; flex-shrink: 0; white-space: nowrap; font-size: 0.875rem; line-height: 1.45; }
-.tide-title p:has(> :nth-child(2)) { line-height: 1.35; }
+.tide-title p:has(:nth-child(3)) { font-size: 0.75rem; line-height: 1.35; }
+.tide-title p:has(:nth-child(3)) b { font-size: 0.875rem; }
 .tide-title p button { position: relative; font-weight: 500; cursor: pointer; }
+.tide-title p:has(span + span) b { display: block; height: 20px; line-height: 20px; }
 .tide-title p button span { display: block; height: 17px; line-height: 17px; text-align: right; }
 /* The flowing hand rises and falls further than print, and is given the room for it. */
 .tide-title p button.urdu span { height: 23px; line-height: 23px; }
 .tide-title p button::after { content: ''; position: absolute; inset: -6px; }
+.tide-title b { font-size: 1.0625rem; font-weight: 500; }
 .tide-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .tide-title .hijri { color: var(--hijri); }
 .tide-title .panchang { color: var(--panchang); }
@@ -131,8 +132,7 @@
 .poster-title span button { height: 20px; line-height: 20px; }
 .poster-title span button.urdu { height: 27px; line-height: 27px; }
 .poster-title button { cursor: pointer; }
-.poster-title .big-title { flex: 1 1 auto; line-height: 1.2; letter-spacing: -0.03em; word-spacing: 0.08em; }
-.poster-title .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
+.poster-title .big-title { flex: 1 1 auto; letter-spacing: -0.03em; word-spacing: 0.08em; }
 .poster-title :is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .poster-title .hijri, [data-design='poster'] .cell .hijri, .poster-line .hijri { color: var(--hijri); }
 .poster-title .panchang, [data-design='poster'] .cell .panchang, .poster-line .panchang { color: var(--panchang); }
