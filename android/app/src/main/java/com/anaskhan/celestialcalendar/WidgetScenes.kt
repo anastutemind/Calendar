@@ -56,7 +56,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
             rule(x, y, X, y, 0.7f, dress.rule)
         }
         val room = H - y - 8; val list = coming(now, m, (room / 25).toInt().coerceIn(1, 9)); if (list.isEmpty()) { say("Nothing coming up", x, y + room / 2 + 9, 14f, dress.soft); return@card }
-        val step = min(31f, room / list.size); list.forEachIndexed { i, n -> entry(n, x, X, y + 4 + step * (i + 0.5f) + (room - step * list.size) / 2 * (if (y == 0f) 1f else 0f), 13.5f) }
+        val step = min(31f, room / list.size); entries(list, x, X, 13.5f) { i -> y + 4 + step * (i + 0.5f) + (room - step * list.size) / 2 * (if (y == 0f) 1f else 0f) }
     }
 
     /** Seven days side by side. */
@@ -100,16 +100,22 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     }
 
     private fun entryColor(n: Next) = when (n.what) { What.HOLIDAY -> dress.holiday; What.PLAN -> n.color?.let { legible(it, dress.page, 3.0) } ?: dress.soft; What.MARK -> n.color ?: dress.hijri }
-    /** One thing to come: a bar in its colour, its name, and when. */
-    private fun Canvas.entry(n: Next, x: Float, X: Float, mid: Float, size: Float, square: Boolean = false) {
-        val c = entryColor(n); if (square) box(x, mid - 4.4f, 8.8f, 8.8f, if (n.what == What.MARK) 4.4f else 2.4f, c) else box(x, mid - size * 0.46f, 3f, size * 0.92f, 1.5f, c)
-        val from = x + if (square) 16 else 11; val z = size * 0.91f
-        // The weekday goes first when the name needs the room.
-        val short = n.far.substringAfter(", "); val far = say(if (wide(n.title, size, dress.strong) + wide(n.far, z) + 10 > X - from) short else n.far, X, mid + size * 0.34f, z, dress.soft, at = At.RIGHT, max = (X - x) * 0.45f)
-        cut(n.title + if (n.what == What.HOLIDAY && X - x > 250) ", day off" else "", from, mid + size * 0.34f, size, if (n.what == What.HOLIDAY) dress.holiday else dress.ink, dress.strong, X - far - 10 - from)
+    /** Things to come, one under the other: a bar in its colour, its name, and when. [at] is the middle of each line. */
+    private fun Canvas.entries(all: List<Next>, x: Float, X: Float, size: Float, square: Boolean = false, at: (Int) -> Float) {
+        val from = x + if (square) 16 else 11; val small = 0.91f
+        fun whole(n: Next, far: String) = wide(n.title, size, dress.strong) + wide(far, size * small) + 10
+        // Where the names need the room, the weekday goes first. If that is not enough every line says the date in place of the days to it, and then all of it is set a little smaller.
+        val brief = all.any { whole(it, it.far.substringAfter(", ")) > X - from }; val k = if (!brief) 1f else ((X - from) / all.maxOf { whole(it, it.date) }).coerceIn(0.88f, 1f); val z = size * k
+        all.forEachIndexed { i, n ->
+            val mid = at(i); val c = entryColor(n); if (square) box(x, mid - 4.4f, 8.8f, 8.8f, if (n.what == What.MARK) 4.4f else 2.4f, c) else box(x, mid - size * 0.46f, 3f, size * 0.92f, 1.5f, c)
+            val far = say(if (brief) n.date else if (whole(n, n.far) > X - from) n.far.substringAfter(", ") else n.far, X, mid + z * 0.34f, z * small, dress.soft, at = At.RIGHT, max = (X - x) * 0.45f)
+            cut(n.title + if (n.what == What.HOLIDAY && X - x > 250) ", day off" else "", from, mid + z * 0.34f, z, if (n.what == What.HOLIDAY) dress.holiday else dress.ink, dress.strong, X - far - 8 - from)
+        }
     }
     /** How much of the foot there is room for: lines of what comes next, 0 for today in words alone, or -1 for none of it. */
     private fun lines(H: Float, top: Float, rows: Float, least: Float, most: Int, high: (Int) -> Float): Int = (most downTo 0).firstOrNull { (H - top - high(it)) / rows >= least } ?: -1
+    /** A tall card gives what its rows leave over to more of what comes next. */
+    private fun more(n: Int, over: Float, step: Float) = if (n < 3) n else n + (over / step).toInt().coerceIn(0, 4)
     private fun high(n: Int, step: Float) = if (n < 0) 10f else if (n == 0) 50f else 55 + step * n
     /** Today in words, the sun, and what comes next. [y] is the top of it. */
     private fun Canvas.foot(W: Float, y: Float, now: Int, at: LocalDateTime, n: Int, step: Float, size: Float = 15.5f, side: Float = 18f) {
@@ -122,7 +128,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     private fun Canvas.sun(d: WidgetTable.Day, x: Float, X: Float, y: Float) { if (d.sunrise >= 0) say("Sunrise ${time(d.sunrise)}", x, y, 12f, dress.soft, max = (X - x) / 2 - 4); if (d.sunset >= 0) say("Sunset ${time(d.sunset)}", X, y, 12f, dress.soft, at = At.RIGHT, max = (X - x) / 2 - 4) }
     private fun Canvas.list(now: Int, m: Int, n: Int, x: Float, X: Float, y: Float, step: Float, square: Boolean = false, without: String? = null) {
         val all = coming(now, m, n + 1).filter { it.title != without }.take(n); if (all.isEmpty()) say("Nothing coming up", x, y + step / 2 + 5, 13f, dress.soft)
-        all.forEachIndexed { i, e -> entry(e, x, X, y + step * (i + 0.5f), 13.5f, square) }
+        entries(all, x, X, 13.5f, square) { i -> y + step * (i + 0.5f) }
     }
     /** The names of the weekdays over their columns. */
     private fun Canvas.names(x0: Float, cw: Float, y: Float, size: Float, color: Int, face: Int, sunday: Int, upper: Boolean = false) = week.forEachIndexed { i, n -> say(short(n).let { if (upper) it.uppercase() else it }, x0 + cw * (i + 0.5f), y, size, if (n == 0) sunday else color, face, at = At.MIDDLE, max = cw - 3) }
@@ -224,8 +230,8 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         days.forEachIndexed { i, c -> val q = if (c.today) r * 1.1f else r; val x = 6 + cw * (i + 0.5f); stone(x, stand - q * 0.985f, q, c); say(weekdayShort(c.d.date), x, stand - 2.2f * r - 5, min(12f, r * 0.56f), if (c.today) dress.ink else if (c.d.weekday == 0) dress.holiday else dress.soft, if (c.today) dress.strong else dress.plain, at = At.MIDDLE, max = cw - 3) }
     }
     private fun Canvas.marbles(W: Float, H: Float, p: Page, at: LocalDateTime) {
-        ground(W, H, 0f); val units = W / 412 * UNIT; val tail = 1.24f; val step = 19.5f; val n = lines(H, 46f, p.rows + tail, 46f * (W / 344).coerceAtMost(1f) * (if (p.rows > 5) 0.92f else 1f), 3) { high(it, step) - if (it < 0) 8 else 0 }; val foot = high(n, step) - if (n < 0) 8 else 0
-        val row = ((H - 46 - foot) / (p.rows + tail)).coerceAtMost(66f * W / 344); val spare = (H - 46 - foot - row * (p.rows + tail)).coerceAtLeast(0f); val scale = min(W / 412, row / 74)
+        ground(W, H, 0f); val units = W / 412 * UNIT; val tail = 1.24f; val step = 19.5f; val most = 66f * W / 344; val n = lines(H, 46f, p.rows + tail, 46f * (W / 344).coerceAtMost(1f) * (if (p.rows > 5) 0.92f else 1f), 3) { high(it, step) - if (it < 0) 8 else 0 }.let { more(it, H - 60 - high(it, step) - most * (p.rows + tail), step) }; val foot = high(n, step) - if (n < 0) 8 else 0
+        val row = ((H - 46 - foot) / (p.rows + tail)).coerceAtMost(most * 1.12f); val spare = (H - 46 - foot - row * (p.rows + tail)).coerceAtLeast(0f); val scale = min(W / 412, row / 74)
         val wide = corner(p, W - 18, 25f, 12.5f, W * 0.5f, dress.ink, dress.plain); say(p.name, 18f, 38f, 27f, dress.ink, dress.title, p.language, max = W - 52 - wide, spacing = -0.8f)
         val kx = units; val ky = row / PITCH; val first = 0.93f * kx - 0.2f * ky + 3; val x = { c: Int -> W / 2 + (c - 3) * STEP * kx }; week.forEachIndexed { i, d -> say(short(d), x(i), 61f, 11f, if (d == 0) dress.holiday else dress.soft, at = At.MIDDLE) }
         // Where the track is under a place across the page. It goes straight on past its ends.
@@ -264,7 +270,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         days.forEachIndexed { i, c -> tideCell(c, s.x0 + s.cw * (i + 0.5f), s.top, s.row, s.cw, i < now, 21f, if (c.inside) 1f else 0.72f, true) }
     }
     private fun Canvas.tide(W: Float, H: Float, p: Page, at: LocalDateTime) {
-        drawColor(dress.page); val tall = H >= 420; val top = if (tall) 78f else 64f; val step = 20f; val n = lines(H, top, p.rows.toFloat(), 42f, 3) { high(it, step) }; val s = shore(W, top, min((H - top - high(n, step) - 2) / p.rows, 74f))
+        drawColor(dress.page); val tall = H >= 420; val top = if (tall) 78f else 64f; val step = 20f; val n = lines(H, top, p.rows.toFloat(), 42f, 3) { high(it, step) }.let { more(it, H - top - high(it, step) - 2 - 72 * p.rows, step) }; val s = shore(W, top, min((H - top - high(n, step) - 2) / p.rows, 88f))
         sea(W, s, p.row, p.column); val y = if (tall) 42f else 33f
         val wide = if (tall) corner(p, W - 18, 25f, 13f, W * 0.46f, white, dress.plain, FOAM) else others(p, W - 18, if (p.others.size > 1) 23f else 32f, 13f, W * 0.46f, FOAM, step = 15f)
         say(if (tall) p.name else "${p.name} ${p.year}", 18f, y, if (tall) 33f else 23f, white, dress.title, p.language, max = W - 50 - wide, spacing = if (tall) -1.1f else -0.6f); names(s.x0, s.cw, top - 11, 11.5f, FOAM, dress.plain, PALE)
@@ -283,8 +289,8 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     private fun Canvas.poster(W: Float, H: Float, p: Page, at: LocalDateTime) {
         drawColor(dress.page); val wide = others(p, W - 18, if (p.others.size > 1) 23f else 33f, 13.5f, W * 0.5f, step = 16f); say("${p.name} ${p.year}", 18f, 33f, 18f, dress.ink, dress.title, p.language, max = W - 50 - wide, spacing = -0.4f)
         val x0 = 12f; val cw = (W - 24) / 7; val top = 62f; names(x0, cw, 55f, 11f, dress.soft, dress.plain, dress.holiday); val step = 22f; val foot = { n: Int -> if (n <= 0) 4f else 13 + step * n }; var row = 38f
-        var n = (3 downTo 0).firstOrNull { H - top - row * p.rows - foot(it) - 9 >= (if (it > 0) 104 else 74) } ?: -1; val big = if (n >= 0) min(H - top - row * p.rows - foot(n) - 9, W * 0.46f) else 0f
-        if (n < 0) { n = (3 downTo 0).first { it == 0 || (H - top - foot(it)) / p.rows >= 37 }; row = (H - top - foot(n)) / p.rows } else row = min(46f, (H - top - foot(n) - 9 - big) / p.rows); val size = min(17f, row * 0.435f)
+        var n = (3 downTo 0).firstOrNull { H - top - row * p.rows - foot(it) - 9 >= (if (it > 0) 104 else 74) } ?: -1; n = more(n, H - top - foot(3) - 9 - 46 * p.rows - W * 0.46f, step); val big = if (n >= 0) min(H - top - row * p.rows - foot(n) - 9, W * 0.46f) else 0f
+        if (n < 0) { n = (3 downTo 0).first { it == 0 || (H - top - foot(it)) / p.rows >= 37 }; row = (H - top - foot(n)) / p.rows } else row = min(58f, (H - top - foot(n) - 9 - big) / p.rows); val size = min(17f, row * 0.435f)
         var y = top
         for (w in 0 until p.rows) {
             for (i in 0..6) { val c = p.cells[w * 7 + i] ?: continue; val x = x0 + cw * (i + 0.5f); if (c.today) { if (big <= 0) posterToday(c, x, y, cw, row, size) } else posterCell(c, x, y, cw, row, size, if (c.inside) 1f else 0.3f, c.inside) }
@@ -391,8 +397,8 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         drawColor(dress.page); val tall = H >= 420; val X = W - 17; val x0 = 10f; val cw = (W - 20) / 7; val gap = 3f; val top = if (tall) 64f else 60f
         val wide = if (tall) corner(p, X, 23f, 12.5f, W * 0.48f, dress.ink, dress.strong, other = dress.strong) else others(p, X, if (p.others.size > 1) 21f else 32f, 13f, W * 0.48f, face = dress.strong, step = 15f)
         say(if (tall) p.name else "${p.name} ${p.year}", 17f, if (tall) 40f else 32f, if (tall) 31f else 21f, dress.ink, dress.title, p.language, max = W - 48 - wide, spacing = if (tall) -1f else -0.5f); names(x0, cw, top - 6, 10.5f, dress.soft, dress.plain, dress.soft)
-        val foot = { n: Int -> if (n == 0) 8f else 11 + 21f * n }; val open = H >= 400 && (H - top - foot(0) - 98) / p.rows >= 38; val card = if (open) 98f else 0f; val n = (3 downTo 0).first { it == 0 || (H - top - foot(it) - card) / p.rows >= (if (open) 43 else 44) }
-        val row = min((H - top - foot(n) - card) / p.rows, 66f); val start = p.cells.firstOrNull { it?.inside == true }?.hijriMonth; val tinted = p.language == "english" || t.days[p.now].reads.first().calendar != "hijri"; val m = minute(at); val first = coming(p.now, m, 1).firstOrNull()
+        val foot = { n: Int -> if (n == 0) 8f else 11 + 21f * n }; val open = H >= 400 && (H - top - foot(0) - 98) / p.rows >= 38; val card = if (open) 98f else 0f; val n = (3 downTo 0).first { it == 0 || (H - top - foot(it) - card) / p.rows >= (if (open) 43 else 44) }.let { more(it, H - top - foot(it) - card - 62 * p.rows, 21f) }
+        val row = min((H - top - foot(n) - card) / p.rows, 76f); val start = p.cells.firstOrNull { it?.inside == true }?.hijriMonth; val tinted = p.language == "english" || t.days[p.now].reads.first().calendar != "hijri"; val m = minute(at); val first = coming(p.now, m, 1).firstOrNull()
         p.cells.forEachIndexed { i, c -> if (c == null || (c.today && open)) return@forEachIndexed; tileCell(c, x0 + cw * (i % 7) + gap / 2, top + row * (i / 7) + if (i / 7 > p.row) card else 0f, cw - gap, row - gap, tinted && c.hijriMonth != start) }
         if (open) {
             // Today's tile runs down into an open card: one shape, with a round inner corner on either side.
