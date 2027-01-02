@@ -27,6 +27,19 @@ class WidgetTest {
         assertEquals(day, t.days[i].date); assertNull(t.at(t.days.last().date.plusDays(1))); assertNull(t.at(t.days.first().date.minusDays(1)))
     }
 
+    /** Without leave for exact times the phone calls when it likes within the stretch it is given. However it does, yesterday must not stay up. */
+    @Test fun `a phone that keeps no exact times still turns the day on time`() {
+        for (wait in listOf(1L, 900L, 9_999L, 10_001L, 60_000L, 900_000L, 21_600_000L)) for (share in listOf(0.0, 0.3, 0.9, 1.0)) {
+            val due = 1_000_000_000L + wait; var now = 1_000_000_000L; var asked = 0
+            do {
+                val c = Widgets.call(now, due); asked++
+                assertTrue("$wait: Android would stretch this", c.within >= minOf(600_000L, (c.from - now) * 3 / 4))
+                now = c.from + (c.within * share).toLong()
+            } while (now < due && asked < 50)
+            assertTrue("$wait $share: ${now - due} late", now - due in 0L..7_501L); assertTrue("$wait $share: asked $asked times", asked <= 12)
+        }
+    }
+
     @Test fun `the Hijri date turns at sunset`() {
         val d = table("light").let { it.days[it.at(day)!!] }; val h = d.reads.first { it.calendar == "hijri" }
         assertEquals(h.at[0].number, h.now(d.sunset - 1).number); assertEquals(h.at[1].number, h.now(d.sunset).number)
