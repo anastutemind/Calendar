@@ -153,7 +153,7 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
   // Shown before it is saved, since a date that follows the moon lands somewhere else every year.
   const next = useMemo(() => {
     if (recurring === 'none' || !date) return null;
-    const first = parseISODateString(date), now = new Date(), from = first >= now ? addDays(first, 1) : now;
+    const first = parseISODateString(date), now = new Date(), from = date >= toISODateString(now) ? addDays(first, 1) : now;
     return nextEvent([{ id: '', title: '', date, recurring, calendarType } as CalendarEvent], from, settings, 400)?.date ?? null;
   }, [date, recurring, calendarType, settings]);
 

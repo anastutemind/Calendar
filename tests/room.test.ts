@@ -104,9 +104,9 @@ test('a switch keeps its hidden box to itself, and a page with the month above i
 });
 
 test('a picture never takes the finger from the choice under it', () => {
-  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  const css = readFileSync('src/index.css', 'utf8');
   assert.match(css, /\n\[aria-hidden='true'\] \{ pointer-events: none; \}/);
   // The stones over "Comes back" and the track under the week are only there to be looked at.
-  const parts = readFileSync(new URL('../src/designs/EventParts.tsx', import.meta.url), 'utf8');
+  const parts = readFileSync('src/designs/EventParts.tsx', 'utf8');
   assert.match(parts, /className="repeat-stones" aria-hidden/);
 });

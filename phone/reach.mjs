@@ -3,10 +3,10 @@ import { log, start, js, settle, pixels, awake, use, shot, tap, sh, wait, close,
 import { calendars, MAIL, iso } from './calendars.mjs';
 import { two, events, trackers } from './samples.mjs';
 import { readFileSync } from 'node:fs';
-const [, design, kind] = process.env.PART.split('-'), LOOK = readFileSync(new URL('./reach.js', import.meta.url), 'utf8');
+const [, design, kind] = process.env.PART.replace('soft16-', '').split('-'), LOOK = readFileSync(new URL('./reach.js', import.meta.url), 'utf8');
 const check = (ok, ...w) => log(ok ? 'ok ' : 'BAD', ...w);
 const reach = async (n) => { await settle(350); const r = JSON.parse((await js(`(${LOOK})()`)) ?? '{"n":0,"bad":["no answer"],"small":[]}'); check(r.n && !r.bad.length, n, String(r.n), 'controls'); for (const b of r.bad) log('    ', n, '-', b); for (const b of r.small) log('   small', n, '-', b); if (r.bad.length) shot(`bad-${n}`); return r; };
-const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return !!b})()`);
+const press = (sel, text, last) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})]${last ? '.reverse()' : ''}.filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return !!b})()`);
 const back = async () => { await js('window.__closeTopLayer?.()'); await settle(350); };
 const tab = (n) => tap(`.dock button[aria-label="${n}"]`, 0, 900);
 const google = { on: true, shown: [`${MAIL}|${MAIL}`, `${MAIL}|family@group.calendar.google.com`, 'yourname@company.com|work@group.calendar.google.com'], to: '' };
@@ -40,11 +40,11 @@ async function repeats(n) {
   }
 }
 async function form(theme) {
-  await fresh(theme, {}, true); if (!(await open())) { log('BAD no form'); return; } await reach(`${theme}-new`); shot(`${theme}-new`);
+  await fresh(theme, {}, true); if (!(await open())) { log('BAD no form'); return; } await reach(`${theme}-new`); await js("[...document.querySelectorAll('.modal-overlay, .modal-overlay *')].forEach((e)=>{if(e.scrollTop)e.scrollTop=0})"); await settle(300); shot(`${theme}-new`);
   await press('.repeat [role=radio]', 'Yearly'); await fill('.event-form input[type=time]', '10:30'); await settle(300); await press('.lead-choices button'); await press('.icon-row button', 'Icon'); await press('.swatches button', 'Mix'); await settle(500); await reach(`${theme}-new-full`);
   await js("document.querySelector('.repeat')?.scrollIntoView({block:'center'})"); await settle(300); shot(`${theme}-new-repeat`);
   await open(); await fingers(`${theme}-new`); await open(); await press('.repeat [role=radio]', 'Yearly'); await fill('.event-form input[type=time]', '10:30'); await settle(300); await press('.lead-choices button'); await settle(300); await fingers(`${theme}-new-full`);
-  await back(); await back(); await tab('Day'); const seen = await press('.page-day button', 'Yoga'); await settle(700); if (await js('!!document.querySelector(".event-form")')) await reach(`${theme}-change`); else log('BAD', theme, 'Change event did not open', String(seen));
+  await back(); await back(); await tab('Day'); const seen = await press('.page-day button', 'Yoga', true); await settle(700); if (await js('!!document.querySelector(".event-form")')) await reach(`${theme}-change`); else log('BAD', theme, 'Change event did not open', String(seen));
   await repeats(theme);
 }
 const PAGES = ['design', 'fonts', 'sounds', 'gregorian', 'hijri', 'panchang', 'look', 'picture', 'place', 'holidays', 'alerts', 'google', 'save', 'widgets'], TITLES = { picture: 'Picture above', gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang', save: 'Print or save' };
