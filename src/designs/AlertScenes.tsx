@@ -3,7 +3,7 @@ import { ButtonGroup, Icon } from '../components/ui';
 import { allowAlerts } from '../native';
 import { Field } from './Field';
 import { Punched } from './PlaceScenes';
-import { ALLOW, HEAD, useAlertScene, usePage, useRoom } from './settingParts';
+import { ALLOW, HEAD, UNDER, useAlertScene, usePage, useRoom } from './settingParts';
 import { useBeside } from './beside';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
@@ -56,7 +56,7 @@ const ring = (size: number, k: number) => { const r = size / 2 + 11 + k * 11.5, 
 function MatterAlerts({ s }: { s: Scene }) {
   const { width: page, height } = usePage(), side = useBeside(), width = side ? Math.round(page * (side.two ? 0.44 : 0.38)) : page;
   // On its side the bell stands at the left, its rings as tall as the page, and what to choose stands beside it.
-  const size = side ? Math.round(Math.min(168, width * 0.5)) : Math.round(Math.min(168, height * 0.18)), tall = side ? Math.min(460, side.tall - HEAD - side.foot) : Math.round(Math.min(size + 200, height * 0.38)), rings = Math.ceil(Math.hypot(width / 2, tall / 2) / 11.5);
+  const size = side ? Math.round(Math.min(168, width * (side.two ? 0.5 : 0.62))) : Math.round(Math.min(168, height * 0.18)), tall = side ? Math.min(460, side.tall - HEAD - UNDER - side.foot) : Math.round(Math.min(size + 200, height * 0.38)), rings = Math.ceil(Math.hypot(width / 2, tall / 2) / 11.5);
   const row = side ? page - width : page, step = side ? (row - side.edge) / 3 : (width - 32) / 3, from = side ? 0 : 16;
   return (
     <div className="scene scene-matter alert-matter">

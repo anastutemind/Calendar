@@ -43,17 +43,17 @@ export function EventFace({ phone, day, date, time, color, holiday, picture, onD
 
 /** A week to pick the day from. In Marbles it is seven stones on a piece of track. */
 export function WeekPick({ phone, week, date, onDate, onStep }: { phone: boolean; week: Date[]; date: string; onDate: (d: string) => void; onStep: (by: number) => void }) {
-  const { settings } = useSettings(), stones = phone && settings.design === 'marble', w = useWide(), k = Math.min(1, w / 412), type = Object.values(settings.fonts).join(), at = week.findIndex((d) => toISODateString(d) === date);
+  const { settings } = useSettings(), stones = phone && settings.design === 'marble', w = useWide(), free = w - (useBeside()?.right ?? 0), k = Math.min(1, w / 412), type = Object.values(settings.fonts).join(), at = week.findIndex((d) => toISODateString(d) === date);
   return (
     <div className={`week-pick ${stones ? 'of-stones' : ''}`}>
       {stones && <Bed width={w} top={54} />}
       <button type="button" onClick={() => onStep(-7)} aria-label="A week earlier"><Icon name="back" size={20} /></button>
       {week.map((d, i) => {
-        const iso = toISODateString(d), on = iso === date, r = (on ? 26 : 21.5) * k, x = (w / 7) * (i + 0.5) + (3 - i) * 3;
+        const iso = toISODateString(d), on = iso === date, r = (on ? 26 : 21.5) * k, x = (free / 7) * (i + 0.5) + (3 - i) * 3;
         return (
           <button key={i} type="button" aria-pressed={on} className={i < at ? 'before' : ''} aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => onDate(iso)}>
-            {stones ? <span className="week-stone" style={{ marginTop: seatOn(w, 54, 1, x, r) - r, width: 2 * r, height: 2 * r, translate: `${x - (w / 7) * (i + 0.5)}px 0` }}><Ball size={2 * r} look={{ ...stillBall(on ? 'today' : 'ahead', d.getDate()), type, main: { text: String(d.getDate()), language: 'english' } }} /></span> : <b>{d.getDate()}</b>}
-            <small style={stones ? { translate: `${x - (w / 7) * (i + 0.5)}px 0` } : undefined}>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small>
+            {stones ? <span className="week-stone" style={{ marginTop: seatOn(w, 54, 1, x, r) - r, width: 2 * r, height: 2 * r, translate: `${x - (free / 7) * (i + 0.5)}px 0` }}><Ball size={2 * r} look={{ ...stillBall(on ? 'today' : 'ahead', d.getDate()), type, main: { text: String(d.getDate()), language: 'english' } }} /></span> : <b>{d.getDate()}</b>}
+            <small style={stones ? { translate: `${x - (free / 7) * (i + 0.5)}px 0` } : undefined}>{d.toLocaleDateString('en-US', { weekday: 'narrow' })}</small>
           </button>
         );
       })}
@@ -64,9 +64,9 @@ export function WeekPick({ phone, week, date, onDate, onStep }: { phone: boolean
 
 /** How often it comes back, as stones that grow, where the design has them. */
 export function StonesFor({ n, at }: { n: number; at: number }) {
-  const { settings: { design } } = useSettings(), w = useWide(), k = Math.min(1, w / 412);
+  const { settings: { design } } = useSettings(), w = useWide(), free = w - (useBeside()?.right ?? 0), k = Math.min(1, w / 412);
   if (design !== 'marble') return null;
-  return <div className="repeat-stones" aria-hidden><Bed width={w} top={66} />{Array.from({ length: n }, (_, i) => { const r = (i === at ? 30 : 13 + i * 3.4) * k, x = (w / n) * (i + 0.5); return <span key={i} style={{ left: x - r, top: seatOn(w, 66, 1, x, r) - r }}><Ball size={2 * r} look={stillBall(i === at ? 'today' : 'ahead', i * 5 + 3)} /></span>; })}</div>;
+  return <div className="repeat-stones" aria-hidden><Bed width={w} top={66} />{Array.from({ length: n }, (_, i) => { const r = (i === at ? 30 : 13 + i * 3.4) * k, x = (free / n) * (i + 0.5); return <span key={i} style={{ left: x - r, top: seatOn(w, 66, 1, x, r) - r }}><Ball size={2 * r} look={stillBall(i === at ? 'today' : 'ahead', i * 5 + 3)} /></span>; })}</div>;
 }
 
 const DAY = 1440, STEP = 15;

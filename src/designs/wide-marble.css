@@ -11,6 +11,9 @@
 /* What the day at the left has said, and what the line of buttons does. */
 :is([data-design='marble'], [data-design='matter']) .sideways .day-page :is(.plan.none, .plan-more, .day-times > span:nth-child(-n + 2)) { display: none; }
 :is([data-design='marble'], [data-design='matter']) .sideways .day-page { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page .plan > button { padding-block: 9px; }
+/* A column is narrower than an upright page, so a long name goes on instead of being cut. */
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page .plan :is(b, span small) { white-space: normal; overflow-wrap: anywhere; }
 :is([data-design='marble'], [data-design='matter']) .sideways .day-page .day-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :is([data-design='marble'], [data-design='matter']) .sideways .day-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 28px; margin: 16px 0 0; }
 :is([data-design='marble'], [data-design='matter']) .sideways .day-details > :is(.on-wall, .details-card, .next-sky) { min-width: 0; margin: 0; }
@@ -51,7 +54,8 @@
   :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > .reset { grid-row: 10; }
   /* Save stands in the bar, always in view. */
   :is([data-design='marble'], [data-design='matter']) .sideways .event-form:not(.reading) form > .save-button { display: none; }
-  :is([data-design='marble'], [data-design='matter']) .sideways .event-form .lead-choices { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+  [data-design='matter'] .sideways .event-form .lead-choices { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
+  [data-design='marble'] .sideways .event-form .lead-choices { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
   :is([data-design='marble'], [data-design='matter']) .sideways .event-form .alert-rest > .choices { max-width: 320px; }
   :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .read-facts { grid-row: 2; grid-column: 2; margin-top: 4px; }
   :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .read-note { grid-row: 3; }
@@ -71,7 +75,9 @@
 }
 
 /* The week's stones rest on the track, which goes from edge to edge. A button sets what is in it in its middle, so they are placed from its top. */
-[data-design='marble'] .sideways .week-pick.of-stones { --up: -45px; height: 118px; margin-top: 0; }
+[data-design='marble'] .sideways .week-pick.of-stones { --up: -45px; height: 118px; margin-top: 0; padding-right: var(--cut-right, 0px); overflow-x: clip; }
+[data-design='marble'] .sideways .repeat-stones { overflow-x: clip; }
+[data-design='marble'] .sideways .event-form .repeat .choices { padding-right: var(--cut-right, 0px); }
 [data-design='marble'] .sideways .week-pick.of-stones button:not(:first-of-type, :last-of-type) { height: 118px; }
 [data-design='marble'] .sideways .week-pick.of-stones .week-stone { position: absolute; left: 0; right: 0; top: 0; }
 

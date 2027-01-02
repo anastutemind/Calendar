@@ -5,7 +5,8 @@ import { fitWide } from './wide';
 /** The place a page has where the month was, on a screen that lies on its side. */
 export interface Beside {
   /** A phone. */ low: boolean; /** From the day at the left to the edge of the screen. */ page: number; /** From under the buttons to the foot of the screen. */ tall: number;
-  /** What a page keeps clear at either side, as --edge does. */ edge: number; /** What the line to swipe on takes of the foot. */ foot: number; /** There is room for two things side by side. */ two: boolean;
+  /** What a page keeps clear at either side, as --edge does. */ edge: number; /** What the phone's own buttons take of the right edge: a track goes on under them, and nothing else does. */ right: number; /** What the line to swipe on takes of the foot. */ foot: number; /** There is room for two things side by side. */ two: boolean;
+  /** How wide the next big day is beside the list of the others, where that leaves the list enough. */ lead: number | null;
 }
 
 /** The narrowest screen, in points, on which a page puts two things side by side. The style sheets say the same. */
@@ -20,7 +21,6 @@ export function useBeside(): Beside | null {
   const { innerWidth: w, innerHeight: h } = window, height = Math.max(h, tallest.get(w) ?? 0), clock = statusBar();
   tallest.set(w, height);
   const { bar } = fitWide({ design, height, low, field, left, right, clock, foot, weeks: 5 });
-  return { low, page, tall: height - clock - bar, edge: Math.max(24, right + 12, (page - 940) / 2), foot, two: w >= TWO };
+  const edge = Math.max(24, right + 12, (page - 940) / 2), free = page - 2 * edge;
+  return { low, page, tall: height - clock - bar, edge, right, foot, two: w >= TWO, lead: free < 540 ? null : low ? Math.round(Math.min(240, free * 0.37)) : 300 };
 }
-/** How far a track, or whatever else goes to the edge, runs past the words at either side. */
-export const useBleed = (upright = 22) => useBeside()?.edge ?? upright;

@@ -34,7 +34,7 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
   const { settings, setMain, setBeside } = useSettings(), { design, primaryCalendar: main, enabledCalendars } = settings;
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), page = usePageWidth(), side = useBeside(), rail = side && design === 'marble' ? wideRail(side) : null, width = rail ? page : side && design === 'matter' ? (side.two ? Math.round(page * 0.47) : page) : Math.min(520, page);
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
-  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = rail ? rail.at.map((at, i) => ({ x: at * width, r: rail.r[i], y: seatOn(width, rail.top, 1, at * width, rail.r[i]) })) : spotsOf(design, width);
+  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = rail ? rail.at.map((at, i) => ({ x: at * (width - side!.right), r: rail.r[i], y: seatOn(width, rail.top, 1, at * (width - side!.right), rail.r[i]) })) : spotsOf(design, width);
 
   const hold = (c: CalendarType) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); },

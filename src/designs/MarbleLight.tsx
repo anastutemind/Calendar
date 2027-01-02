@@ -98,7 +98,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
     <section className="marble-light">
       <div className="light-head"><h3>Light</h3><span>{place.name}</span></div>
       <p className="light-now" aria-live="polite"><b>{time(at)}</b><span>{STAGES[stage].name}, sun is {Math.abs(alt).toFixed(0)}° {alt >= 0 ? 'up' : 'down'}</span>{picked !== null && <button type="button" onClick={() => { setTurn(0); setPicked(null); }}>{isToday ? 'Now' : 'Noon'}</button>}</p>
-      <div className={`niche ${flat ? 'flat' : ''} ${flat && width < 600 ? 'slim' : ''}`} style={{ height: HEIGHT }} onClick={(e) => { from(e); rolling(0); }}>
+      <div className={`niche ${flat ? 'flat' : ''} ${flat && width < 575 ? 'slim' : ''}`} style={{ height: HEIGHT }} onClick={(e) => { from(e); rolling(0); }}>
         <canvas ref={canvas} style={{ width, height: HEIGHT }} aria-hidden />
         {ORDER.map((n, i) => {
           const [, ink, soft] = colours[n], j = 5 - i, style = { top: TOPS[n], height: TALL[n], color: ink, '--soft': soft } as CSSProperties;

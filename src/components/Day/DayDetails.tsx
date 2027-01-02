@@ -159,7 +159,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        {stones ? <MoonRun width={side?.page ?? Math.min(520, across)} bleed={side?.edge ?? 22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
+        {stones ? <MoonRun width={side?.page ?? Math.min(520, across)} bleed={side?.edge ?? 22} clear={side?.right} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
           : brief ? <Moons moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
           : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>

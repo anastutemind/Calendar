@@ -18,11 +18,11 @@ const push = (r: number, past: number, off: number) => (r + 3) * Math.exp(-(past
 
 /** The moons on one line, and the thin lines of light that each of them bends, the full one most. */
 export function MatterMoons({ moons, width }: { moons: Moon[]; width: number }) {
-  const { settings } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), tall = 204, mid = tall / 2, k = Math.min(1, width / 412);
+  const { settings } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), pad = useBeside()?.edge ?? 22, tall = 204, mid = tall / 2, k = Math.min(1, width / 412);
   const laid = useMemo(() => {
-    const radii = moons.map((m) => (22 + 27 * ((1 - Math.cos((m.angle * Math.PI) / 180)) / 2) ** 2) * k), gap = (width - 44 - radii.reduce((a, r) => a + 2 * Math.max(r, 34 * k), 0)) / Math.max(1, moons.length - 1);
-    return radii.map((r, i) => ({ r, x: moons.length === 1 ? width / 2 : 22 + radii.slice(0, i).reduce((a, q) => a + 2 * Math.max(q, 34 * k), 0) + i * gap + Math.max(r, 34 * k) }));
-  }, [moons, width, k]);
+    const radii = moons.map((m) => (22 + 27 * ((1 - Math.cos((m.angle * Math.PI) / 180)) / 2) ** 2) * k), gap = (width - 2 * pad - radii.reduce((a, r) => a + 2 * Math.max(r, 34 * k), 0)) / Math.max(1, moons.length - 1);
+    return radii.map((r, i) => ({ r, x: moons.length === 1 ? width / 2 : pad + radii.slice(0, i).reduce((a, q) => a + 2 * Math.max(q, 34 * k), 0) + i * gap + Math.max(r, 34 * k) }));
+  }, [moons, width, k, pad]);
   useEffect(() => {
     const g = ready(canvas.current, width, tall); if (!g) return;
     for (let n = -15; n <= 15; n++) {
@@ -97,7 +97,7 @@ const streamsOf = (r: number, theme: ThemeMode) => { const id = `${r}${theme}`; 
 
 /** Time runs down in fine lines. What weighs more bends them more, and the next big day most. */
 export function MatterYear({ months, next }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item }) {
-  const { settings: { theme } } = useSettings(), side = useBeside(), lead = side?.two ? next : undefined;
+  const { settings: { theme } } = useSettings(), side = useBeside(), lead = side?.lead ? next : undefined;
   const row = (i: Item, r: number, big = false) => (
     <button key={i.key} type="button" className={`fall ${big ? 'big' : r > 10 ? 'body' : 'light'} ${i.off ? 'off' : i.own ? 'own' : ''} ${i.past ? 'past' : ''}`} aria-label={i.say} onClick={i.onPick} style={{ backgroundImage: streamsOf(r, theme), minHeight: big ? 2 * r + 46 : r > 10 ? 2 * r + 34 : 42 }}>
       <span className={`mass ${i.language}`} style={{ width: 2 * r, height: 2 * r }}>{r > 10 && <b>{i.number}</b>}{r > 20 && <small>{i.sub}</small>}</span>
@@ -107,7 +107,7 @@ export function MatterYear({ months, next }: { months: { key: string; title: Rea
   );
   return (
     <div className={`matter-year ${lead ? 'beside' : ''}`}>
-      {lead ? <LeadBody of={lead} width={side!.edge + (side!.low ? Math.round(Math.min(240, side!.page * 0.34)) : 300)} r={side!.low ? 48 : 78} /> : next && row(next, 46, true)}
+      {lead ? <LeadBody of={lead} width={side!.edge + side!.lead!} r={side!.low ? Math.round(Math.min(48, (side!.tall - side!.foot - 212) / 2)) : 78} /> : next && row(next, 46, true)}
       <div className="matter-falls">
       {months.map((m) => <section key={m.key}><div className="fall-title" style={{ backgroundImage: streamsOf(0, theme) }}>{m.title}</div>{m.items.map((i) => row(i, i.off ? 23 : i.lesser ? 5 : 17))}</section>)}
       </div>

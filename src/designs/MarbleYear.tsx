@@ -18,7 +18,7 @@ const stoneOf = (o: Occasion, n: number): Stone => (n === 0 ? 'today' : o.event?
 
 /** The year as one winding track: a stone for every day worth knowing, the lesser ones small and the next one big. */
 export function MarbleYear({ months, next, today, settings, tell, onDay }: { months: { key: string; title: ReactNode; list: Occasion[] }[]; next?: Occasion; today: Date; settings: Settings; tell: (o: Occasion) => Told; onDay: (d: Date) => void }) {
-  const side = useBeside(), page = usePageWidth(), width = side ? page : Math.min(520, page), lead = side?.two && next ? next : undefined, aside = side?.low ? Math.round(Math.min(240, Math.max(190, page * 0.34))) : 300;
+  const side = useBeside(), page = usePageWidth(), width = side ? page : Math.min(520, page), aside = side?.lead ?? 0, lead = aside && next ? next : undefined;
   const room = width - 122 + (412 - Math.min(width, 412)) * 0.2 - (side ? side.edge * (lead ? 2 : 1) + (lead ? aside + 16 : 0) : 22), place = settings.userLocation, type = Object.values(settings.fonts).join();
   // The list grows month by month: a stone that is there already is not made again.
   const haltOf = useMemo(() => once((o: Occasion): Halt => {
@@ -37,7 +37,7 @@ export function MarbleYear({ months, next, today, settings, tell, onDay }: { mon
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [next, lead, today, settings, onDay, room, type]);
   const halts = months.map((m) => ({ ...m, list: m.list.filter((o) => o !== lead) })).filter((m) => m.list.length).flatMap(({ key, title, list }): Halt[] => [{ key, height: 46, children: title }, ...list.map(haltOf)]);
-  return <div className="stone-year" style={lead && { '--lead': `${aside}px` } as CSSProperties}>{lead && <Lead o={lead} told={tell(lead)} width={aside + side!.edge} r={side!.low ? 50 : 84} type={type} angle={getMoonPhase(lead.date, place).angle} onDay={onDay} />}<Way halts={halts} /></div>;
+  return <div className="stone-year" style={lead && { '--lead': `${aside}px` } as CSSProperties}>{lead && <Lead o={lead} told={tell(lead)} width={aside + side!.edge} r={side!.low ? Math.round(Math.min(50, (side!.tall - side!.foot - 216) / 2)) : 84} type={type} angle={getMoonPhase(lead.date, place).angle} onDay={onDay} />}<Way halts={halts} /></div>;
 }
 
 /** On a screen that lies on its side the next big day has a great stone of its own, beside the track with all the others. */
