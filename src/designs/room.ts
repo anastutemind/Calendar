@@ -24,7 +24,8 @@ export function shareOut(width: number, height: number, design = '', edges = NON
   const side = width > height * 1.12 && width >= 560, low = side && height < 560, rest = { turned: side && edges.turned, foot: side ? edges.foot : 0, capped: low || side && FULL.has(design) };
   if (!side) return { ...rest, side, paired: false, low: false, rail: 0, month: Math.min(width, FULL.has(design) ? 1100 : WIDEST_MONTH), place: width, page: Math.min(width, WIDEST_PAGE) };
   const rail = low ? 68 : 92, room = width - edges.left - edges.right - rail;
-  if (room < PAGE + MONTH) return { ...rest, side, paired: false, low, rail, month: Math.min(room, WIDEST_PAGE), place: room, page: Math.min(room, WIDEST_PAGE) };
+  // Room for one page only. What it leaves goes to the way between the pages, so that no bare strip is left at its sides.
+  if (room < PAGE + MONTH) { const one = Math.min(room, WIDEST_PAGE); return { ...rest, side, paired: false, low, rail: rail + room - one, month: one, place: one, page: one }; }
   const page = Math.round(Math.min(WIDEST_PAGE, Math.max(PAGE, room * 0.48)));
   return { ...rest, side, paired: true, low, rail, month: Math.min(room - page, WIDEST_MONTH), place: room - page, page };
 }
