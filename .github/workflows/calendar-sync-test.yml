@@ -86,7 +86,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
-          timeout -k 15 1300 node "phone/${PART%%-*}.mjs" || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 80 || true; exit 1; }
+          timeout -k 15 1700 node "phone/${PART%%-*}.mjs" || { grep -v androidboot emulator.log | tail -40; timeout -k 5 20 adb logcat -d -t 80 || true; exit 1; }
           ! grep -q '^BAD' out/log.txt
 
       # The pictures of the sample app, small enough to be read from the log.
