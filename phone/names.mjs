@@ -5,18 +5,7 @@ import { readFileSync } from 'node:fs';
 const [kind, design, size] = process.env.PART.replace('soft16-', '').split('-');
 const set = (o = {}) => two({ design, theme: 'light', enabledCalendars: ['gregorian', 'hijri', 'panchang'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, weekdayColors: { default: '', friday: '#228b22', saturday: '', sunday: '#c0392b' }, sounds: { on: false }, ...o });
 const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return !!b})()`);
-// Every piece of Urdu, Arabic or Hindi: where its ink reaches, from the font itself, against every box round it that cuts.
-const INK = `(()=>{const pen=(window.__pen??=document.createElement('canvas').getContext('2d')),out={},boxes=[];const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-while(n=walk.nextNode()){const text=n.textContent;if(!/[\\u0600-\\u06ff\\u0900-\\u097f]/.test(text))continue;const e=n.parentElement;if(!e||e.closest('[inert],svg,canvas,[aria-hidden=true]')||!e.getClientRects().length)continue;const c=getComputedStyle(e);if(c.visibility==='hidden'||+c.opacity===0)continue;
-pen.font=[c.fontStyle,c.fontWeight,c.fontSize,c.fontFamily].join(' ');const m=pen.measureText(text),r=document.createRange();r.selectNodeContents(n);const all=[...r.getClientRects()];if(!all.length)continue;
-for(const b of all){if(b.width<1)continue;const k=b.height/((m.fontBoundingBoxAscent+m.fontBoundingBoxDescent)||b.height),base=b.top+m.fontBoundingBoxAscent*k,top=base-m.actualBoundingBoxAscent*k,foot=base+m.actualBoundingBoxDescent*k;
-let p=e;while(p&&p!==document.body){const s=getComputedStyle(p);if(s.overflowY!=='visible'&&!/month-page|phone-page|event-form|day-side|turning|phone-stage/.test(p.className)){const q=p.getBoundingClientRect(),t=q.top+parseFloat(s.borderTopWidth),f=q.bottom-parseFloat(s.borderBottomWidth),cut=Math.max(t-top,foot-f);if(cut>0.8){const key=(p.className||p.tagName)+' > '+(e.className||e.tagName);if(!out[key]||out[key].cut<cut)out[key]={cut:+cut.toFixed(1),text:text.slice(0,22),side:foot-f>t-top?'foot':'top'}}}p=p.parentElement}
-boxes.push({e,top,foot,l:b.left,r:b.right,text})}}
-// The head of the month: its ink over other words.
-const head=document.querySelector('.month-page:not([inert]) header, .vista .wide-day'),near=[];if(head){const t=[...head.querySelectorAll('button,span,b,p,h2')].filter((x)=>x.getClientRects().length&&!x.childElementCount&&x.textContent.trim());for(const a of boxes)if(head.contains(a.e))for(const x of t){if(x===a.e||x.contains(a.e)||a.e.contains(x))continue;const q=x.getBoundingClientRect();if(a.l+1<q.right&&q.left+1<a.r&&a.top+3<q.bottom-q.height*.22&&q.top+q.height*.22<a.foot-3)near.push(a.text.slice(0,18)+' over '+x.textContent.slice(0,14))}}
-return JSON.stringify({n:boxes.length,cut:Object.entries(out).map(([k,v])=>k.slice(0,70)+' '+v.cut+' at the '+v.side+' in '+v.text),near:[...new Set(near)].slice(0,4)})})()`;
-const told = new Set();
-async function ink(what) { const r = JSON.parse((await js(INK)) ?? '{"n":0,"cut":["no answer"],"near":[]}'), bad = [...r.cut.map((c) => 'cut ' + c), ...r.near]; const fresh = bad.filter((b) => !told.has(b.replace(/[\d.]+ at.*/, ''))); for (const b of fresh) { told.add(b.replace(/[\d.]+ at.*/, '')); log('BAD', what, b); } return { n: r.n, bad: bad.length, fresh: fresh.length }; }
+import { ink } from './ink.mjs';
 await start(); await use(set(), events, trackers); await awake();
 if (size === 'small') await pixels('1080x1920', 480);
 if (kind === 'names') {
@@ -46,8 +35,12 @@ return JSON.stringify({bad:out.length,first:out.slice(0,3),box:g.clientHeight,to
   for (const theme of ['light', 'dark']) for (const main of ['panchang', 'gregorian']) {
     const name = `${theme}-${main}`;
     await use(set({ theme, primaryCalendar: main }), events, trackers); await send('Page.reload'); await wait(1800); await settle(900); await whole(`${name}-opened`, false);
+    const [w0, h0] = JSON.parse(await js('JSON.stringify([innerWidth,innerHeight])'));
     // The main calendar is changed in Settings, with the month waiting underneath.
-    await js(`(()=>{const k=Object.keys(document.querySelector('#root'))[0];return 1})()`);
+    for (const [to, label] of [['hijri', 'Hijri'], ['gregorian', 'Gregorian'], ['panchang', 'Panchang'], ['hijri', 'Hijri'], ['panchang', 'Panchang']]) {
+      await press('.dock button', 'Settings'); await wait(700); await press('.cal-item', label); await wait(700); await press('.phone-page button', 'Main'); await wait(300); await js('window.__closeTopLayer?.()'); await wait(300); await press('.dock button', 'Month'); await wait(1500); await whole(`${name}-made-${to}`);
+      for (let i = 0; i < 2; i++) await drag(w0 / 2, h0 * 0.7, w0 / 2, h0 * 0.3, 120, 200); await wait(600); shot(`${name}-made-${to}-down`); await js("document.querySelector('.month-page').scrollTop=0"); await wait(300);
+    }
     // The keyboard comes and goes, which makes the month lower and then as high as before.
     const [w, h] = JSON.parse(await js('JSON.stringify([innerWidth,innerHeight])'));
     for (const low of [0.62, 0.8]) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: Math.round(h * low), deviceScaleFactor: 0, mobile: true }); await wait(900); await send('Emulation.clearDeviceMetricsOverride'); await wait(1300); await whole(`${name}-after-keyboard-${low}`); }

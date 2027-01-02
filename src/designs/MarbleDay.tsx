@@ -4,7 +4,7 @@ import { PlaceName } from '../components/PlaceChooser';
 import { Icon, ThemeButton } from '../components/ui';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { dayNumber } from '../utils/hijriCalendar';
-import { monthNameOf } from '../utils/monthView';
+import { monthOf, weekdayIn, weekdayOf } from '../utils/ownDay';
 import bench from '../assets/marble/bench.webp';
 import bigdrop from '../assets/marble/bigdrop.webp';
 import { Ball } from './Ball';
@@ -20,12 +20,12 @@ const KNOB: MarbleLook = { stone: 'today', main: { text: '', language: 'english'
 export function MarbleDay({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
   const { settings, day, moon, place } = d, main = settings.primaryCalendar, others = mainOthers(settings), isToday = dayNumber(date) === dayNumber(today), width = Math.min(520, usePageWidth()), k = width / 412;
   const look = useMemo<MarbleLook>(() => ({ ...lookOf(day, settings, others), dots: [] }), [day, settings, others]);
-  const size = Math.round(214 * k), month = main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, settings[`${main}Settings`].language);
+  const size = Math.round(214 * k), month = monthOf(date, settings, false);
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
       <div className="marble-day-head">
-        <h2>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h2>
+        <h2 className={weekdayIn(settings)}>{weekdayOf(date, 'long', settings)}</h2>
         <p><b className={settings[`${main}Settings`].language}>{month}</b>{others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>
       </div>
       <div className="bench" style={{ height: 262 * k, '--k': k } as CSSProperties}>

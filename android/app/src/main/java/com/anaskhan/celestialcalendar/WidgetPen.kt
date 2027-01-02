@@ -100,11 +100,22 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     /** One line on a baseline, smaller if it would not fit; says how wide it came out. */
     protected fun Canvas.say(text: String, x: Float, y: Float, size: Float, color: Int, face: Int = dress.plain, language: String = "english", at: At = At.LEFT, max: Float = 9999f, spacing: Float = 0f, shade: Boolean = false, alpha: Float = 1f): Float {
         if (text.isEmpty()) return 0f
-        val p = pen(size, color, face, language, onlyDigits(text), spacing); if (alpha < 1) p.alpha = (p.alpha * alpha).toInt(); if (shade) p.setShadowLayer(3f, 0f, 0.6f, 0x80000000.toInt())
+        val own = tongue(text, language); val p = pen(size, color, face, own, onlyDigits(text), spacing); if (alpha < 1) p.alpha = (p.alpha * alpha).toInt(); if (shade) p.setShadowLayer(3f, 0f, 0.6f, 0x80000000.toInt())
         var wide = p.measureText(text); if (wide > max) { p.textSize *= max / wide; wide = p.measureText(text) }
-        drawText(text, x - when (at) { At.LEFT -> 0f; At.MIDDLE -> wide / 2; At.RIGHT -> wide }, y, p); return wide
+        // Nastaliq hangs lower than the English name that the place was made for.
+        drawText(text, x - when (at) { At.LEFT -> 0f; At.MIDDLE -> wide / 2; At.RIGHT -> wide }, if (own != language && own == "urdu") y - p.textSize * 0.16f else y, p); return wide
     }
-    protected fun wide(text: String, size: Float, face: Int = dress.plain, language: String = "english", spacing: Float = 0f) = if (text.isEmpty()) 0f else pen(size, 0, face, language, onlyDigits(text), spacing).measureText(text)
+    /** The names of the weekdays can be in the calendar's language, wherever they stand. */
+    private fun tongue(text: String, language: String) = if (language == "english" && t.weekdays?.any { text in it } == true) t.weekdaysIn else language
+    /** A day with its weekday: "Fri, 15 January", or as the main calendar writes it. An English weekday beside another script keeps its own letters. */
+    protected fun Canvas.dated(d: WidgetTable.Day, full: Boolean, x: Float, y: Float, size: Float, color: Int, face: Int = dress.plain, at: At = At.LEFT, max: Float = 9999f, spacing: Float = 0f): Float {
+        val name = if (full) weekday(d.date) else weekdayShort(d.date); val said = d.said ?: return say("$name, ${d.date.dayOfMonth} ${month(d.date)}", x, y, size, color, face, at = at, max = max, spacing = spacing)
+        val own = d.reads.first().language; if (own == "english") return say("$name, ${said.date}", x, y, size, color, face, at = at, max = max, spacing = spacing)
+        if (t.weekdays != null) return say(name + (if (own == "hindi") ", " else "، ") + said.date, x, y, size, color, face, own, at, max)
+        val a = wide("$name, ", size, face, spacing = spacing); val b = wide(said.date, size, face, own); val k = min(1f, max / (a + b)); val from = x - when (at) { At.LEFT -> 0f; At.MIDDLE -> (a + b) * k / 2; At.RIGHT -> (a + b) * k }
+        say("$name, ", from, y, size * k, color, face, spacing = spacing); say(said.date, from + a * k, y, size * k, color, face, own); return (a + b) * k
+    }
+    protected fun wide(text: String, size: Float, face: Int = dress.plain, language: String = "english", spacing: Float = 0f) = if (text.isEmpty()) 0f else pen(size, 0, face, tongue(text, language), onlyDigits(text), spacing).measureText(text)
     /** Cut with an ellipsis rather than shrunk. */
     protected fun Canvas.cut(text: String, x: Float, y: Float, size: Float, color: Int, face: Int, max: Float, spacing: Float = 0f) {
         val p = pen(size, color, face, spacing = spacing); var s = text
@@ -151,12 +162,12 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     // ---- days ----
     protected fun time(m: Int): String = LocalDateTime.of(2000, 1, 1, m / 60 % 24, m % 60).let { val h = it.hour % 12; "${if (h == 0) 12 else h}:${"%02d".format(Locale.US, it.minute)} ${if (it.hour < 12) "AM" else "PM"}" }
     protected fun minute(at: LocalDateTime) = at.hour * 60 + at.minute
-    protected fun weekday(d: LocalDate): String = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-    protected fun weekdayShort(d: LocalDate): String = d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+    protected fun weekday(d: LocalDate): String = t.weekdays?.get(0)?.get(d.dayOfWeek.value % 7) ?: d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+    protected fun weekdayShort(d: LocalDate): String = t.weekdays?.get(1)?.get(d.dayOfWeek.value % 7) ?: d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
     protected fun month(d: LocalDate): String = d.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
     /** The week's days by their short names, in the order the app starts them. 0 is Sunday. */
     protected val week = List(7) { (t.week + it) % 7 }
-    protected fun short(weekday: Int): String = java.time.DayOfWeek.of((weekday + 6) % 7 + 1).getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+    protected fun short(weekday: Int): String = t.weekdays?.get(1)?.get(weekday) ?: java.time.DayOfWeek.of((weekday + 6) % 7 + 1).getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
     /** One day on a page. */
     inner class Cell(val i: Int, val inside: Boolean, private val now: Int) {
@@ -185,19 +196,23 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     protected fun weekOf(now: Int): List<Cell> { val from = (now - (t.days[now].weekday - t.week + 7) % 7).coerceAtLeast(0); val month = t.days[now].title; return (from until from + 7).filter { it in t.days.indices }.map { Cell(it, t.days[it].title == month, now) } }
 
     enum class What { PLAN, HOLIDAY, MARK }
-    protected class Next(val title: String, val far: String, val date: String, val what: What, val color: Int?, val today: Boolean)
+    protected class Next(val title: String, val far: String, val date: String, /** What the date is written in. */ val dateIn: String, val what: What, val color: Int?, val today: Boolean)
     /** What comes next, soonest first. What is over today is left out. */
     protected fun coming(now: Int, minute: Int, most: Int): List<Next> = sequence {
         for (i in now..t.days.lastIndex) for (e in t.days[i].events.sortedBy { it.at }) if (i > now || e.at < 0 || e.at >= minute) {
-            val gap = i - now; val day = t.days[i].date; val clock = if (e.at >= 0) time(e.at) else ""
-            val far = when { gap == 0 -> clock.ifEmpty { "Today" }; gap == 1 -> "Tomorrow" + (if (clock.isEmpty()) "" else " $clock"); gap < 7 -> "${weekdayShort(day)}, in $gap days"; else -> "in $gap days" }
+            val gap = i - now; val day = t.days[i].date; val clock = if (e.at >= 0) time(e.at) else ""; val said = t.days[i].said.takeIf { gap >= 2 }
+            val far = when { gap == 0 -> clock.ifEmpty { "Today" }; gap == 1 -> "Tomorrow" + (if (clock.isEmpty()) "" else " $clock"); gap < 7 && t.weekdays == null -> "${weekdayShort(day)}, in $gap days"; else -> "in $gap days" }
             // "(traditional date)" and the like belong on the day's own page.
-            yield(Next(listOf(e.icon, e.title.substringBefore(" (")).filter { it.isNotEmpty() }.joinToString(" "), far, if (gap < 2) clock.ifEmpty { far } else "${day.dayOfMonth} ${month(day).take(3)}", if (e.holiday) What.HOLIDAY else if (e.mine) What.PLAN else What.MARK, if (e.mine) e.color else if (e.calendar == "panchang") dress.panchang else dress.hijri, gap == 0))
+            yield(Next(listOf(e.icon, e.title.substringBefore(" (")).filter { it.isNotEmpty() }.joinToString(" "), far, if (gap < 2) clock.ifEmpty { far } else said?.date ?: "${day.dayOfMonth} ${month(day).take(3)}", if (said != null) t.days[i].reads.first().language else "english", if (e.holiday) What.HOLIDAY else if (e.mine) What.PLAN else What.MARK, if (e.mine) e.color else if (e.calendar == "panchang") dress.panchang else dress.hijri, gap == 0))
         }
     }.take(most).toList()
 
-    /** The other calendar's date at this minute, to stand beside the Gregorian one: the Hijri one where there is one. */
-    protected fun other(now: Int): WidgetTable.Reads? = t.days[now].reads.let { all -> all.firstOrNull { it.calendar == "hijri" } ?: all.firstOrNull { it.calendar != "gregorian" } }
+    /** The Hijri date, or that of the next calendar that is on. */
+    protected fun lunar(now: Int): WidgetTable.Reads? = t.days[now].reads.let { all -> all.firstOrNull { it.calendar == "hijri" } ?: all.firstOrNull { it.calendar != "gregorian" } }
+    /** The other calendar's date at this minute, to stand beside the main one: beside the Gregorian the Hijri one where there is one, and beside another the everyday date where that is on. */
+    protected fun other(now: Int): WidgetTable.Reads? = if (t.days[now].said == null) lunar(now) else t.days[now].reads.drop(1).let { all -> all.firstOrNull { it.calendar == "gregorian" } ?: all.firstOrNull() }
+    /** The colour of that date. */
+    protected fun tint(r: WidgetTable.Reads?): Int = if (r?.calendar == "gregorian") dress.soft else dress.hijri
 
     /** For a screen reader, which cannot read a picture. */
     fun words(at: LocalDateTime, today: Int): String {
