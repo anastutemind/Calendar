@@ -28,7 +28,7 @@ await turn(1);
 if (quick) {
   // The pages that matter most, in the order he looks at them, for a first look.
   await fresh('light'); await look('month', '.month-page', 0); await tab('Events'); await look('events', '', 0); await tab('Settings'); await look('settings', '', 0); await settingsPage('look'); await look('look', '', 0); await settingsPage('place'); await look('place', '', 0);
-  await back(); await back(); await tab('Month'); await js("[...document.querySelectorAll('.dock-add')][0]?.click()"); await settle(700); await look('new', '', 0); await turn(0); await look('upright-new', '', 0); await back(); await settle(300); await look('upright-month', '', 0); await turn(1); await fresh('dark'); await look('dark-month', '', 0); close(); process.exit(0);
+  await back(); await back(); await tab('Month'); await js("[...document.querySelectorAll('.dock-add')][0]?.click()"); await settle(700); await look('new', '', 0); await turn(0); await look('upright-new', '', 0); await back(); await settle(300); await look('upright-month', '', 0); await turn(1); await turn(3); await look('other-month', '', 0); await tab('Events'); await look('other-events', '', 0); await turn(1); await fresh('dark'); await look('dark-month', '', 0); close(); process.exit(0);
 }
 for (const theme of ['light', 'dark']) {
   await fresh(theme); const all = theme === 'light', p = (n) => `${theme}-${n}`; await tab('Month'); await look(p('month'), '.month-page');
