@@ -38,7 +38,7 @@ if (!only) {
   for (const design of ALL) {
     await fresh(design, 'light'); await settle(900); await check(`${design}-light`); await look(`${design}-light`);
     await js(`document.querySelectorAll('.wide-page:not([inert]) .wide-cell')[25]?.click()`); await settle(900); await check(`${design}-chosen`); shot(`${design}-chosen`);
-    for (let i = 0; i < 7; i++) { await press('.wide-bar .turn', 'Next month'); await settle(260); } await settle(1400); await check(`${design}-six`); shot(`${design}-six`);
+    for (let i = 0; i < 7; i++) { await press('.wide-bar .turn', 'Next month'); await settle(260); } await settle(2600); await check(`${design}-six`); shot(`${design}-six`);
     await fresh(design, 'dark'); await settle(900); shot(`${design}-dark`);
   }
   await turn(0); close(); process.exit(0);

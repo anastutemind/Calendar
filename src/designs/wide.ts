@@ -23,12 +23,12 @@ export function fitWide({ design, height, low, field, left, right, clock, foot, 
   const boxed = BOXED.has(design), side = boxed ? 0 : low ? 8 : 14, end = boxed ? right + (design === 'tiles' ? (low ? 14 : 28) : 0) : Math.max(right + 8, low ? 26 : 40), pitch = (field - side - end) / 7;
   const row = Math.floor(((height - clock - bar - names - Math.max(foot, low ? 6 : 14)) / weeks) * 2) / 2;
   // The name first: it is what this page is for. The date has what is left, and is never too small to read.
-  const name = low ? between(row * 0.185, 10, 11.75) : between(11.5 * k, 13, 16.5), line = Math.round(name * 1.22 * 2) / 2;
+  const name = low ? between(row * 0.2, 10.5, 11.75) : between(11.5 * k, 13, 16.5), line = Math.round(name * 1.22 * 2) / 2;
   const r = between((row - line - 4) / 2.24, 9, Math.min(46, pitch * 0.27)), num = design === 'marble' ? r : between(Math.min((row - line - 7) * 0.56, pitch * 0.27), 14, 40);
   const sub = between((design === 'marble' ? r * 0.6 : num * 0.54) * (narrow > 2 ? 0.86 : 1), 9.5, 19);
-  const date = design === 'marble' ? r * 2.24 : Math.max(num * 1.02, sub * 1.1 * narrow), used = date + line + (design === 'marble' ? 4 : 3), lines = row - used > line * 0.72 ? 2 : 1;
+  const date = design === 'marble' ? r * 2.24 : Math.max(num * 1.02, sub * 1.05 * narrow), pad = design === 'marble' ? 0 : boxed ? 4 : 2, used = date + line + pad + (design === 'marble' ? 4 : 3), lines = row - used >= line ? 2 : 1;
   // A second line is rare. The week is set as if it had none, and is moved up only as far as the second one needs.
-  const room = row - used, over = Math.min(room / 2, lines === 2 ? room - line : room / 2), top = Math.max(0, over), rail = top + date;
+  const room = row - used, top = Math.max(0, Math.min(room / 2, lines === 2 ? room - line : Infinity)) + pad / 2, rail = top + date;
   return { k, edge, bar, names, row, weeks, pitch, side, end, num, sub, name, line, lines, mid: top + date / 2, under: top + date + (design === 'marble' ? 3 : 2), r, rail };
 }
 
@@ -47,9 +47,9 @@ function cut(text: string, room: number, px: number, wide: Measure, tail: string
 }
 /** The two lines of a text that come out most alike. */
 function halves(text: string, tail: string, wide: Measure): [string, string] | null {
-  const words = text.split(' ');
+  const words = text.split(/(?<=[ -])/);
   let best: [string, string] | null = null, least = Infinity;
-  for (let i = 1; i < words.length; i++) { const two: [string, string] = [words.slice(0, i).join(' '), words.slice(i).join(' ') + tail], w = Math.max(wide(two[0]), wide(two[1])); if (w < least) { least = w; best = two; } }
+  for (let i = 1; i < words.length; i++) { const two: [string, string] = [words.slice(0, i).join('').trim(), words.slice(i).join('') + tail], w = Math.max(wide(two[0]), wide(two[1])); if (w < least) { least = w; best = two; } }
   return best;
 }
 
@@ -61,13 +61,17 @@ export function layNames(week: ({ text: string; tail: string } | null)[], fit: P
   const { pitch, side, end, name: px, lines } = fit, least = Math.max(9.5, px * 0.86);
   return week.map((w, i) => {
     if (!w) return null;
-    const half = pitch / 2, reach = (j: number, edge: number) => (!spread ? half - gap / 2 : j < 0 || j > 6 ? half + Math.max(0, edge - 4) : week[j] ? half - gap / 2 : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
+    const half = pitch / 2, reach = (j: number, edge: number) => (!spread ? half - gap / 2 : j < 0 ? half + Math.max(0, edge - 4) : j > 6 ? half + Math.max(0, edge - 16) : week[j] ? half - gap / 2 : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
     const own = pitch - gap, most = Math.max(own, l + r), { text, tail } = w, one = wide(text + tail), at = (width: number) => (width / 2 <= Math.min(l, r) ? 0 : l < r ? width / 2 - l : r - width / 2);
     if (one * px <= most) return { lines: [text + tail], px, off: at(one * px) };
     const two = lines > 1 ? halves(text, tail, wide) : null, broad = two ? Math.max(wide(two[0]), wide(two[1])) : Infinity;
     if (two && broad * px <= most) return { lines: two, px, off: at(broad * px) };
     if (one * least <= most) return { lines: [text + tail], px: most / one, off: at(most) };
     if (two && broad * least <= most) return { lines: two, px: most / broad, off: at(most) };
+    // Three long words: as many as go on the first line, and the second is cut.
+    const words = text.split(/(?<=[ -])/); let n = words.length - 1;
+    while (n > 0 && wide(words.slice(0, n).join('').trim()) * least > most) n--;
+    if (lines > 1 && n > 0) return { lines: [words.slice(0, n).join('').trim(), cut(words.slice(n).join(''), most, least, wide, tail)], px: least, off: at(most) };
     const short = cut(text, most, least, wide, tail);
     return { lines: [short], px: least, off: at(Math.min(most, wide(short) * least)) };
   });

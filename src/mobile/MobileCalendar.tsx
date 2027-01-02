@@ -228,7 +228,7 @@ export function MobileCalendar() {
   const seen = choosing && wide ? sceneIn({ width: window.innerWidth, height: room.height }, { left: share.left + 14, top: clock0 + 10, right: share.page + share.right + 16, foot: share.foot + 12 }) : null;
   const scene = wide && (
     <div className={`wide ${tab !== 'month' && !choosing || writing ? 'away' : ''} ${seen ? 'seen' : ''}`} inert={!!seen || whole} style={seen ? { transform: `translate(${seen.x}px, ${seen.y}px) scale(${seen.scale})`, '--seen': seen.scale } as CSSProperties : undefined}>
-      <WideDay day={focus} own={{ ...span(main, { first, last }) }} others={others.map((c) => span(c, { first, last }))} width={share.aside - wide.fit.edge - (low ? 14 : 22)} edge={wide.fit.edge} aside={share.aside} k={wide.fit.k} low={low} onPick={setPicking} onOpen={openDay} onEdit={setEvent} />
+      <WideDay day={focus} own={{ ...span(main, { first, last }) }} others={others.map((c) => span(c, { first, last }))} width={share.aside - wide.fit.edge - (low ? 14 : 22)} edge={wide.fit.edge} aside={share.aside} foot={share.foot} k={wide.fit.k} low={low} onPick={setPicking} onOpen={openDay} onEdit={setEvent} />
       <div className="wide-field" inert={tab !== 'month' || writing}>
         <WideGrid page={wide} before={wideBefore} after={wideAfter} settings={settings} others={others} width={share.field} height={room.height - clock0 - wide.fit.bar - wide.fit.names} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
         <DayGlance date={focus.date} days={days} calendars={settings.enabledCalendars} today={today} onPick={show} onEdit={setEvent} />

@@ -42,7 +42,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, name, color, mo
           {others.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{dayNumberOf(day, c, settings[`${c}Settings`].language)}</i>)}
         </span>}
       </span>
-      {name && <span className="wide-name" style={{ fontSize: name.px, marginLeft: 2 * name.off, color }}>{name.lines.map((l) => <span key={l}>{l}</span>)}</span>}
+      {name && <span className="wide-name" style={{ fontSize: name.px, marginLeft: name.off, color }}>{name.lines.map((l) => <span key={l}>{l}</span>)}</span>}
     </button>
   );
 });
@@ -54,12 +54,11 @@ const UNDER = 24;
 const Month = memo(function Month({ page: { days, focus, fit }, at, from, settings, others, width, height, moons, onSelect, onHold, onHand }: SheetProps) {
   useLettering();
   const { design, primaryCalendar: main, moonRing } = settings, type = Object.values(settings.fonts).join();
-  const named = useMemo(() => days.map((d) => { if (!d.isCurrentMonth) return null; const all = namesOf(d, [main, ...others], settings), first = all[0]; return first ? { text: shortName(first.name), tail: all.length > 1 ? ` +${all.length - 1}` : '', color: first.color } : null; }), [days, main, others, settings]);
+  const named = useMemo(() => days.map((d) => { if (!d.isCurrentMonth) return null; const all = namesOf(d, [main, ...others], settings), first = all[0]; return first ? { text: shortName(first.name), tail: all.length > 1 ? ` +${all.length - 1}` : '', color: first.of === 'yours' && !first.holiday && settings.theme === 'dark' ? first.color.replace('62%', '48%') : first.color } : null; }), [days, main, others, settings]);
   const written = useMemo(() => { const wide = (t: string) => inkWidth(t, 1, 'english', 600, LATIN[design]); void type; return Array.from({ length: fit.weeks }, (_, w) => layNames(named.slice(w * 7, w * 7 + 7), fit, spreads(design), wide)).flat(); }, [named, fit, design, type]);
-  const root = useRef<HTMLDivElement>(null);
   return (
-    <div ref={root} className="wide-page" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at, '--row': `${fit.row}px`, '--mid': `${fit.mid}px`, '--under': `${fit.under}px`, '--num': `${fit.num}px`, '--sub': `${fit.sub}px`, '--line': `${fit.line}px`, '--r': `${fit.r}px` } as CSSProperties}>
-      {design === 'tide' && <Water root={root} days={days} fit={fit} width={width} height={height} at={at} from={from} onHand={onHand} />}
+    <div className="wide-page" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at, '--row': `${fit.row}px`, '--mid': `${fit.mid}px`, '--under': `${fit.under}px`, '--num': `${fit.num}px`, '--sub': `${fit.sub}px`, '--line': `${fit.line}px`, '--r': `${fit.r}px` } as CSSProperties}>
+      {design === 'tide' && <Water days={days} fit={fit} width={width} height={height} at={at} from={from} onHand={onHand} />}
       <div className="wide-days" style={{ padding: `0 ${fit.end}px 0 ${fit.side}px` }}>
         {days.map((d, i) => <Cell key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} name={written[i]} color={named[i]?.color} moon={moons && (moonRing || MAIN_PHASES.has(getMoonPhase(d.date, settings.userLocation).phase))} onSelect={onSelect} onHold={onHold} />)}
       </div>
@@ -68,8 +67,8 @@ const Month = memo(function Month({ page: { days, focus, fit }, at, from, settin
 });
 
 /** Tide: the water that has come as far as today. It is one with the water the chosen day stands in. */
-function Water({ root, days, fit, width, height, at, from, onHand }: { root: RefObject<HTMLDivElement | null>; days: DayData[]; fit: WideFit; width: number; height: number; at: -1 | 0 | 1; from: number | null; onHand?: (g: Grab) => void }) {
-  const sea = useRef<SVGPathElement>(null), here = days.findIndex((d) => d.isToday && d.isCurrentMonth), rest = Math.max(0, levelOf(days));
+function Water({ days, fit, width, height, at, from, onHand }: { days: DayData[]; fit: WideFit; width: number; height: number; at: -1 | 0 | 1; from: number | null; onHand?: (g: Grab) => void }) {
+  const sea = useRef<SVGPathElement>(null), root = useMemo<RefObject<HTMLElement | null>>(() => ({ get current() { return sea.current?.closest<HTMLElement>('.wide-page') ?? null; }, set current(_) { /* It is always the page the water is in. */ } }), []), here = days.findIndex((d) => d.isToday && d.isCurrentMonth), rest = Math.max(0, levelOf(days));
   const shore = useMemo<Shore>(() => ({ width, height: height + UNDER, top: UNDER, row: fit.row, rows: fit.weeks, columns: 7, side: fit.side, end: fit.end, cove: true }), [width, height, fit]), { half, radius } = fitOf(shore);
   useWater({ root, sea, shore, rest, from: from === null ? null : Math.max(0, from), at, onHand, days, cells: '.wide-cell', box: '.wide-days', here: here >= 0 });
   return <svg className="tide-sea wide-sea" width={width} height={height + UNDER} style={{ top: -UNDER, '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties} aria-hidden><path ref={sea} />{here >= 0 && <path className="tide-now" d={dayPath(here, shore)} />}</svg>;
