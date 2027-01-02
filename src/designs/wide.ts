@@ -57,13 +57,13 @@ function halves(text: string, tail: string, wide: Measure): [string, string] | n
  * The names of one week, each under its own day. A name may reach into the room that the day beside it leaves, so that few are cut, and there
  * is always a clear gap to the next one. Where that is not enough it takes a second line, then smaller letters, and only then is it cut.
  */
-export function layNames(week: ({ text: string; tail: string } | null)[], fit: Pick<WideFit, 'pitch' | 'side' | 'end' | 'name' | 'lines'>, spread: boolean, wide: Measure, gap = 10): (Written | null)[] {
+export function layNames(week: ({ text: string; tail: string } | null)[], fit: Pick<WideFit, 'pitch' | 'side' | 'end' | 'name' | 'lines'>, spread: boolean, wide: Measure, gap = 10, /** A day drawn with a shape of its own: no name crosses its edge. */ filled: (i: number) => boolean = () => false): (Written | null)[] {
   const { pitch, side, end, name: px, lines } = fit, least = Math.max(9.5, px * 0.86);
   // What a name takes to either side of its own day: a short one leaves the rest to its neighbours.
   const takes = week.map((w) => (w ? Math.min(pitch - gap, wide(w.text + w.tail) * px) / 2 : 0));
   return week.map((w, i) => {
     if (!w) return null;
-    const half = pitch / 2, reach = (j: number, edge: number) => (!spread ? half - gap / 2 : j < 0 ? half + Math.max(0, edge - 4) : j > 6 ? half + Math.max(0, edge - 16) : week[j] ? pitch - takes[j] - gap : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
+    const half = pitch / 2, reach = (j: number, edge: number) => (!spread || filled(i) || filled(j) ? half - gap / 2 : j < 0 ? half + Math.max(0, edge - 4) : j > 6 ? half + Math.max(0, edge - 16) : week[j] ? pitch - takes[j] - gap : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
     const own = pitch - gap, most = Math.max(own, l + r), { text, tail } = w, one = wide(text + tail), at = (width: number) => (width / 2 <= Math.min(l, r) ? 0 : l < r ? width / 2 - l : r - width / 2);
     if (one * px <= most) return { lines: [text + tail], px, off: at(one * px) };
     const two = lines > 1 ? halves(text, tail, wide) : null, broad = two ? Math.max(wide(two[0]), wide(two[1])) : Infinity;

@@ -64,8 +64,8 @@ export function ImageCropperModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-[var(--bg-surface)] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="cropper-shade fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div className="cropper bg-[var(--bg-surface)] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">Edit Image</h2>
@@ -80,7 +80,7 @@ export function ImageCropperModal({
         </div>
 
         {/* Cropper Area */}
-        <div className="relative h-80 bg-gray-900">
+        <div className="cropper-view relative h-80 bg-gray-900">
           <Cropper
             image={imageSource}
             crop={crop}

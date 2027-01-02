@@ -14,7 +14,7 @@ const WIDEST_MONTH = 680, WIDEST_PAGE = 520;
 const FULL = new Set(['tide', 'wall']);
 
 /** What the page with the choices takes on a phone and on a tablet, while the month itself is seen whole beside it. */
-const CHOICES = [400, 480];
+const CHOICES = [360, 480];
 let choosing = false;
 const told = new Set<() => void>();
 /** While the look of the month is being changed the page beside it is narrower, so that as much as can be is left for the month. */
