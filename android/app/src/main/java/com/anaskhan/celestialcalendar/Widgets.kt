@@ -23,9 +23,14 @@ import java.util.concurrent.Executors
 object Widgets {
     const val TURN = "com.anaskhan.celestialcalendar.TURN"
     private val worker = Executors.newSingleThreadExecutor()
-    private val kinds = listOf(SkyWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, MoonWidget::class.java, WeekWidget::class.java, HolidayWidget::class.java, TimesWidget::class.java, DatesWidget::class.java)
+    /** Every kind there is, in the order they are offered. */
+    val kinds: List<Class<out PictureWidget>> = listOf(FullWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, WeekWidget::class.java, DayWidget::class.java, HijriWidget::class.java, SkyWidget::class.java, DatesWidget::class.java, HolidayWidget::class.java, MoonWidget::class.java, TimesWidget::class.java)
     private fun file(c: Context) = File(c.filesDir, "widgets.json")
     private fun ids(c: Context, m: AppWidgetManager, k: Class<out PictureWidget>) = m.getAppWidgetIds(ComponentName(c, k))
+    /** Which of them the widget numbered [id] is, or null if it is not one of this app's. */
+    fun of(c: Context, id: Int): PictureWidget? = AppWidgetManager.getInstance(c)?.getAppWidgetInfo(id)?.provider?.let { p -> kinds.find { p.packageName == c.packageName && p.className == it.name } }?.getDeclaredConstructor()?.newInstance()
+    /** The widgets on the home screen, each with its number, its name and what it was asked to wear. */
+    fun here(c: Context): List<Triple<Int, String, WidgetLook?>> = AppWidgetManager.getInstance(c)?.let { m -> kinds.flatMap { k -> ids(c, m, k).map { Triple(it, m.getAppWidgetInfo(it)?.loadLabel(c.packageManager).orEmpty(), WidgetLooks(c, k).of(it)) } } }.orEmpty()
 
     fun later(done: () -> Unit = {}, work: () -> Unit) = worker.execute { try { runCatching(work) } finally { done() } }
 
@@ -64,8 +69,10 @@ object Widgets {
 }
 
 abstract class PictureWidget : AppWidgetProvider() {
-    /** Null when the table does not reach today any more. */
-    protected abstract fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int): Bitmap
+    /** Its picture. [of] says how many are handed over together. */
+    abstract fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int = 1): Bitmap
+    /** The size it is meant for, until the home screen says what it has. */
+    open val w = 344; open val h = 166
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Widgets.TURN) wait { Widgets.drawAll(context.applicationContext) } else super.onReceive(context, intent)
@@ -79,18 +86,21 @@ abstract class PictureWidget : AppWidgetProvider() {
 
     private fun wait(work: () -> Unit) { val p = goAsync(); Widgets.later({ p?.finish() }, work) }
 
+    /** Upright, a widget is as narrow and as tall as it gets. */
+    fun room(o: Bundle) = (o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: w) to (o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: h)
+
     fun show(c: Context, m: AppWidgetManager, ids: IntArray, tables: Widgets.Tables) {
-        val at = LocalDateTime.now(); val looks = WidgetLooks(c, javaClass)
+        val at = LocalDateTime.now(); val kit = AppKit(c); val looks = WidgetLooks(c, javaClass)
         for (id in ids) runCatching {
-            val o = m.getAppWidgetOptions(id); val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 320; val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
+            looks.met(id); val (w, h) = room(m.getAppWidgetOptions(id))
             val look = looks.of(id); val t = tables.of(look); val today = t?.at(at.toLocalDate())
-            fun art(mode: WidgetLook.Mode) = Icon.createWithBitmap(tables.of(look!!.copy(mode = mode))!!.let { picture(c, it, w, h, at, today!!) })
+            fun art(mode: WidgetLook.Mode) = Icon.createWithBitmap(tables.of(look!!.copy(mode = mode))!!.let { picture(kit, it, w, h, at, today!!, of = 2) })
             val v = if (t == null || today == null) RemoteViews(c.packageName, R.layout.widget_empty)
             else RemoteViews(c.packageName, R.layout.widget).apply {
                 // The home screen is given both and turns with the phone by itself; before Android 12 it can only be given one.
                 if (look?.mode == WidgetLook.Mode.PHONE && Build.VERSION.SDK_INT >= 31) setIcon(R.id.widget_art, "setImageIcon", art(WidgetLook.Mode.LIGHT), art(WidgetLook.Mode.DARK))
-                else setImageViewBitmap(R.id.widget_art, picture(c, t, w, h, at, today))
-                setContentDescription(R.id.widget_art, WidgetArt(c, t).words(at, today))
+                else setImageViewBitmap(R.id.widget_art, picture(kit, t, w, h, at, today))
+                setContentDescription(R.id.widget_art, WidgetPen(kit, t).words(at, today))
             }
             v.setOnClickPendingIntent(R.id.widget_art, PendingIntent.getActivity(c, 8, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             m.updateAppWidget(id, v)
@@ -98,11 +108,15 @@ abstract class PictureWidget : AppWidgetProvider() {
     }
 }
 
-class SkyWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).sky(w, h, at, t.days[today], t.days.getOrNull(today + 1)) }
-class MonthWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).month(w, h, today) }
-class ComingWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).coming(w, h, at, today) }
-class MoonWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).moon(w, h, at, t.days[today]) }
-class WeekWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).week(w, h, today) }
-class HolidayWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).holiday(w, h, today) }
-class TimesWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).times(w, h, at, t.days[today]) }
-class DatesWidget : PictureWidget() { override fun picture(c: Context, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int) = WidgetArt(c, t).dates(w, h, at, t.days[today]) }
+class SkyWidget : PictureWidget() { override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetArt(kit, t, of).sky(w, h, at, t.days[today], t.days.getOrNull(today + 1)) }
+class MonthWidget : PictureWidget() { override val h = 344; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).month(w, h, at, today) }
+class ComingWidget : PictureWidget() { override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).wide(w, h, at, today) }
+class MoonWidget : PictureWidget() { override val w = 166; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetArt(kit, t, of).moon(w, h, at, t.days[today]) }
+class WeekWidget : PictureWidget() { override val h = 84; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).week(w, h, today) }
+class HolidayWidget : PictureWidget() { override val w = 166; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetArt(kit, t, of).holiday(w, h, today) }
+class TimesWidget : PictureWidget() { override val h = 84; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetArt(kit, t, of).times(w, h, at, t.days[today]) }
+class DatesWidget : PictureWidget() { override val w = 166; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetArt(kit, t, of).dates(w, h, at, t.days[today]) }
+/** The month with today, the sun and what comes next under it. It draws as [MonthWidget] does, and starts out tall enough for all of it. */
+class FullWidget : PictureWidget() { override val h = 500; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).month(w, h, at, today) }
+class DayWidget : PictureWidget() { override val w = 166; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).today(w, h, at, today) }
+class HijriWidget : PictureWidget() { override val w = 166; override fun picture(kit: WidgetKit, t: WidgetTable, w: Int, h: Int, at: LocalDateTime, today: Int, of: Int) = WidgetScenes(kit, t, of).hijri(w, h, at, today) }

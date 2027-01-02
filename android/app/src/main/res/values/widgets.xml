@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="full_widget">The month with Hijri days, today, sunrise and sunset, and what comes next</string>
+    <string name="day_widget">Today, with the Hijri date</string>
+    <string name="hijri_widget">The Hijri date, large</string>
     <string name="sky_widget">Today in your calendars, with the sun and moon where they are now</string>
-    <string name="month_widget">The whole month, with your events and holidays</string>
-    <string name="coming_widget">Your next events, holidays and festivals</string>
+    <string name="month_widget">The month with Hijri days, events and holidays</string>
+    <string name="coming_widget">Today, and your next events, holidays and festivals</string>
     <string name="moon_widget">The moon as it looks tonight</string>
     <string name="widget_empty">Open Celestial Calendar once to fill this widget</string>
     <string name="week_widget">Seven days in your calendars, with holidays and events</string>

@@ -7,6 +7,8 @@
  * anchor download.
  */
 
+import type { Design } from './types';
+
 interface AndroidBridgeShape {
   saveFile(name: string, mimeType: string, base64: string): string;
   beginFile?(name: string, mimeType: string): boolean;
@@ -20,6 +22,9 @@ interface AndroidBridgeShape {
   tick?(): void;
   isQuiet?(): boolean;
   setWidgets?(json: string): void;
+  widgets?(): string;
+  addWidget?(): void;
+  dressWidget?(id: number): void;
   setAlerts?(json: string): void;
   alertStatus?(): string;
   allowAlerts?(what: string): void;
@@ -63,6 +68,13 @@ export const tick = () => window.AndroidBridge?.tick?.();
 export const isQuiet = () => window.AndroidBridge?.isQuiet?.() ?? false;
 /** The coming days, for the home-screen widgets. */
 export const setWidgets = (json: string) => window.AndroidBridge?.setWidgets?.(json);
+/** One of this app's widgets on the home screen. With no design of its own it goes with the app. */
+export interface PlacedWidget { id: number; name: string; design?: Design; mode?: 'phone' | 'light' | 'dark' }
+export const hasWidgets = () => typeof window !== 'undefined' && !!window.AndroidBridge?.widgets;
+export const placedWidgets = () => window.AndroidBridge?.widgets?.() ?? '[]';
+export const addWidget = () => window.AndroidBridge?.addWidget?.();
+/** Opens the page where one widget is given its design. */
+export const dressWidget = (id: number) => window.AndroidBridge?.dressWidget?.(id);
 export const setAlerts = (json: string) => window.AndroidBridge?.setAlerts?.(json);
 export const alertStatus = () => window.AndroidBridge?.alertStatus?.();
 export const allowAlerts = (what: 'notify' | 'exact' | 'full') => window.AndroidBridge?.allowAlerts?.(what);

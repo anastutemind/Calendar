@@ -4,7 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { defaultSettings } from '../src/utils/settings';
 import { readsAt, widgetData } from '../src/utils/widgetData';
 import { dayNumberOf, describeDay } from '../src/utils/monthView';
-import type { CalendarEvent } from '../src/types';
+import { convertNumber, numeralsOf } from '../src/utils/numberSystems';
+import type { CalendarEvent, LanguageOption } from '../src/types';
 
 const today = new Date(2026, 11, 27);
 const event = (o: Partial<CalendarEvent>): CalendarEvent => ({ id: String(o.title), title: '', date: '2026-12-27', calendarType: 'gregorian', recurrence: 'none', color: '#17589a', ...o } as CalendarEvent);
@@ -58,6 +59,13 @@ test('a month on the home screen gives every day the date the app gives it', () 
   // A lunar day often turns between midnight and sunrise, which is why the two are kept apart.
   assert.ok(turned > 20, String(turned));
 });
+
+test('a widget knows the year of every date, and which calendar a marked day belongs to', () => {
+  const days = widgetData(today, events, settings, 60).days, at = days.find((d) => d.date === '2027-01-02')!;
+  assert.deepEqual(at.reads.map((r) => r.at[0].year), ['2027', '1448', '2083'].map((y, i) => dayNumberOfYear(y, at.reads[i].language)));
+  for (const d of days) for (const e of d.events) assert.ok(e.mine || e.calendar, `${d.date} ${e.title}`);
+});
+const dayNumberOfYear = (y: string, language: LanguageOption) => convertNumber(Number(y), numeralsOf(language));
 
 test('events and holidays reach the widgets', () => {
   const at = (date: string) => widgetData(today, events, settings, 60).days.find((d) => d.date === date)!;

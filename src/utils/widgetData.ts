@@ -16,7 +16,7 @@ const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** How far ahead the widgets can go before the app has to be opened again. */
 export const WIDGET_DAYS = 200;
 
-export interface Reading { from: number; number: string; month: string }
+export interface Reading { from: number; number: string; month: string; year: string }
 export interface WidgetDay {
   date: string; weekday: number;
   /** What each calendar reads, and from which minute of the day. The main calendar comes first. */
@@ -24,7 +24,7 @@ export interface WidgetDay {
   /** Starts a month of the main calendar. */ first: boolean; title: string; year: string;
   /** Minutes of the day; -1 when it does not happen. */ sunrise: number; sunset: number; moonrise: number; moonset: number;
   /** Heights of sun and moon in degrees, every hour from midnight to midnight. */ sun: number[]; moon: number[]; angle: number;
-  color: string; /** The same colour in the other of light and dark, for a widget that does not go with the app. */ other?: string; events: { title: string; at: number; color: string; other?: string; holiday: boolean; mine: boolean; icon: string; /** Its number in the phone's calendar, where it is Google's. */ google?: number }[];
+  color: string; /** The same colour in the other of light and dark, for a widget that does not go with the app. */ other?: string; events: { title: string; at: number; color: string; other?: string; holiday: boolean; mine: boolean; /** Whose day it is, where a calendar marks it. */ calendar?: CalendarType; icon: string; /** Its number in the phone's calendar, where it is Google's. */ google?: number }[];
 }
 export interface WidgetData { design: Design; light: boolean; south: boolean; place: string; week: number; sky: [string, string][]; days: WidgetDay[] }
 
@@ -33,14 +33,15 @@ const minuteOf = (sun: SunDay) => (t: number | null | undefined) => (t == null ?
 /** What a calendar reads through one day, midnight to midnight, and from which minute. */
 function readings(d: DayData, next: DayData, sun: SunDay, calendar: CalendarType, s: Settings): Reading[] {
   const { language } = s[`${calendar}Settings`], minute = minuteOf(sun);
-  const plain = (x: DayData, from: number): Reading => ({ from, number: dayNumberOf(x, calendar, language), month: monthNameOf(x, calendar, language) });
+  const year = (x: DayData) => convertNumber(calendar === 'gregorian' ? x.gregorian.year : calendar === 'hijri' ? x.hijri.year : x.panchang.samvat, numeralsOf(language));
+  const plain = (x: DayData, from: number): Reading => ({ from, number: dayNumberOf(x, calendar, language), month: monthNameOf(x, calendar, language), year: year(x) });
   if (calendar === 'hijri') return [plain(d, 0), plain(next, sun.sunset === null ? 1440 : minute(sun.sunset))];
   if (calendar !== 'panchang') return [plain(d, 0)];
   const paksha = (x: DayData) => `${pakshaName(x.panchang.tithi.paksha, language)} ${monthNameOf(x, calendar, language)}`;
   if (s.panchangAdjustment !== 0) return [{ ...plain(d, 0), month: paksha(d) }];
   return tithisBetween(sun.start, sun.start + DAY).map((t) => {
     const day = t.name === next.panchang.tithi.name && t.paksha === next.panchang.tithi.paksha ? next : d;
-    return { from: Math.max(0, minute(t.from)), number: convertNumber(t.number, numeralsOf(language)), month: `${pakshaName(t.paksha, language)} ${monthNameOf(day, calendar, language)}` };
+    return { from: Math.max(0, minute(t.from)), number: convertNumber(t.number, numeralsOf(language)), month: `${pakshaName(t.paksha, language)} ${monthNameOf(day, calendar, language)}`, year: year(day) };
   });
 }
 
@@ -62,7 +63,7 @@ export function widgetData(from: Date, events: CalendarEvent[], s: Settings, len
     if (starts || !i) title = spanTitle(monthAround(d.date, main, s), main, s[`${main}Settings`].language, 'full', s);
     const reads = order.map((calendar) => ({ calendar, language: s[`${calendar}Settings`].language, day: dayNumberOf(d, calendar, s[`${calendar}Settings`].language), at: readings(d, next, sun, calendar, s) }));
     const mine = d.events.map((e) => ({ title: e.title, at: e.time ? Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) : -1, ...both(e.color), holiday: !!e.holiday, mine: true, icon: e.emoji ?? '', ...(e.google && { google: e.google.event }) }));
-    const known = keyDays(d, order, s).filter((k) => !LUNAR_DAYS.has(k.name)).map((k) => ({ title: k.name, at: -1, color: '', holiday: false, mine: false, icon: '' }));
+    const known = keyDays(d, order, s).filter((k) => !LUNAR_DAYS.has(k.name)).map((k) => ({ title: k.name, at: -1, color: '', holiday: false, mine: false, calendar: k.calendar, icon: '' }));
     const tint = both(s.weekdayColorMode === 'text' ? weekdayColor(d.dayOfWeek, s.weekdayColors) : null);
     const hourly = (height: (t: number) => number) => Array.from({ length: 25 }, (_, h) => Math.round(height(sun.start + h * HOUR) * 10) / 10);
     return {

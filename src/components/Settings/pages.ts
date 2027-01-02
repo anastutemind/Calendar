@@ -1,6 +1,6 @@
 import type { IconName } from '../ui';
 
-export type SettingsPage = 'design' | 'fonts' | 'sounds' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'picture' | 'place' | 'holidays' | 'alerts' | 'save' | 'google';
+export type SettingsPage = 'design' | 'fonts' | 'sounds' | 'gregorian' | 'hijri' | 'panchang' | 'look' | 'picture' | 'place' | 'holidays' | 'alerts' | 'save' | 'google' | 'widgets';
 
 /** The pages that change how the month looks. On a phone the whole month stays in view above their options. */
 export const LOOKS: readonly SettingsPage[] = ['fonts', 'look', 'picture', 'gregorian', 'hijri', 'panchang'];
@@ -19,4 +19,5 @@ export const PAGES: Record<SettingsPage, { title: string; icon: IconName }> = {
   alerts: { title: 'Event alerts', icon: 'bell' },
   google: { title: 'Google Calendar', icon: 'sync' },
   save: { title: 'Print or save', icon: 'print' },
+  widgets: { title: 'Widgets', icon: 'widgets' },
 };
