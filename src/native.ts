@@ -27,6 +27,12 @@ interface AndroidBridgeShape {
   startDate?(): string;
   startPage?(): string;
   locate?(): void;
+  calendarAllowed?(): boolean;
+  allowCalendar?(): void;
+  calendar?(id: number, what: string, json: string): void;
+  calendarNow?(what: string, json: string): string;
+  watchCalendar?(json: string): void;
+  openCalendar?(what: string, event: string, begin: string): void;
 }
 
 declare global {
@@ -145,3 +151,29 @@ export function openFile(name: string, mimeType: string): OpenFile {
     drop: () => { parts.length = 0; },
   };
 }
+
+/* ---------- the phone's calendars ---------- */
+
+export const hasCalendar = () => typeof window !== 'undefined' && !!window.AndroidBridge?.calendar;
+export const calendarAllowed = () => window.AndroidBridge?.calendarAllowed?.() ?? false;
+type Answer = Record<string, unknown> & { error?: string };
+const asked = new Map<number, (a: Answer) => void>();
+let count = 0;
+if (typeof window !== 'undefined') window.addEventListener('app-calendar', (e) => {
+  const { what, with: told } = (e as CustomEvent<{ what: string; with: { id?: number; answer?: Answer } }>).detail;
+  if (what === 'answer' && told.id !== undefined) { asked.get(told.id)?.(told.answer!); asked.delete(told.id); }
+});
+/** Asks the phone's calendar something. What fails comes back as an error in words, never as a broken promise. */
+export const calendar = <T,>(what: 'calendars' | 'read' | 'made' | 'add' | 'change' | 'remove', o: object = {}): Promise<T & { error?: string }> => new Promise((done) => {
+  const app = window.AndroidBridge; if (!app?.calendar) { done({ error: 'none' } as T & { error?: string }); return; }
+  const id = ++count; asked.set(id, done as (a: Answer) => void); app.calendar(id, what, JSON.stringify(o));
+});
+/** The same at once. Only for the little that the first picture of the month needs. */
+export const calendarNow = <T,>(what: 'calendars' | 'read', o: object = {}): (T & { error?: string }) | null => { try { return JSON.parse(window.AndroidBridge!.calendarNow!(what, JSON.stringify(o))); } catch { return null; } };
+export const allowCalendar = (): Promise<{ allowed: boolean; shut: boolean }> => new Promise((done) => {
+  const hear = (e: Event) => { const { what, with: told } = (e as CustomEvent<{ what: string; with: { allowed: boolean; shut: boolean } }>).detail; if (what !== 'allowed') return; window.removeEventListener('app-calendar', hear); done(told); };
+  window.addEventListener('app-calendar', hear);
+  window.AndroidBridge?.allowCalendar?.();
+});
+export const watchCalendar = (calendars: { id: number; color: string }[]) => window.AndroidBridge?.watchCalendar?.(JSON.stringify({ calendars }));
+export const openCalendar = (what: 'event' | 'account' | 'settings', event = 0, begin = 0) => window.AndroidBridge?.openCalendar?.(what, String(event), String(begin));

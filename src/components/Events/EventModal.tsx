@@ -2,7 +2,11 @@ import { WhenField } from '../WhenField';
 import { useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
 import type { CalendarEvent, CalendarType } from '../../types';
 import { useEvents } from '../../context/EventsContext';
+import { HERE, type Only } from '../../context/useGoogle';
 import { useSettings } from '../../context/SettingsContext';
+import { AHEAD, byMoon, canSplit } from '../../utils/google';
+import { Ask, Seats } from '../../designs/SyncParts';
+import { GoogleEvent, usePlaces } from './GoogleEvent';
 import { readsOn } from '../../designs/words';
 import { addDays } from '../../utils/hijriCalendar';
 import { describeDay, parseISODateString, toISODateString } from '../../utils/monthView';
@@ -34,13 +38,16 @@ const EMOJI_LIST = [
 
 /** Mounted fresh each time it opens, so the form always starts from the right event. */
 export function EventModal(props: EventModalProps) {
-  return props.isOpen ? <EventForm key={props.editEvent?.id ?? 'new'} {...props} /> : null;
+  if (!props.isOpen) return null;
+  return props.editEvent?.google?.fixed ? <GoogleEvent {...props} event={props.editEvent} /> : <EventForm key={props.editEvent?.id ?? 'new'} {...props} />;
 }
 
 function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventModalProps) {
   const { settings } = useSettings();
   const { addEvent, updateEvent, deleteEvent } = useEvents();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const kept = editEvent?.google, places = usePlaces(), colorOf = (key: string) => places.find((p) => p.id === key)?.color ?? '#dcae58';
+  const [to, setTo] = useState(kept?.calendar ?? (editEvent ? HERE : places.find((p) => p.first)?.id ?? HERE)), [asking, setAsking] = useState<'save' | 'delete' | null>(null);
 
   const [title, setTitle] = useState(editEvent?.title ?? '');
   const [date, setDate] = useState(editEvent?.date ?? toISODateString(selectedDate ?? new Date()));
@@ -50,25 +57,29 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
   const [ring, setRing] = useState(editEvent?.ring ?? false);
   const [emoji, setEmoji] = useState(editEvent?.emoji);
   const [imageUrl, setImageUrl] = useState(editEvent?.imageUrl);
-  const [color, setColor] = useState(editEvent?.color || '#dcae58');
-  const [recurring, setRecurring] = useState<CalendarEvent['recurring']>(editEvent?.recurring ?? 'none');
+  const [color, setColor] = useState(editEvent?.color || colorOf(to));
+  // A colour that nobody picked is that of the calendar the event goes to.
+  const moveTo = (key: string) => { if (color === colorOf(to)) setColor(colorOf(key)); setTo(key); };
+  const [recurring, setRecurring] = useState<CalendarEvent['recurring']>(kept ? (kept.again && kept.again !== 'other' ? kept.again : 'none') : editEvent?.recurring ?? 'none');
   const [calendarType, setCalendarType] = useState<CalendarType>(editEvent?.calendarType ?? settings.primaryCalendar);
   const [description, setDescription] = useState(editEvent?.description ?? '');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageCropper, setShowImageCropper] = useState(false);
   const [tempImageData, setTempImageData] = useState<string>('');
 
+  const split = !!editEvent && canSplit(editEvent);
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-
     if (!title.trim() || !date) return;
-
+    if (split) setAsking('save'); else save();
+  };
+  const save = (only: Only = 'all') => {
     // Short leads belong to a time; without one they are dropped.
-    const kept = alerts.filter((a) => time || LEADS.find((l) => l.minutes === a)?.allDay);
+    const told = alerts.filter((a) => time || LEADS.find((l) => l.minutes === a)?.allDay);
     const eventData = {
       time: time || undefined,
-      alerts: kept.length ? kept : undefined,
-      ring: (kept.length > 0 && ring) || undefined,
+      alerts: told.length ? told : undefined,
+      ring: (told.length > 0 && ring) || undefined,
       title: title.trim(),
       date,
       holiday: holiday || undefined,
@@ -81,16 +92,20 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
     };
 
     if (editEvent) {
-      updateEvent(editEvent.id, eventData);
+      // How it comes back stays as it is where only Google Calendar can change it, and for a single occurrence.
+      const { recurring: _again, calendarType: _by, ...rest } = eventData; void _again; void _by;
+      updateEvent(editEvent.id, kept?.again === 'other' || only === 'one' ? rest : eventData, { only, to });
     } else {
-      addEvent(eventData);
+      addEvent(eventData, to);
     }
 
     onClose();
   };
 
+  const done = (only: Only) => { if (asking === 'save') { save(only); return; } deleteEvent(editEvent!.id, only); onClose(); };
   const handleDelete = () => {
-    if (editEvent && window.confirm('Delete this event?')) {
+    if (kept) setAsking('delete');
+    else if (editEvent && window.confirm('Delete this event?')) {
       deleteEvent(editEvent.id);
       onClose();
     }
@@ -154,13 +169,17 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
 
         <form id="event-form" onSubmit={handleSubmit}>
           <section>
-            <div className="form-head"><h3>{editEvent && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
+            <div className="form-head"><h3>{editEvent && !kept && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3><WhenField type="date" aria-label="Date" value={date} onValue={setDate} required /></div>
             <WeekPick phone={phone} week={week} date={date} onDate={setDate} onStep={step} />
           </section>
 
-          <AlertFields day={phone ? day : undefined} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+          {places.length > 1 && (kept?.again
+            ? <p className="saved-in"><Icon name="sync" size={18} /><span>Saved in {kept.name}, in Google Calendar</span></p>
+            : <section className="save-in"><h3>Save in</h3><Seats label="Save in" options={places} value={to} onChange={moveTo} /></section>)}
 
-          <section className="repeat">
+          <AlertFields already={kept?.alerted} day={phone ? day : undefined} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+
+          {kept?.again === 'other' ? <section className="repeat"><h3>Comes back</h3><p className="form-hint">In a way of its own that was set in Google Calendar, and is changed there.</p></section> : <section className="repeat">
             <h3>Comes back</h3>
             {phone && <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />}
             <ButtonGroup label="Comes back" options={['none', 'weekly', 'monthly', 'yearly'] as const} value={recurring} onChange={setRecurring} labels={{ none: 'Never', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }} />
@@ -168,7 +187,8 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
               {ALL_CALENDARS.map((c) => <button key={c} type="button" role="radio" aria-checked={calendarType === c} className={c} onClick={() => setCalendarType(c)}><b className={settings[`${c}Settings`].language}>{readsOn(shown, c, settings)}</b><small>{{ gregorian: 'Gregorian', hijri: 'Islamic', panchang: 'Hindu' }[c]}</small></button>)}
             </div>}
             {next && <p className="form-hint">Next: {next.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{calendarType !== 'gregorian' && recurring !== 'weekly' && `, worked out for ${settings.userLocation.name}`}</p>}
-          </section>
+            {to !== HERE && byMoon({ recurring, calendarType }) && <p className="form-hint sync-hint"><Icon name="sync" size={17} /><span>Google Calendar only repeats by the English calendar, so it gets the next {AHEAD} dates, kept up to date by this app.</span></p>}
+          </section>}
 
           <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
 
@@ -209,6 +229,8 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
         }}
         aspectRatio={1} // Square aspect for event icons
       />
+      {asking && editEvent && <Ask onClose={() => setAsking(null)} title={asking === 'save' ? 'Change which ones?' : 'Delete this event?'} text={asking === 'delete' ? 'It goes from Google Calendar too.' : undefined}
+        options={[...(split ? [{ label: 'Only this one', pick: () => done('one') }] : []), { label: split ? 'Every one' : 'Delete', bad: asking === 'delete', pick: () => done('all') }]} />}
     </div>
   );
 }

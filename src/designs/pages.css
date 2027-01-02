@@ -550,9 +550,6 @@ button.plan { width: 100%; cursor: pointer; }
 .event-form .toggle { padding: 0 14px; background: var(--bg-card); border-radius: var(--r-card); }
 .event-form .save-button { min-height: 56px; }
 .event-form .reset { margin-top: -6px; }
-.print-page > div:not([class]) { margin-top: 14px; }
-.print-page .print-sheet { border-radius: 2px; }
-.print-page .design-row { margin-inline: -16px; }
 .owner .field { margin-top: 8px; }
 
 /* A design that spreads over another covers the whole page at once. */
