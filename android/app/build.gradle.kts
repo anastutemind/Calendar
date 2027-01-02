@@ -26,8 +26,8 @@ android {
         applicationId = "com.anaskhan.celestialcalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 33
-        versionName = "4.7.0"
+        versionCode = 34
+        versionName = "4.8.0"
         resourceConfigurations += listOf("en")
     }
 
@@ -75,6 +75,8 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // The tests fetch a copy of Android themselves: from Google's copy of Maven Central too, as the original often refuses GitHub's machines.
+            all { it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); it.systemProperty("robolectric.dependency.repo.id", "google-copy") }
         }
     }
 

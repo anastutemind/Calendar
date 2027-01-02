@@ -23,6 +23,7 @@ import { DESIGN_NAME } from '../../designs/palettes';
 import { FontsPage } from './FontsPage';
 import { SoundsPage } from './SoundsPage';
 import { AlertsPage } from './AlertsPage';
+import { StoneAlerts, StonePlace } from '../../designs/BigStone';
 import { HolidaysPage } from './HolidaysPage';
 import { LOOKS, PAGES, type SettingsPage } from './pages';
 import { GooglePage } from './GooglePage';
@@ -109,14 +110,15 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
 }
 
 function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
+  const stones = useSettings().settings.design === 'marble';
   switch (page) {
     case 'gregorian': case 'hijri': case 'panchang': return <OneCalendar calendar={page} phone={phone} />;
     case 'design': return <DesignPage />;
     case 'fonts': return phone ? <Lettering /> : <FontsPage />;
     case 'sounds': return phone ? <Movements /> : <SoundsPage />;
     case 'look': return <LookPage phone={phone} />;
-    case 'place': return <PlacePage />;
-    case 'alerts': return <AlertsPage />;
+    case 'place': return phone && stones ? <StonePlace /> : <PlacePage />;
+    case 'alerts': return phone && stones ? <StoneAlerts /> : <AlertsPage />;
     case 'holidays': return <HolidaysPage />;
     case 'picture': return <PicturePage />;
     case 'google': return <GooglePage />;
