@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [odd-phone, odd-tab, wide-phone, wide-tab, wide-small, wide-buttons, wide-buttons-marble, wide-buttons-tide, wide-phone-marble, wide-phone-tide, wide-phone-matter, wide-small-marble]
+        part: [odd-phone, odd-tab, wide-phone-tide, wide-phone-wall, wide-tab-wall, wide-tab-tide, wide-buttons-tide, wide-buttons-wall, wide-small-wall, testers-update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
