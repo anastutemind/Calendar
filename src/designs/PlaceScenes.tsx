@@ -153,7 +153,7 @@ function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
         </svg>
         <h3 style={{ fontSize: size }}>{name}</h3>
         <small>{region && `${region}, `}{at}</small>
-        <p className="leaf-foot"><span>Sun up <b>{rise}</b></span><span>Sun down <b>{set}</b></span></p>
+        <p className="place-foot"><span>Sun up <b>{rise}</b></span><span>Sun down <b>{set}</b></span></p>
       </div>}
       <Part of="place-find"><Finder search={search} mine="Use where I am" /></Part>
     </div>
