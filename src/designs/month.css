@@ -474,7 +474,7 @@
 
 /* ---------- a date in the main calendar's own letters, inside a line of other words ---------- */
 /* It takes the height of the line it stands in, however far its letters reach. */
-.written { white-space: nowrap; }
+.written { white-space: nowrap; } .written bdi { white-space: nowrap; }
 .written:is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; line-height: 1; letter-spacing: 0; }
 .written.urdu { font-size: 1.06em; word-spacing: 0.1em; }
 .written.hindi { line-height: 1.1; letter-spacing: 0; }

@@ -13,6 +13,7 @@ import { inMain, occasions, type Occasion } from '../utils/upcoming';
 import { aloud, dayAndMonth } from '../utils/ownDay';
 import { everyday, languageOf, spoken, weekdayLanguage, weekdayName } from '../utils/written';
 import { clamp } from './motion';
+import { kept } from './kept';
 import { feel } from './sound';
 import { inDigits } from './words';
 
@@ -28,7 +29,7 @@ const inEnglish = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateStri
 export const shortDay = (d: Date) => inEnglish(d, { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** A word in the letters of its own language, for the middle of an English line. */
-export const inLetters = (text: string, language: string): ReactNode => (language === 'english' ? text : createElement('span', { className: `written ${language}` }, text));
+export const inLetters = (text: string, language: string): ReactNode => (language === 'english' ? text : createElement('span', { className: `written ${language}` }, kept(text)));
 /** What there is of these, with the same mark between them: one string, as long as all of them are. */
 export function strung(parts: ReactNode[], by: string): ReactNode {
   const some = parts.filter((p) => p !== null && p !== undefined && p !== false && p !== '');

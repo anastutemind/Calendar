@@ -118,6 +118,8 @@
 .face-wall strong { white-space: normal; } .face-wall strong.urdu, [data-design='wall'] .sideways .face-wall strong.urdu { line-height: 34px; }
 .face-body.own small { margin: 0; font-size: 1em; line-height: 1.25; white-space: nowrap; } .face-body.own small.urdu { line-height: 1.75; } .face-body.own b { font-size: 3.2em; line-height: 1; }
 .week-pick b.urdu { font-size: 1.625rem; line-height: 1.1; } .week-pick small.urdu { line-height: 20px; }
+/* One letter is no word in these, and two days would share it. */
+.phone-app .week-pick small:is(.urdu, .arabic, .hindi) { font-size: 0.75rem; letter-spacing: 0; white-space: nowrap; }
 [data-design='matter'] .phone-app .week-pick b.urdu { font-size: 1.25rem; }
 /* The field that shows the date. Beside the arrows of the week it has what they leave. */
 .own-when { white-space: normal; text-align: start; line-height: 1.25; cursor: pointer; } .own-when:has(.urdu) { line-height: 1.7; }
