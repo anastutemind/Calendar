@@ -10,6 +10,8 @@ import { Bed, seatOn } from './MarbleRuns';
 import { feel, MOVEMENTS, setSounds } from './sound';
 import { stillBall } from './still';
 import { usePageWidth } from './room';
+import { useBeside } from './beside';
+import { HEAD } from './settingParts';
 
 /** Where there is less room, or the design says it with a picture. */
 const SHORT: Partial<Record<SettingsPage, string>> = { sounds: 'Sound', holidays: 'Holidays', alerts: 'Alerts' };
@@ -116,7 +118,7 @@ function Glass({ on, set, name, sub, hear, big = false }: { on: boolean; set: (o
 const BRIEF: Partial<Record<keyof SoundChoices, string>> = { roll: 'Roll', knock: 'Knock', water: 'Water', drop: 'Drop', page: 'Page', pin: 'Pin', light: 'Bend', glow: 'Glow', tear: 'Tear', press: 'Print', tile: 'Turn' };
 /** In Marbles the two great switches are stones that light up, and every other one is a stone that rolls across its groove. */
 function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Partial<SoundChoices>) => void; heard: (id: keyof SoundChoices, play: () => void) => void }) {
-  const big = Math.min(200, Math.round(usePageWidth() * 0.47)), small = Math.round(big * 0.72);
+  const page = usePageWidth(), side = useBeside(), big = side ? Math.round(Math.min(300, page * (side.two ? 0.34 : 0.32), side.tall - HEAD - side.foot - 36)) : Math.min(200, Math.round(page * 0.47)), small = Math.round(big * (side && !side.two ? 0.8 : 0.72));
   const great = (size: number, on: boolean, name: string, icon: IconName, turn: (on: boolean) => void) => (
     <label className={`great-switch ${on ? 'on' : ''}`} style={{ width: size, height: size }}>
       <input type="checkbox" role="switch" aria-label={name} checked={on} onChange={(e) => turn(e.target.checked)} /><Ball look={stillBall(on ? 'today' : 'past', size > 160 ? 1 : 3)} size={size} />

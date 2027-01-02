@@ -6,8 +6,14 @@ import type { UserLocation } from '../types';
 import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 import { Field } from './Field';
+import { Half } from './Half';
 import { landPath, seen, type View } from './globe';
-import { usePage, useFit, useRoom } from './settingParts';
+import { HEAD, UNDER, usePage, useFit, useBig } from './settingParts';
+import { useBeside } from './beside';
+import { edgeOf, isBroad } from './edge';
+import { Part } from './Part';
+import { useShare } from './room';
+import { useHalves } from './halves';
 import { nameParts, sunway } from './sunway';
 import { useEarth } from './useEarth';
 
@@ -41,20 +47,21 @@ function usePlace(): Seen {
 /* ---------- Tide: the sun goes over the water by day, and through it by night ---------- */
 export const swell = (width: number, y: number, high: number) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
 function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width, height } = usePage(), ground = Math.round(Math.min(286, height * 0.29)), side = 40, r = 40, mid = width / 2, wide = mid - side, tall = ground - r - 14;
-  const size = useFit(name, "600 $ 'Familjen Grotesk'", width - 48, 76, 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26;
+  const room = useShare(), flat = room.low, edge = edgeOf(room), { width, height } = usePage(), ground = flat ? 92 : Math.round(Math.min(286, height * 0.29)), r = flat ? 22 : 40, side = room.side ? edge + 76 + r : 40, mid = width / 2, wide = mid - side, tall = ground - r - (flat ? 8 : 14);
+  const size = useFit(name, "600 $ 'Familjen Grotesk'", isBroad(room) ? (width - 2 * edge - 32) / 2 : width - 48, flat ? 62 : 76, flat ? 34 : 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26, deep = ground + (flat ? 52 : 70);
   return (
-    <div className="scene scene-tide">
-      {!search.asked && <svg className="scene-sky" width={width} height={ground + 70} aria-hidden>
+    <div className="scene scene-tide place-tide">
+      {!search.asked && <svg className="scene-sky" width={width} height={deep} aria-hidden>
         <path className="way" d={`M${side} ${ground}A${wide} ${tall} 0 0 1 ${width - side} ${ground}`} />
         {way.up && <circle className="sun" cx={x} cy={y} r={r} />}
-        <path className="water" d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} />
-        {!way.up && <><clipPath id="place-wet"><path d={`M0 ${ground + 70}${swell(width, ground, 5)}L${width} ${ground + 70}Z`} /></clipPath><circle className="wet" cx={x} cy={y} r={r} clipPath="url(#place-wet)" /></>}
-        {way.rise !== null && way.set !== null && <g className={`time ${way.up ? 'in-water' : ''}`}><text x={way.up ? 24 : side + 20} y={way.up ? ground + 36 : ground - 20}>{rise}</text><text x={width - (way.up ? 24 : side + 20)} y={way.up ? ground + 36 : ground - 20} textAnchor="end">{set}</text></g>}
+        <path className="water" d={`M0 ${deep}${swell(width, ground, 5)}L${width} ${deep}Z`} />
+        {!way.up && <><clipPath id="place-wet"><path d={`M0 ${deep}${swell(width, ground, 5)}L${width} ${deep}Z`} /></clipPath><circle className="wet" cx={x} cy={y} r={r} clipPath="url(#place-wet)" /></>}
+        {/* On its side the times stand on the water, outside the sun's way, by day and by night. */}
+        {way.rise !== null && way.set !== null && (room.side ? <g className="time"><text x={edge} y={ground - 14}>{rise}</text><text x={width - edge} y={ground - 14} textAnchor="end">{set}</text></g> : <g className={`time ${way.up ? 'in-water' : ''}`}><text x={way.up ? 24 : side + 20} y={way.up ? ground + 36 : ground - 20}>{rise}</text><text x={width - (way.up ? 24 : side + 20)} y={way.up ? ground + 36 : ground - 20} textAnchor="end">{set}</text></g>)}
       </svg>}
       <div className="scene-sea" data-design="tide" data-deep>
-        {!search.asked && <><h3 style={{ fontSize: size }}>{name}</h3><p>{way.says}</p><small>{region && `${region}, `}{at}</small></>}
-        <Finder search={search} mine="Use mine" />
+        {!search.asked && <Part of="place-name"><h3 style={{ fontSize: size }}>{name}</h3><p>{way.says}</p><small>{region && `${region}, `}{at}</small></Part>}
+        <Part of="place-find"><Finder search={search} mine="Use mine" /></Part>
       </div>
     </div>
   );
@@ -62,17 +69,18 @@ function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
 
 /* ---------- Poster: the name as large as the page allows ---------- */
 function PosterPlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width } = usePage(), size = useFit(name, "500 $ 'Bodoni Moda'", width - 40, 190, 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
+  // On its side the name has the left of the page, as large as that allows, and finding another town the right.
+  const { width } = usePage(), halves = useHalves(), two = !!halves, size = useFit(name, "500 $ 'Bodoni Moda'", halves ? Math.round((halves.inner - 32) * 0.55) : width - 40, halves?.low ? 140 : 190, halves?.low ? 46 : 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
   return (
-    <div className="scene scene-poster">
-      {!search.asked && <>
+    <div className={`scene scene-poster ${two ? 'halves' : ''}`}>
+      {!search.asked && <Half on={two}>
         <h3 style={{ fontSize: size }}>{name}</h3>
         <small>{region && `${region}, `}{at}</small>
-        {way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
+        {two ? null : way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
         <div className={`poster-way ${way.up ? '' : 'night'}`} style={{ '--k': way.k } as CSSProperties} aria-hidden><i /></div>
         <p>{way.says}</p>
-      </>}
-      <Finder search={search} mine="Use where I am" />
+      </Half>}
+      <Half on={two}><Finder search={search} mine="Use where I am" /></Half>
     </div>
   );
 }
@@ -105,16 +113,20 @@ function PointEarth({ place, size }: { place: UserLocation; size: number }) {
   return <div className="great-stone globe point-earth" style={{ width: size, height: size }} role="img" aria-label={`The earth, turned to ${place.name}`} {...held}><canvas ref={face} /><span ref={pin} className="point-pin" /></div>;
 }
 function MatterPlace({ place, name, region, at, way, rise, set, search }: Seen) {
-  const { width, height } = usePage(), size = useRoom(276, 0.31), tall = Math.round(Math.min(size * 1.42, height * 0.46)), fit = useFit(name, "500 $ 'Sora'", width - 48, 46, 30, -0.035);
+  const { width: page, height } = usePage(), side = useBeside(), share = side ? (side.two ? 0.44 : 0.38) : 1, width = Math.round(page * share), room = useBig(276, 0.31);
+  // On its side the earth stands at the left in lines as tall as the page, and the place is told beside it.
+  const size = side ? Math.min(room, width - 40, side.tall - HEAD - side.foot - 56) : room, tall = side ? Math.min(460, side.tall - HEAD - UNDER - side.foot) : Math.round(Math.min(size * 1.42, height * 0.46)), fit = useFit(name, "500 $ 'Sora'", side ? page - width - side.edge - 24 : width - 48, side?.low ? 38 : 46, side ? 26 : 30, -0.035);
   return (
     <div className="scene scene-matter">
+      {!search.asked && <div className="scene-field" style={{ height: tall }}><Field width={width} height={tall} gap={6} bodies={[{ x: width / 2, y: tall / 2, r: size / 2 + 2 }]} /><PointEarth place={place} size={size} /></div>}
+      <div className="scene-tell">
       {!search.asked && <>
-        <div className="scene-field" style={{ height: tall }}><Field width={width} height={tall} gap={6} bodies={[{ x: width / 2, y: tall / 2, r: size / 2 + 2 }]} /><PointEarth place={place} size={size} /></div>
         <h3 style={{ fontSize: fit }}>{name}</h3>
         <p>{way.rise !== null && way.set !== null ? <>Sun up <b>{rise}</b>, down <b>{set}</b></> : way.says}</p>
         <small>{region && `${region}, `}{at}</small>
       </>}
       <Finder search={search} mine="Use mine" />
+      </div>
     </div>
   );
 }
@@ -123,7 +135,7 @@ function MatterPlace({ place, name, region, at, way, rise, set, search }: Seen) 
 const STARS = [[8, 16], [19, 38], [31, 12], [44, 30], [57, 10], [68, 34], [81, 14], [92, 40], [12, 58], [88, 62]];
 export const Punched = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} />)}</span>;
 function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width: page, height } = usePage(), width = page - 44, tall = Math.round(Math.min(246, height * 0.25)), sea = tall * 0.72, r = Math.min(38, tall * 0.17), size = useFit(name, "400 $ 'Rozha'", width - 36, 52, 34, -0.01);
+  const room = useShare(), flat = room.low, { width: page, height } = usePage(), all = room.side ? page - 2 * edgeOf(room) : page - 44, width = isBroad(room) ? Math.round((all - 26) * 0.556) : all, tall = flat ? 84 : Math.round(Math.min(246, height * 0.25)), sea = tall * 0.72, r = flat ? 17 : Math.min(38, tall * 0.17), size = useFit(name, "400 $ 'Rozha'", width - 36, flat ? 40 : 52, flat ? 28 : 34, -0.01);
   const x = 46 + way.k * (width - 92), y = sea - 8 - Math.sin(Math.PI * way.k) * (sea - r - 20), w = width;
   return (
     <div className="scene scene-wall">
@@ -143,7 +155,7 @@ function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
         <small>{region && `${region}, `}{at}</small>
         <p className="leaf-foot"><span>Sun up <b>{rise}</b></span><span>Sun down <b>{set}</b></span></p>
       </div>}
-      <Finder search={search} mine="Use where I am" />
+      <Part of="place-find"><Finder search={search} mine="Use where I am" /></Part>
     </div>
   );
 }
@@ -170,14 +182,15 @@ function TileMap({ place, width, height }: { place: UserLocation; width: number;
   return <canvas ref={ref} style={{ width, height }} aria-hidden />;
 }
 function TilesPlace({ place, name, region, at, rise, set, search }: Seen) {
-  const { width: page, height } = usePage(), width = page - 28, tall = Math.round(Math.min(320, height * 0.34)), size = useFit(name, "800 $ 'Bricolage Grotesque'", width - 40, 52, 34, -0.035);
+  // On its side the map has the left of the page down to its foot, and finding another town the right. When the sun is up stands there already.
+  const { width: page, height } = usePage(), room = useShare(), halves = useHalves(), two = !!halves, width = halves ? Math.round((halves.inner - 8) * 0.56) : room.side ? page - 2 * edgeOf(room) : page - 28, tall = halves ? Math.round(Math.min(420, Math.max(190, halves.tall - 74 - halves.foot))) : Math.round(Math.min(320, height * 0.34)), size = useFit(name, "800 $ 'Bricolage Grotesque'", width - 40, 52, 34, -0.035);
   return (
-    <div className="scene scene-tiles">
-      {!search.asked && <>
+    <div className={`scene scene-tiles ${two ? 'halves' : ''}`}>
+      {!search.asked && <Half on={two}>
         <div className="map-tile" style={{ height: tall }}><TileMap key={`${place.latitude} ${place.longitude}`} place={place} width={width} height={tall} /><i style={{ top: tall * 0.42 }} /><div><h3 style={{ fontSize: size }}>{name}</h3><small>{region && `${region}, `}{at}</small></div></div>
-        <div className="sun-tiles"><p><Icon name="light" size={28} /><span>Sun up</span><b>{rise}</b></p><p><Icon name="dark" size={28} /><span>Sun down</span><b>{set}</b></p></div>
-      </>}
-      <Finder search={search} mine="Use mine" />
+        {!room.side && <div className="sun-tiles"><p><Icon name="light" size={28} /><span>Sun up</span><b>{rise}</b></p><p><Icon name="dark" size={28} /><span>Sun down</span><b>{set}</b></p></div>}
+      </Half>}
+      <Half on={two}><Finder search={search} mine="Use mine" /></Half>
     </div>
   );
 }

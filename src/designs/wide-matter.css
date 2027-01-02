@@ -1,1 +1,142 @@
-/* matter: its other pages on a screen that lies on its side. */
+/*
+ * Dark matter on a screen that lies on its side: the body of each page stands at the left in lines that come in from the edge and die
+ * away, and what is read or chosen stands beside it. What it shares with Marbles is in wide-marble.css.
+ */
+
+/* ---------- the day: the whole ring in the height of the page, and the facts beside it ---------- */
+[data-design='matter'] .sideways .day-matter { --dial: min(412px, calc((100dvh - var(--top) - var(--foot, 0px) - 8px) * 412 / 372), 100%); padding-top: 2px; }
+[data-design='matter'] .sideways .day-matter > .dial { width: var(--dial); margin: 0 auto; }
+[data-design='matter'] .sideways .day-matter > .day-names { margin: 8px 0 0; }
+[data-design='matter'] .sideways .day-matter > .day-planned { margin-top: 8px; }
+[data-design='matter'] .sideways .day-matter > .day-times { margin: 12px 0 0; }
+[data-design='matter'] .sideways .day-matter > .day-rows { margin: 4px 0 0; }
+/* The ring is smaller here than it is upright, so the hour stands beside its half of the day, and the line under it may take two. */
+.low .dial-now { grid-template-columns: auto auto; column-gap: 4px; }
+.low .dial-now > :is(small, button) { grid-column: 1 / -1; }
+.low .dial-now > small { max-width: 122px; text-align: center; text-wrap: balance; }
+.low .dial-now b { justify-self: end; font-size: 2.25rem; }
+.low .dial-now em { align-self: end; justify-self: start; padding-bottom: 7px; font-size: 0.75rem; }
+.low .dial-now em + small { margin-top: 2px; }
+@media (max-width: 719px) { .low .dial-now b { font-size: 1.875rem; } .low .dial-now em { padding-bottom: 5px; } .low .dial-now > small { max-width: 108px; } }
+/* On a small phone the facts stand in two columns under the ring. */
+@media (min-width: 720px) and (max-width: 839px) {
+  [data-design='matter'] .sideways .day-matter { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto) 1fr auto; column-gap: 24px; }
+  [data-design='matter'] .sideways .day-matter > .dial { grid-area: 1 / 1 / 2 / -1; }
+  [data-design='matter'] .sideways .day-matter > .day-names { grid-area: 2 / 1; }
+  [data-design='matter'] .sideways .day-matter > .day-planned { grid-area: 3 / 1; }
+  [data-design='matter'] .sideways .day-matter > .day-times { grid-area: 4 / 1; }
+  [data-design='matter'] .sideways .day-matter > .day-rows { grid-area: 2 / 2 / 6 / 3; }
+  [data-design='matter'] .sideways .day-matter > .day-details { grid-area: 6 / 1 / 7 / -1; }
+}
+@media (min-width: 720px) { [data-design='matter'] .sideways .day-details .matter-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
+@media (min-width: 840px) {
+  [data-design='matter'] .sideways .day-matter { --dial: min(412px, calc((100dvh - var(--top) - var(--foot, 0px) - 8px) * 412 / 372), calc(var(--page) * 0.56)); grid-template-columns: var(--dial) minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr auto; column-gap: 8px; }
+  [data-design='matter'] .sideways .day-matter > .dial { grid-area: 1 / 1 / 6 / 2; position: sticky; top: 2px; margin: 0 0 0 -14px; }
+  [data-design='matter'] .sideways .day-matter > .day-names { grid-area: 1 / 2; }
+  [data-design='matter'] .sideways .day-matter > .day-planned { grid-area: 2 / 2; }
+  [data-design='matter'] .sideways .day-matter > .day-times { grid-area: 3 / 2; }
+  [data-design='matter'] .sideways .day-matter > .day-rows { grid-area: 4 / 2; }
+  [data-design='matter'] .sideways .day-matter > .day-details { grid-area: 6 / 1 / 7 / -1; }
+}
+
+/* ---------- the light of a day: the ring of rays, and every kind of light beside it ---------- */
+[data-design='matter'] .sideways .matter-light { min-width: 0; margin: 0; }
+[data-design='matter'] .sideways .ring-facts { margin: 0; }
+[data-design='matter'] .sideways .ring-facts > span:not(:nth-child(2)) { display: none; }
+[data-design='matter'] .sideways .ring-facts > span:nth-child(2) { display: flex; align-items: baseline; gap: 8px; }
+.low .ring-now b { font-size: 1.875rem; line-height: 36px; }
+.low .ring-now b em { left: calc(100% + 3px); bottom: 5px; }
+.low .ring-now strong { white-space: normal; text-align: center; font-size: 0.8125rem; line-height: 16px; }
+.low .ring-now small { font-size: 0.75rem; line-height: 16px; }
+[data-design='matter'] .sideways .matter-light:not(.split) .ring-facts > span:nth-child(2) { justify-content: center; grid-column: 1 / -1; }
+[data-design='matter'] .sideways .matter-light.split { display: grid; grid-template-columns: var(--ring) minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; align-items: start; column-gap: 20px; }
+[data-design='matter'] .sideways .split > :not(.light-ring) { grid-column: 2; }
+[data-design='matter'] .sideways .split > .light-ring { grid-area: 1 / 1 / 6 / 2; position: sticky; top: 0; }
+[data-design='matter'] .sideways .split > .light-head { grid-row: 1; }
+[data-design='matter'] .sideways .split > .ring-facts { grid-row: 2; }
+[data-design='matter'] .sideways .split > .light-length { grid-row: 3; margin: 0 0 6px; text-align: left; }
+[data-design='matter'] .sideways .split > .ring-stages { grid-row: 4; }
+[data-design='matter'] .sideways .split .reach { grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); min-height: 46px; }
+
+/* ---------- the year's events: the next one stands still in its lines, and the others fall past it ---------- */
+[data-design='matter'] .sideways .phone-page .family-picker { position: sticky; top: 0; z-index: 4; margin: 0 calc(var(--edge) * -1) 4px; padding: 8px var(--edge); background: var(--backdrop); }
+.matter-year.beside { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 8px; }
+.lead-body { position: sticky; top: 60px; display: grid; width: var(--lead); text-align: left; color: var(--text-primary); cursor: pointer; }
+.lead-lines { position: relative; display: block; } .lead-lines > .field-lines { position: absolute; left: 0; top: 0; }
+.lead-lines > .field-lines { -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 62%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+.lead-body .mass { color: var(--on-accent); background: var(--accent-fill); } .lead-body.off .mass { color: #fff; background: #c9401f; }
+.lead-body .mass b { font-size: 2.375rem; font-weight: 500; line-height: 42px; } .lead-body .mass small { font-size: 0.875rem; font-weight: 500; line-height: 18px; }
+.lead-body .mass:is(.urdu, .arabic) b { line-height: 1.5; }
+.lead-body > :is(b, small, em) { padding-left: var(--edge); } .lead-body > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.375rem; font-weight: 500; line-height: 27px; letter-spacing: -0.02em; overflow-wrap: anywhere; } .lead-body.off > b { color: var(--holiday); }
+.lead-body > small { font-size: 0.875rem; line-height: 19px; color: var(--text-muted); } .lead-body > em { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-style: normal; font-size: 0.875rem; font-weight: 500; line-height: 20px; }
+
+/* ---------- Settings: the three calendars in their lines, and every page beside them ---------- */
+@media (min-width: 720px) {
+  [data-design='matter'] .sideways .settings:has(> .cal-matter) { display: grid; grid-template-columns: calc(var(--page) * 0.47 - var(--edge)) minmax(0, 1fr); align-items: start; column-gap: 22px; }
+  [data-design='matter'] .sideways .cal-stage.cal-matter { position: sticky; top: max(4px, calc((100dvh - var(--top) - var(--foot, 0px) - 322px) / 2)); width: calc(var(--page) * 0.47); margin: 0 0 0 calc(var(--edge) * -1); }
+  [data-design='matter'] .sideways .cal-matter > p { margin-bottom: 0; }
+  [data-design='matter'] .sideways .cal-matter .field-lines { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+}
+
+/* There the name of a page and what it is set to do not fit on one line. */
+@media (min-width: 720px) and (max-width: 1099px) { [data-design='matter'] .sideways .hub-matter .hub-words { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; } [data-design='matter'] .sideways .hub-matter button:not(.reset) { min-height: 54px; } [data-design='matter'] .sideways .hub-matter .hub-words small { max-width: 100%; white-space: normal; text-align: left; } }
+
+/* ---------- a page with one body, and what there is to read and to choose beside it ---------- */
+[data-design='matter'] .sideways .scene-matter { min-height: calc(100dvh - var(--top) - 48px - 18px - var(--foot, 0px)); align-content: start; }
+[data-design='matter'] .sideways .scene-matter:has(> .scene-field) { grid-template-columns: calc(var(--page) * 0.38 - var(--edge)) minmax(0, 1fr); align-content: center; align-items: center; column-gap: 24px; }
+[data-design='matter'] .sideways .scene-matter > .scene-field { width: calc(var(--page) * 0.38); margin: 0 0 0 calc(var(--edge) * -1); }
+[data-design='matter'] .sideways .scene-matter > .scene-field > :is(.field-lines, svg) { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 76%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+[data-design='matter'] .sideways .scene-tell { display: grid; justify-items: start; width: 100%; min-width: 0; text-align: left; }
+[data-design='matter'] .sideways .scene-tell > h3 { margin-top: 0; }
+[data-design='matter'] .sideways .scene-tell > h3 ~ .finder { margin-top: 18px; }
+[data-design='matter'] .sideways .scene-tell > .finder:first-child { margin-top: 4px; }
+[data-design='matter'] .sideways .scene-tell > .scene-credit { margin-top: 16px; }
+[data-design='matter'] .sideways .alert-matter .choices { width: 100%; max-width: 340px; margin-bottom: 4px; }
+[data-design='matter'] .sideways .alert-matter .needs-field { width: calc(100% + var(--edge)); margin: 0 calc(var(--edge) * -1) 0 0; }
+[data-design='matter'] .sideways .alert-matter .needs { padding: 21px var(--edge) 0 0; }
+[data-design='matter'] .sideways .alert-matter .needs-field > .field-lines { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+@media (max-width: 719px) { [data-design='matter'] .sideways .alert-matter .scene-field > button { gap: 5px; } [data-design='matter'] .sideways .alert-matter .scene-field > button b { font-size: 0.8125rem; } }
+@media (min-width: 720px) {
+  [data-design='matter'] .sideways .scene-matter:has(> .scene-field) { grid-template-columns: calc(var(--page) * 0.44 - var(--edge)) minmax(0, 1fr); }
+  [data-design='matter'] .sideways .scene-matter > .scene-field { width: calc(var(--page) * 0.44); }
+}
+
+/* ---------- sounds: the two great switches as waves side by side, and every other one in two rows ---------- */
+[data-design='matter'] .sideways .glasses-matter .masters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+[data-design='matter'] .sideways .glasses-matter .big label { flex-direction: column; align-items: stretch; gap: 10px; }
+[data-design='matter'] .sideways .glasses-matter .big .glass-art { order: 0; width: 100%; height: clamp(72px, calc((100dvh - var(--top) - 48px - var(--foot, 0px)) * 0.58), 240px); }
+[data-design='matter'] .sideways .glasses-matter .big .glass-words { flex: none; }
+@media (min-width: 720px) {
+  [data-design='matter'] .sideways .glasses-matter .moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  [data-design='matter'] .sideways .glasses-matter .moves > h3 { grid-column: 1 / -1; }
+}
+
+/* ---------- my holidays: the next one in its lines with its name beside it, and the weight of the months under both ---------- */
+[data-design='matter'] .sideways .off-matter { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 8px; text-align: left; }
+[data-design='matter'] .sideways .off-matter > .scene-field { width: calc(var(--page) * 0.4); }
+[data-design='matter'] .sideways .off-matter .scene-field > .field-lines { -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+[data-design='matter'] .sideways .off-matter .off-words { padding-left: 0; }
+[data-design='matter'] .sideways .off-matter .off-words:first-child { grid-column: 1 / -1; padding-left: var(--edge); }
+[data-design='matter'] .sideways .off-matter .off-date { gap: calc(var(--s) * 0.06); }
+[data-design='matter'] .sideways .off-matter .off-date b { font-size: calc(var(--s) * 0.404); }
+[data-design='matter'] .sideways .off-matter .off-date span { font-size: clamp(0.8125rem, calc(var(--s) * 0.085), 1rem); }
+[data-design='matter'] .sideways .off-matter .off-year { grid-column: 1 / -1; margin-top: 4px; }
+[data-design='matter'] .sideways .off-matter .matter-months { margin-top: 0; }
+
+/* ---------- a new event: the day and its name at the left, everything else beside them ---------- */
+[data-design='matter'] .low .event-form .face-day { height: 148px; }
+@media (min-width: 720px) {
+  [data-design='matter'] .sideways .event-form { grid-template-columns: calc(var(--page) * 0.42 - var(--edge)) minmax(0, 1fr); grid-template-rows: 48px repeat(8, auto) 1fr; column-gap: 22px; }
+  [data-design='matter'] .sideways .event-form .face-matter { grid-area: 2 / 1 / -1 / 2; align-self: start; position: sticky; top: 48px; width: calc(var(--page) * 0.42); margin-left: calc(var(--edge) * -1); }
+  [data-design='matter'] .sideways .event-form .face-matter .field-lines { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  [data-design='matter'] .sideways .event-form .face-name { margin: 6px 0 0; padding-left: var(--edge); }
+  [data-design='matter'] .sideways .event-form form > *, [data-design='matter'] .sideways .event-form .alert-rest { grid-column: 2; }
+  [data-design='matter'] .sideways .event-form form > section:first-child { grid-row: 2; margin-top: 4px; }
+  [data-design='matter'] .sideways .event-form .time-part { grid-area: 3 / 2; margin-top: 14px; }
+  [data-design='matter'] .sideways .event-form form > .toggle { grid-row: 7; }
+  [data-design='matter'] .sideways .event-form form > .own-look { grid-row: 8; }
+  [data-design='matter'] .sideways .event-form form > .form-note { grid-row: 9; }
+  [data-design='matter'] .sideways .reading form > .read-facts { grid-row: 2; }
+}
+/* While something is written the keyboard leaves little height: the name stays in reach, and the picture makes room for it. */
+@media (min-width: 720px) and (max-height: 300px) { [data-design='matter'] .sideways .event-form .face-matter { position: static; } [data-design='matter'] .sideways .event-form .face-day { display: none; } }

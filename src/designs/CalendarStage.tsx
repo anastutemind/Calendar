@@ -10,7 +10,10 @@ import { Field } from './Field';
 import { Figure } from './InnerParts';
 import { Bed, seatOn } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
-import { usePageWidth } from './room';
+import { usePageWidth, useShare, type Room } from './room';
+import { useBeside, type Beside } from './beside';
+import { heightFor } from './bigNumber';
+import { useHalves } from './halves';
 
 /** How far off the page a calendar has to be let go to be put away. */
 const OFF = 26;
@@ -25,12 +28,24 @@ function spotsOf(design: string, w: number): Spot[] | undefined {
   if (design === 'matter') return [{ x: 0.5 * w, y: 112, r: 58 * k }, { x: 0.175 * w, y: 142, r: 31 * k }, { x: 0.83 * w, y: 76, r: 26 * k }];
 }
 
+/** On a screen that lies on its side Marbles' track goes from edge to edge, with the words beside each stone, and Dark matter's lines stand beside the list. */
+const wideRail = (side: Beside): { top: number; at: number[]; r: number[] } => (!side.two ? { top: 74, at: [0.09, 0.45, 0.74], r: [34, 27, 21] } : side.low ? { top: 90, at: [0.12, 0.44, 0.76], r: [42, 32, 25] } : { top: 148, at: [0.13, 0.45, 0.76], r: [70, 54, 42] });
+/** Tide on its side: the three in one line, each with its name beside it in the water. The water begins at 53. */
+function inLine({ page, right, low }: Room): { spots: Spot[]; v: number } {
+  const cell = (page - right) / 3, v = low ? 1 : 1.5, k = Math.min(v, cell / 200), pad = (r: number) => Math.max(10, (cell - 2 * r - 86) / 2);
+  return { v, spots: [[46, 40], [52, 34], [94, 31]].map(([y, r], i) => ({ x: i * cell + pad(r * k) + r * k, y: y * v, r: r * k })) };
+}
+
 /** The three calendars as things to move: the large one leads the month, and one dropped off the page is hidden. */
 export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void }) {
   const { settings, setMain, setBeside } = useSettings(), { design, primaryCalendar: main, enabledCalendars } = settings;
-  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), width = Math.min(520, usePageWidth());
+  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), page = usePageWidth(), side = useBeside(), rail = side && design === 'marble' ? wideRail(side) : null, width = rail ? page : side && design === 'matter' ? (side.two ? Math.round(page * 0.47) : page) : Math.min(520, page);
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
-  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = useMemo(() => spotsOf(design, width), [design, width]);
+  const room = useShare(), line = useMemo(() => (design === 'tide' && room.side ? inLine(room) : null), [design, room]);
+  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = rail ? rail.at.map((at, i) => ({ x: at * (width - side!.right), r: rail.r[i], y: seatOn(width, rail.top, 1, at * (width - side!.right), rail.r[i]) })) : line?.spots ?? spotsOf(design, width);
+
+  // On its side Poster has the three one under the other, each with its name beside it.
+  const halves = useHalves(), figure = (n: string, language: string, first: boolean) => (halves ? heightFor(n, language, halves.hero - 86, first ? (halves.tall > 320 ? 84 : 64) : 40) : side ? (first ? 84 : 44) : first ? 158 : 54);
 
   const hold = (c: CalendarType) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); },
@@ -55,18 +70,18 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
   });
 
   return (
-    <section className={`cal-stage cal-${design}`} aria-label="Calendars">
-      <div ref={box} className="cal-floor">
-        {design === 'marble' && <Bed width={width} top={104} />}
+    <section className={`cal-stage cal-${design}`} style={line ? { '--v': line.v } as CSSProperties : undefined} aria-label="Calendars">
+      <div ref={box} className="cal-floor" style={rail ? { height: rail.top + 42 } : undefined}>
+        {design === 'marble' && <Bed width={width} top={rail?.top ?? 104} />}
         {design === 'matter' && spots && <Field bodies={spots} width={width} height={236} gap={5.6} />}
         {design === 'tide' && <svg className="cal-water" viewBox="0 0 412 190" preserveAspectRatio="none" aria-hidden><path d="M0 9C70 16 130 9 206 5S350 2 412 9V190H0Z" /></svg>}
         {order.map((c, i) => {
           const on = enabledCalendars.includes(c), language = on ? settings[`${c}Settings`].language : 'english', held = drag?.c === c, n = dayNumberOf(today, c, language), s = spots?.[i], standing = c === main ? 'Main' : on ? 'Alongside' : 'Hidden';
-          const style = { ...(s && { left: s.x, top: s.y, '--r': `${s.r}px`, '--y': `${s.y}px` }), ...(held && { '--dx': `${drag.x}px`, '--dy': `${drag.y}px` }), ...(design === 'tide' && s && { '--under': `${Math.max(0, Math.min(100, ((139 - (s.y - s.r)) / (2 * s.r)) * 100))}%` }) } as CSSProperties;
+          const style = { ...(s && { left: s.x, top: s.y, '--r': `${s.r}px`, '--y': `${s.y}px` }), ...(held && { '--dx': `${drag.x}px`, '--dy': `${drag.y}px` }), ...(design === 'tide' && s && { '--under': `${Math.max(0, Math.min(100, (((line ? 53 * line.v : 139) - (s.y - s.r)) / (2 * s.r)) * 100))}%` }) } as CSSProperties;
           return (
             <button key={c} type="button" {...hold(c)} className={`cal-item ${c} ${['first', 'second', 'third'][i]} ${on ? '' : 'off'} ${held ? 'held' : ''}`} style={style} aria-label={`${CALENDAR_LABEL[c]}, ${standing.toLowerCase()}. Open its settings`}>
               {design === 'marble' && s ? <Ball size={2 * s.r} look={{ type: Object.values(settings.fonts).join(), stone: on ? STONES[c] : 'past', main: { text: n, language }, subs: [], dots: [], seed: i * 7 + 2 }} />
-                : design === 'poster' ? <Figure text={n} language={language} size={i ? 54 : 158} />
+                : design === 'poster' ? <Figure text={n} language={language} size={figure(n, language, !i)} />
                 : <b className={`cal-day ${language}`}>{design === 'wall' && <i className="cal-top" aria-hidden />}{n}</b>}
               <span className="cal-words"><b>{CALENDAR_LABEL[c]}</b><small>{standing}</small></span>
             </button>

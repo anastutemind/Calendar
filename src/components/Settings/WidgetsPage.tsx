@@ -10,7 +10,7 @@ const LIGHT = { phone: 'as the phone', light: 'light', dark: 'dark' };
 export function WidgetsPage() {
   const placed: PlacedWidget[] = JSON.parse(useSyncExternalStore(listen, placedWidgets));
   return (
-    <div className="settings-card">
+    <div className="settings-card widgets-card">
       <p className="form-hint">{placed.length ? 'Tap one to give it a design of its own.' : 'You have none on your home screen yet. Each can have a design of its own.'}</p>
       {placed.length > 0 && (
         <ul className="allow-list placed-widgets">

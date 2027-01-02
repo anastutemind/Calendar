@@ -56,7 +56,8 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
   const { events, google } = useEvents();
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
   if (page) {
-    const looking = phone && !!onNear && LOOKS.includes(page);
+    // The options of these pages scroll by themselves, and the month stays in sight: above them, or beside them on a screen that lies on its side.
+    const looks = phone && LOOKS.includes(page), looking = looks && !!onNear;
     return (
       <div className={`settings ${looking ? 'looking' : ''}`}>
         <div className="page-head">
@@ -64,7 +65,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
           <h2>{PAGES[page].title}</h2>
           {phone && <ThemeButton />}
         </div>
-        {looking ? <><button type="button" className="look-slot" onClick={onNear} aria-label="See the calendar larger"><i aria-hidden /></button><div className="look-body"><Page page={page} phone /></div></> : <Page page={page} phone={phone} />}
+        {looks ? <>{looking && <button type="button" className="look-slot" onClick={onNear} aria-label="See the calendar larger"><i aria-hidden /></button>}<div className="look-body"><Page page={page} phone /></div></> : <Page page={page} phone={phone} />}
       </div>
     );
   }

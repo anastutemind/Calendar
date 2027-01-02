@@ -4,6 +4,8 @@ import { sunAltitude } from '../utils/astro';
 import type { DayLight, Item, Moon } from './inner';
 import { along, Evening, heightOf, LightHead, Lines, Stages } from './InnerParts';
 import { washing } from './sound';
+import { edgeOf, isBroad } from './edge';
+import { useShare } from './room';
 
 const wave = (width: number, y: number, high: number, from = 0) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + from) * high).toFixed(2)}`; }).join('');
 
@@ -27,13 +29,14 @@ export function TideMoons({ moons, width }: { moons: Moon[]; width: number }) {
 
 export const TideDays = ({ items }: { items: Item[] }) => <Lines items={items} className="tide-lines" />;
 
-/** The day as the sun's way over the water, and the evening as the water growing deeper under it. */
-export function TideLight({ light, width }: { light: DayLight; width: number }) {
-  const ground = 316, top = 44, low = 48, side = 30, row = 70, across = (t: number) => side + along(light, t) * (width - 2 * side);
-  const way = useMemo(() => Array.from({ length: 73 }, (_, i) => { const t = light.moments[4] + ((light.moments[7] - light.moments[4]) * i) / 72; return `${i ? 'L' : 'M'}${(side + (i / 72) * (width - 2 * side)).toFixed(1)} ${(ground - heightOf(sunAltitude(t, light.place), light.noonAlt, ground - top, low)).toFixed(1)}`; }).join(''), [light.moments, light.place, light.noonAlt, width]);
+/** The day as the sun's way over the water, and the evening as the water growing deeper under it. On a phone that lies on its side both are seen together. */
+export function TideLight({ light, width: upright }: { light: DayLight; width: number }) {
+  const room = useShare(), edge = edgeOf(room), flat = room.low, width = room.side ? room.page : upright;
+  const ground = flat ? 150 : 316, top = flat ? 38 : 44, low = flat ? 34 : 48, side = room.side ? edge + 6 : 30, row = flat ? 42 : 70, across = (t: number) => side + along(light, t) * (width - 2 * side);
+  const way = useMemo(() => Array.from({ length: 73 }, (_, i) => { const t = light.moments[4] + ((light.moments[7] - light.moments[4]) * i) / 72; return `${i ? 'L' : 'M'}${(side + (i / 72) * (width - 2 * side)).toFixed(1)} ${(ground - heightOf(sunAltitude(t, light.place), light.noonAlt, ground - top, low)).toFixed(1)}`; }).join(''), [light.moments, light.place, light.noonAlt, width, ground, top, low, side]);
   const up = light.at >= light.moments[4] && light.at <= light.moments[7], late = light.at > light.noon;
   // Below the ground the sun sinks through one kind of light after the other, beside their names.
-  const x = up ? across(light.at) : late ? width - 0.262 * width : 0.262 * width;
+  const off = flat ? edge + 108 : 0.262 * width, x = up ? across(light.at) : late ? width - off : off;
   const deep = () => { const { moments, at } = light, i = moments.findIndex((m, n) => n > 0 && at < m) - 1, k = (at - moments[i]) / (moments[i + 1] - moments[i]), rowOf = i < 5 ? 3 - i : i - 7; return ground + row * (rowOf + (i < 5 ? 1 - k : k)); };
   const y = up ? ground - heightOf(light.alt, light.noonAlt, ground - top, low) : Math.min(ground + row * 4 - 16, Math.max(ground + 14, deep()));
   const move = (e: PointerEvent<HTMLElement>) => {
@@ -68,15 +71,18 @@ export function TideLight({ light, width }: { light: DayLight; width: number }) 
 /** What is coming, near the surface; the further off, the deeper. */
 export function TideYear({ months, next }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item }) {
   const { settings: { theme } } = useSettings(), deep = theme === 'dark' ? ['#1e5a49', '#1b5243', '#184a3c', '#154236', '#123b30', '#10342a', '#0d2d25', '#0b2720', '#09211b', '#081c17', '#071813', '#061410', '#05110e'] : ['#e4eee2', '#d5e7da', '#c0dccc', '#a9d2bf', '#8cc3ab', '#63ab90', '#37856b', '#287a61', '#1e715a', '#14654f', '#0d5b47', '#0a4c3b', '#083f31'];
-  const starts = months.reduce<number[]>((all, m, i) => [...all, i ? all[i - 1] + months[i - 1].items.length + 1 : 0], []), at = (n: number) => Math.min(12, n), wet = (n: number) => theme === 'dark' || at(n) > 5;
+  // Where there is room two days stand side by side, equally deep.
+  const two = isBroad(useShare()), rows = (n: number) => (two ? Math.ceil(n / 2) : n);
+  const starts = months.reduce<number[]>((all, m, i) => [...all, i ? all[i - 1] + rows(months[i - 1].items.length) + 1 : 0], []), at = (n: number) => Math.min(12, n), wet = (n: number) => theme === 'dark' || at(n) > 5;
   return (
     <div className="tide-year">
       {next && <button type="button" className={`tide-next ${next.off ? 'off' : ''}`} aria-label={next.say} onClick={next.onPick}><b className={next.language}>{next.number}</b><span><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small><em>{next.away}<Evening of={next} /></em></span></button>}
       <div className="depth-list">
         {months.map((m, i) => (
-          <section key={m.key}>
+          <section key={m.key} className={two ? 'pairs' : undefined}>
             <div className={`depth-title ${wet(starts[i]) ? 'wet' : ''}`} style={{ background: deep[at(starts[i])] }}>{m.title}</div>
-            {m.items.map((o, n) => { const k = starts[i] + 1 + n; return <Lines key={o.key} items={[o]} className={wet(k) ? 'wet' : at(k) > 2 ? 'mid' : ''} style={() => ({ background: deep[at(k)] })} far={(x) => <>{x.sub !== '' && <i>{x.sub}</i>}{x.away}<Evening of={x} /></>} />; })}
+            {m.items.map((o, n) => { const k = starts[i] + 1 + (two ? n >> 1 : n); return <Lines key={o.key} items={[o]} className={wet(k) ? 'wet' : at(k) > 2 ? 'mid' : ''} style={() => ({ background: deep[at(k)] })} far={(x) => <>{x.sub !== '' && <i>{x.sub}</i>}{x.away}<Evening of={x} /></>} />; })}
+            {two && m.items.length % 2 === 1 && <i style={{ background: deep[at(starts[i] + rows(m.items.length))] }} />}
           </section>
         ))}
       </div>

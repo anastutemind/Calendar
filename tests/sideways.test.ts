@@ -19,7 +19,7 @@ test('on its side the day and the month fill the screen exactly, and the choices
   for (const [w, h] of [...PHONES, ...TABLETS]) for (const left of [0, 45]) for (const right of [0, 48]) {
     const r = shareOut(w, h, 'marble', { left, right, foot: 24 }), c = shareOut(w, h, 'marble', { left, right, foot: 24 }, true);
     assert.ok(r.side, `${w} x ${h}`); assert.equal(r.low, h < 560); assert.equal(r.aside + r.field, w); assert.ok(r.aside - left >= 178 && r.field > r.aside); assert.equal(r.page, r.field);
-    assert.ok(c.page < (w - left - right) / 2 && c.page >= Math.min(400, (w - left - right) * 0.47));
+    assert.ok(c.page < (w - left - right) / 2 && c.page >= Math.min(360, (w - left - right) * 0.47));
   }
 });
 
@@ -52,6 +52,8 @@ test('names have a clear gap between them, and a long one uses the room of a day
   assert.deepEqual(layNames(say(0, 0, 'Sankashti Chaturthi'), at, true, wide)[2], { lines: ['Sankashti Chaturthi'], px: 11.5, off: 0 });
   assert.deepEqual(layNames([null, null, { text: 'Yoga', tail: ' +1' }, null, null, null, null], at, true, wide)[2]?.lines, ['Yoga +1']);
   assert.match(layNames(say('Republic Day', 'Parent teacher meeting', 'Independence Day'), at, true, wide)[1]!.lines[0], /…$/);
+  const beside = layNames(say(0, 0, 0, 0, 0, 'Yoga', 'Saphala Ekadashi'), { ...at, lines: 2 }, true, wide, 10, (i) => i === 5)[6]!;
+  assert.ok(beside.off - Math.max(...beside.lines.map(wide)) * beside.px / 2 >= -at.pitch / 2, 'a name stays out of a day that is filled');
   assert.equal(shortName('Id-Ul-Fitr (Ramzan Id)'), 'Id-Ul-Fitr');
 });
 

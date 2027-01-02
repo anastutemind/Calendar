@@ -8,36 +8,41 @@ import { BigNumber } from './Poster';
 import { clamp, prefersStill } from './motion';
 import { dayPath, fitOf, seaPath, type Shore } from './sea';
 import { mainOthers, readsOn } from './words';
-import { clockRoom, usePageWidth } from './room';
+import { clockRoom, usePageWidth, useShare } from './room';
+import { NextInSky } from '../components/Day/DayDetails';
+import { Part } from './Part';
 
 const monthOf = (d: Day, date: Date) => { const main = d.settings.primaryCalendar; return main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(d.day, main, d.settings[`${main}Settings`].language); };
-const COLUMNS = 6, TOP = 130;
+const TOP = 130;
 
-/** Tide: the day as its twenty-four hours, with the water at this one. */
+/** Tide: the day as its twenty-four hours, with the water at this one. On its side the morning is one line and the rest of the day the next, from edge to edge. */
 export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
   const { settings, day, sun, rise } = d, main = settings.primaryCalendar, { language } = settings[`${main}Settings`], ago = dayNumber(today) - dayNumber(date), isToday = ago === 0, { now, picked, setPicked, turn, time, sun: state, hours } = useHour(d, isToday);
-  const width = Math.min(520, usePageWidth()), bar = clockRoom(), row = Math.round(74 * Math.min(1.1, width / 412)), top = bar + TOP, level = ago > 0 ? 4 : isToday ? Math.floor(now) / COLUMNS : -1;
-  const height = top + 4 * row, sea = useRef<SVGPathElement>(null), root = useRef<HTMLDivElement>(null), opened = useRef(calm);
-  const shore = useMemo<Shore>(() => ({ width, height, top, row, rows: 4, columns: COLUMNS, side: 8 }), [width, height, top, row]), { half, radius } = fitOf(shore);
+  const { side, low, page: width, right } = useShare(), columns = !side ? 6 : width - right < 540 ? 8 : 12, rows = 24 / columns, end = side ? right + 8 : 8;
+  const row = Math.round(!side ? 74 * Math.min(1.1, width / 412) : columns === 8 ? 56 : Math.min(low ? 72 : 98, ((width - right) / 12) * 1.36)), top = side ? 0 : clockRoom() + TOP, level = ago > 0 ? rows : isToday ? Math.floor(now) / columns : -1;
+  const height = top + rows * row, sea = useRef<SVGPathElement>(null), root = useRef<HTMLDivElement>(null), opened = useRef(calm);
+  const shore = useMemo<Shore>(() => ({ width, height, top, row, rows, columns, side: 8, end, cove: side }), [width, height, top, row, rows, columns, end, side]), { half, radius } = fitOf(shore);
   useLayoutEffect(() => {
-    const flood = (l: number) => { sea.current?.setAttribute('d', seaPath(l, shore)); root.current?.toggleAttribute('data-wet-head', l > -0.4); root.current?.querySelectorAll('.hour').forEach((h, i) => h.toggleAttribute('data-wet', l * COLUMNS >= i + 0.5)); };
+    // On its side the water is one with that round the day at the left: where it ends it goes round the corner of the dry page.
+    const { half, radius } = fitOf(shore), foot = height - half, edge = (l: number) => (!side ? seaPath(l, shore) : l < 0 ? 'M0 0Z' : seaPath(l, shore) + (l >= rows ? `M0 ${foot - radius}H${radius}V${foot}A${radius} ${radius} 0 0 0 0 ${foot + radius}Z` : ''));
+    const flood = (l: number) => { sea.current?.setAttribute('d', edge(l)); root.current?.toggleAttribute('data-wet-head', l > -0.4); root.current?.querySelectorAll('.hour').forEach((h, i) => h.toggleAttribute('data-wet', l * columns >= i + 0.5)); };
     if (opened.current || prefersStill() || level < 0) { opened.current = true; flood(level); return; }
     let frame = 0; const t0 = performance.now(), step = (t: number) => { const k = clamp((t - t0) / 900), e = 1 - (1 - k) ** 3; flood(-1 + (level + 1) * e); if (k < 1) frame = requestAnimationFrame(step); else opened.current = true; };
     flood(-1); frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); opened.current = true; flood(level); };
-  }, [shore, level]);
+  }, [shore, level, side, rows, columns, height]);
   const marks: Record<number, string> = {}, put = (t: number | null, name: string) => { if (t !== null) { const h = Math.floor(hours(t)); if (h >= 0 && h < 24) marks[h] = marks[h] ? `${marks[h]}` : name; } };
   put(sun.sunrise, 'Sunrise'); put(sun.sunset, 'Sunset'); put(rise.rise, 'Moonrise'); put(rise.set, 'Moonset');
   return (
     <>
       <div ref={root} className="tide-hours" style={{ height, '--row': `${row}px`, '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties}>
-        <svg className="tide-sea" width={width} height={height} style={{ top: 0 }} aria-hidden><path ref={sea} />{isToday && <path className="tide-now" d={dayPath(Math.floor(now), shore)} />}</svg>
+        <svg className="tide-sea" width={width} height={side ? height + 24 : height} style={{ top: 0 }} aria-hidden><path ref={sea} />{isToday && <path className="tide-now" d={dayPath(Math.floor(now), shore)} />}</svg>
         <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
         <div className="tide-day-head">
           <h2>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h2>
           <p><b className={language}>{dayNumberOf(day, main, language)} {monthOf(d, date)}</b>{mainOthers(settings).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>
         </div>
-        <div className="hour-grid" style={{ top }}>
+        <div className="hour-grid" style={side ? { top, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, paddingRight: end } : { top }}>
           {Array.from({ length: 24 }, (_, h) => {
             const own = day.events.filter((e) => e.time && Number(e.time.split(':')[0]) === h), here = isToday && Math.floor(now) === h;
             return <button key={h} type="button" className={['hour', here && 'now', picked !== null && Math.floor(picked) === h && 'picked'].filter(Boolean).join(' ')} aria-label={`${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}${own.length ? `, ${own.map((e) => e.title).join(', ')}` : ''}`} onClick={() => turn(h)}>
@@ -45,11 +50,14 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
           })}
         </div>
       </div>
+      <Part of="day-now">
       <p className="hour-said"><b>{time}</b><span>{state}</span>{picked !== null && <button type="button" className="to-today" onClick={() => setPicked(null)}>{isToday ? 'Now' : 'Noon'}</button>}
         <button type="button" className="turn" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={23} /></button><button type="button" className="turn" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={23} /></button></p>
       <Planned d={d} onAdd={onAdd} onEdit={onEdit} />
-      <div className="day-times" style={{ marginTop: 16 }}>{d.times.map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div>
-      <NamesLine d={d} /><Rows d={d} />
+      {side && isToday && <NextInSky place={d.place} />}
+      <div className="day-times" style={side ? undefined : { marginTop: 16 }}>{(side ? d.times.slice(2) : d.times).map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div>
+      </Part>
+      <Part of="day-facts">{(!side || d.names.length > 2) && <NamesLine d={d} />}<Rows d={d} /></Part>
     </>
   );
 }

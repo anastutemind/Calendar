@@ -26,6 +26,9 @@
 .phone-app .icon-row { margin: 14px 0 0; }
 .phone-app .week-pick small { order: -1; }
 
+/* Stands apart from the time only where the screen lies on its side. */
+.alert-rest { display: contents; }
+
 /* ---------- the time as the light of the day ---------- */
 .day-slider { margin-top: 6px; } .day-slider > div { position: relative; touch-action: none; cursor: pointer; } .day-slider > p { position: relative; height: 20px; font-size: 0.8125rem; color: var(--text-muted); } .day-slider > p span { position: absolute; top: 3px; translate: -50% 0; white-space: nowrap; }
 .slide-knob { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; translate: -50% -50%; pointer-events: none; }

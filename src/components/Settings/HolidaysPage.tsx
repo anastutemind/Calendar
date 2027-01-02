@@ -7,6 +7,8 @@ import { dayNumber } from '../../utils/hijriCalendar';
 import { holidayMonths, nextHoliday, planImport, readHolidays, type HolidayLine } from '../../utils/holidays';
 import { STATE_LISTS } from '../../utils/stateHolidays';
 import { CountMark, DayMark, HolidayScene } from '../../designs/HolidayScenes';
+import { Half } from '../../designs/Half';
+import { useHalves } from '../../designs/halves';
 import { ButtonGroup, Icon, Toggle } from '../ui';
 
 /** Your own days off, such as a state government's list. Their numbers are red on the grid. */
@@ -39,8 +41,10 @@ export function HolidaysPage({ phone = false }: { phone?: boolean }) {
   const official = readHolidays(offer.csv, offer.year).found, offered = official.filter((h) => every || h.description?.startsWith('Public'));
   const choose = () => save(offered, { list: `${offer.state} holidays`, recurring: 'none' });
   const remove = (name: string, n: number) => { if (window.confirm(`Remove all ${n} holidays in ${name}?`)) deleteEvents(mine.filter((e) => e.list === name).map((e) => e.id)); };
-  return (<>
-    {mine.length > 0 && (phone ? <HolidayScene next={ahead} left={next ? dayNumber(parseISODateString(next.date)) - dayNumber(now) : 0} year={shown} months={holidayMonths(mine, shown)} /> : <Ahead next={ahead} today={today} year={shown} months={holidayMonths(mine, shown)} />)}
+  // On its side the next day off stands at the left, and the year and the lists go past it.
+  const two = !!useHalves() && phone && mine.length > 0, left = next ? dayNumber(parseISODateString(next.date)) - dayNumber(now) : 0, months = holidayMonths(mine, shown);
+  const scene = (part?: 'day' | 'year') => mine.length > 0 && (phone ? <HolidayScene next={ahead} left={left} year={shown} months={months} part={part} /> : <Ahead next={ahead} today={today} year={shown} months={months} />);
+  const lists = (<>
     <div className={`holiday-bar ${phone ? 'on-phone' : ''}`}>
       <h3>{mine.length > 0 ? 'Your lists' : 'Add your holidays'}</h3>
       {mine.length > 0 && <button type="button" className="soft-button" aria-expanded={adding} onClick={() => { setAdding(!adding); setSaid(''); }}><Icon name={adding ? 'close' : 'add'} size={18} />{adding ? 'Close' : 'Add holidays'}</button>}
@@ -102,6 +106,7 @@ export function HolidaysPage({ phone = false }: { phone?: boolean }) {
       );
     })}
   </>);
+  return two ? <div className="halves"><Half on className="stays">{scene('day')}</Half><Half on>{scene('year')}{lists}</Half></div> : <>{scene()}{lists}</>;
 }
 
 /** What is about to be added. */

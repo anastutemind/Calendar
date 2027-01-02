@@ -29,14 +29,14 @@
 .sideways .event-form { max-width: none; height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
 .sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
 .sideways .look-slot { display: none; }
-/* While the look is being changed the whole scene stands beside the choices, smaller, with nothing of it left out. */
-.sideways .phone-page.look-page { width: var(--page); inset: var(--clock) var(--cut-right, 0px) 0 auto; height: auto; padding-bottom: 0; }
-.vista.seen { inset: auto; top: 0; left: 0; width: 100vw; height: 100dvh; border-radius: calc(20px / var(--seen)); box-shadow: 0 0 0 calc(1px / var(--seen)) var(--border-subtle), 0 calc(10px / var(--seen)) calc(34px / var(--seen)) rgb(20 16 10 / 0.16); transition: transform 300ms var(--glide); }
+/* While the look is being changed the whole scene stands beside the choices, smaller, with nothing of it left out. Where things stand on such a page is in wide-pages.css. */
+.vista.seen { inset: auto; top: 0; left: 0; width: 100vw; height: 100dvh; transition: transform 300ms var(--glide); }
+/* The page round it has the plain ground, and the scene keeps its own. */
 .sideways:has(> .phone-stage > .vista.seen) { --ground: var(--backdrop); }
+[data-design='tide'] .vista.seen { --ground: var(--sea); } [data-design='wall'] .vista.seen { --ground: #1c2263; } [data-design='wall'][data-theme='dark'] .vista.seen { --ground: #0b0e22; }
 .sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
 .sideways.whole .phone-page { inset: var(--clock) var(--cut-right, 0px) 0 var(--cut-left, 0px); width: auto; --pw: calc((100vw - var(--cut-left, 0px) - var(--cut-right, 0px)) / 100); }
 .sideways.whole .vista { visibility: hidden; }
-.low .print-room.wide .print-parts { --most: clamp(72px, calc(var(--room) - 156px), 420px) !important; }
 
 /* The line of buttons has light and dark already. */
 .sideways:not(.whole) .phone-page:not(.look-page) .theme-button { display: none; }
@@ -151,9 +151,4 @@
 
 /* ---------- pop-ups, where there is more room beside than below ---------- */
 .low > .modal-overlay:not(.form-overlay) { padding-block: calc(8px + var(--clock)) calc(8px + var(--foot, 0px)); }
-.low .month-picker { display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 22px; max-width: 760px; height: 100%; }
-.low .month-picker > * { grid-column: 1; }
-.low .month-picker > :is(.picker-grid, .year-list) { grid-area: 1 / 2 / 5 / 3; max-height: none; height: 100%; }
-.low .month-picker > .main-button { grid-area: 5 / 2 / 6 / 3; }
-@media (max-width: 699px) { .low .month-picker { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 14px; padding-inline: 14px; } .low .calendar-switch { gap: 4px; } .low .calendar-switch b { font-size: 0.75rem; letter-spacing: -0.02em; } .low .calendar-switch small { font-size: 0.6875rem; } .low .calendar-switch button:first-child { padding-left: 7px; } .low .calendar-switch button + button { width: 21px; } .low .calendar-switch i { width: 15px; height: 15px; } }
 .low .day-card { max-height: calc(100dvh - 16px - var(--clock) - var(--foot, 0px)); }
