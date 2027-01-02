@@ -1,19 +1,24 @@
 /*
  * A screen that lies on its side: the way between the pages along the left edge, the month next to it, and the open page beside that.
+ * Each page is as wide as it was drawn for at most, and stands in the middle of its place on a tablet, also on one that is held upright.
  * Everything begins below the phone's own bar, so that no heading has to leave room for it. --pw is a hundredth of a page's width.
  */
+.phone-app .month-page { --pw: calc(var(--month) / 100); }
+.phone-app :is(.phone-page, .form-overlay) { --pw: calc(var(--page) / 100); }
+:is(.broad, .paired) .month-page { padding-inline: calc((100% - var(--month)) / 2); }
+.broad .phone-page { inset: 0 calc((100% - var(--page)) / 2); }
+.broad > .dock:not(.dock-wall, .rail) { max-width: 520px; margin-inline: auto; }
+.broad > .form-overlay { background: var(--backdrop); } .broad .event-form { max-width: var(--page); height: 100%; max-height: none; }
 .phone-app.sideways { --clock: var(--status-bar, 0px); flex-direction: row-reverse; padding-top: var(--clock); }
 .sideways > * { --status-bar: 0px; }
 .sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
 .sideways .phone-stage::after { display: none; }
 .sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: 14px; }
-.sideways .month-page { --pw: calc(var(--month) / 100); width: var(--month); }
-.sideways :is(.phone-page, .form-overlay) { --pw: calc(var(--page) / 100); }
 /* One page at a time, where the screen is too narrow for two. */
 .sideways:not(.paired) .form-overlay { top: var(--clock); }
-.sideways:not(.paired) .phone-page > * { max-width: 560px; margin-inline: auto; }
 
 /* ---------- the two side by side ---------- */
+.paired .month-page { width: var(--place); }
 .paired .phone-page { left: auto; width: var(--page); box-shadow: -1px 0 0 var(--border-subtle); }
 .paired .month-page[inert] { opacity: 0.45; }
 .paired .phone-page > .settings, .paired .phone-page > .events { max-width: none; }
@@ -22,7 +27,7 @@
 .paired .look-slot { display: none; }
 /* Printing shows a sheet of its own, and takes the whole screen. */
 .whole .month-page { visibility: hidden; }
-.whole .phone-page { --pw: calc((var(--month) + var(--page)) / 100); width: 100%; box-shadow: none; }
+.whole .phone-page { --pw: calc((var(--place) + var(--page)) / 100); width: 100%; box-shadow: none; }
 
 /* ---------- the way between the pages ---------- */
 .sideways > .dock.rail, .sideways > .dock.rail.dock-wall { position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), minmax(0, 1fr)) / 100%; flex: none; align-self: center; width: calc(var(--rail) - 10px); height: min(100% - 16px, 88px * var(--many)); margin: 0 0 0 10px; padding: 0; }

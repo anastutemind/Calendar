@@ -1,7 +1,7 @@
 /* Marbles away from the month: stones on tracks that go down the page, the light of a day, and the year's events. */
 
 /* The poles stay with the page however far it goes. */
-[data-design='marble'] .month-page:not(.week)::before { position: sticky; z-index: -1; display: block; left: auto; width: min(100%, 520px); height: 100vh; margin: 0 auto -100vh; transform: none; }
+[data-design='marble'] .month-page:not(.week)::before { position: sticky; z-index: -1; display: block; left: auto; width: min(100%, var(--month)); height: 100vh; margin: 0 auto -100vh; transform: none; }
 /* What leaves at the top fades into the wall instead of being cut. */
 
 /* ---------- a groove with a block that slides in it ---------- */

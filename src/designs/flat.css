@@ -35,7 +35,7 @@
 .phone-app[data-tide][data-wet-bar] .tide-head .to-today { color: #fff; background: rgb(255 255 255 / 0.18); }
 .tide-head .head-top { color: inherit; transition: color 120ms ease; }
 .tide-head > .big-title { position: absolute; left: 22px; right: 22px; bottom: 6px; font-size: 2rem; letter-spacing: -0.035em; }
-.month-grid.tide-grid { max-width: 520px; margin: 0 auto !important; overflow: visible; overflow-x: clip; }
+.month-grid.tide-grid { max-width: var(--month); margin: 0 auto !important; overflow: visible; overflow-x: clip; }
 .tide-page { --gap: 0px !important; }
 .tide-sea { position: absolute; left: 0; display: block; pointer-events: none; }
 .tide-sea path { fill: var(--sea); }

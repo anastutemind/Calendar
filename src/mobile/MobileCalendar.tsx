@@ -37,7 +37,7 @@ function useRoom() {
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const measure = () => { const width = roomNow().side ? roomNow().month : box.clientWidth || window.innerWidth, height = box.clientHeight || window.innerHeight; setRoom((old) => (old.width === width && old.height === height ? old : { width, height })); };
+    const measure = () => { const width = roomNow().month, height = box.clientHeight || window.innerHeight; setRoom((old) => (old.width === width && old.height === height ? old : { width, height })); };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(box);
@@ -211,12 +211,12 @@ export function MobileCalendar() {
   const pageOf = useCallback((list: DayData[], first: Date): MonthPage => {
     const day = focusIn(list), size = fitFor(list.length / 7), last = list.filter((d) => d.isCurrentMonth).at(-1)!.date;
     const spans = design === 'tide' || design === 'poster' ? [main, ...others].map((c) => ({ calendar: c, language: settings[`${c}Settings`].language, ...spanTitle({ first, last }, c, settings[`${c}Settings`].language, settings[`${c}Settings`].headerFormat, basis), one: only(c, day.date) })) : undefined;
-    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 24 } : undefined, opened: design === 'poster' && !tall && !paired ? <PosterDay day={day} width={Math.min(520, room.width)} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall && !paired ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
+    return { key: `${first.getTime()}`, days: list, focus: day, fit: size, spans, foot: design === 'poster' ? <PosterNext day={day} today={today} events={events} onOpen={openDay} /> : undefined, joined: design === 'tiles' ? { tone: tileOf(day, namesOf(day, [main, ...mainOthers(settings)], settings)[0]), width: room.width - 24 } : undefined, opened: design === 'poster' && !tall && !paired ? <PosterDay day={day} width={room.width} height={size.card} column={list.indexOf(day) % 7} onOpen={openDay} onAdd={add} onEdit={edit} /> : design === 'tiles' && !tall && !paired ? <OpenDay day={day} height={size.card} onOpen={openDay} onAdd={add} onEdit={edit} /> : undefined };
   }, [focusIn, fitFor, design, tall, paired, room.width, openDay, add, edit, main, others, settings, basis, today, events]);
   const sheet = useMemo(() => pageOf(days, first), [pageOf, days, first]), before = useMemo(() => beside.before && pageOf(beside.before.days, beside.before.first), [pageOf, beside.before]), after = useMemo(() => beside.after && pageOf(beside.after.days, beside.after.first), [pageOf, beside.after]);
   return (
-    <div className={`phone-app ${side ? 'sideways' : ''} ${paired ? 'paired' : ''} ${low ? 'low' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
-      style={side ? { '--rail': `${share.rail}px`, '--month': `${share.month}px`, '--page': `${share.page}px` } as CSSProperties : undefined}>
+    <div className={`phone-app ${side ? 'sideways' : ''} ${paired ? 'paired' : ''} ${low ? 'low' : ''} ${!paired && share.place > share.page ? 'broad' : ''} ${whole ? 'whole' : ''}`} data-tide={tide} data-deep-bar={!side && !!deep || undefined} data-deep-top={!side && deep === 'whole' || undefined}
+      style={{ '--rail': `${share.rail}px`, '--month': `${share.month}px`, '--place': `${share.place}px`, '--page': `${share.page}px` } as CSSProperties}>
       <div ref={stage} className="phone-stage" onScrollCapture={(e) => { const t = e.target as Element; if (t.matches(paired ? '.phone-page' : '.month-page, .phone-page')) measure(t); }}>
         <div className={`under-clock ${covered ? 'on' : ''}`} aria-hidden="true" />
         <div className={`month-page ${week ? 'week' : ''} ${tall ? 'tall' : ''} ${looking ? (near ? 'looked-at near' : 'looked-at') : ''}`} inert={paired ? writing || whole : tab !== 'month'}>
@@ -225,8 +225,8 @@ export function MobileCalendar() {
           <main>
             {week
               ? <Turning page={dayNumber(weekDays[0].date)} onTurn={turn}><WeekList days={weekDays} settings={settings} focus={focus} height={side ? room.height - 14 - (low && design === 'matter' ? 76 : low && (design === 'tide' || design === 'poster') ? 54 : design === 'matter' ? 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0)) : room.height - (design === 'wall' ? 80 : DOCK) - (design === 'matter' ? clockRoom() + 90 : fit.head + (design === 'tide' ? 86 : design === 'poster' ? 58 : 0))} onOpen={openDay} onHold={hold} onEdit={(e) => setEvent(e)} /></Turning>
-              : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
-              : design === 'tide' ? <TideGrid page={sheet} before={before} after={after} settings={settings} others={others} width={Math.min(520, room.width)} head={fit.head} height={room.height} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
+              : design === 'marble' ? <MarbleGrid page={sheet} before={before} after={after} settings={settings} others={others} width={room.width} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />
+              : design === 'tide' ? <TideGrid page={sheet} before={before} after={after} settings={settings} others={others} width={room.width} head={fit.head} height={room.height} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : design === 'poster' ? <PosterGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} onPick={setPicking} />
               : <MonthGrid page={sheet} before={before} after={after} settings={settings} others={others} turned={turned} onSelect={tap} onHold={hold} onTurn={pull} onReach={prepare} />}
           </main>

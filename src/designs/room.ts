@@ -6,18 +6,20 @@ import { useSyncExternalStore } from 'react';
  * the way between the pages stands along the left edge, and where there is room for two, the month stays in view
  * beside the page that is open. Each of the two is then about as wide as a phone, which is what the pages are drawn for.
  */
-export interface Room { /** The screen lies on its side. */ side: boolean; /** The month and the open page stand side by side. */ paired: boolean; /** A phone on its side: too low for a picture over the month. */ low: boolean; /** Width of the way between the pages. */ rail: number; /** Width of the month. */ month: number; /** Width of any other page. */ page: number }
+export interface Room { /** The screen lies on its side. */ side: boolean; /** The month and the open page stand side by side. */ paired: boolean; /** A phone on its side: too low for a picture over the month. */ low: boolean; /** Width of the way between the pages. */ rail: number; /** Width of the month. */ month: number; /** Width of what it stands in. */ place: number; /** Width of any other page. */ page: number }
 
 /** The least a page can be, as it was drawn, and the least a month can be read in. */
 const PAGE = 392, MONTH = 276;
+/** The most either of them grows to, on a tablet. */
+const WIDEST_MONTH = 680, WIDEST_PAGE = 520;
 
 export function shareOut(width: number, height: number): Room {
   const side = width > height * 1.12 && width >= 560, low = side && height < 560;
-  if (!side) return { side, paired: false, low: false, rail: 0, month: width, page: width };
+  if (!side) return { side, paired: false, low: false, rail: 0, month: Math.min(width, WIDEST_MONTH), place: width, page: Math.min(width, WIDEST_PAGE) };
   const rail = low ? 68 : 92, room = width - rail;
-  if (room < PAGE + MONTH) return { side, paired: false, low, rail, month: room, page: room };
-  const page = Math.round(Math.min(560, Math.max(PAGE, room * 0.48)));
-  return { side, paired: true, low, rail, month: room - page, page };
+  if (room < PAGE + MONTH) return { side, paired: false, low, rail, month: Math.min(room, WIDEST_PAGE), place: room, page: Math.min(room, WIDEST_PAGE) };
+  const page = Math.round(Math.min(WIDEST_PAGE, Math.max(PAGE, room * 0.48)));
+  return { side, paired: true, low, rail, month: Math.min(room - page, WIDEST_MONTH), place: room - page, page };
 }
 
 // The keyboard takes height away while something is written. That does not lay the screen on its side, so the most that was seen at this width counts.

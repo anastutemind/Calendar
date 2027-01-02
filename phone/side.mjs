@@ -3,7 +3,7 @@ import { log, start, js, settle, awake, use, shot, tap, sh, wait, close, send, p
 import { calendars, MAIL, iso } from './calendars.mjs';
 import { two, events, trackers } from './samples.mjs';
 import { readFileSync } from 'node:fs';
-const [, design, kind = 'phone'] = process.env.PART.replace('soft16-', '').split('-'), LOOK = readFileSync(new URL('./reach.js', import.meta.url), 'utf8');
+const quick = /board/.test(process.env.PART), [, design, kind = 'phone'] = process.env.PART.replace('soft16-', '').split('-'), LOOK = readFileSync(new URL('./reach.js', import.meta.url), 'utf8');
 const google = { on: true, shown: [`${MAIL}|${MAIL}`, `${MAIL}|family@group.calendar.google.com`, 'yourname@company.com|work@group.calendar.google.com'], to: '' };
 const set = (theme, o = {}) => two({ design, theme, gridLines: true, enabledCalendars: ['gregorian', 'hijri', 'panchang'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, sounds: { on: false }, ...o });
 const mine = [...events, { id: 'w', title: 'Yoga', date: iso(0), time: '07:00', color: '#0f766e', recurring: 'weekly', calendarType: 'gregorian', alerts: [10] }];
@@ -25,6 +25,11 @@ try { calendars(); } catch (e) { log('no calendars', e.message.slice(0, 200)); }
 await start(); await use(set('light'), mine, trackers); await awake();
 if (kind === 'small') await pixels('1080x1920', 480); if (kind === 'tab') await pixels('1600x2560', 320);
 await turn(1);
+if (quick) {
+  // The pages that matter most, in the order he looks at them, for a first look.
+  await fresh('light'); await look('month', '.month-page', 0); await tab('Events'); await look('events', '', 0); await tab('Settings'); await look('settings', '', 0); await settingsPage('look'); await look('look', '', 0); await settingsPage('place'); await look('place', '', 0);
+  await back(); await back(); await tab('Month'); await js("[...document.querySelectorAll('.dock-add')][0]?.click()"); await settle(700); await look('new', '', 0); await turn(0); await look('upright-new', '', 0); await back(); await settle(300); await look('upright-month', '', 0); await turn(1); await fresh('dark'); await look('dark-month', '', 0); close(); process.exit(0);
+}
 for (const theme of ['light', 'dark']) {
   await fresh(theme); const all = theme === 'light', p = (n) => `${theme}-${n}`; await tab('Month'); await look(p('month'), '.month-page');
   if (all) { await js("document.querySelectorAll('.month-page').forEach((e)=>{e.scrollTop=0})"); await press('.big-title, .wall-title, .spans button, .tide-title button, .poster-title button, .marble-title button'); await look(p('picker'), '.sheet', 0); await back(); await back(); }

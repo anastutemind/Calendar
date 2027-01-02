@@ -49,7 +49,7 @@ const MOON = 28, BEAD = 2.3, ORBIT = 14 + 2.7 + BEAD, REACH = 26;
 /** One day. What it holds is the same in every design; how it is drawn is not. */
 const Cell = memo(function Cell({ day, settings, others, chosen, tint, at, scale, onSelect, onHold }: CellProps) {
   const { design, primaryCalendar: main, userLocation: place, moonIconStyle: style } = settings, own = settings[`${main}Settings`];
-  const moon = getMoonPhase(day.date, place), south = place.latitude < 0, across = Math.min(useMonthWidth(), 560);
+  const moon = getMoonPhase(day.date, place), south = place.latitude < 0, across = useMonthWidth();
   // Dark matter gives every date its own moon, or only the four that turn the month.
   const everyMoon = design === 'matter' && settings.moonRing;
   const press = useHold(() => onSelect(day.date), () => onHold(day.date));
