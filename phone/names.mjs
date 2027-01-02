@@ -3,7 +3,7 @@ import { log, start, js, settle, awake, use, shot, sh, wait, close, send, drag, 
 import { two, events, trackers } from './samples.mjs';
 import { readFileSync } from 'node:fs';
 const [kind, design, size] = process.env.PART.replace('soft16-', '').split('-');
-const set = (o = {}) => two({ design, theme: 'light', enabledCalendars: ['gregorian', 'hijri', 'panchang'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, weekdayColors: { default: '', friday: '#228b22', saturday: '', sunday: '#c0392b' }, sounds: { on: false }, ...o });
+const set = (o = {}) => two({ design, theme: 'light', ...(kind === 'slice' && { firstDayOfWeek: 0 }), enabledCalendars: ['gregorian', 'hijri', 'panchang'], hijriSettings: { language: 'urdu' }, panchangSettings: { language: 'hindi' }, weekdayColors: { default: '', friday: '#228b22', saturday: '', sunday: '#c0392b' }, sounds: { on: false }, ...o });
 const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return !!b})()`);
 import { ink } from './ink.mjs';
 await start(); await use(set(), events, trackers); await awake();

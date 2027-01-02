@@ -1,4 +1,5 @@
 import { useSettings } from '../context/SettingsContext';
+import { kept } from './kept';
 import { dateIn, everyday, languageOf, written, writtenIn, type Parts } from '../utils/written';
 
 /**
@@ -13,7 +14,7 @@ export function Written({ date, parts, beside }: { date: Date; parts: Parts; bes
   return (
     <>
       {split && `${written(date, settings, { weekday: parts.weekday })}, `}
-      <span className={`written ${writtenIn(settings, parts)}`}>{split ? dateIn(date, settings, settings.primaryCalendar, { ...parts, weekday: undefined }) : written(date, settings, parts)}</span>
+      <span className={`written ${writtenIn(settings, parts)}`}>{kept(split ? dateIn(date, settings, settings.primaryCalendar, { ...parts, weekday: undefined }) : written(date, settings, parts))}</span>
       {also && ` · ${also}`}
     </>
   );

@@ -25,8 +25,8 @@ for (const [c, l] of quick ? [['panchang', 'hindi'], ['hijri', 'urdu']] : [['pan
   await press('.big-title, .wall-title'); await look(`${n}-picker`, pure, !quick); await back();
   await press('.dock button', 'Day'); await look(`${n}-day`, pure); await down('.phone-page', 620); await look(`${n}-day-1`, pure); await down('.phone-page', 1400); await look(`${n}-day-2`, pure); await down('.phone-page', 9999); await look(`${n}-day-3`, pure);
   await press('.dock button', 'Events'); await look(`${n}-events`, pure); await down('.phone-page', 700); await look(`${n}-events-1`, pure); await down('.phone-page', 9999); await look(`${n}-events-2`, pure);
-  await press('.dock button', 'Add an event'); await look(`${n}-new`, pure); await down('.event-form', 500); await look(`${n}-new-1`, pure); await down('.event-form', 0);
-  await press('.event-form button', 'Choose the date') || await press('.when-field button, .event-form .when button'); await look(`${n}-date`, pure); await back(); await back(); await back();
+  await press('.dock button', 'Add an event') || await press('button', 'Add event'); await look(`${n}-new`, pure); await down('.event-form', 500); await look(`${n}-new-1`, pure); await down('.event-form', 0);
+  await press('.own-when'); await look(`${n}-date`, pure); await back(); await back(); await back();
   await press('.dock button', 'Settings'); await look(`${n}-settings`, pure, !quick);
   for (const p of ['My holidays', 'Event alerts', 'Widgets', 'Print']) { if (!(await press('.phone-page button', p))) continue; await wait(600); await look(`${n}-${p.split(' ').pop()}`, pure); await back(); await wait(300); }
   await press('.dock button', 'Month'); await wait(400);

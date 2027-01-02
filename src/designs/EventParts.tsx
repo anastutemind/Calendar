@@ -33,7 +33,7 @@ const Holes = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Arr
 /** What a day is called in the main calendar, where the Gregorian one is hidden. The half of the month goes with a tithi, as its number comes twice. */
 const ownDay = (d: Date, s: Settings) => {
   const calendar = ownCalendar(s), language = languageOf(s), at = d.getDay();
-  return calendar && { n: dayIn(d, s), language, week: weekdayLanguage(s), weekday: weekdayName(at, 'long', s), short: weekdayName(at, 'short', s), letter: weekdayName(at, 'narrow', s), month: monthIn(d, s), half: calendar === 'panchang' && pakshaName(panchangOf(d, s).tithi.paksha, language) };
+  return calendar && { n: dayIn(d, s), language, week: weekdayLanguage(s), weekday: weekdayName(at, 'long', s), short: weekdayName(at, 'short', s), letter: weekdayName(at, weekdayLanguage(s) === 'english' ? 'narrow' : 'short', s), month: monthIn(d, s), half: calendar === 'panchang' && pakshaName(panchangOf(d, s).tithi.paksha, language) };
 };
 /** The size at which a word keeps within its room. */
 const fits = (text: string, px: number, room: number, language: string, latin?: string) => ({ fontSize: Math.min(px, Math.floor((10 * px * room) / inkWidth(text, px, language, 600, latin)) / 10) });

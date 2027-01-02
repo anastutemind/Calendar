@@ -101,9 +101,10 @@ open class WidgetPen(protected val kit: WidgetKit, protected val t: WidgetTable,
     protected fun Canvas.say(text: String, x: Float, y: Float, size: Float, color: Int, face: Int = dress.plain, language: String = "english", at: At = At.LEFT, max: Float = 9999f, spacing: Float = 0f, shade: Boolean = false, alpha: Float = 1f): Float {
         if (text.isEmpty()) return 0f
         val own = tongue(text, language); val p = pen(size, color, face, own, onlyDigits(text), spacing); if (alpha < 1) p.alpha = (p.alpha * alpha).toInt(); if (shade) p.setShadowLayer(3f, 0f, 0.6f, 0x80000000.toInt())
+        // Nastaliq hangs lower than the English name that the place was made for, and reaches higher: at the very top of a widget it is set a little smaller instead.
+        val hung = own != language && own == "urdu"; val edge = hung && y < 26f; if (edge) p.textSize *= 0.86f
         var wide = p.measureText(text); if (wide > max) { p.textSize *= max / wide; wide = p.measureText(text) }
-        // Nastaliq hangs lower than the English name that the place was made for.
-        drawText(text, x - when (at) { At.LEFT -> 0f; At.MIDDLE -> wide / 2; At.RIGHT -> wide }, if (own != language && own == "urdu") y - p.textSize * 0.16f else y, p); return wide
+        drawText(text, x - when (at) { At.LEFT -> 0f; At.MIDDLE -> wide / 2; At.RIGHT -> wide }, if (hung && !edge) y - p.textSize * 0.16f else y, p); return wide
     }
     /** The names of the weekdays can be in the calendar's language, wherever they stand. */
     private fun tongue(text: String, language: String) = if (language == "english" && t.weekdays?.any { text in it } == true) t.weekdaysIn else language
