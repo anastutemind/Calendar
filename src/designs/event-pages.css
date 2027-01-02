@@ -130,7 +130,7 @@
 .over-form + .modal-overlay { z-index: 95; }
 .phone-app .date-picker.month-picker { overflow-y: auto; }
 .date-picker .picker-year { align-items: center; margin-bottom: 6px; }
-.date-picker .year-open { flex: 1; min-width: 0; } .date-picker .year-open b { font-size: 1.5rem; } .date-picker .year-open b .urdu { font-size: 1.5rem; line-height: 1.8; } .date-picker .year-open small { font-size: 0.875rem; } .date-picker .year-open small.urdu { font-size: 1rem; line-height: 1.4; }
+.date-picker .year-open { flex: 1; min-width: 0; } .date-picker .year-open b { font-size: 1.5rem; } .date-picker .year-open b .urdu { font-size: 1.5rem; line-height: 1.8; } .date-picker .year-open em { font-style: normal; font-weight: 400; color: var(--text-muted); }
 .date-grid { display: grid; grid-template-columns: repeat(7, minmax(40px, 1fr)); grid-auto-rows: 46px; grid-template-rows: auto; }
 .date-grid > small { padding-bottom: 4px; text-align: center; font-size: 0.75rem; line-height: 18px; white-space: nowrap; color: var(--text-muted); } .date-grid > small.urdu { line-height: 24px; }
 .date-grid button { position: relative; display: grid; place-content: center; min-width: 0; color: var(--text-primary); border: 2px solid transparent; border-radius: var(--r-field); cursor: pointer; }

@@ -45,7 +45,7 @@
 /* Month and year read from the right in Urdu and Arabic, and the whole stands where any other heading stands. */
 .big-title:is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .spans { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 22px; white-space: nowrap; font-weight: 500; }
-.spans button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.spans button { position: relative; min-width: 0; overflow: clip visible; text-overflow: ellipsis; cursor: pointer; }
 .spans button::after { content: ''; position: absolute; inset: -11px -4px; }
 .spans .hijri, .week-others .hijri, .dial-dates .hijri, .matter-others .hijri { color: var(--hijri); }
 .spans .panchang, .week-others .panchang, .dial-dates .panchang, .matter-others .panchang { color: var(--panchang); }
@@ -93,7 +93,7 @@
 .cell-others i:is(.urdu, .hindi) { font-size: 1.04em; line-height: inherit; }
 .cell-opens { display: block; }
 .cell-opens i span { display: block; }
-.cell-opens i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.cell-opens i { display: block; overflow: clip visible; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 .cell-opens .hijri { background: var(--hijri-fill); }
 .cell-opens .panchang { background: var(--panchang-fill); }
 .cell-opens .gregorian { background: var(--gregorian-fill); }
@@ -177,7 +177,7 @@
 .matter-named small:first-child { font-size: 0.9375rem; color: var(--text-primary); }
 .matter-named strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; font-weight: 600; }
 .matter-others { display: grid; justify-items: end; flex-shrink: 0; max-width: 40%; font-size: 0.8125rem; font-weight: 500; line-height: 20px; white-space: nowrap; }
-.matter-others i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.matter-others i { max-width: 100%; overflow: clip visible; text-overflow: ellipsis; font-style: normal; }
 .matter-others .urdu { overflow: visible; line-height: 30px; }
 .matter-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 48px; padding: 0 4px 0 22px; }
 .matter-bar .big-title { flex: 1; line-height: 1.2; letter-spacing: -0.025em; }
@@ -426,7 +426,7 @@
 .open-dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .open-dates:empty { display: none; }
 .open-dates span { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 10px; font-size: 0.875rem; font-weight: 700; background: rgb(255 255 255 / 0.2); border-radius: 13px; }
-.open-dates i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+.open-dates i { min-width: 0; overflow: clip visible; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
 .open-dates i.urdu { overflow: visible; font-size: 0.8125rem; line-height: 38px; }
 .open-dates svg { flex-shrink: 0; }
 .open-event { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; text-align: left; font-size: 0.9375rem; font-weight: 700; color: #fff; background: #17142e; border-radius: 15px; cursor: pointer; }

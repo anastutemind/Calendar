@@ -45,7 +45,7 @@ function DatePicker({ value, onPick, onClose }: { value: string; onPick: (v: str
             <div className="picker-year">
               <button type="button" className="round" onClick={() => turn(-1)} aria-label="Previous month"><Icon name="back" /></button>
               <button type="button" className="year-open" onClick={() => setFar(true)} aria-label={`${title.months} ${title.year}, choose another month or year`}>
-                <b><span className={language}>{title.months}</span><Icon name="open" size={16} /></b><small className={language}>{title.year}</small>
+                <b><span className={language}>{title.months} <em>{title.year}</em></span><Icon name="open" size={16} /></b>
               </button>
               <button type="button" className="round" onClick={() => turn(1)} aria-label="Next month"><Icon name="next" /></button>
             </div>
