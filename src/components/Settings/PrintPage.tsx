@@ -17,7 +17,7 @@ import '../../print/wall/wall.css';
 import { ButtonGroup, FormRow, Icon, Toggle } from '../ui';
 
 interface Plan extends Shown { paper: string; /** The same design on every page, or one drawn by lot for each. */ style: 'same' | 'each'; design: string; seed: number; /** Designs picked by hand for single months. */ picks: Record<number, string>; tone: number; /** The photograph; without it the dates have the page. */ photo: boolean; bleed: boolean; name: string; phone: string; address: string; web: string }
-const PLAN: Plan = { paper: 'wall', style: 'each', design: 'mist', seed: 1, picks: {}, tone: 0, photo: true, bleed: false, main: 'gregorian', beside: [], festivals: [], events: true, holidays: true, icons: true, starts: true, spans: true, colors: 'app', english: false, moon: false, sunTimes: false, moonTimes: false, name: '', phone: '', address: '', web: '' };
+const PLAN: Plan = { paper: 'wall', style: 'each', design: 'mist', seed: 1, picks: {}, tone: 0, photo: true, bleed: false, main: 'gregorian', beside: [], festivals: [], events: true, holidays: true, icons: true, list: false, starts: true, spans: true, colors: 'app', english: false, moon: false, sunTimes: false, moonTimes: false, name: '', phone: '', address: '', web: '' };
 
 const CALENDARS: CalendarType[] = ['gregorian', 'hijri', 'panchang'], NAMES: Record<CalendarType, string> = { gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' };
 type Saved = Partial<Plan> & { mine?: boolean; known?: boolean; others?: boolean };
@@ -251,6 +251,7 @@ export function PrintPage() {
       {beside.length > 0 && <Toggle label="Names of the other months" description="Under the title" checked={plan.spans} onChange={(v) => change({ spans: v })} />}
       </>}
       {part === 'extras' && <>
+      <Toggle label="List on the right" description="Event and holiday names beside the dates" checked={plan.list} onChange={(v) => change({ list: v })} />
       <Toggle label="My events" checked={plan.events} onChange={(v) => change({ events: v })} />
       <Toggle label="My holidays" description="Their dates are printed in red" checked={plan.holidays} onChange={(v) => change({ holidays: v })} />
       <FormRow label="Festivals and public days">
