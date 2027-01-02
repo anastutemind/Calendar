@@ -1,0 +1,186 @@
+/*
+ * Marbles on a screen that lies on its side: the tracks go from edge to edge, the great stones stand beside their words, and what is read
+ * or chosen lies in two columns. Below 720 points there is room for one thing beside another only where both are small.
+ */
+
+/* ---------- what Marbles and Dark matter share ---------- */
+:is([data-design='marble'], [data-design='matter']) .sideways :is(.settings, .events) { max-width: none; }
+/* The line of buttons says already which of these is open. */
+:is([data-design='marble'], [data-design='matter']) .sideways :is(.events, .settings:has(> .cal-stage)) > .page-head { display: none; }
+:is([data-design='marble'], [data-design='matter']) .sideways .settings:has(> :is(.big-stone-page, .stone-sounds, .holiday-bar, .scene-matter, .glasses-matter)) > .page-head { height: 48px; min-height: 48px; margin-bottom: 0; padding-block: 0 !important; }
+/* What the day at the left has said, and what the line of buttons does. */
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page :is(.plan.none, .plan-more, .day-times > span:nth-child(-n + 2)) { display: none; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page .plan > button { padding-block: 9px; }
+/* A column is narrower than an upright page, so a long name goes on instead of being cut. */
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page .plan :is(b, span small) { white-space: normal; overflow-wrap: anywhere; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-page .day-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 28px; margin: 16px 0 0; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-details > :is(.on-wall, .details-card, .next-sky) { min-width: 0; margin: 0; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-details > .next-sky { min-height: 0; padding: 0; background: none; }
+:is([data-design='marble'], [data-design='matter']) .sideways .day-details > .details-card:is(:has(> .turns), :has(> .details-row)) { order: 1; }
+:is([data-design='marble'], [data-design='matter']) .sideways .hub { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 28px; }
+:is([data-design='marble'], [data-design='matter']) .sideways .hub > :is(.hub-pages, .hub-english) { grid-column: 1 / -1; }
+:is([data-design='marble'], [data-design='matter']) .sideways .hub > .policy-link { margin-left: 0; }
+:is([data-design='marble'], [data-design='matter']) .sideways .settings .holiday-bar.on-phone { margin: 16px 0 8px; }
+@media (min-width: 720px) {
+  :is([data-design='marble'], [data-design='matter']) .sideways .day-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is([data-design='marble'], [data-design='matter']) .sideways .day-details > * { grid-column: 1 / -1; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .day-details > .details-card:is(:has(> .turns):has(~ .details-card), :has(> .details-row)) { grid-column: auto; }
+  /* The year's list is long, and what comes after it stands side by side. */
+  :is([data-design='marble'], [data-design='matter']) .sideways .events { display: flow-root; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .events > section { width: calc(50% - 14px); margin-top: 20px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .events > section:last-child { margin-left: auto; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .events > section:not(:last-child) { float: left; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .holiday-list .settings-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .holiday-list .settings-list > .holiday-row:nth-child(2) { border-top: 0; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .holiday-form:has(> .holiday-found) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto) 1fr; align-items: start; column-gap: 28px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .holiday-form:has(> .holiday-found) > * { grid-column: 1; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .holiday-form > .holiday-found { grid-area: 1 / 2 / 8 / 3; max-height: 232px; }
+}
+
+/* ---------- a new event: what, when and the time in one view ---------- */
+:is([data-design='marble'], [data-design='matter']) .sideways .event-form .form-bar { height: 48px; padding-top: 0; padding-bottom: 0; }
+@media (min-width: 720px) {
+  /* The bar goes down with the page, so its place is all of it. Everything else has a row of its own. */
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 48px repeat(9, auto); align-content: start; column-gap: 28px; padding: 0 var(--edge) calc(20px + var(--foot, 0px)); }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form :is(form, .alert-fields) { display: contents; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form .form-bar { grid-area: 1 / 1 / -1 / -1; align-self: start; margin: 0 calc(var(--edge) * -1); }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > * { grid-column: 1 / -1; min-width: 0; margin-top: 18px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > section:first-child { grid-row: 3; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > :is(.save-in, .saved-in) { grid-row: 4; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form .alert-rest { display: grid; gap: 12px; grid-row: 5; grid-column: 1 / -1; min-width: 0; margin-top: 18px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > .repeat { grid-row: 6; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form form > .reset { grid-row: 10; }
+  /* Save stands in the bar, always in view. */
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form:not(.reading) form > .save-button { display: none; }
+  [data-design='matter'] .sideways .event-form .lead-choices { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
+  [data-design='marble'] .sideways .event-form .lead-choices { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+  :is([data-design='marble'], [data-design='matter']) .sideways .event-form .alert-rest > .choices { max-width: 320px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .read-facts { grid-row: 2; grid-column: 2; margin-top: 4px; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .read-note { grid-row: 3; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .form-hint { grid-row: 4; }
+  :is([data-design='marble'], [data-design='matter']) .sideways .reading form > .save-button { grid-row: 5; }
+
+  /* The row of the note takes what the colours and the picture beside it need more. */
+  [data-design='marble'] .sideways .event-form { grid-template-rows: 48px repeat(6, auto) 1fr repeat(2, auto); }
+  [data-design='marble'] .sideways .event-form .face-marble { grid-area: 2 / 1; align-self: center; gap: 14px; padding: 0; }
+  [data-design='marble'] .sideways .event-form .time-part { grid-area: 2 / 2; }
+  [data-design='marble'] .sideways .event-form form > section:first-child { margin-top: 2px; }
+  [data-design='marble'] .sideways .event-form form > section:first-child .form-head { margin-bottom: 0; }
+  [data-design='marble'] .sideways .event-form .week-pick.of-stones { --up: -37px; }
+  [data-design='marble'] .sideways .event-form form > .toggle { grid-row: 7; grid-column: 1; align-self: start; }
+  [data-design='marble'] .sideways .event-form form > .own-look { grid-row: 7 / span 2; grid-column: 2; }
+  [data-design='marble'] .sideways .event-form form > .form-note { grid-row: 8; grid-column: 1; align-self: start; }
+}
+
+/* The week's stones rest on the track, which goes from edge to edge. A button sets what is in it in its middle, so they are placed from its top. */
+[data-design='marble'] .sideways .week-pick.of-stones { --up: -45px; height: 118px; margin-top: 0; padding-right: var(--cut-right, 0px); overflow-x: clip; }
+[data-design='marble'] .sideways .repeat-stones { overflow-x: clip; }
+[data-design='marble'] .sideways .event-form .repeat .choices { padding-right: var(--cut-right, 0px); }
+[data-design='marble'] .sideways .week-pick.of-stones button:not(:first-of-type, :last-of-type) { height: 118px; }
+[data-design='marble'] .sideways .week-pick.of-stones .week-stone { position: absolute; left: 0; right: 0; top: 0; }
+
+/* ---------- the day: its hours on a rod that goes from edge to edge ---------- */
+[data-design='marble'] .sideways .day-marble { padding-top: 4px; column-gap: 32px; }
+[data-design='marble'] .sideways .day-marble .hours { margin: 0; }
+[data-design='marble'] .sideways .day-marble .rod-steel { left: calc(-10px - var(--edge)); right: calc(-10px - var(--edge)); border-radius: 0; }
+[data-design='marble'] .sideways .day-marble .rod-steel::after { border-radius: 0; }
+[data-design='marble'] .sideways .day-marble :is(.day-names, .day-planned) { margin: 6px 0 0; }
+[data-design='marble'] .sideways .day-marble .bench-moon { margin: 12px 0 0; }
+[data-design='marble'] .sideways .day-marble .day-times { margin: 12px 0 0; }
+[data-design='marble'] .sideways .day-marble .day-rows { margin: 2px 0 0; }
+@media (max-width: 719px) {
+  [data-design='marble'] .sideways .day-marble { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  [data-design='marble'] .sideways .day-marble > * { grid-column: 1 / -1; }
+  [data-design='marble'] .sideways .day-marble > .bench-moon { grid-area: 4 / 1; }
+  [data-design='marble'] .sideways .day-marble > .day-times { grid-area: 4 / 2; }
+  [data-design='marble'] .sideways .day-marble > .hours { grid-row: 1; }
+  [data-design='marble'] .sideways .day-marble > .day-names { grid-row: 2; }
+  [data-design='marble'] .sideways .day-marble > .day-planned { grid-row: 3; }
+  [data-design='marble'] .sideways .day-marble > .day-rows { grid-row: 5; }
+  [data-design='marble'] .sideways .day-marble > .day-details { grid-row: 6; }
+}
+@media (min-width: 720px) {
+  [data-design='marble'] .sideways .day-marble { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: repeat(5, auto) 1fr auto; }
+  [data-design='marble'] .sideways .day-marble > .hours { grid-area: 1 / 1 / 2 / -1; }
+  [data-design='marble'] .sideways .day-marble > .day-names { grid-area: 2 / 1; }
+  [data-design='marble'] .sideways .day-marble > .day-planned { grid-area: 3 / 1; }
+  [data-design='marble'] .sideways .day-marble > .bench-moon { grid-area: 4 / 1; }
+  [data-design='marble'] .sideways .day-marble > .day-times { grid-area: 5 / 1; }
+  [data-design='marble'] .sideways .day-marble > .day-rows { grid-area: 2 / 2 / 7 / 3; }
+  [data-design='marble'] .sideways .day-marble > .day-details { grid-area: 7 / 1 / 8 / -1; }
+}
+/* The light of the day: its name, the time and what the sun does on one line, and the layers of stone as wide as the page. */
+[data-design='marble'] .sideways .marble-light { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; min-width: 0; margin: 0; }
+[data-design='marble'] .sideways .marble-light > :is(.niche, .light-facts) { grid-column: 1 / -1; }
+[data-design='marble'] .sideways .light-head span { display: none; }
+[data-design='marble'] .sideways .light-facts { display: block; margin-top: 10px; }
+[data-design='marble'] .sideways .light-facts > span:not(.long) { display: none; }
+[data-design='marble'] .sideways .light-facts .long { display: flex; align-items: baseline; gap: 10px; }
+.niche.flat .layer .when { display: flex; align-items: baseline; gap: 5px; margin-top: -9px; }
+.niche.flat .layer.day .when { bottom: 9px; margin: 0; }
+.niche.flat .layer.day > small { top: 7px; }
+.niche.flat .layer .what { display: flex; align-items: baseline; justify-content: center; gap: 8px; width: max-content; margin: 0; transform: translate(-50%, -50%); }
+.niche.flat .layer.day .what { top: calc(42px + (100% - 42px) * 0.58); margin: 0; }
+.niche.slim .layer .what small { display: none; }
+
+/* ---------- the year's events: the next one as a great stone, and all the others on the track beside it ---------- */
+[data-design='marble'] .sideways .phone-page .family-picker { position: sticky; top: 8px; z-index: 4; margin: 8px 0 10px; box-shadow: inset 2px 4px 9px rgb(70 54 30 / 0.34), 0 1px 0 rgb(255 252 244 / 0.75), 0 0 0 9px var(--backdrop), 0 -16px 0 9px var(--backdrop); }
+[data-design='marble'][data-theme='dark'] .sideways .phone-page .family-picker { box-shadow: inset 2px 4px 9px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 246 228 / 0.07), 0 0 0 9px var(--backdrop), 0 -16px 0 9px var(--backdrop); }
+[data-design='marble'] .sideways .phone-page .family-picker button { min-height: 40px; }
+[data-design='marble'] .sideways .phone-page .family-picker span { line-height: 40px; }
+[data-design='marble'] .sideways .stone-year:has(> .lead-stone) { display: grid; grid-template-columns: var(--lead) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+[data-design='marble'] .sideways .stone-year > .lead-stone + .stone-way { margin-left: 0; }
+.lead-stone { position: sticky; top: 68px; display: grid; width: calc(var(--lead) + var(--edge)); margin-left: calc(var(--edge) * -1); text-align: left; color: var(--text-primary); cursor: pointer; }
+.lead-seat { position: relative; display: block; } .lead-seat .bed { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); pointer-events: none; }
+.lead-stone > :is(b, small, em) { padding-left: var(--edge); } .lead-stone > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.5rem; font-weight: 500; line-height: 28px; letter-spacing: -0.02em; overflow-wrap: anywhere; } .lead-stone.off > b { color: var(--holiday); }
+.lead-stone > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; line-height: 20px; color: var(--text-muted); } .lead-stone > em { display: flex; align-items: center; gap: 9px; height: 24px; font-style: normal; font-size: 0.875rem; font-weight: 500; }
+
+/* ---------- Settings: the three calendars on one track, and the pages under it ---------- */
+[data-design='marble'] .sideways .cal-stage > p { max-width: none; margin: 2px 0 14px; padding: 0 var(--edge); }
+[data-design='marble'] .sideways .cal-marble .cal-words { left: calc(100% + 10px); top: auto; bottom: 16px; justify-items: start; translate: none; }
+@media (max-width: 719px) { [data-design='marble'] .sideways .cal-marble .cal-words { left: calc(100% + 8px); bottom: 12px; } }
+[data-design='marble'] .sideways .hub-marble button:not(.reset) { min-height: 84px; }
+@media (min-width: 880px) { [data-design='marble'] .sideways .hub-marble .hub-pages { grid-template-columns: repeat(3, minmax(0, 1fr)); } [data-design='marble'] .sideways .hub-marble .hub-pages :is(.to-google, .to-widgets) { grid-column: span 2; } }
+@media (min-width: 1180px) { [data-design='marble'] .sideways .hub-marble .hub-pages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- one great stone, and its words beside it ---------- */
+[data-design='marble'] .sideways .big-stone-page { align-content: center; min-height: calc(100dvh - var(--top) - 48px - 18px - var(--foot, 0px)); padding-top: 0; }
+[data-design='marble'] .sideways .big-stone-page:not(:has(> .great-stone)) { align-content: start; padding-top: 6px; }
+[data-design='marble'] .sideways .big-stone-page:has(> .great-stone) { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 22px; }
+[data-design='marble'] .sideways .stone-tell { display: grid; justify-items: start; width: 100%; min-width: 0; text-align: left; }
+[data-design='marble'] .sideways .big-stone-page .stone-tell > h3 { margin: 0 0 4px; font-size: 2.125rem; }
+[data-design='marble'] .sideways .big-stone-page .stone-tell > .find-row { margin-top: 20px; }
+[data-design='marble'] .sideways .big-stone-page.finding .stone-tell > .find-row { margin-top: 0; }
+[data-design='marble'] .sideways .big-stone-page .stone-tell > .credit { margin-top: 16px; }
+[data-design='marble'] .sideways .big-stone-page .stone-tell > .choices { width: 100%; max-width: 340px; margin: 0 0 6px; }
+[data-design='marble'] .sideways .big-stone-page .allow-stones { margin-top: 10px; }
+@media (min-width: 720px) { [data-design='marble'] .sideways .big-stone-page:has(> .great-stone) { grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr); column-gap: 32px; } }
+@media (min-width: 1000px) { [data-design='marble'] .sideways .big-stone-page .stone-tell > h3 { font-size: 2.5rem; } }
+
+/* ---------- the two great switches, and the sounds under them ---------- */
+[data-design='marble'] .sideways .stone-sounds { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 28px; }
+[data-design='marble'] .sideways .great-two { justify-content: flex-start; padding-top: 6px; }
+[data-design='marble'] .sideways .great-two + .form-hint { max-width: 230px; margin: 0 0 14px; text-align: left; }
+[data-design='marble'] .sideways .stone-sounds > :is(ul, ul ~ .form-hint) { grid-column: 1 / -1; }
+[data-design='marble'] .sideways .stone-sounds li { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+[data-design='marble'] .sideways .stone-sounds li h3 { grid-column: 1 / -1; }
+@media (min-width: 720px) { [data-design='marble'] .sideways .stone-sounds ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; } }
+@media (min-width: 1180px) { [data-design='marble'] .sideways .stone-sounds ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 719px) { [data-design='marble'] .sideways .stone-sounds { column-gap: 16px; } }
+
+/* ---------- my holidays: the next one and its name, and the year on a track from edge to edge ---------- */
+[data-design='marble'] .sideways .off-marble { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 24px; padding-top: 2px; text-align: left; }
+[data-design='marble'] .sideways .off-marble .off-stone { margin-left: var(--edge); }
+[data-design='marble'] .sideways .off-marble .off-words { padding-left: 0; }
+[data-design='marble'] .sideways .off-marble .off-words:first-child { grid-column: 1 / -1; padding-left: var(--edge); }
+[data-design='marble'] .sideways .off-marble h3 { margin-top: 0; }
+[data-design='marble'] .sideways .off-marble .off-year { grid-column: 1 / -1; margin-top: 10px; }
+[data-design='marble'] .sideways .off-marble .stone-months { margin-top: 0; }
+
+[data-design='marble'] .sideways .event-form .lead-choices button { text-align: left; }
+
+/* A track that comes in from the left does so out of the wall, and not from a straight cut. */
+[data-design='marble'] .sideways:has(.vista.away)::after, [data-design='marble'] .sideways > .form-overlay::after { content: ''; position: absolute; z-index: 2; top: var(--top); bottom: 0; left: var(--aside); width: 22px; background: linear-gradient(90deg, var(--backdrop), transparent); pointer-events: none; }
+[data-design='marble'] .sideways > .form-overlay::after { top: 0; left: 0; }

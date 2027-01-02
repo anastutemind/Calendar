@@ -15,6 +15,10 @@ import { ImageCropperModal } from '../ImageCropper';
 import { ButtonGroup, ColorPicker, Icon, Toggle } from '../ui';
 import { AlertFields } from './AlertFields';
 import { EventFace, StonesFor, WeekPick } from '../../designs/EventParts';
+import { Part } from '../../designs/Part';
+import { useShare } from '../../designs/room';
+import { Half } from '../../designs/Half';
+import { useHalves } from '../../designs/halves';
 import { LEADS, nextEvent } from '../../utils/alerts';
 
 interface EventModalProps {
@@ -67,6 +71,8 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
   const [showImageCropper, setShowImageCropper] = useState(false);
   const [tempImageData, setTempImageData] = useState<string>('');
 
+  // On its side what it is and when stand at the left, and how it comes back and looks at the right.
+  const two = !!useHalves() && phone;
   const split = !!editEvent && canSplit(editEvent);
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -157,6 +163,29 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
     return nextEvent([{ id: '', title: '', date, recurring, calendarType } as CalendarEvent], from, settings, 400)?.date ?? null;
   }, [date, recurring, calendarType, settings]);
 
+  // On its side the form has two halves, in the designs that are made so: when it is, and how it comes back.
+  const halves = phone && (settings.design === 'tide' || settings.design === 'wall'), beside = useShare().side && halves;
+  const note = <label className="form-note"><h3>Note</h3><textarea value={description} onChange={(e) => setDescription(e.target.value)} className="field" rows={3} placeholder="Anything to remember" /></label>;
+  const looks = (
+    <section className="own-look">
+      <h3>Colour and picture</h3>
+      <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
+      <div className="icon-row">
+        <div className="icon-well">
+          {emoji && <span className="text-2xl">{emoji}</span>}
+          {imageUrl && <img src={imageUrl} alt="Event icon" />}
+          {!emoji && !imageUrl && <small>None</small>}
+        </div>
+        <button type="button" onClick={() => setShowEmojiPicker(!showEmojiPicker)} aria-expanded={showEmojiPicker} className="soft-button">Icon</button>
+        <button type="button" onClick={() => fileInputRef.current?.click()} className="soft-button">Photo</button>
+        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+        {imageUrl && <button type="button" onClick={handleEditImage} className="soft-button">Edit</button>}
+        {(emoji || imageUrl) && <button type="button" onClick={() => { setEmoji(undefined); setImageUrl(undefined); }} className="plain-button">Clear</button>}
+      </div>
+      {showEmojiPicker && <div className="emoji-grid">{EMOJI_LIST.map((e, i) => <button key={i} type="button" onClick={() => handleEmojiSelect(e)}>{e}</button>)}</div>}
+      <div className="event-preview" style={{ '--own': color } as CSSProperties}>{emoji} {title || 'Event title'}</div>
+    </section>
+  );
   return (
     <div className="modal-overlay form-overlay">
       <div className="event-form" role="dialog" aria-modal="true" aria-label={editEvent ? 'Change event' : 'New event'}>
@@ -168,6 +197,8 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
         </header>
 
         <form id="event-form" onSubmit={handleSubmit}>
+          <Part of="form-when" on={halves}>
+          <Half on={two}>
           <section>
             <div className="form-head"><h3>{editEvent && !kept && editEvent.recurring !== 'none' ? 'First date' : 'When'}</h3>{!(phone && settings.design === 'tiles') && <WhenField type="date" aria-label="Date" value={date} onValue={setDate} required />}</div>
             <WeekPick phone={phone} week={week} date={date} onDate={setDate} onStep={step} />
@@ -178,7 +209,12 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
             : <section className="save-in"><h3>Save in</h3><Seats label="Save in" options={places} value={to} onChange={moveTo} /></section>)}
 
           <AlertFields already={kept?.alerted} day={phone ? day : undefined} time={time} alerts={alerts} ring={ring} onTime={setTime} onAlerts={setAlerts} onRing={setRing} />
+            {two && note}
+            </Half>
+          </Part>
 
+          <Part of="form-more" on={halves}>
+            <Half on={two}>
           {kept?.again === 'other' ? <section className="repeat"><h3>Comes back</h3><p className="form-hint">In a way of its own that was set in Google Calendar, and is changed there.</p></section> : <section className="repeat">
             <h3>Comes back</h3>
             {phone && <StonesFor n={4} at={['none', 'weekly', 'monthly', 'yearly'].indexOf(recurring ?? 'none')} />}
@@ -191,27 +227,14 @@ function EventForm({ phone = false, onClose, selectedDate, editEvent }: EventMod
           </section>}
 
           <Toggle checked={holiday} onChange={setHoliday} label="Holiday" description="Shows the date in red" />
+          {beside && note}
+          {two && looks}
+            </Half>
+          </Part>
 
-          <section className="own-look">
-            <h3>Colour and picture</h3>
-            <ColorPicker label="Colour of the event" value={color} onChange={setColor} />
-            <div className="icon-row">
-              <div className="icon-well">
-                {emoji && <span className="text-2xl">{emoji}</span>}
-                {imageUrl && <img src={imageUrl} alt="Event icon" />}
-                {!emoji && !imageUrl && <small>None</small>}
-              </div>
-              <button type="button" onClick={() => setShowEmojiPicker(!showEmojiPicker)} aria-expanded={showEmojiPicker} className="soft-button">Icon</button>
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="soft-button">Photo</button>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              {imageUrl && <button type="button" onClick={handleEditImage} className="soft-button">Edit</button>}
-              {(emoji || imageUrl) && <button type="button" onClick={() => { setEmoji(undefined); setImageUrl(undefined); }} className="plain-button">Clear</button>}
-            </div>
-            {showEmojiPicker && <div className="emoji-grid">{EMOJI_LIST.map((e, i) => <button key={i} type="button" onClick={() => handleEmojiSelect(e)}>{e}</button>)}</div>}
-            <div className="event-preview" style={{ '--own': color } as CSSProperties}>{emoji} {title || 'Event title'}</div>
-          </section>
+          {!two && looks}
+          {!two && !beside && note}
 
-          <label className="form-note"><h3>Note</h3><textarea value={description} onChange={(e) => setDescription(e.target.value)} className="field" rows={3} placeholder="Anything to remember" /></label>
 
           <button type="submit" className="save-button">{editEvent ? 'Save changes' : 'Save event'}</button>
           {editEvent && <button type="button" onClick={handleDelete} className="reset">Delete this event</button>}

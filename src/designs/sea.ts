@@ -4,7 +4,7 @@ import type { DayData } from '../types';
  * Tide: how far the water has come. A level counts rows of days: 0 is the top of the first row, 2.5 the middle of the third.
  * Above the rows it runs from -1, no water at all, to 0; under them it goes on by one more, to the foot of the page.
  */
-export interface Shore { width: number; /** Foot of the page. */ height: number; /** Top of the first row. */ top: number; row: number; rows: number; columns: number; /** Room at either side of the days. */ side: number }
+export interface Shore { width: number; /** Foot of the page. */ height: number; /** Top of the first row. */ top: number; row: number; rows: number; columns: number; /** Room at either side of the days. */ side: number; /** Room right of them, where it is another. */ end?: number; /** What stands left of the month is water too, and the dry days begin with a round corner. */ cove?: boolean }
 
 /**
  * One geometry for the water and for the day it stops at, so that they fit into one another like two parts of one thing.
@@ -14,8 +14,8 @@ export interface Shore { width: number; /** Foot of the page. */ height: number;
  * own outer corners have one radius. Where the water goes round the day its curve has the same centre as the day's corner and is
  * larger by the gap. Every straight line lies on a whole pixel of the screen, so that none of them comes out thin or grey.
  */
-export function fitOf({ width, top, row, columns, side }: Shore, dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1) {
-  const snap = (x: number) => Math.round(x * dpr) / dpr, wide = (width - 2 * side) / columns, half = Math.max(1, Math.round(row * 0.0225 * dpr)) / dpr, radius = snap(Math.min(20, row * 0.26, wide * 0.36));
+export function fitOf({ width, top, row, columns, side, end = side }: Shore, dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1) {
+  const snap = (x: number) => Math.round(x * dpr) / dpr, wide = (width - side - end) / columns, half = Math.max(1, Math.round(row * 0.0225 * dpr)) / dpr, radius = snap(Math.min(20, row * 0.26, wide * 0.36));
   return { half, radius, wide, /** The line before a column. */ x: (k: number) => snap(side + k * wide), /** The line above a row. */ y: (r: number) => snap(top + r * row) };
 }
 const n = (x: number) => String(Math.round(x * 1000) / 1000);
@@ -28,14 +28,19 @@ export function dayPath(index: number, shore: Shore, dpr?: number): string {
 
 /** The water's edge as an outline, with round corners that open and close as it moves. */
 export function seaPath(level: number, shore: Shore, dpr?: number): string {
-  const { width: w, height, rows, columns, side } = shore, { half, radius, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
+  if (!shore.cove) return edgePath(level, shore, dpr);
+  const at = Math.max(0, level), { half, radius, y } = fitOf(shore, dpr), week = Math.floor(at + 1e-6), left = at - week < 1e-3 ? y(week) - half : y(week + 1) - half, up = n(Math.max(0, left - radius));
+  return edgePath(at, shore, dpr) + (at >= shore.rows ? '' : `M0 ${up}H${n(radius)}V${n(left)}A${n(radius)} ${n(radius)} 0 0 0 0 ${n(left + radius)}Z`);
+}
+function edgePath(level: number, shore: Shore, dpr?: number): string {
+  const { width: w, height, rows, columns, side, end = side } = shore, { half, radius, wide, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
   if (level <= -1) return 'M0 0Z';
   if (level < 0) return slab((lineY(0) - half) * (1 + level));
   const last = lineY(rows) - half;
   if (level >= rows) return slab(last + Math.min(1, level - rows) * (height - last));
   const r = Math.floor(level + 1e-6), k = Math.max(0, (level - r) * columns), whole = Math.round(k), y = lineY(r) - half, foot = lineY(r + 1) - half;
   // At a day it stands on that day's own line; between two it is on its way. The first column reaches the edge of the page, and so does the last.
-  const there = Math.abs(k - whole) < 1e-3, at = there ? line(whole) - half : side + k * ((w - 2 * side) / columns) - half, x = there && whole === 0 ? 0 : there && whole === columns ? w : at + (k < 1 ? -(side - half) * (1 - k) : k > columns - 1 ? (side + half) * (k - columns + 1) : 0);
+  const there = Math.abs(k - whole) < 1e-3, at = there ? line(whole) - half : side + k * wide - half, x = there && whole === 0 ? 0 : there && whole === columns ? w : at + (k < 1 ? -(side - half) * (1 - k) : k > columns - 1 ? (end + half) * (k - columns + 1) : 0);
   if (x < 0.5) return slab(y);
   if (w - x < 0.5) return slab(foot);
   // Near either edge of the page there is less room: the corners close there, the two that follow one another together.

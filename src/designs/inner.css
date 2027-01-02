@@ -277,18 +277,20 @@
 .fall-title { min-height: 44px; cursor: default; }
 .fall-title h3, .fall-title h3 * { font-size: 0.875rem; font-weight: 500; line-height: 20px; color: var(--text-muted); }
 .fall-title h3 b { color: var(--text-secondary); }
-.mass { position: absolute; left: 74px; top: 50%; display: grid; place-content: center; justify-items: center; transform: translate(-50%, -50%); color: #fff; background: #3a3a40; border-radius: 50%; box-shadow: 0 0 0 2.5px var(--backdrop); }
-.fall.light .mass { background: #dedcd7; }
-[data-theme='light'] .fall.light .mass { background: #2c2b30; }
-.fall.own .mass { color: var(--on-accent); background: var(--accent-fill); }
-.fall.off .mass { color: #fff; background: #c9401f; }
+.mass { position: absolute; left: 74px; top: 50%; display: grid; place-content: center; justify-items: center; transform: translate(-50%, -50%); color: #fff; --mass: #3a3a40; background: var(--mass); border-radius: 50%; box-shadow: 0 0 0 2.5px var(--backdrop); }
+.fall.light .mass { --mass: #dedcd7; }
+[data-theme='light'] .fall.light .mass { --mass: #2c2b30; }
+.fall.own .mass { color: var(--on-accent); --mass: var(--accent-fill); }
+.fall.off .mass { color: #fff; --mass: #c9401f; }
 .mass b { font-size: 0.9375rem; font-weight: 600; line-height: 18px; letter-spacing: -0.02em; }
 .fall.off .mass b { font-size: 1.0625rem; line-height: 19px; }
 .mass small { font-size: 0.625rem; font-weight: 600; line-height: 10px; white-space: nowrap; }
 .fall.big .mass b { font-size: 2.375rem; font-weight: 500; line-height: 42px; }
 .fall.big .mass small { font-size: 0.875rem; font-weight: 500; line-height: 18px; }
-.fall.big .mass { color: var(--on-accent); background: var(--accent-fill); }
-.fall.big.off .mass { color: #fff; background: #c9401f; }
+.fall.big .mass { color: var(--on-accent); --mass: var(--accent-fill); }
+.fall.big.off .mass { color: #fff; --mass: #c9401f; }
+/* Paler by its colour: a bead that was seen through lost its upper half in Android's browser of 2024. */
+.fall.past > .mass { opacity: 1; background: color-mix(in srgb, var(--mass) 62%, var(--backdrop)); }
 .mass:is(.urdu, .arabic) b { line-height: 1.5; letter-spacing: 0; }
 .fall .line-name b { font-size: 0.9375rem; font-weight: 400; line-height: 20px; color: var(--text-secondary); }
 .fall .line-name small { font-size: 0.8125rem; line-height: 18px; }

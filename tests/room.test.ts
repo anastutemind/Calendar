@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fitDesign, monthIn, noteDrop, DOCK } from '../src/designs/fit';
-import { sunOver } from '../src/designs/WallPages';
+import { edgeOf, isBroad } from '../src/designs/edge';
+import { sunWide, sunOver } from '../src/designs/WallPages';
 import { layOthers } from '../src/designs/words';
 import { DOTS, dotAt } from '../src/utils/smallMonth';
 
@@ -56,6 +57,26 @@ test('the printed sun never touches the word below it, and the word never leaves
     most = Math.max(most, Math.abs(aside) + 58 - width / 2 + 14);
   }
   assert.ok(most <= 0, `over the edge by ${most.toFixed(1)}`);
+});
+
+test('on its side the printed sun is never under a hill or over a word, by day and by night', () => {
+  // The kinds of light of a day, in hours, from midnight to midnight.
+  const moments = [0, 5.6, 6.1, 6.6, 7, 7.5, 17.7, 18.2, 18.6, 19, 19.5, 24], noon = 12.6;
+  for (const [page, right, low] of [[462, 0, true], [573, 0, true], [640, 0, true], [661, 48, true], [870, 0, false]] as const) {
+    const edge = edgeOf({ page, right }), sky = low ? 180 : 232, row = low ? 50 : 92, at = { width: page, edge, sky, row, flat: low };
+    for (let t = 0.1; t < 24; t += 0.1) {
+      const day = t >= 7 && t <= 18.2, k = (t - 7) / 11.2, { x, y, aside } = sunWide({ at: t, moments, noon }, at, k, day ? Math.max(0, Math.sin(Math.PI * k)) : undefined), where = `${page}, ${t.toFixed(1)}: ${x.toFixed(0)}, ${y.toFixed(0)}`;
+      if (day) {
+        assert.ok(y - 34 >= 0 && y + 34 <= sky - 24, `${where} is over the hills`); assert.ok(x - 34 >= edge + 72 && x + 34 <= page - edge - 72, `${where} is between the times`);
+        const left = page / 2 + aside - 58, dx = Math.max(left - x, 0, x - left - 116), dy = Math.max(sky - 84 - y, 0); assert.ok(Math.hypot(dx, dy) >= 34 && left >= edge + 72 && left + 116 <= page - edge - 72, `${where} leaves the word alone`);
+      } else {
+        // The times are 86 wide on one line, the longest name 172 in its smaller letters and 215 in the others.
+        const name = !low || page >= 548 ? 215 : 172, out = Math.min(x, page - x), inner = page / 2 - out; assert.ok(out - 13 >= edge + (low ? 86 : 60), `${where} keeps off the time`); assert.ok(inner - 13 >= name / 2, `${where} keeps off the name`);
+        assert.ok(y > sky && y < sky - 14 + 5 * row, `${where} is in its hill`);
+      }
+    }
+  }
+  assert.ok(isBroad({ side: true, page: 640, right: 0 }) && !isBroad({ side: true, page: 462, right: 0 }) && !isBroad({ side: false, page: 640, right: 0 }));
 });
 
 test('the whole month stays in its place above the look options, on any phone', () => {

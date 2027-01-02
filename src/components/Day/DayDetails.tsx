@@ -19,6 +19,7 @@ import { Days, Light, Moons } from '../../designs/InnerPages';
 import { hasEveryLight, itemOf } from '../../designs/inner';
 import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
 import { usePageWidth } from '../../designs/room';
+import { useBeside } from '../../designs/beside';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
@@ -33,7 +34,7 @@ function Below({ deep, design, children }: { deep: boolean; design: Design; chil
 const later = (n: number, today: boolean) => (today ? inDays(n) : n === 1 ? 'Next day' : `${n} days later`);
 
 /** What the sun or moon does next, counted down while the page is open. */
-function NextInSky({ place }: { place: UserLocation }) {
+export function NextInSky({ place }: { place: UserLocation }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 20_000); return () => clearInterval(t); }, []);
   const next = nextInSky(now, place);
@@ -42,7 +43,7 @@ function NextInSky({ place }: { place: UserLocation }) {
 
 /** Everything about one day. The side panel, the sheet and the phone all show this. */
 export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false, ahead: showAhead = true }: { /** On a phone the head of the page has already told the date, the times and what is planned. */ brief?: boolean; /** What is coming in the next weeks. */ ahead?: boolean; date: Date; onAddEvent: () => void; onEditEvent: (e: CalendarEvent) => void; onDay: (d: Date) => void }) {
-  const { settings } = useSettings(), across = usePageWidth();
+  const { settings } = useSettings(), across = usePageWidth(), side = useBeside();
   const { events } = useEvents();
   const place = settings.userLocation;
   const calendars = settings.enabledCalendars;
@@ -158,8 +159,8 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        {stones ? <MoonRun width={Math.min(520, across)} bleed={22} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
-          : brief ? <Moons moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
+        {stones ? <MoonRun width={side?.page ?? Math.min(520, across)} bleed={side?.edge ?? 22} clear={side?.right} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
+          : brief ? <Moons whole moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
           : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>

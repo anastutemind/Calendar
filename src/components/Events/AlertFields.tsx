@@ -25,6 +25,7 @@ export function AlertFields({ day, already, time, alerts, ring, onTime, onAlerts
         </div>
         {day && <DaySlider day={day} time={time} onTime={onTime} />}
       </div>
+      <div className="alert-rest">
       <div role="group" aria-label="Alert me">
         <p className="form-label">Alert me</p>
         <div className="lead-choices">
@@ -41,6 +42,7 @@ export function AlertFields({ day, already, time, alerts, ring, onTime, onAlerts
           </button>
         )}
       </>)}
+      </div>
     </div>
   );
 }

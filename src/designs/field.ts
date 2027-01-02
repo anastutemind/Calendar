@@ -29,10 +29,10 @@ const BACK = '620ms cubic-bezier(0.3, 1.5, 0.45, 1)', ON = '130ms ease-out';
 /** The days on show as things that can be felt. They are looked up when a finger comes down, and let go of when it lifts. */
 export function field(root: HTMLElement, design: Felt, /** Whether the mark on the chosen day goes along. After a tap it is already on its way to another. */ marked = true) {
   const pieces: Piece[] = [];
-  root.querySelectorAll<HTMLElement>('.grid-page:not([inert]) .cell').forEach((e) => {
+  root.querySelectorAll<HTMLElement>('.grid-page:not([inert]) .cell, .wide-page:not([inert]) .wide-cell').forEach((e) => {
     const b = e.getBoundingClientRect(), x = b.left + b.width / 2;
     if (design !== 'matter') { pieces.push({ e, x, y: b.top + b.height / 2, turned: 0 }); return; }
-    const moon = e.querySelector<HTMLElement>('.cell-moon');
+    const moon = e.querySelector<HTMLElement>('.cell-moon, .wide-moon');
     if (moon) pieces.push({ e: moon, x, y: b.top + moon.offsetTop + moon.offsetHeight / 2, lit: Number(moon.dataset.lit), turned: 0 });
   });
   const puck = root.querySelector<HTMLElement>('.grid-page:not([inert]) .grid-puck'), chosen = pieces.find((p) => p.e.classList.contains('chosen'));

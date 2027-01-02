@@ -1,0 +1,96 @@
+/*
+ * Wall calendar: its other pages on a screen that lies on its side. The leaf of the day hangs at the left on the navy wall; each page is a sheet
+ * of the same print, its bands of colour running to every edge. What it has in common with Tide is at the head of wide-tide.css.
+ */
+
+/* ---------- the day: the almanac in two columns, with the printed light under it ---------- */
+[data-design='wall'] .sideways .page-day:has(.day-wall) { background: var(--backdrop); }
+[data-design='wall'] .sideways .day-wall { margin: 0; padding: 0; }
+[data-design='wall'] .sideways .day-wall > .almanac { margin: 14px 0 0; padding: 0; background: none; }
+[data-design='wall'] .sideways .day-wall > .day-now { gap: 0; border-top: 2px solid var(--text-primary); } [data-design='wall'] .sideways .day-wall > .day-now > * + * { border-top: 1px solid var(--border-subtle); }
+[data-design='wall'] .sideways .day-wall .day-planned { gap: 0; } [data-design='wall'] .sideways .day-wall .plan + .plan { border-top: 1px solid var(--border-subtle); }
+[data-design='wall'] .sideways .day-wall :is(.plan, .next-sky) { padding-inline: 0; background: none; border-radius: 0; } [data-design='wall'] .sideways .day-wall .day-times { padding: 8px 0; }
+[data-design='wall'] .sideways .day-wall .day-names { margin-bottom: 2px; }
+[data-design='wall'] .sideways .day-wall > .day-details { --edge: inherit; margin: 16px 0 0; padding: 0; }
+[data-design='wall'] .sideways:where(.w500) .day-wall > .day-now { margin-right: 14px; } [data-design='wall'] .sideways:where(.w500) .day-wall > .day-reads { margin-left: 14px; }
+
+/* its light: the sun over the hills, and under them the evening, line by line */
+[data-design='wall'] .sideways .wall-light { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--edge) * -1) -10px; } [data-design='wall'] .sideways .wall-light > * { min-width: 0; }
+[data-design='wall'] .sideways .printed-sun { z-index: 2; touch-action: none; }
+[data-design='wall'] .sideways .printed-sun.under { background: none; border: 0; } .printed-sun.under::before { content: ''; position: absolute; inset: 9px; background: #d3230f; border: 4px solid #fffef9; border-radius: 50%; }
+[data-design='wall'] .sideways.low .hills .reach > span { display: flex; align-items: baseline; gap: 5px; } [data-design='wall'] .sideways.low .hills .reach > .late { justify-content: flex-end; } [data-design='wall'] .sideways.low .hills .reach { align-items: start; } [data-design='wall'] .sideways.low .hills .what small { display: none; } [data-design='wall'] .sideways.low .hills .reach :is(.early, .late) :is(b, small) { line-height: 25px; }
+[data-design='wall'] .sideways .printed-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding-top: 6px; } [data-design='wall'] .sideways .printed-facts span:nth-child(even) { justify-items: end; } [data-design='wall'] .sideways .printed-facts span:nth-child(3) { justify-items: start; }
+[data-design='wall'] .sideways:where(:not(.w500)).low .hills .reach .what b { font-size: 1rem; } [data-design='wall'] .sideways:where(:not(.w500)).low .hills .reach.on .what b::before, [data-design='wall'] .sideways:where(:not(.w500)).low .hills .reach.on .what b::after { content: none; }
+[data-design='wall'] .sideways:where(.w500) .wall-light { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; } [data-design='wall'] .sideways:where(.w500) .wall-light > :is(.printed, .printed-facts) { grid-column: 1 / -1; }
+[data-design='wall'] .sideways:where(.w500) .wall-light > .light-head { margin-right: 0; } [data-design='wall'] .sideways:where(.w500) .wall-light > .light-now { justify-content: flex-end; margin-left: 20px; } [data-design='wall'] .sideways:where(.w500) .wall-light > .light-now span { margin-left: 0; }
+[data-design='wall'] .sideways:where(.w500) .printed-facts { display: flex; justify-content: space-between; } [data-design='wall'] .sideways:where(.w500) .printed-facts span:nth-child(-n + 3) { justify-items: start; }
+[data-design='wall'] .sideways:where(.w500) .deep > :is(.on-wall:has(.day-leaves), .details-card:first-child) { grid-column: 1 / -1; } [data-design='wall'] .sideways:where(.w500) .deep .day-leaves { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-design='wall'] .sideways:where(.w500) .deep > .on-wall + .details-card:has(+ .on-wall) { grid-row: span 2; }
+[data-design='wall'] .sideways .deep .wall-moons { margin-inline: 0; }
+
+/* ---------- events: as many leaves to a row as there is room for ---------- */
+[data-design='wall'] .sideways .page-events .family-picker { margin: 8px 0 10px !important; }
+[data-design='wall'] .sideways .day-leaves { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+[data-design='wall'] .sideways .wall-year section { margin-top: 16px; } [data-design='wall'] .sideways .wall-year { margin-bottom: 14px; }
+[data-design='wall'] .sideways .big-leaf { padding: 27px 22px 10px; } [data-design='wall'] .sideways .big-leaf .leaf-day { font-size: 5rem; line-height: 76px; } [data-design='wall'] .sideways .big-leaf .leaf-day:is(.urdu, .arabic) { font-size: 3.25rem; line-height: 84px; }
+[data-design='wall'] .sideways:where(.w500) .big-leaf { grid-template-columns: auto minmax(0, 1fr) auto; }
+[data-design='wall'] .sideways:where(.w500) .big-leaf-foot { grid-column: 3; display: grid; justify-items: end; gap: 4px; max-width: 184px; margin: 0; padding: 6px 0 6px 22px; border-top: 0; border-left: 1px solid #c9cde4; } [data-design='wall'][data-theme='dark'] .sideways:where(.w500) .big-leaf-foot { border-color: #454c84; }
+[data-design='wall'] .sideways:where(.w500) .big-leaf-foot > span { text-wrap: balance; } [data-design='wall'] .sideways:where(.w500) .big-leaf-foot b { font-size: 1.0625rem; }
+
+/* ---------- settings: three leaves on the sunburst, then the pages, three to a row ---------- */
+[data-design='wall'] .sideways .settings .cal-wall { margin-bottom: 0; } [data-design='wall'] .sideways .cal-stage.cal-wall > p { max-width: none; margin: 10px auto 12px; }
+[data-design='wall'] .sideways .cal-wall .cal-floor { padding: 14px var(--edge); }
+[data-design='wall'] .sideways .cal-wall .first { height: 136px; } [data-design='wall'] .sideways .cal-wall .second { height: 124px; } [data-design='wall'] .sideways .cal-wall .third { height: 112px; } [data-design='wall'] .sideways .cal-wall .first .cal-day { font-size: 3.25rem; }
+[data-design='wall'] .sideways .hub-wall { display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; } [data-design='wall'] .sideways .hub-wall :is(.hub-pages, .hub-english) { flex: 0 0 100%; } [data-design='wall'] .sideways .hub-wall .reset { min-height: 44px; margin: 0; }
+/* A leaf lies on its side as well: the number, and the calendar's name beside it. */
+[data-design='wall'] .sideways:where(.w500) .cal-wall .cal-floor { grid-template-columns: 1.15fr 1fr 1fr; align-items: center; gap: 14px; }
+[data-design='wall'] .sideways:where(.w500) .cal-wall .cal-item { position: relative; grid-template: minmax(0, 1fr) / auto auto; justify-content: center; align-items: center; column-gap: 12px; height: 88px; padding: 18px 8px 0; text-align: left; } [data-design='wall'] .sideways:where(.w500) .cal-wall .first { height: 104px; padding-top: 20px; }
+[data-design='wall'] .sideways:where(.w500) .cal-wall .cal-day { position: static; height: auto; margin: 0; padding: 0; font-size: 1.875rem; } [data-design='wall'] .sideways:where(.w500) .cal-wall .first .cal-day { font-size: 3.5rem; } [data-design='wall'] .sideways:where(.w500) .cal-wall .cal-words { justify-items: start; }
+[data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } [data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages button { grid-column: auto; min-width: 0; min-height: 68px; }
+[data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages :is(.to-google, .to-widgets) > svg { display: none; }
+[data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages button:last-child:nth-child(3n + 1) { grid-column: 1 / -1; min-height: 60px; } [data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages button:last-child:nth-child(3n + 1) > svg { display: block; } [data-design='wall'] .sideways:where(.w500) .hub-wall .hub-pages button:last-child:nth-child(3n + 2) { grid-column: span 2; }
+
+/* ---------- the pages behind Settings: from edge to edge as all others ---------- */
+[data-design='wall'] .sideways .settings:has(> :is(.scene-wall, .off-wall)) > .page-head { margin-bottom: 14px; }
+[data-design='wall'] .sideways :is(.scene-leaf, .scene-wall .finder, .alert-wall .needs, .printed-bell, .scene-wall .choices) { margin-left: 0; margin-right: 0; }
+[data-design='wall'] .sideways :is(.holiday-bar.on-phone, .holiday-list.on-phone, .holiday-bar.on-phone ~ .holiday-add) { margin-left: 0; margin-right: 0; }
+
+/* the place: the leaf, and beside it the way to another */
+[data-design='wall'] .sideways .scene-wall .place-find { min-width: 0; margin-top: 18px; } [data-design='wall'] .sideways .scene-wall .place-find:first-child { margin-top: 0; } [data-design='wall'] .sideways .scene-wall .place-find .finder { margin-top: 0; } [data-design='wall'] .sideways .scene-wall .place-find > :is(p, .finder-found) { margin-top: 14px; text-wrap: pretty; }
+[data-design='wall'] .sideways .scene-leaf h3 { margin: 10px 16px 0; } [data-design='wall'] .sideways .scene-leaf small { margin: 0 16px 9px; } [data-design='wall'] .sideways .place-foot span { display: grid; gap: 0; padding: 7px 16px 8px; }
+[data-design='wall'] .sideways:where(.w500) .scene-wall:has(.place-find) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; column-gap: 26px; } [data-design='wall'] .sideways:where(.w500) .scene-wall .place-find { margin-top: 0; }
+[data-design='wall'] .sideways:where(.w500) .scene-wall .place-find:first-child { grid-column: 1 / -1; } [data-design='wall'] .sideways:where(.w500) .scene-wall .place-find:first-child .finder { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+[data-design='wall'] .sideways:where(.w500) .scene-wall .place-find:first-child .finder-found { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; } [data-design='wall'] .sideways:where(.w500) .scene-wall .finder-found li { border: 0; } [data-design='wall'] .sideways:where(.w500) .scene-wall .place-find:first-child .finder-found li:nth-child(2) button { border-top: 0; }
+
+/* alerts: what the phone allows, and the red bell printed down to the edges of the sheet */
+[data-design='wall'] .sideways.low .alert-wall .needs li { height: 144px; } [data-design='wall'] .sideways.low .alert-wall .needs i { margin-bottom: 9px; }
+[data-design='wall'] .sideways .page-settings:has(.alert-wall) { padding-bottom: 0; } [data-design='wall'] .sideways .alert-wall { padding-bottom: calc(16px + var(--foot, 0px)); }
+[data-design='wall'] .sideways:where(.w500) .settings:has(> .alert-wall) { display: flex; flex-direction: column; min-height: 100%; } [data-design='wall'] .sideways:where(.w500) .settings:has(> .alert-wall) > .page-head { margin-bottom: 0; }
+[data-design='wall'] .sideways:where(.w500) .alert-wall { flex: 1; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 24px; padding-top: 14px; }
+[data-design='wall'] .sideways:where(.w500) .alert-wall > * { grid-column: 1; min-width: 0; } [data-design='wall'] .sideways:where(.w500) .alert-wall .needs { gap: 8px; } [data-design='wall'] .sideways:where(.w500) .alert-wall .needs li { padding-inline: 2px; font-size: 0.84375rem; }
+[data-design='wall'] .sideways:where(.w500) .alert-wall > .printed-bell { grid-area: 1 / 2 / -1 / 3; height: auto !important; margin: -14px calc(var(--edge) * -1) calc(-16px - var(--foot, 0px)) 0; padding-bottom: var(--foot, 0px); border-radius: 0; }
+[data-design='wall'] .sideways:where(.w500) .alert-wall > :is(.scene-says, .scene-credit) { margin: 12px 0 0; text-align: left; }
+
+/* sounds */
+[data-design='wall'] .sideways .glasses-wall .glass label { height: 108px; }
+
+/* my holidays: the next one as a leaf, and the year's twelve beside it */
+[data-design='wall'] .sideways .off-wall { padding: 0 var(--edge); } [data-design='wall'] .sideways .off-wall .off-date { margin: 0; } [data-design='wall'] .sideways .off-wall > .off-words { padding: 0; } [data-design='wall'] .sideways .off-wall .off-year { margin: 18px 0 0; }
+[data-design='wall'] .sideways:where(.w500) .off-wall { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; column-gap: 26px; }
+[data-design='wall'] .sideways:where(.w500) .off-wall .off-date { align-content: center; gap: 0 18px; padding: 32px 18px 14px; } [data-design='wall'] .sideways:where(.w500) .off-wall .off-date > b { font-size: 5.5rem; } [data-design='wall'] .sideways:where(.w500) .off-wall h3 { font-size: 1.3125rem; } [data-design='wall'] .sideways:where(.w500) .off-wall .off-words p { font-size: 1rem; }
+[data-design='wall'] .sideways:where(.w500) .off-wall .off-year { margin: 0; } [data-design='wall'] .sideways:where(.w500) .off-wall .off-months { gap: 9px 8px; margin-top: 8px; }
+
+/* ---------- a new event: its leaf lies across the sunburst, between Close and Save ---------- */
+[data-design='wall'] .sideways .form-top { padding: 9px 0 11px; background: repeating-conic-gradient(from -4deg at 50% 58%, #ffb700 0 6deg, #ffc63d 6deg 12deg); } [data-design='wall'][data-theme='dark'] .sideways .form-top { background: repeating-conic-gradient(from -4deg at 50% 58%, #20264f 0 6deg, #2a3060 6deg 12deg); }
+[data-design='wall'] .sideways .form-top .event-face { display: contents; }
+[data-design='wall'] .sideways .face-leaf { grid-area: 1 / 2; display: flex; align-items: center; gap: 16px; min-width: 0; padding: 19px 16px 5px; } [data-design='wall'] .sideways .face-leaf .holes { height: 15px; } [data-design='wall'] .sideways .face-leaf .holes i { width: 4.5px; height: 4.5px; }
+[data-design='wall'] .sideways .face-wall .face-day { flex: none; gap: 14px; padding: 0; } [data-design='wall'] .sideways .face-wall .face-day > b { font-size: 2.75rem; } [data-design='wall'] .sideways .face-wall strong + strong { display: none; } [data-design='wall'] .sideways .face-wall strong { font-size: 1.125rem; line-height: 24px; }
+[data-design='wall'] .sideways .face-wall .face-name { flex: 1; min-width: 0; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--border-accent); } [data-design='wall'] .sideways .form-top input { min-height: 32px; }
+[data-design='wall'] .sideways .reading .face-leaf { min-height: 74px; margin-right: var(--edge); } [data-design='wall'] .sideways .reading .face-wall .read-name { text-align: left; } [data-design='wall'] .sideways .reading .face-wall :is(.face-name, .face-picture) { align-items: center; margin-bottom: 0; }
+[data-design='wall'] .sideways:where(:not(.w548)) .face-wall .face-day p { display: none; }
+[data-design='wall'] .sideways:where(.w548) #event-form .form-more .toggle { margin: 0; padding: 8px 14px; }
+/* The arrows to another week stand beside the word When, and the days have the whole width. */
+[data-design='wall'] .sideways:where(.w548) #event-form .week-pick { position: relative; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; } [data-design='wall'] .sideways:where(.w548) #event-form .week-pick > button:is(:first-of-type, :last-of-type) { position: absolute; z-index: 1; top: -45px; left: 54px; width: 40px; height: 40px; } [data-design='wall'] .sideways:where(.w548) #event-form .week-pick > button:last-of-type { left: 94px; }
+
+/* The bar has the plus. */
+[data-design='wall'] .sideways .page-events .page-head .main-button { display: none; }

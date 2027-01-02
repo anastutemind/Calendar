@@ -1,0 +1,157 @@
+/*
+ * Tide: its other pages on a screen that lies on its side. The page is the dry land, and the water round the day at the left goes on into it.
+ * Where a page has 500px or more between its edges it stands in two columns: .w500 on the app, see isBroad in edge.ts. A page that measured itself
+ * as a container was drawn with a strip missing by Android's browser of 2024.
+ */
+
+/* ---------- what Tide and the Wall calendar have in common ---------- */
+/* A part in the colours of the night names its design again, and would begin with the upright edge. */
+:is([data-design='tide'], [data-design='wall']) .sideways [data-deep] { --edge: inherit; }
+/* The line of buttons says already which page this is. */
+:is([data-design='tide'], [data-design='wall']) .sideways :is(.page-events .page-head, .page-settings .page-head:has(+ .cal-stage)) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
+:is([data-design='tide'], [data-design='wall']) .sideways.low .page-settings .page-head { min-height: 52px; padding-block: 4px !important; }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-page :is(.plan-more, .day-details > .next-sky) { display: none; }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-page > .part { display: grid; gap: 10px; align-content: start; min-width: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-page .part :is(.day-times, .day-rows, .day-names) { margin: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-page .part .day-times { grid-template-columns: 1fr 1fr; }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-page .next-sky { padding: 11px 16px; border-radius: var(--r-card); background: var(--bg-card); }
+:is([data-design='tide'], [data-design='wall']) .sideways .day-rows > div { gap: 8px; } :is([data-design='tide'], [data-design='wall']) .sideways .day-rows dd small { display: inline-block; }
+/* The night under the light goes down to the foot of the page. */
+:is([data-design='tide'], [data-design='wall']) .sideways .deep { align-items: start; gap: 14px 28px; padding-bottom: calc(24px + var(--foot, 0px)); }
+:is([data-design='tide'], [data-design='wall']) .sideways .deep > * { min-width: 0; margin: 0; } :is([data-design='tide'], [data-design='wall']) .sideways .deep { padding-top: 20px; }
+/* What is at the end of Events: the trackers and all events side by side. */
+:is([data-design='tide'], [data-design='wall']) .sideways .events { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; column-gap: 28px; }
+:is([data-design='tide'], [data-design='wall']) .sideways .events > section { min-width: 0; margin-top: 18px; }
+/* My holidays: the days of a list, and adding one, in two columns. */
+:is([data-design='tide'], [data-design='wall']) .sideways .holiday-row + .holiday-row { border-top: 1px solid var(--border-subtle); }
+/* An event: its name and Save stay in one line over the form. */
+:is([data-design='tide'], [data-design='wall']) .sideways .form-top { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+:is([data-design='tide'], [data-design='wall']) .sideways .form-top .form-bar { display: contents; }
+:is([data-design='tide'], [data-design='wall']) .sideways .form-bar .round { grid-area: 1 / 1; margin-left: calc(var(--edge) - 12px); }
+:is([data-design='tide'], [data-design='wall']) .sideways .form-bar h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is([data-design='tide'], [data-design='wall']) .sideways .form-top .form-bar .form-save { grid-area: 1 / 3; margin-right: var(--edge); }
+:is([data-design='tide'], [data-design='wall']) .sideways .event-form form { row-gap: 20px; padding-top: 14px; }
+:is([data-design='tide'], [data-design='wall']) .sideways .event-form form > .part { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; min-width: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways #event-form > .save-button { display: none; }
+:is([data-design='tide'], [data-design='wall']) .sideways #event-form > .reset { justify-self: start; min-height: 44px; margin: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways .emoji-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .day-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .day-page > :not(.part) { grid-column: 1 / -1; min-width: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .deep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .events { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .events > :not(section) { grid-column: 1 / -1; min-width: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .holiday-list .settings-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .holiday-list .holiday-row:nth-child(2) { border-top: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .holiday-list .list-away { grid-column: 1 / -1; justify-self: start; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .holiday-form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 24px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) div.holiday-form > * { grid-column: 1; min-width: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) div.holiday-form > .holiday-found { grid-area: 1 / 2 / span 5 / 3; max-height: 212px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) div.holiday-form > textarea { grid-area: 1 / 2 / span 3 / 3; } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) div.holiday-form > textarea ~ .holiday-found { grid-area: 4 / 2 / span 4 / 3; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); align-items: start; column-gap: 28px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form > :not(.part) { grid-column: 1 / -1; }
+/* All the colours in one line. */
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .swatches { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .swatches button { position: relative; width: min(40px, 100%); height: auto; aspect-ratio: 1; } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .swatches button::after { content: ''; position: absolute; inset: -4px -2px; }
+/* A date in each calendar with the name of the calendar at the end of its line. */
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .repeat-by { grid-template-columns: minmax(0, 1fr); } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .repeat-by button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding-block: 4px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) #event-form .repeat .choices button { min-width: 0; padding-inline: 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) .event-form.reading form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 28px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) .event-form.reading form > * { grid-column: 2; min-width: 0; } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w548) .event-form.reading form > .read-facts { grid-area: 1 / 1 / span 4 / 2; }
+
+/* ---------- Tide: the corner where the water stands round the page ---------- */
+/* What lies outside the round corner is water in the page's own picture too, so that no light edge shows along the bend. */
+[data-design='tide'] .sideways:not(.whole) :is(.phone-page:not(.look-page), .form-overlay, .event-form, .vista.away .wide-field) { border-top-left-radius: 15px; background: radial-gradient(circle at 15px 15px, var(--backdrop) 14px, var(--sea) 15px) 0 0 / 15px 15px no-repeat, var(--backdrop); }
+[data-design='tide'] .sideways > .form-overlay { overflow: hidden; }
+
+/* ---------- the day: its hours from edge to edge, morning over evening ---------- */
+[data-design='tide'] .sideways .day-tide > .part { margin: 12px var(--edge) 0; }
+[data-design='tide'] .sideways .day-tide > .day-now { margin-top: 0; }
+[data-design='tide'] .sideways .day-tide .hour-said { min-height: 46px; margin-bottom: -6px; }
+[data-design='tide'] .sideways .day-tide .day-rows > div:first-child { padding-top: 0; }
+[data-design='tide'] .sideways .day-tide > .day-details { margin: 20px var(--edge) 0; }
+[data-design='tide'] .sideways .tide-hours .hour { min-width: 0; }
+[data-design='tide'] .sideways.low .tide-hours .hour small { letter-spacing: -0.02em; }
+[data-design='tide'] .sideways:not(.low) .tide-hours .hour b { top: calc(var(--row) * 0.39 - 18px); height: 36px; font-size: 1.75rem; line-height: 36px; } [data-design='tide'] .sideways:not(.low) .tide-hours .hour small { font-size: 0.8125rem; }
+[data-design='tide'] .sideways:where(.w500) .day-tide > .day-now { margin-right: 14px; } [data-design='tide'] .sideways:where(.w500) .day-tide > .day-reads { margin-left: 14px; }
+
+/* its light */
+[data-design='tide'] .sideways .tide-light { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--edge) * -1) -10px; } [data-design='tide'] .sideways .tide-light > * { min-width: 0; }
+[data-design='tide'] .sideways .tide-light > :is(.light-head, .light-now) { margin-left: var(--edge); margin-right: var(--edge); }
+[data-design='tide'] .sideways .tide-light-sky .rise { left: var(--edge); } [data-design='tide'] .sideways .tide-light-sky .set { right: var(--edge); }
+[data-design='tide'] .sideways .depths .reach { padding: 0 var(--edge); }
+[data-design='tide'] .sideways:where(.w500) .tide-light { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; } [data-design='tide'] .sideways:where(.w500) .tide-light-sky { grid-column: 1 / -1; }
+[data-design='tide'] .sideways:where(.w500) .tide-light > .light-head { margin-right: 0; } [data-design='tide'] .sideways:where(.w500) .tide-light > .light-now { justify-content: flex-end; margin-left: 20px; } [data-design='tide'] .sideways:where(.w500) .tide-light > .light-now span { margin-left: 0; }
+/* On a phone the sun's way and the four depths are seen at once: every word of a depth on one line. */
+[data-design='tide'] .sideways.low .tide-light-sky .peak { top: 4px; } [data-design='tide'] .sideways.low .tide-light-sky :is(.rise, .set) { top: 34px; }
+[data-design='tide'] .sideways.low .tide-light-sky .full { top: 54px; display: flex; flex-wrap: wrap; justify-content: center; } [data-design='tide'] .sideways.low .tide-light-sky .full b { flex-basis: 100%; text-align: center; } [data-design='tide'] .sideways.low .tide-light-sky .full small + small:not(:empty)::before { content: ',\00a0'; }
+[data-design='tide'] .sideways.low .tide-light-sky .low { bottom: 6px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+[data-design='tide'] .sideways.low .depths .reach > span { display: flex; align-items: baseline; gap: 5px; } [data-design='tide'] .sideways.low .depths .reach > .late { justify-content: flex-end; } [data-design='tide'] .sideways.low .depths .reach > .what { gap: 10px; }
+[data-design='tide'] .sideways:where(:not(.w590)).low .depths .reach .what small { display: none; }
+
+/* and the night under it */
+[data-design='tide'] .sideways .deep .tide-moons { margin: 8px calc(var(--edge) * -1) 0; }
+[data-design='tide'] .sideways:where(.w500) .deep > :is(.on-wall:has(.tide-moons), .on-wall:has(+ .on-wall), .details-card:last-child, .details-card:first-child) { grid-column: 1 / -1; }
+[data-design='tide'] .sideways:where(.w500) .deep > .details-card:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } [data-design='tide'] .sideways:where(.w500) .deep > .details-card:last-child h4 { grid-column: 1 / -1; } [data-design='tide'] .sideways:where(.w500) .deep > .details-card:last-child .details-row:nth-of-type(2) { border-top: 0; }
+
+/* ---------- events: two days to a depth ---------- */
+[data-design='tide'] .sideways .page-events .family-picker { margin: 8px 0 10px; }
+[data-design='tide'] .sideways .tide-next { min-height: 84px; padding: 10px 24px; } [data-design='tide'] .sideways .tide-next > b { font-size: 3.5rem; }
+[data-design='tide'] .sideways .tide-next > span { flex: 1; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; } [data-design='tide'] .sideways .tide-next > span > * { grid-column: 1; } [data-design='tide'] .sideways .tide-next em { grid-area: 1 / 2 / span 2 / 3; align-self: center; white-space: nowrap; font-size: 1.0625rem; }
+[data-design='tide'] .sideways .depth-list { margin: 14px calc(var(--edge) * -1) 18px; }
+[data-design='tide'] .sideways .depth-list .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-design='tide'] .sideways .pairs > .depth-title { grid-column: 1 / -1; }
+[data-design='tide'] .sideways .pairs > .lines { display: grid; min-width: 0; } [data-design='tide'] .sideways .pairs > .lines > button { min-height: 52px; padding: 5px 16px 5px var(--edge); } [data-design='tide'] .sideways .pairs > .lines:nth-child(odd) > button { padding: 5px var(--edge) 5px 16px; }
+[data-design='tide'] .sideways .pairs .line-number { width: 40px; margin-right: 12px; }
+/* The weekday over how long it is to come, with the moon of its evening after it. */
+[data-design='tide'] .sideways .pairs .line-far { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: 0; margin-left: 10px; line-height: 19px; } [data-design='tide'] .sideways .pairs .line-far i { grid-column: 1 / -1; justify-self: end; } [data-design='tide'] .sideways .pairs .line-far i::after { content: none; } [data-design='tide'] .sideways .pairs .line-far .flat-moon { margin-left: 7px; }
+[data-design='tide'] .sideways .depth-list section:last-child { padding-bottom: 0; }
+
+/* ---------- settings: the three calendars in one line on the water, and every pair of pages a little deeper ---------- */
+[data-design='tide'] .sideways .settings:has(> .hub-tide) { display: flex; flex-direction: column; min-height: 100%; }
+[data-design='tide'] .sideways .cal-tide { background: linear-gradient(transparent calc(90px * var(--v)), var(--water) calc(90px * var(--v))); }
+[data-design='tide'] .sideways .settings .cal-tide { margin-top: 4px; }
+[data-design='tide'] .sideways .cal-tide .cal-floor { height: calc(138px * var(--v)); margin-top: 0; }
+[data-design='tide'] .sideways .cal-water { top: calc(48px * var(--v)); height: calc(90px * var(--v)); }
+[data-design='tide'] .sideways .cal-tide .cal-words { left: calc(100% + 12px); top: calc(72px * var(--v) - var(--y) + var(--r)); justify-items: start; translate: none; }
+[data-design='tide'] .sideways .cal-stage.cal-tide > p { padding-bottom: 14px; }
+[data-design='tide'] .sideways .hub-tide { display: flex; flex: 1; flex-wrap: wrap; align-content: flex-start; align-items: center; column-gap: 28px; padding-bottom: calc(14px + var(--foot, 0px)); }
+[data-design='tide'] .sideways .hub-tide .hub-pages { flex: 0 0 100%; display: grid; } [data-design='tide'] .sideways .hub-tide .hub-pages button { min-width: 0; min-height: 54px; }
+[data-design='tide'] .sideways .hub-tide .hub-words { display: grid; align-content: center; gap: 1px; } [data-design='tide'] .sideways .hub-tide .hub-words small { text-align: left; line-height: 18px; }
+[data-design='tide'] .sideways .hub-tide .hub-english { flex: 0 0 calc(100% - 2 * var(--edge)); } [data-design='tide'] .sideways .hub-tide .reset { min-height: 44px; margin: 0 0 0 var(--edge); } [data-design='tide'] .sideways .hub-tide .policy-link { margin: 0; }
+[data-design='tide'] .sideways:where(.w500) .hub-tide .hub-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-design='tide'] .sideways:where(.w500) .hub-tide .hub-pages button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+[data-design='tide'] .sideways:where(.w500) .hub-tide .hub-pages button:nth-child(odd) { padding-right: 20px; } [data-design='tide'] .sideways:where(.w500) .hub-tide .hub-pages button:nth-child(even) { padding-left: 20px; }
+[data-design='tide'] .sideways:where(.w500) .hub-tide button:nth-child(2) { --n: 0; } [data-design='tide'] .sideways:where(.w500) .hub-tide button:is(:nth-child(3), :nth-child(4)) { --n: 1.8; } [data-design='tide'] .sideways:where(.w500) .hub-tide button:is(:nth-child(5), :nth-child(6)) { --n: 3.6; } [data-design='tide'] .sideways:where(.w500) .hub-tide button:is(:nth-child(7), :nth-child(8)) { --n: 5.4; } [data-design='tide'] .sideways:where(.w500) .hub-tide button:is(:nth-child(9), :nth-child(10)) { --n: 7.2; }
+
+/* ---------- the place: its name in the water, and beside it the way to another ---------- */
+[data-design='tide'] .sideways .scene-sea { padding-bottom: calc(18px + var(--foot, 0px)); }
+[data-design='tide'] .sideways .place-tide .scene-sea { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 16px 32px; padding-top: 0; text-align: left; }
+[data-design='tide'] .sideways .place-tide .scene-sea .part { min-width: 0; } [data-design='tide'] .sideways .place-tide .place-name p { margin-top: 5px; font-size: 1.0625rem; line-height: 1.35; color: #d8ebe0; } [data-design='tide'] .sideways .place-tide .place-name small { display: block; margin-top: 3px; }
+[data-design='tide'] .sideways .place-tide .place-find .finder { margin-top: 4px; } [data-design='tide'] .sideways .place-tide .place-find:first-child .finder { margin-top: 14px; } [data-design='tide'] .sideways .place-tide .place-find > p { margin-top: 12px; text-wrap: pretty; }
+[data-design='tide'] .sideways:where(.w500) .place-tide .scene-sea { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-design='tide'] .sideways:where(.w500) .place-tide .place-find:first-child { grid-column: 1 / -1; } [data-design='tide'] .sideways:where(.w500) .place-tide .finder-found { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } [data-design='tide'] .sideways:where(.w500) .place-tide .finder-found li:nth-child(2) button { border-top: 0; } [data-design='tide'] .sideways:where(.w500) .place-tide .finder-found li { border: 0; }
+
+/* ---------- alerts: what the phone allows, and beside it the bell in the water ---------- */
+[data-design='tide'] .sideways.low .alert-tide .needs li { height: 134px; padding-bottom: 14px; } [data-design='tide'] .sideways.low .alert-tide .needs i { margin-bottom: 8px; } [data-design='tide'] .sideways.low .alert-tide .needs .on .fill { top: 21px; } [data-design='tide'] .sideways.low .alert-tide .needs .on::before { inset: 32px 0 0; }
+[data-design='tide'] .sideways .alert-tide .scene-sea { padding-top: 14px; }
+[data-design='tide'] .sideways:where(.w500) .alert-tide { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+[data-design='tide'] .sideways:where(.w500) .alert-tide .needs { grid-area: 1 / 1; z-index: 1; align-self: start; gap: 8px; padding-right: 0; } [data-design='tide'] .sideways:where(.w500) .alert-tide .needs li { padding-inline: 4px; } [data-design='tide'] .sideways:where(.w500).low .alert-tide .needs li { font-size: 0.84375rem; }
+[data-design='tide'] .sideways:where(.w500) .alert-tide .alert-sun { grid-area: 1 / 1 / 2 / -1; margin-top: 0; } [data-design='tide'] .sideways:where(.w500) .alert-tide .alert-sun > button { left: calc(79.6% - var(--edge) * 0.592); }
+[data-design='tide'] .sideways:where(.w500) .alert-tide .scene-sea { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-auto-rows: max-content; gap: 6px 0; text-align: left; } [data-design='tide'] .sideways:where(.w500) .alert-tide .scene-sea > p { grid-column: 1; justify-self: start; margin: 0; padding-right: 20px; } [data-design='tide'] .sideways:where(.w500) .alert-tide .scene-sea > .choices { grid-area: 1 / 2 / span 4 / 3; justify-self: center; }
+
+/* ---------- sounds ---------- */
+[data-design='tide'] .sideways .glasses-tide .glass label { height: 120px; } [data-design='tide'] .sideways .glasses-tide .glass-art::after { inset: 108px 0 0; } [data-design='tide'] .sideways .glasses-tide .on .glass-art::after { inset: 39px 0 0; }
+:is([data-design='tide'], [data-design='wall']) .sideways .glasses:not(:has(.moves)) .glass.big label { height: clamp(120px, calc(100dvh - var(--top) - var(--foot, 0px) - 92px), 260px); } [data-design='tide'] .sideways .glasses-tide:not(:has(.moves)) .glass:not(.on) .glass-art::after { inset: auto 0 0; height: 12px; }
+:is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .glasses { grid-template-columns: repeat(4, minmax(0, 1fr)); } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .glasses .glass { grid-column: span 1; } :is([data-design='tide'], [data-design='wall']) .sideways:where(.w500) .glasses .glass.big { grid-column: span 2; }
+
+/* ---------- my holidays: the next one and the year in one stretch of water ---------- */
+[data-design='tide'] .sideways .off-tide { grid-template-columns: auto minmax(0, 1fr); align-items: start; justify-items: stretch; column-gap: 20px; padding: 0 var(--edge) 12px; text-align: left; }
+[data-design='tide'] .sideways .off-tide .off-words { padding: calc(var(--h, 0px) + 24px) 0 0; } [data-design='tide'] .sideways .off-tide h3 { font-size: 1.625rem; } [data-design='tide'] .sideways .off-tide .off-words p { font-size: 1rem; }
+[data-design='tide'] .sideways .off-tide .off-year { grid-column: 1 / -1; width: auto; padding: 18px 0 0; } [data-design='tide'] .sideways .off-tide .off-year > p { padding: 0; } [data-design='tide'] .sideways .off-tide .off-months { margin: 12px 0 0; }
+[data-design='tide'] .sideways .off-tide:not(:has(.off-date)) .off-words { grid-column: 1 / 3; } [data-design='tide'] .sideways .off-tide + .holiday-bar { margin-top: 30px !important; }
+[data-design='tide'] .sideways:where(.w500) .off-tide { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); } [data-design='tide'] .sideways:where(.w500) .off-tide .off-year { grid-column: 3; padding-top: calc(var(--h, 0px) + 24px); }
+
+/* ---------- a new event: its name on the coral, the day and its time in one half, all else in the other ---------- */
+[data-design='tide'] .sideways .form-top { padding: 6px 0 0; color: #fff; background: #d9431f; } [data-design='tide'] .sideways .form-top .event-face { display: contents; }
+[data-design='tide'] .sideways .face-tide .face-name { grid-area: 1 / 2; min-width: 0; padding: 0; } [data-design='tide'] .sideways .form-top input { min-height: 38px; font-size: 1.5rem; } [data-design='tide'] .sideways .face-tide .face-wave { grid-column: 1 / -1; height: 12px; margin-top: 7px; }
+[data-design='tide'] .sideways .reading .face-name { min-height: 50px; align-items: center; margin-right: var(--edge); } [data-design='tide'] .sideways .reading .face-tide .read-name { font-size: 1.5rem; } [data-design='tide'] .sideways .reading .face-tide .face-picture { margin-bottom: 0; }
+[data-design='tide'] .sideways:where(.w548) #event-form .week-pick { gap: 4px; }
+[data-design='tide'] .sideways:where(.w548) #event-form .form-more .toggle { margin: 0; padding: 8px 16px; border-radius: 17px; }

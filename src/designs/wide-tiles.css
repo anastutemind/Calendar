@@ -1,0 +1,106 @@
+/* tiles: its other pages on a screen that lies on its side. */
+
+/* A page whose name is lit in the line of buttons does not say it again. It is still read out. */
+[data-design='tiles'] .sideways :is(.events, .settings:has(> .cal-stage)) > .page-head { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
+[data-design='tiles'] .sideways :is(.events, .settings:has(> :is(.cal-stage, .scene, .halves, .glasses, .holiday-bar))) { max-width: none; }
+[data-design='tiles'] .sideways .settings:has(> :is(.scene, .halves, .glasses, .holiday-bar)) > .page-head { min-height: 52px; margin-bottom: 8px; padding-block: 4px !important; }
+[data-design='tiles'] .two-up .halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
+[data-design='tiles'] .two-up .half { min-width: 0; }
+
+/* ---------- the day: the sun, the moon and what is planned, and beside them what the calendars say ---------- */
+[data-design='tiles'] .sideways .day-tiles { padding-top: 8px; }
+[data-design='tiles'] .sideways .tile-board { margin: 0 0 8px; }
+[data-design='tiles'] .two-up .tile-board.halves { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin: 0 0 8px; }
+[data-design='tiles'] .two-up .tile-board > .half { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-content: start; }
+[data-design='tiles'] .two-up .tile-board > .pales { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-content: stretch; }
+[data-design='tiles'] .two-up .pales > .tile.pale { grid-column: 1; display: grid; align-content: center; justify-items: start; }
+[data-design='tiles'] .two-up .tile.sun svg { max-height: 118px; }
+/* Under the tiles: the light over the whole page, then the moon beside the rest of the panchang, and last what takes a whole line. */
+[data-design='tiles'] .two-up .day-tiles > .day-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+[data-design='tiles'] .two-up .day-tiles > .day-details > * { margin: 0; } [data-design='tiles'] .two-up .day-tiles > .day-details > :is(.next-sky, .tile-light, .details-card:has(> .turns), .on-wall:last-child) { grid-column: 1 / -1; } [data-design='tiles'] .two-up .day-details > .details-card:has(> .turns) { order: 1; }
+[data-design='tiles'] .two-up .day-tiles .on-wall { display: flex; flex-direction: column; padding: 14px 12px 12px; background: var(--bg-card); border-radius: 24px; }
+[data-design='tiles'] .two-up .day-tiles .on-wall .card-head { align-items: center; margin: 0 4px 10px; }
+[data-design='tiles'] .two-up .day-tiles .on-wall .tile-moons { flex: 1; margin: 0; } [data-design='tiles'] .two-up .day-tiles .on-wall .tile-moons button { align-content: center; border-radius: 12px; }
+[data-design='tiles'] .two-up .turns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 30px; align-items: start; }
+[data-design='tiles'] .two-up .turns > .turn-list { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+
+[data-design='tiles'] .two-up .tile-light.halves { grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr); } [data-design='tiles'] .two-up .tile-light > .half { display: flex; flex-direction: column; }
+[data-design='tiles'] .two-up .tile-light .light-head { height: 36px; margin: 4px 4px 6px; } [data-design='tiles'] .two-up .tile-light .light-length { height: 36px; margin: 4px 4px 6px; line-height: 36px; text-align: left; }
+[data-design='tiles'] .two-up .hour-tiles { flex: 1; grid-auto-rows: minmax(44px, 1fr); } [data-design='tiles'] .two-up .hour-tiles button { aspect-ratio: auto; }
+/* When the sun rises and sets, and how long the day is, stands on the tile of the sun. */
+[data-design='tiles'] .two-up .light-tiles { grid-template-columns: minmax(0, 1fr); margin-top: 8px; } [data-design='tiles'] .two-up .light-tiles > .sun-tile { display: none; } [data-design='tiles'] .two-up .light-tiles > .now-tile { min-height: 80px; padding-block: 8px; }
+[data-design='tiles'] .two-up .reach-tiles .reach { column-gap: 8px; padding-inline: 12px; } [data-design='tiles'] .two-up .reach-tiles .what { white-space: normal; } [data-design='tiles'] .two-up.low .reach-tiles .reach { min-height: 48px; padding-block: 4px; }
+
+/* ---------- the year's events: the next one stands still at the left, and the year goes past it ---------- */
+[data-design='tiles'] .sideways .page-events .events > .family-picker { position: sticky; top: 0; z-index: 5; justify-content: flex-start; gap: clamp(4px, calc((var(--page) - 440px) / 9), 22px); margin: 0 calc(var(--edge) * -1) 12px; padding: 6px var(--edge); background: var(--backdrop); }
+[data-design='tiles'] .sideways .page-events .events > .family-picker::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(var(--backdrop), transparent); pointer-events: none; }
+[data-design='tiles'] .two-up .tile-year:has(> .big-tile) { display: grid; grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr); grid-template-rows: repeat(11, auto) 1fr; column-gap: 8px; align-items: start; }
+[data-design='tiles'] .two-up .tile-year > .big-tile { position: sticky; top: 64px; grid-column: 1; grid-row: 1 / span 12; min-height: min(calc(100dvh - var(--top) - 80px - var(--foot, 0px)), 360px); }
+[data-design='tiles'] .two-up .tile-year > .big-tile ~ section { grid-column: 2; }
+[data-design='tiles'] .two-up .tile-year > section:first-of-type > .tile-title { margin-top: 0; }
+[data-design='tiles'] .two-up .big-tile .tile-day:not(.urdu, .arabic) { font-size: clamp(4rem, calc(var(--page) * 0.118), 6.25rem); line-height: 0.9; } [data-design='tiles'] .two-up .big-tile .tile-top .emoji { font-size: 2.75rem; line-height: 1.3; }
+[data-design='tiles'] .two-up .events > section { display: inline-block; width: calc(50% - 4px); vertical-align: top; } [data-design='tiles'] .two-up .events > section:first-of-type { margin-right: 8px; }
+[data-design='tiles'] .two-up .events > section > :is(h3, .card-head) { display: flex; align-items: center; height: 44px; margin: 6px 4px 8px; } [data-design='tiles'] .two-up .events > section > .card-head h3 { margin: 0; }
+
+/* ---------- Settings: the calendars in one line, and every page as a tile under them ---------- */
+[data-design='tiles'] .sideways .settings:has(> .cal-stage) { padding-top: 8px; }
+[data-design='tiles'] .sideways .cal-tiles { margin: 0; } [data-design='tiles'] .sideways .cal-tiles .cal-floor { margin: 0; } [data-design='tiles'] .sideways .cal-tiles .cal-item { height: 130px; }
+[data-design='tiles'] .two-up .cal-tiles { display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 31%, 240px); column-gap: 14px; align-items: stretch; margin-bottom: 8px; }
+[data-design='tiles'] .two-up .cal-tiles .cal-floor { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+[data-design='tiles'] .two-up .cal-tiles .cal-item { height: auto; min-height: 104px; padding: 13px 12px 11px; border-radius: 24px; }
+[data-design='tiles'] .two-up .cal-tiles .cal-day { font-size: 1.75rem; } [data-design='tiles'] .two-up .cal-tiles .first .cal-day { font-size: 3.25rem; } [data-design='tiles'] .two-up .cal-tiles .cal-words b { font-size: 0.875rem; }
+[data-design='tiles'] .two-up .cal-stage.cal-tiles > p { align-self: center; max-width: none; margin: 0; padding: 0; text-align: left; text-wrap: pretty; }
+[data-design='tiles'] .two-up .hub-tiles .hub-pages > button { grid-column: span 3 !important; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 9px; min-height: 112px; padding: 13px 13px 11px; }
+[data-design='tiles'] .two-up .hub-tiles .hub-pages:not(:has(> .to-google)) > :is(.to-design, .to-fonts, .to-sounds) { grid-column: span 4 !important; }
+[data-design='tiles'] .two-up .hub-tiles .hub-pages > :is(.to-widgets, .to-save, .hub-english) { grid-column: span 4 !important; flex-direction: row-reverse; align-items: center !important; gap: 8px; min-height: 76px; } [data-design='tiles'] .two-up .hub-tiles .hub-pages > .hub-english { flex-direction: row; }
+[data-design='tiles'] .two-up .hub-tiles .hub-pages:not(:has(> .to-widgets)) > :is(.to-save, .hub-english) { grid-column: span 6 !important; }
+[data-design='tiles'] .two-up .hub-tiles .to-google .hub-words { flex: none; }
+[data-design='tiles'] .two-up .art.chips { gap: 4px; } [data-design='tiles'] .two-up .art.chips i { width: 12px; } [data-design='tiles'] .two-up .art.week { gap: 4px; } [data-design='tiles'] .two-up .art.week i { width: 15px; } [data-design='tiles'] .two-up .art.scripts { font-size: 1.375rem; }
+
+/* ---------- a new event: what it is and on which day in one line of colour, when it is at the left and how it comes back at the right ---------- */
+/* The large number stands at the left of the page already. */
+[data-design='tiles'] .sideways .face-tiles .face-day > b { display: none; } [data-design='tiles'] .sideways .face-tiles .face-day:not(:has(.face-picture)) { display: none; }
+[data-design='tiles'] .sideways .event-form:not(.reading) .save-button { display: none; }
+/* A time that is not set yet is written like its neighbours. */
+[data-design='tiles'] .sideways .event-form .time-row .when-field { font-size: 1.0625rem; font-weight: 700; } [data-design='tiles'] .sideways .event-form .time-row > span:not(.when-field) { font-size: 1.0625rem; } [data-design='tiles'] .sideways .event-form .time-row .when-field.empty { font-weight: 600; } [data-design='tiles'] .sideways .event-form .time-part > .form-label { font-size: 1.0625rem; }
+[data-design='tiles'] .two-up .face-tiles { display: flex; align-items: flex-end; gap: 18px; margin: 0 var(--edge); padding: 12px 16px 13px; border-radius: 24px; }
+[data-design='tiles'] .two-up .face-tiles .face-day { display: contents; } [data-design='tiles'] .two-up .face-tiles .face-picture { align-self: center; font-size: 2.5rem; }
+[data-design='tiles'] .two-up .event-form .face-tiles label { margin: 0; } [data-design='tiles'] .two-up .event-form .face-tiles .read-name { margin: 0; align-self: center; }
+[data-design='tiles'] .two-up .face-tiles .face-foot { flex: none; margin: 0; } [data-design='tiles'] .two-up .event-form .face-foot .when-field { flex: none; margin-right: 4px; white-space: nowrap; } [data-design='tiles'] .two-up .face-foot > span { white-space: nowrap; }
+[data-design='tiles'] .two-up .event-form.reading .face-step { display: none; }
+[data-design='tiles'] .two-up .event-form form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+[data-design='tiles'] .two-up .event-form .half { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+[data-design='tiles'] .two-up .event-form .half > section:first-child > .form-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-design='tiles'] .two-up .event-form form > .reset { grid-column: 1 / -1; }
+[data-design='tiles'] .two-up .event-form .week-pick { gap: 6px; } [data-design='tiles'] .two-up .event-form .week-pick button { height: 62px; border-radius: 16px; } [data-design='tiles'] .two-up .event-form .week-pick b { font-size: 1.1875rem; }
+[data-design='tiles'] .two-up .event-form .lead-choices button { min-height: 60px; }
+[data-design='tiles'] .two-up .event-form .repeat .choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } [data-design='tiles'] .two-up .event-form .repeat .choices button { min-height: 52px; } [data-design='tiles'] .two-up .event-form .repeat-by button { min-height: 80px; padding: 8px 5px; }
+[data-design='tiles'] .two-up .event-form .icon-well { width: 64px; height: 60px; border-radius: 18px; } [data-design='tiles'] .two-up .event-form .icon-row .soft-button { min-height: 60px; padding: 0 14px; border-radius: 18px; }
+[data-design='tiles'] .two-up .event-form.reading form { grid-template-rows: auto auto 1fr; } [data-design='tiles'] .two-up .reading form > * { grid-column: 2; } [data-design='tiles'] .two-up .reading form > .read-facts { grid-column: 1; grid-row: 1 / span 3; }
+
+/* ---------- the place, and the alerts ---------- */
+[data-design='tiles'] .sideways .scene-tiles { margin: 0; }
+[data-design='tiles'] .two-up .scene-tiles.halves:not(.alert-tiles) { grid-template-columns: minmax(0, 0.56fr) minmax(0, 0.44fr); }
+[data-design='tiles'] .two-up .scene-tiles > .half { display: flex; flex-direction: column; }
+[data-design='tiles'] .two-up .scene-tiles .finder { flex: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(64px, 1fr); } [data-design='tiles'] .two-up .scene-tiles .finder-field { min-height: 64px; } [data-design='tiles'] .two-up .scene-tiles .finder-mine { width: 100%; min-height: 64px; }
+[data-design='tiles'] .two-up .scene-tiles .half > :is(.scene-credit, .scene-says) { padding: 10px 8px 0; text-align: center; }
+/* What is found takes the room of the map. */
+[data-design='tiles'] .two-up .scene-tiles > .half:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.56fr) minmax(0, 0.44fr); grid-template-rows: auto 1fr; gap: 8px; align-items: start; } [data-design='tiles'] .two-up .scene-tiles > .half:only-child > * { grid-column: 1; } [data-design='tiles'] .two-up .scene-tiles > .half:only-child > .finder { grid-column: 2; grid-row: 1 / span 2; grid-auto-rows: 88px; }
+[data-design='tiles'] .two-up .alert-tiles > .half { gap: 8px; } [data-design='tiles'] .two-up .alert-tiles .bell-tile { flex-grow: 1; width: 100%; } [data-design='tiles'] .two-up .alert-tiles .choices button { min-height: 62px; }
+[data-design='tiles'] .two-up .alert-tiles .needs { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; } [data-design='tiles'] .two-up .alert-tiles .needs li { display: flex; align-items: center; justify-content: flex-start; gap: 14px; height: auto; min-height: 64px; padding: 8px 18px; }
+[data-design='tiles'] .two-up .alert-tiles .needs li > span { flex: 1; } [data-design='tiles'] .two-up .alert-tiles .needs button { width: auto; margin: 0 -8px 0 0; padding: 0 18px; }
+[data-design='tiles'] .two-up .alert-tiles > :is(.scene-says, .scene-credit) { grid-column: 1 / -1; padding-top: 4px; }
+
+/* ---------- sounds: four to a line ---------- */
+[data-design='tiles'] .two-up .glasses-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } [data-design='tiles'] .two-up .glasses-tiles .glass { grid-column: span 1; } [data-design='tiles'] .two-up .glasses-tiles .glass.big { grid-column: span 2; } [data-design='tiles'] .two-up .glasses-tiles .glass label { height: 108px; }
+
+/* ---------- my holidays: the next one stands still at the left ---------- */
+[data-design='tiles'] .sideways .off-tiles { margin: 0; } [data-design='tiles'] .sideways .holiday-list.on-phone { margin-left: 0; margin-right: 0; }
+[data-design='tiles'] .two-up .half.stays { position: sticky; top: 60px; align-self: start; }
+[data-design='tiles'] .two-up .half > .off-tiles .off-date { padding-top: 20px; } [data-design='tiles'] .two-up .half > .off-tiles .off-date span { font-size: 1.25rem; }
+[data-design='tiles'] .two-up .half > .holiday-bar.on-phone { margin: 16px 0 8px 4px; }
+[data-design='tiles'] .two-up .holiday-add .choices button { padding: 0 4px; font-size: 0.8125rem; }
+
+/* In half a page a long name takes a second line and is never cut. */
+[data-design='tiles'] .two-up .coming-tile button { padding-block: 4px; } [data-design='tiles'] .two-up .coming-tile button b { white-space: normal; line-height: 1.2; } [data-design='tiles'] .two-up .coming-tile button span { white-space: nowrap; }
+[data-design='tiles'] .two-up .plan :is(b, span small) { white-space: normal; line-height: 1.25; }

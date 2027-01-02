@@ -3,7 +3,7 @@ import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
-import { DayDetails } from '../components/Day/DayDetails';
+import { DayDetails, NextInSky } from '../components/Day/DayDetails';
 import { PlaceName } from '../components/PlaceChooser';
 import { Icon, ThemeButton } from '../components/ui';
 import { tick } from '../native';
@@ -19,9 +19,13 @@ import { play } from './sound';
 import { NamesLine, Planned, Rows, stateAt, useDay, type Day, type DayActs, type DayProps } from './dayParts';
 import { PosterDayPage, TideDay } from './FlatDays';
 import { MarbleDay } from './MarbleDay';
+import { Part } from './Part';
+import { useHalves } from './halves';
 import { INK } from './palettes';
+import { useShare } from './room';
 import { Shape } from './marks';
 import { inDigits, mainOthers, otherScript, readsOn } from './words';
+import { useBeside } from './beside';
 
 const HOUR = 3_600_000;
 /** The Day page. Its head is the design's own; under it the same facts follow for all three. */
@@ -50,6 +54,8 @@ function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }:
   const [picked, setPicked] = useState<number | null>(null), hour = picked ?? now, ms = sun.start + hour * HOUR;
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), opened = useRef(calm), last = useRef(-1);
   const light = useMemo(() => Array.from({ length: 97 }, (_, i) => sunAltitude(sun.start + (i * HOUR) / 4, place)), [sun, place]);
+  // Turned with the phone the ring has another size, and is drawn anew.
+  const side = useBeside(), across = side ? `${side.page} ${side.tall}` : '';
   const ink = INK.matter[settings.theme];
 
   useEffect(() => {
@@ -89,7 +95,7 @@ function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }:
     const start = performance.now(), step = (t: number) => { const k = clamp((t - start) / 1200); draw(easeOut(k)); if (k < 1) frame = requestAnimationFrame(step); else opened.current = true; };
     frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); opened.current = true; };
-  }, [hour, light, sun, rise, rahu, day, ink, settings.theme, still]);
+  }, [hour, light, sun, rise, rahu, day, ink, settings.theme, still, across]);
 
   const turn = (h: number) => { const quarter = Math.round(clamp(h, 0, 23.99) * 12) / 12; if (Math.floor(quarter * 2) !== last.current) { last.current = Math.floor(quarter * 2); tick(); } setPicked(quarter); };
   const middle = () => { const b = box.current!.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, k: Math.min(1, b.width / 412) }; };
@@ -134,8 +140,15 @@ function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }
 /* ---------- Wall calendar: a pad with a leaf for each day ---------- */
 
 function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit, onTorn }: DayProps & { d: Day }) {
-  const isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
+  const { side } = useShare(), isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
   useEffect(() => { if (gone) play('tear', 'paper-tear', 0.9); }, [gone]);
+  // On its side the leaf itself hangs at the left, and the page is the almanac alone, in two columns.
+  if (side) return (
+    <>
+      <Part of="almanac day-now"><Planned d={d} onAdd={onAdd} onEdit={onEdit} />{isToday && <NextInSky place={d.place} />}<div className="day-times">{d.times.slice(2).map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div></Part>
+      <Part of="almanac day-reads">{d.names.length > 2 && <NamesLine d={d} />}<Rows d={d} /></Part>
+    </>
+  );
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}
@@ -182,12 +195,25 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
   const ahead = useMemo(() => occasions(addDays(date, 1), addDays(date, 76), events, settings).filter((o) => !o.regular).slice(0, 3), [date, events, settings]);
   const at = isToday ? now : sun.noon, light = daylight(date, place), up = sun.sunrise !== null && sun.sunset !== null ? clamp((at - sun.sunrise) / (sun.sunset - sun.sunrise)) : 0, said = stateAt(at, sun, sunAltitude(at, place));
   const a = Math.PI * (1 - up), X = 100 + 78 * Math.cos(a), Y = 96 - 78 * Math.sin(a), { language } = settings[`${main}Settings`], holiday = day.events.some((e) => e.holiday);
-  const tithi = d.rows.find((r) => r.name === 'Tithi'), blocks: ReactNode[] = d.rows.filter((r) => r.name !== 'Tithi').map((r) => <div key={r.name} className={`tile pale ${r.of}`}><small>{r.name}</small><b>{r.value}</b><span>{r.short}</span></div>);
+  // On its side the three dates stand at the left of the page already, and how long the lunar day lasts has a tile of its own.
+  const { side } = useShare(), halves = useHalves(), tithi = d.rows.find((r) => r.name === 'Tithi'), blocks: ReactNode[] = d.rows.filter((r) => side || r.name !== 'Tithi').map((r) => <div key={r.name} className={`tile pale ${r.of}`}><small>{r.name}</small><b>{r.value}</b><span>{r.short}</span></div>);
+  const happens = (<>
+    <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
+      <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
+      <div><strong>{isToday ? said.line.replace(/(\d) (h|min)/g, '$1\u00a0$2').replace('h ', 'h\u00a0') : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
+    <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>{d.rise.rise === null ? 'does not rise' : `up ${d.times[2][1]}`}</small><small>{d.rise.set === null ? 'does not set' : `down ${d.times[3][1]}`}</small></div>
+    <div className="tile plans"><Planned d={d} onAdd={onAdd} onEdit={onEdit} /></div>
+    {names.filter((n) => n.of !== 'yours').map((n) => <div key={n.name} className={`tile named ${n.of}`}><Shape of={n.of as 'hijri'} size={18} /><b>{n.name}</b></div>)}
+  </>);
+  const coming = ahead.length > 0 && <div className="tile coming-tile"><small>Coming up</small>{ahead.map((o) => (
+    <button key={`${toISODateString(o.date)}${o.name}`} type="button" onClick={() => onDay(o.date)}><i style={{ color: o.event?.holiday ? 'var(--holiday)' : o.family === 'yours' || o.family === 'sky' ? 'var(--gold-primary)' : `var(--${o.family})` }}><Shape of={o.family === 'yours' || o.family === 'sky' ? 'star' : o.family} size={16} /></i><b>{o.name}</b><span>{isToday ? inDays(dayNumber(o.date) - dayNumber(date)) : `${dayNumber(o.date) - dayNumber(date)} days later`}</span></button>))}</div>;
+  // What happens at the left, and what the calendars say of it in a column beside it.
+  if (halves && blocks.length > 2) return <div className="tile-board halves"><div className="half">{happens}{coming}</div><div className="half pales">{blocks}</div></div>;
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}<ThemeButton /></div>
       <div className="tile-board">
-        <div className={`tile date ${holiday ? 'red' : ''}`}>
+        {!side && <><div className={`tile date ${holiday ? 'red' : ''}`}>
           <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}<span><button type="button" onClick={() => onStep(-1)} aria-label="Previous day"><Icon name="back" size={22} /></button><button type="button" onClick={() => onStep(1)} aria-label="Next day"><Icon name="next" size={22} /></button></span></p>
           <b key={toISODateString(date)} className={language}>{dayNumberOf(day, main, language)}</b>
           <p>{main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, language)}</p>
@@ -195,16 +221,10 @@ function Tiles({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit, onDay 
         {mainOthers(settings).map((c, _, all) => {
           const s = settings[`${c}Settings`];
           return <div key={c} className={`tile ${c} ${all.length === 1 ? 'alone' : ''}`}><p><Shape of={c} size={17} />{{ gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang' }[c]}</p>{all.length === 1 ? <div><b className={`figure ${s.language}`}>{dayNumberOf(day, c, s.language)}</b><b className={s.language}>{monthNameOf(day, c, s.language)}</b></div> : <b className={s.language}>{readsOn(day, c, settings)}</b>}<small>{c === 'hijri' ? 'until sunset' : c === 'panchang' ? tithi?.short : howFar(date, today)}</small></div>;
-        })}
-        <div className="tile sun"><p><b>Sun</b><span>{light ? hoursAndMinutes(light.length) : ''}</span></p>
-          <svg viewBox="0 0 200 112" aria-hidden><path d="M22 96A78 78 0 0 1 178 96" /><path className="run" pathLength={100} strokeDasharray={`${up * 100} 200`} d="M22 96A78 78 0 0 1 178 96" /><circle cx={X} cy={Y} r="12" /></svg>
-          <div><strong>{isToday ? said.line.replace(/(\d) (h|min)/g, '$1\u00a0$2').replace('h ', 'h\u00a0') : `Noon at ${clock(sun.noon, place)}`}</strong></div><p className="ends"><span>{d.times[0][1]}</span><span>{d.times[1][1]}</span></p></div>
-        <div className="tile night"><MoonIcon phase={moon.phase} angle={moon.angle} style={settings.moonIconStyle} size={78} south={place.latitude < 0} /><b>{moon.name}</b><small>{d.rise.rise === null ? 'does not rise' : `up ${d.times[2][1]}`}</small><small>{d.rise.set === null ? 'does not set' : `down ${d.times[3][1]}`}</small></div>
-        <div className="tile plans"><Planned d={d} onAdd={onAdd} onEdit={onEdit} /></div>
-        {names.filter((n) => n.of !== 'yours').map((n) => <div key={n.name} className={`tile named ${n.of}`}><Shape of={n.of as 'hijri'} size={18} /><b>{n.name}</b></div>)}
+        })}</>}
+        {happens}
         {blocks}
-        {ahead.length > 0 && <div className="tile coming-tile"><small>Coming up</small>{ahead.map((o) => (
-          <button key={`${toISODateString(o.date)}${o.name}`} type="button" onClick={() => onDay(o.date)}><i style={{ color: o.event?.holiday ? 'var(--holiday)' : o.family === 'yours' || o.family === 'sky' ? 'var(--gold-primary)' : `var(--${o.family})` }}><Shape of={o.family === 'yours' || o.family === 'sky' ? 'star' : o.family} size={16} /></i><b>{o.name}</b><span>{isToday ? inDays(dayNumber(o.date) - dayNumber(date)) : `${dayNumber(o.date) - dayNumber(date)} days later`}</span></button>))}</div>}
+        {coming}
       </div>
     </>
   );

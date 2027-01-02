@@ -9,7 +9,7 @@ import { TAIL } from './fit';
 import { useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
 import { fonts } from './fonts';
-import { asStone, columnX, drawFace, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
+import { asStone, CAST, columnX, drawFace, drawWire, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
 import { rests, roll, type Stone } from './rack';
 import { feel, knock, rolling } from './sound';
 import { usePager, type Follower, type Grab } from './usePager';
@@ -43,8 +43,14 @@ const POLE = 7;
 /** Room over the first week, for the end of the track. */
 const ABOVE = 18;
 
-interface Ball { x: number; week: number; r: number; look: MarbleLook; key: string; day: string; fade: number }
-interface Sheet { key: string; weeks: number; row: number; scale: number; balls: Ball[]; chosen: string }
+export interface Ball { x: number; week: number; r: number; look: MarbleLook; key: string; day: string; fade: number }
+/** The month on its side: every week has a straight rail of its own. */
+export interface Flat { /** How far below the top of a week the stones stand. */ rail: number; /** Where the rails begin and end. */ from: number; to: number }
+export interface Sheet { key: string; weeks: number; row: number; scale: number; balls: Ball[]; chosen: string; flat?: Flat }
+
+/** Where a stone is, and how large. On the winding track the scale is that of the drawing; on straight rails it is the radius itself. */
+const sizeOf = (s: Sheet, b: Ball, scale: number) => (s.flat ? b.r * scale : radius(b.r, scale));
+const heightAt = (s: Sheet, b: Ball, x: number, { width, row, scale, rail }: { width: number; row: number; scale: number; rail: number }) => (s.flat ? b.week * row + rail - b.r * scale * 0.985 : railAt(x, b.week, { width, row, scale }) - radius(lift(b.r), scale));
 
 const sheetOf = (page: MonthPage, settings: Settings, others: CalendarType[], width: number): Sheet => ({
   key: page.key, weeks: page.days.length / 7, row: page.fit.row, scale: page.fit.scale, chosen: toISODateString(page.focus.date),
@@ -71,17 +77,17 @@ const glide = (k: number) => 1 - (1 - k) ** 3.4;
 /** A stone comes to rest a hair past its place and settles back against its neighbour. */
 const rollOut = (k: number) => { const x = k - 1; return 1 + 1.7 * x ** 3 + 0.7 * x ** 2; };
 
-interface Stage { follower: Follower; hop: (/** Where the finger came down. */ x: number) => void; roll: (from: number) => void; /** Takes hold of the stone at a place, if there is one. */ take: (x: number, y: number) => boolean; pull: (dx: number) => void; free: () => void }
+export interface Stage { follower: Follower; hop: (/** Where the finger came down. */ x: number) => void; roll: (from: number) => void; /** Takes hold of the stone at a place, if there is one. */ take: (x: number, y: number) => boolean; pull: (dx: number) => void; free: () => void }
 
 /** The track and the stones on it, on one canvas. It draws only while something moves. */
-function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; before: Sheet | null; after: Sheet | null; width: number; theme: string; ref: Ref<Stage> }) {
+export function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; before: Sheet | null; after: Sheet | null; width: number; theme: string; ref: Ref<Stage> }) {
   const type = Object.values(fonts()).join(), canvas = useRef<HTMLCanvasElement>(null), got = useRef<Pictures | null>(null), frame = useRef(0), first = useRef(true);
   const now = useRef({ sheet, before, after }), move = useRef<{ x: number; from: number; start: number; long: number; how: 'glide' | 'roll' | '' ; alone: boolean }>({ x: 0, from: 0, start: 0, long: 0, how: '', alone: false }), hopping = useRef(-1), swept = useRef(0);
   // The stones as things that can be pushed, week by week, made when the first one is touched and gone when all are at rest.
   const rack = useRef<{ rows: Stone[][]; key: string; t: number; hand: { week: number; column: number; x: number; to: number } | null } | null>(null);
   const racked = useCallback(() => {
     const { sheet: s } = now.current;
-    if (rack.current?.key !== s.key || rack.current.rows.length !== s.weeks) rack.current = { key: s.key, t: performance.now(), hand: null, rows: Array.from({ length: s.weeks }, (_, w) => s.balls.filter((b) => b.week === w).map((b) => ({ x: b.x, r: radius(b.r, s.scale), o: 0, v: 0 }))) };
+    if (rack.current?.key !== s.key || rack.current.rows.length !== s.weeks) rack.current = { key: s.key, t: performance.now(), hand: null, rows: Array.from({ length: s.weeks }, (_, w) => s.balls.filter((b) => b.week === w).map((b) => ({ x: b.x, r: sizeOf(s, b, s.scale), o: 0, v: 0 }))) };
     return rack.current;
   }, []);
   const height = Math.max(...[sheet, before, after].filter((s) => !!s).map((s) => s.weeks * s.row)) + TAIL + 60 + ABOVE;
@@ -104,7 +110,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
       else {
         let hard = 0, quick = 0;
         if (hand && dt > 0) { const s = pushed.rows[hand.week][hand.column], to = s.o + (hand.to - s.o) * Math.min(1, dt * 28); s.v = (to - s.o) / dt; s.o = to; }
-        pushed.rows.forEach((r, w) => { if (dt > 0) hard = Math.max(hard, roll(r, dt, hand?.week === w ? hand.column : -1, [POLE, width - POLE])); quick = Math.max(quick, ...r.map((s) => Math.abs(s.v))); });
+        pushed.rows.forEach((r, w) => { if (dt > 0) hard = Math.max(hard, roll(r, dt, hand?.week === w ? hand.column : -1, here.flat ? [here.flat.from + 4, here.flat.to - 4] : [POLE, width - POLE])); quick = Math.max(quick, ...r.map((s) => Math.abs(s.v))); });
         if (hard > 0) { knock(hard); if (hard > 0.12) feel(); }
         if (!m.how) rolling(clamp(quick / 900));
         // Every week is looked at, since resting puts its stones in place.
@@ -113,26 +119,27 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     }
 
     // Between two months the track changes over with the stones, so that every stone is on it all the way.
-    const other = m.x > 0 ? prior : later, share = m.alone || !other ? 0 : clamp(Math.abs(m.x) / width), row = here.row + ((other?.row ?? here.row) - here.row) * share, scale = here.scale + ((other?.scale ?? here.scale) - here.scale) * share;
+    const other = m.x > 0 ? prior : later, share = m.alone || !other ? 0 : clamp(Math.abs(m.x) / width), row = here.row + ((other?.row ?? here.row) - here.row) * share, scale = here.scale + ((other?.scale ?? here.scale) - here.scale) * share, rail = here.flat ? here.flat.rail + ((other?.flat?.rail ?? here.flat.rail) - here.flat.rail) * share : 0;
     // The shadow of the track fades out on the wall below the month; the steel and the stones of a longer month beside it end with this one.
     const field = c.parentElement!.clientHeight, within = (paint: () => void) => { ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip(); paint(); ctx.restore(); };
     const track = (s: Sheet, alpha: number) => { const n = clamp(s.weeks, 4, 6), at = [0, railTop(row, width), width, (railHeight(s.weeks) / PITCH_UNITS) * row] as const, soft = () => ctx.drawImage(p[`soft${n}` as 'soft5'], ...at); ctx.globalAlpha = alpha; if (s.weeks > here.weeks) within(soft); else soft(); within(() => ctx.drawImage(p[`rail${n}` as 'rail5'], ...at)); ctx.globalAlpha = 1; };
-    if (share > 0 && other && other.weeks !== here.weeks) { const [low, high, a] = here.weeks < other.weeks ? [here, other, share] : [other, here, 1 - share]; track(low, 1); track(high, a); } else track(here, 1);
+    if (here.flat) for (let i = 0; i < Math.max(here.weeks, other?.weeks ?? 0); i++) { const seen = (i < here.weeks ? 1 - share : 0) + (i < (other?.weeks ?? here.weeks) ? share : 0); if (seen > 0.01) { ctx.globalAlpha = Math.min(1, seen); drawWire(ctx, p, here.flat.from, here.flat.to, i * row + rail, scale); } ctx.globalAlpha = 1; }
+    else if (share > 0 && other && other.weeks !== here.weeks) { const [low, high, a] = here.weeks < other.weeks ? [here, other, share] : [other, here, 1 - share]; track(low, 1); track(high, a); } else track(here, 1);
 
     const lead = m.how === 'roll', laid: [Ball, number, number, number, number][] = [];
     const put = (s: Sheet, off: number) => {
       for (const b of s.balls) {
         // Rolled in by a button, the weeks follow one another down the track.
-        const late = lead && k < 1 ? m.from * (1 - rollOut(clamp((t - m.start - b.week * 46) / (m.long - 5 * 46)))) - m.x : 0, own = off === 0 ? rack.current?.rows[b.week]?.[s.balls.indexOf(b) % 7] : undefined, dx = off + m.x + late + (own?.o ?? 0), x = b.x + dx, r = radius(b.r, scale);
+        const late = lead && k < 1 ? m.from * (1 - rollOut(clamp((t - m.start - b.week * 46) / (m.long - 5 * 46)))) - m.x : 0, own = off === 0 ? rack.current?.rows[b.week]?.[s.balls.indexOf(b) % 7] : undefined, dx = off + m.x + late + (own?.o ?? 0), x = b.x + dx, r = sizeOf(s, b, scale);
         if (x < -r * 3 || x > width + r * 3) continue;
         const hop = hopping.current > 0 && b.day === s.chosen && off === 0 ? Math.sin(Math.PI * clamp((t - hopping.current) / 300)) * 7 : 0;
-        laid.push([b, x, railAt(x, b.week, { width, row, scale }) - radius(lift(b.r), scale) - hop, r, dx / r]);
+        laid.push([b, x, heightAt(s, b, x, { width, row, scale, rail }) - hop, r, dx / r]);
       }
     };
     put(here, 0);
     if (m.x && !m.alone) { if (prior) put(prior, -width); if (later) put(later, width); }
     ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip();
-    for (const [b, x, y, r] of laid) { const d = r * DROP; ctx.globalAlpha = b.fade; ctx.drawImage(p.drop, x - d / 2, y - d / 2, d, d); }
+    for (const [b, x, y, r] of laid) { ctx.globalAlpha = b.fade * (here.flat ? 0.5 : 1); if (here.flat) ctx.drawImage(p.cast, x - r * CAST.x, y - r * CAST.y, r * CAST.wide, r * CAST.wide); else { const d = r * DROP; ctx.drawImage(p.drop, x - d / 2, y - d / 2, d, d); } }
     for (const [b, x, y, r, turn] of laid) {
       const face = faceOf(p, b, r, dpr), l = r * LIGHT;
       ctx.globalAlpha = b.fade;
@@ -162,7 +169,8 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     follower: {
       at: () => move.current.x,
       move: (x) => { const t = performance.now(), quick = Math.abs(x - move.current.x) / Math.max(8, t - swept.current); swept.current = t; rolling(clamp(quick / 1.4)); rack.current = null; move.current = { x, from: x, start: 0, long: 0, how: '', alone: false }; cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => draw()); },
-      settle: (from) => { go(from, 420 + Math.min(240, Math.abs(from) * 0.6), 'glide'); return true; },
+      // On straight rails the names go with the stones, each in its own way but for the same time.
+      settle: (from, { duration }) => { const { flat } = now.current.sheet; go(from, flat ? duration : 420 + Math.min(240, Math.abs(from) * 0.6), 'glide'); return !flat; },
     },
     hop: (from) => {
       if (prefersStill()) return;
@@ -174,7 +182,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
     take: (x, y) => {
       const { sheet: s } = now.current;
       if (prefersStill() || move.current.how) return false;
-      const i = s.balls.findIndex((b) => Math.abs(b.x - x) < radius(R_TODAY, s.scale) + 3 && Math.abs(railAt(b.x, b.week, { width, row: s.row, scale: s.scale }) - radius(lift(b.r), s.scale) - y) < s.row / 2);
+      const i = s.balls.findIndex((b) => Math.abs(b.x - x) < (s.flat ? s.scale * 1.16 : radius(R_TODAY, s.scale)) + 3 && Math.abs(heightAt(s, b, b.x, { width, row: s.row, scale: s.scale, rail: s.flat?.rail ?? 0 }) - y) < s.row / 2);
       if (i < 0) return false;
       const { week } = s.balls[i]; racked().hand = { week, column: i % 7, x, to: 0 }; feel(); hopping.current = -1; run();
       return true;
@@ -198,7 +206,7 @@ function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; bef
   }, [go, run, width, type]);
   // The stones of the months either side are made while nothing moves.
   useEffect(() => {
-    const t = setTimeout(() => { const p = got.current, dpr = Math.min(3, window.devicePixelRatio || 1); if (p && !move.current.how) for (const s of [before, after]) s?.balls.forEach((b) => faceOf(p, b, radius(b.r, s.scale), dpr)); }, 120);
+    const t = setTimeout(() => { const p = got.current, dpr = Math.min(3, window.devicePixelRatio || 1); if (p && !move.current.how) for (const s of [before, after]) s?.balls.forEach((b) => faceOf(p, b, sizeOf(s, b, s.scale), dpr)); }, 120);
     return () => clearTimeout(t);
   }, [before, after]);
   return <canvas ref={canvas} className="marble-stones" style={{ height, top: -ABOVE }} aria-hidden />;

@@ -63,7 +63,7 @@ function Start() {
   };
 
   if (step === 'start' || !allowed) return (
-    <div className="sync-page" ref={page}>
+    <div className="sync-page sync-start" ref={page}>
       <Twins />
       <h3 className="sync-lead">{sync.on ? 'Your calendar needs to be allowed again' : 'Your events, the same in both'}</h3>
       <ul className="sync-says">
@@ -76,7 +76,7 @@ function Start() {
     </div>
   );
   if (!shelves.length) return (
-    <div className="sync-page" ref={page}>
+    <div className="sync-page sync-none" ref={page}>
       <h3 className="sync-lead">No Google calendar on this phone yet</h3>
       <p className="sync-text">Add your Google account in the settings of the phone, then come back here. Its calendars can take a minute to arrive.</p>
       <button type="button" className="sync-go" onClick={() => openCalendar('account')}>Add a Google account</button>
@@ -84,21 +84,21 @@ function Start() {
     </div>
   );
   if (step === 'calendars') return (
-    <div className="sync-page" ref={page}>
+    <div className="sync-page sync-pick" ref={page}>
       <h3 className="sync-lead">Which calendars should show here?</h3>
-      <Shelves shelves={shelves} shown={shown} onChange={setChosen} />
+      <div className="sync-half"><Shelves shelves={shelves} shown={shown} onChange={setChosen} /></div>
       <button type="button" className="sync-go" disabled={!shown.length} onClick={() => go('events')}>Next</button>
       <button type="button" className="sync-back" data-back onClick={() => go('start')}>Back</button>
     </div>
   );
   return (
-    <div className="sync-page" ref={page}>
-      <section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to} onChange={setWhere} /><p className="form-hint">You can choose again on each event.</p></section>
+    <div className="sync-page sync-last" ref={page}>
+      <div className="sync-half"><section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to} onChange={setWhere} /><p className="form-hint">You can choose again on each event.</p></section>
       {here.length > 0 && to !== HERE && <section><h3>{here.length === 1 ? 'The event you already have' : `The ${here.length} events you already have`}</h3>
-        <Seats one label="The events you already have" options={[{ id: 'keep', name: 'Keep in this app' }, { id: 'move', name: `Move to ${goal.name}, in Google`, color: goal.color }]} value={old} onChange={setOld} /></section>}
-      <Alerting />
+        <Seats one label="The events you already have" options={[{ id: 'keep', name: 'Keep in this app' }, { id: 'move', name: `Move to ${goal.name}, in Google`, color: goal.color }]} value={old} onChange={setOld} /></section>}</div>
+      <div className="sync-half"><Alerting />
       <button type="button" className="sync-go" disabled={busy} onClick={() => void start()}>{busy ? 'One moment' : 'Start syncing'}</button>
-      <button type="button" className="sync-back" data-back disabled={busy} onClick={() => go('calendars')}>Back</button>
+      <button type="button" className="sync-back" data-back disabled={busy} onClick={() => go('calendars')}>Back</button></div>
     </div>
   );
 }
@@ -109,14 +109,14 @@ function On() {
   const seats = seatsFor(shelves, sync.shown), to = seats.find((s) => s.id === sync.to) ?? seats.at(-1)!;
   const move = async () => { setBusy(true); await send(here, to.id); setBusy(false); };
   return (
-    <div className="sync-page">
-      <h3 className="sync-lead">Shown in this app</h3>
-      <Shelves shelves={shelves} shown={sync.shown} onChange={(shown) => setSync((s) => ({ ...s, shown }))} />
-      <section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to.id} onChange={(id) => setSync((s) => ({ ...s, to: id }))} /></section>
+    <div className="sync-page sync-on">
+      <div className="sync-half"><h3 className="sync-lead">Shown in this app</h3>
+        <Shelves shelves={shelves} shown={sync.shown} onChange={(shown) => setSync((s) => ({ ...s, shown }))} /></div>
+      <div className="sync-half"><section><h3>Save new events in</h3><Seats label="Save new events in" options={seats} value={to.id} onChange={(id) => setSync((s) => ({ ...s, to: id }))} /></section>
       {here.length > 0 && <section><h3>{count(here.length)} only in this app</h3>
         {to.id === HERE ? <p className="form-hint">To move them to Google, first choose a Google calendar above.</p> : <button type="button" className="sync-move" disabled={busy} onClick={() => setAsking('move')}>{busy ? 'Moving them' : `Move to ${to.name}, in Google`}</button>}</section>}
       <Alerting />
-      <button type="button" className="reset" onClick={() => setAsking('stop')}>Stop syncing</button>
+      <button type="button" className="reset" onClick={() => setAsking('stop')}>Stop syncing</button></div>
       {asking === 'move' && <Ask title={`Move ${count(here.length)} to ${to.name}?`} text="They will be in Google Calendar and still show here." onClose={() => setAsking(null)} options={[{ label: 'Move', pick: () => void move() }]} />}
       {asking === 'stop' && <Ask title="Stop syncing?" text="Google Calendar keeps everything. The events you made in this app can stay here as well." onClose={() => setAsking(null)}
         options={[{ label: 'Stop, and keep mine here', pick: () => void stop(true) }, { label: 'Stop, and take them off this app', bad: true, pick: () => void stop(false) }]} />}
