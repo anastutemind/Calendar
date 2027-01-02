@@ -299,6 +299,7 @@
 [data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
 [data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
 [data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 2px; overflow: hidden; font-size: max(9.5px, calc(11.4px * var(--u))); letter-spacing: -0.01em; font-weight: 700; line-height: 1.04; hyphens: manual; }
+[data-design='wall'] .cell-label.hindi { max-height: 2.5em; padding-bottom: 0.22em; line-height: 1.12; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
 [data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: 0; overflow: visible; overflow-x: clip; line-height: 1.7; text-align: center; white-space: nowrap; }
