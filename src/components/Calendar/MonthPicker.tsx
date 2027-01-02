@@ -109,7 +109,7 @@ export function MonthPicker({ settings, basis, span, start, onPick, onClose, pho
                 <small><i className={language}>{convertNumber(m, numeralsOf(language))}</i>{current && <em>Now</em>}</small>
                 <span className={language}>{monthName(main, m, language)}</span>
                 {phone && starts[m - 1] && <Small first={starts[m - 1]} calendar={main} basis={basis} week={settings.firstDayOfWeek} off={off} />}
-                {main !== 'gregorian' && choices.includes('gregorian') && <small>{starts[m - 1]?.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small>}
+                {main !== 'gregorian' && <small>{starts[m - 1]?.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small>}
               </button>
             );
           })}

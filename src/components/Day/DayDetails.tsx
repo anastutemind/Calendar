@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CalendarEvent, Design, UserLocation } from '../../types';
 import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
-import { clock, dateAt, moonRiseSet, nextElongation, sunAltitude, sunDay } from '../../utils/astro';
+import { clock, dateAt, moonRiseSet, nextElongation, sunAltitude, sunDay, utcOffset } from '../../utils/astro';
 import { phaseAt } from '../../utils/moonPhase';
 import { gurupushya, limbEnds, rahuKaal, sankashti, tithisBetween } from '../../utils/panchangCalculator';
 import { CRESCENT_TEXT, crescentTonight, describeDay, hijriOf, keyDays, toISODateString, monthNameOf } from '../../utils/monthView';
@@ -20,10 +20,6 @@ import { hasEveryLight, itemOf } from '../../designs/inner';
 import { MarbleComing, MoonRun } from '../../designs/MarbleGlance';
 import { usePageWidth } from '../../designs/room';
 import { useBeside } from '../../designs/beside';
-import { Said } from '../../designs/DayWords';
-import { inDigits } from '../../designs/words';
-import { aloud, dated as datedDay, dayAndMonth, dayOfMoment, monthOf, weekdayIn, weekdayOf } from '../../utils/ownDay';
-import { languageOf, written } from '../../utils/written';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="details-row"><span>{label}</span><span>{children}</span></div>;
@@ -65,11 +61,11 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
   const { sun, moon } = sky, { hijri, panchang } = day;
   const limbs = useMemo(() => limbEnds(date, place), [date, place]), pushya = gurupushya(date, place), fast = sankashti(date, place);
   const time = (ms: number | null) => clock(ms, place);
-  const main = settings.primaryCalendar, dated = (ms: number) => <Said of={[dayAndMonth(dateAt(ms, place), settings)]} />, ends = (ms: number) => <Said of={dayOfMoment(dateAt(ms, place), settings, { day: 'numeric', month: 'short' })} />;
-  const until = (ms: number) => <small className="limb-end">until {time(ms)}{dayNumber(dateAt(ms, place)) !== dayNumber(date) && <>, {ends(ms)}</>}</small>;
+  const dated = (ms: number) => new Date(ms + utcOffset(place, ms) * 3_600_000).toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+  const until = (ms: number) => <small className="limb-end">until {time(ms)}{dayNumber(dateAt(ms, place)) !== dayNumber(date) && `, ${dated(ms)}`}</small>;
   const word = (x: { name: string; nameHindi: string }) => (hindi ? x.nameHindi : x.name);
   const sighting = calendars.includes('hijri') ? crescentTonight(day, settings) : null;
-  const notes = keyDays(day, calendars, settings), samvat = (n: number) => (main === 'panchang' ? inDigits(n, settings, main) : n);
+  const notes = keyDays(day, calendars, settings);
   const light = useMemo(() => daylight(date, place), [date, place]);
   const ahead = useMemo(() => occasions(addDays(date, 1), addDays(date, 46), events, settings).filter((o) => !o.regular).slice(0, 4), [date, events, settings]);
   const tomorrow = calendars.includes('hijri') ? hijriOf(addDays(date, 1), settings) : null;
@@ -80,17 +76,15 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
 
   // On the phone every design tells the light, the days ahead and the moon in its own way. In three of them the page goes on down into the night.
   const stones = brief && settings.design === 'marble', lit = brief && hasEveryLight(sun), night = lit && ['tide', 'poster', 'wall'].includes(settings.design);
-  const away = (o: { date: Date }) => later(dayNumber(o.date) - dayNumber(date), day.isToday);
-  // A leaf of the wall calendar has the number large, and the month under it.
-  const leafMonth = (d: Date) => (main === 'gregorian' ? d.toLocaleDateString('en-US', { month: 'short' }) : <Said of={[{ text: monthOf(d, settings, true, false), language: languageOf(settings) }]} />);
+  const away = (o: { date: Date }) => later(dayNumber(o.date) - dayNumber(date), day.isToday), short = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', o);
   const moons = [{ name: 'Next full moon', angle: 180, ms: sky.nextFull }, { name: 'Next new moon', angle: 4, ms: sky.nextNew }].sort((a, b) => a.ms - b.ms);
 
   return (
     <div className={`day-details ${brief ? 'brief' : ''}`}>
       {!brief && <header>
         <div className="min-w-0 flex-1">
-          <p><Said of={[{ text: weekdayOf(date, 'long', settings), language: weekdayIn(settings) }]} />{day.isToday && <span className="today-pill">Today</span>}</p>
-          <h3>{main === 'gregorian' ? date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : <Said of={[{ text: written(date, settings, { day: 'numeric', month: 'long', year: 'numeric' }), language: languageOf(settings) }]} />}</h3>
+          <p>{date.toLocaleDateString('en-US', { weekday: 'long' })}{day.isToday && <span className="today-pill">Today</span>}</p>
+          <h3>{date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</h3>
           {calendars.includes('hijri') && <div className="also hijri">{hijri.day} {hijri.monthName} {hijri.year} {settings.hijriSettings.language !== 'english' && <span dir="rtl" className={settings.hijriSettings.language}>{monthNameOf(day, 'hijri', settings.hijriSettings.language)}</span>}</div>}
           {tomorrow && sun.sunset !== null && <div className="day-line">Until sunset at {time(sun.sunset)}, then {tomorrow.day} {tomorrow.monthName}</div>}
           {calendars.includes('panchang') && (
@@ -98,7 +92,7 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
               {panchang.masa.isAdhik && 'Adhik '}{panchang.masa.name} {panchang.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna'} {panchang.tithi.name}, {panchang.samvat} {hindi && <span className="hindi">{panchang.masa.nameHindi}</span>}
             </div>
           )}
-          <div className="day-line">{moon.name}, {sky.nextFull < sky.nextNew ? <>full moon {dated(sky.nextFull)}</> : <>new moon {dated(sky.nextNew)}</>}</div>
+          <div className="day-line">{moon.name}, {sky.nextFull < sky.nextNew ? `full moon ${dated(sky.nextFull)}` : `new moon ${dated(sky.nextNew)}`}</div>
           {notes.length > 0 && <div className="flex flex-wrap gap-1.5 mt-3">{notes.map((n) => <span key={n.name} className={`key-day big ${n.calendar}`}>{n.name}</span>)}</div>}
         </div>
         <figure>
@@ -139,14 +133,14 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
 
       <Below deep={night} design={settings.design}>
       {stones && ahead.length > 0 && <MarbleComing list={ahead} onDay={onDay} away={away} />}
-      {brief && !stones && showAhead && ahead.length > 0 && <section className="on-wall"><h4>Coming up</h4><Days items={ahead.map((o) => ({ ...itemOf(o, settings, date, () => onDay(o.date)), sub: settings.design === 'wall' ? <span>{leafMonth(o.date)}, {away(o).toLowerCase()}</span> : away(o), detail: <Said of={datedDay(o.date, settings, 'long')} /> }))} /></section>}
+      {brief && !stones && showAhead && ahead.length > 0 && <section className="on-wall"><h4>Coming up</h4><Days items={ahead.map((o) => ({ ...itemOf(o, settings, date, () => onDay(o.date)), sub: settings.design === 'wall' ? `${short(o.date, { month: 'short' })}, ${away(o).toLowerCase()}` : away(o), detail: short(o.date, { weekday: 'long', day: 'numeric', month: 'short' }) }))} /></section>}
       {!brief && showAhead && ahead.length > 0 && (
         <section className="details-card">
           <h4>Coming up</h4>
           <div className="coming">
             {ahead.map((o) => (
               <button key={`${toISODateString(o.date)}-${o.name}`} type="button" onClick={() => onDay(o.date)} style={{ '--own': o.event?.holiday ? 'var(--holiday)' : o.color || (o.family === 'yours' || o.family === 'sky' ? 'var(--gold-primary)' : `var(--${o.family})`) } as CSSProperties}>
-                <i /><span><b>{o.event?.emoji && `${o.event.emoji} `}{o.name}</b><small><Said of={datedDay(o.date, settings, 'long')} /></small></span>
+                <i /><span><b>{o.event?.emoji && `${o.event.emoji} `}{o.name}</b><small>{o.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</small></span>
                 <em>{later(dayNumber(o.date) - dayNumber(date), day.isToday)}</em>
               </button>
             ))}
@@ -165,8 +159,8 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
             <span>Calculated for {place.name}. The local announcement decides the month.</span>
           </div>
         )}
-        {stones ? <MoonRun width={side?.page ?? Math.min(520, across)} bleed={side?.edge ?? 22} clear={side?.right} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), time: time(ms) }))} />
-          : brief ? <Moons whole moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, date: dateAt(ms, place), time: time(ms), sub: `${aloud([dayAndMonth(dateAt(ms, place), settings)])}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
+        {stones ? <MoonRun width={side?.page ?? Math.min(520, across)} bleed={side?.edge ?? 22} clear={side?.right} onPick={onDay} phases={moons.map(({ name, angle, ms }) => ({ name, angle, date: dateAt(ms, place), when: `${dated(ms)}, ${time(ms)}` }))} />
+          : brief ? <Moons whole moons={moons.map(({ name, angle, ms }) => ({ key: name, name, angle, sub: `${dated(ms)}, ${time(ms)}`, onPick: () => onDay(dateAt(ms, place)) }))} />
           : <div className="tiles">
           <span><small>Next full moon</small>{dated(sky.nextFull)}<em>{time(sky.nextFull)}</em></span>
           <span><small>Next new moon</small>{dated(sky.nextNew)}<em>{time(sky.nextNew)}</em></span>
@@ -188,9 +182,9 @@ export function DayDetails({ date, onAddEvent, onEditEvent, onDay, brief = false
           <Row label="Karana">{word(panchang.karana)}{until(limbs.karana)}</Row>
           <Row label="Moon sign">{word(limbs.rashi)}{until(limbs.rashi.to)}</Row>
           {fast && <Row label="Sankashti moonrise">{time(fast)}</Row>}
-          {pushya && <Row label="Gurupushya">{time(pushya[0])} – {time(pushya[1])}{dayNumber(dateAt(pushya[1], place)) !== dayNumber(date) && <>, {ends(pushya[1])}</>}</Row>}
+          {pushya && <Row label="Gurupushya">{time(pushya[0])} – {time(pushya[1])}{dayNumber(dateAt(pushya[1], place)) !== dayNumber(date) && `, ${dated(pushya[1])}`}</Row>}
           {!brief && rahu && <Row label="Rahu Kaal">{time(rahu[0])} – {time(rahu[1])}</Row>}
-          <Row label="Samvat">Vikram {samvat(panchang.samvat)}, Shaka {samvat(panchang.samvat - 135)}</Row>
+          <Row label="Samvat">Vikram {panchang.samvat}, Shaka {panchang.samvat - 135}</Row>
         </section>
       )}
       </Below>

@@ -1,7 +1,4 @@
 import type { CalendarEvent } from '../types';
-import { addDays } from './hijriCalendar';
-import { yearOf } from './monthView';
-import type { DateSettings } from './written';
 
 /** Reads a pasted list of holidays: a CSV, or one to a line with the date written any common way. */
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -174,20 +171,8 @@ export function holidayMonths(mine: Held[], year: number): number[] {
   return Array.from({ length: 12 }, (_, m) => [...days].filter((d) => Number(d.slice(5, 7)) === m + 1).length);
 }
 
-/** Every day from one date to another, both of them included, that one of these holidays falls on. */
-export function holidaysBetween(mine: Held[], from: string, to: string): Set<string> {
-  const first = Number(from.slice(0, 4)), years = Array.from({ length: Number(to.slice(0, 4)) - first + 1 }, (_, i) => first + i);
-  return new Set(mine.flatMap((e) => years.map((y) => holidayIn(e, y))).filter((d): d is string => d !== null && d >= from && d <= to));
-}
-/** The last day of the year a day is in, as the main calendar counts it. */
-export function lastOfYear(today: Date, s: DateSettings): Date {
-  if (s.primaryCalendar === 'gregorian') return new Date(today.getFullYear(), 11, 31);
-  const year = (d: Date) => yearOf(d, s.primaryCalendar, s), now = year(today); let last = 0, over = 400;
-  while (over - last > 1) { const mid = (last + over) >> 1; if (year(addDays(today, mid)) === now) last = mid; else over = mid; }
-  return addDays(today, last);
-}
-/** The days off still to come in this year, today's included: to the end of December, or of the main calendar's year. */
-export function holidaysLeft(events: Pick<CalendarEvent, 'date' | 'recurring' | 'holiday'>[], today: string, until = `${today.slice(0, 4)}-12-31`): { left: number; sundays: number } {
-  const days = holidaysBetween(events.filter((e) => e.holiday), today, until);
+/** The days off still to come in this year, today's included. */
+export function holidaysLeft(events: Pick<CalendarEvent, 'date' | 'recurring' | 'holiday'>[], today: string): { left: number; sundays: number } {
+  const days = new Set(events.filter((e) => e.holiday).map((e) => holidayIn(e, Number(today.slice(0, 4)))).filter((d): d is string => d !== null && d >= today));
   return { left: days.size, sundays: [...days].filter((d) => parseISODate(d).getDay() === 0).length };
 }

@@ -1,12 +1,13 @@
 import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { CalendarType, Settings } from '../types';
+import { weekdayNames } from '../utils/numberSystems';
+import { weekOrder } from '../utils/weekdays';
 import { NEXT } from './fit';
 import { Weeks, type MonthPage } from './MonthGrid';
 import { useCurl } from './useCurl';
 import { usePager } from './usePager';
 import { feel, play } from './sound';
 import { PosterTitle } from './MonthHead';
-import { WeekdayNames } from './WeekdayNames';
 
 interface PageProps { page: MonthPage; at: -1 | 0 | 1; settings: Settings; others: CalendarType[]; onSelect: (d: Date) => void; onHold: (d: Date) => void; onPick: (c: CalendarType) => void }
 
@@ -16,7 +17,7 @@ const Page = memo(function Page({ page, at, settings, others, onSelect, onHold, 
   return (
     <div className="poster-sheet" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at } as CSSProperties}>
       <div className="poster-title" style={{ height: page.fit.title }}>{own && <PosterTitle own={own} others={beside} onPick={onPick} />}</div>
-      <div className="grid-names" style={{ height: page.fit.names }}><WeekdayNames settings={settings} /></div>
+      <div className="grid-names" style={{ height: page.fit.names }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <Weeks page={page} at={0} how="" settings={settings} others={others} onSelect={onSelect} onHold={onHold} />
       {page.foot}
     </div>

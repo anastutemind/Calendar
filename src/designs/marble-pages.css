@@ -27,8 +27,6 @@
 .stone-words b { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.84375rem; font-weight: 500; line-height: 17px; color: var(--text-primary); }
 .stone-words b.off { color: var(--holiday); }
 .stone-words small { font-size: 0.78125rem; line-height: 17px; color: var(--text-muted); white-space: nowrap; }
-/* Nastaliq reaches above its line, into the name over it. */
-.stone-words small:has(.written:is(.urdu, .arabic)) { margin-top: 5px; }
 .run-title { margin: 20px 0 4px; font-size: 0.9375rem; font-weight: 600; line-height: 22px; color: var(--text-secondary); }
 [data-design='marble'] .glance-moons { display: none; }
 .moon-stone { position: relative; display: block; flex-shrink: 0; border-radius: 50%; }

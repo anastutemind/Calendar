@@ -1,6 +1,5 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import type { DayLight, Item, Moon } from './inner';
-import { MoonWhen } from './MoonWhen';
 import { along, BackTo, Evening, FlatMoon, kinds, LightHead, Stages } from './InnerParts';
 import { edgeOf } from './edge';
 import { useShare } from './room';
@@ -8,10 +7,10 @@ import { useShare } from './room';
 // Between the moons, and never on a word.
 const FOUR = [[2, 14], [25, 11], [50, 34], [75, 12], [98, 30], [25, 47], [75, 45], [50, 8], [1.5, 62], [98.5, 64]], TWO = [[5, 20], [49, 10], [53, 42], [95, 16], [9, 52], [91, 50], [42, 24], [60, 22]];
 /** The moons printed in yellow on the night. */
-export const WallMoons = ({ moons, south, width }: { moons: Moon[]; south: boolean; width: number }) => (
+export const WallMoons = ({ moons, south }: { moons: Moon[]; south: boolean }) => (
   <div className="wall-moons">
     {(moons.length > 2 ? FOUR : TWO).map(([x, y]) => <i key={`${x} ${y}`} style={{ left: `${x}%`, top: `${y}%` }} />)}
-    {moons.map((m) => <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick}><span><FlatMoon angle={m.angle} size={60} south={south} /></span><b>{m.name}</b><small><MoonWhen of={m} room={moons.length > 2 ? Math.min(150, (width - 24) / moons.length - 6) : 150} px={14} /></small></button>)}
+    {moons.map((m) => <button key={m.key} type="button" aria-label={`${m.name}, ${m.sub}`} onClick={m.onPick}><span><FlatMoon angle={m.angle} size={60} south={south} /></span><b>{m.name}</b><small>{m.sub}</small></button>)}
   </div>
 );
 
@@ -91,7 +90,7 @@ export function WallLight({ light, width: upright }: { light: DayLight; width: n
   );
 }
 
-export function WallYear({ months, next, left, children }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; /** As the main calendar counts it. */ year: ReactNode }; children?: ReactNode }) {
+export function WallYear({ months, next, left, children }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item; left: { days: number; sundays: number; year: number }; children?: ReactNode }) {
   return (
     <div className="wall-year">
       {next && <button type="button" className={`big-leaf ${next.off ? 'off' : next.own ? 'own' : ''}`} aria-label={next.say} onClick={next.onPick}><Holes n={14} /><span className={`leaf-day ${next.language}`}>{next.number}</span><span className="big-leaf-words"><strong>{next.emoji && `${next.emoji} `}{next.name}</strong><small>{next.detail}</small></span><span className="big-leaf-foot"><b>{next.away}<Evening of={next} /></b>{left.days > 0 && <span>{left.days} {left.days === 1 ? 'day' : 'days'} off left in {left.year}{left.sundays > 0 && `, ${left.sundays} on a Sunday`}</span>}</span></button>}
