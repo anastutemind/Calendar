@@ -53,6 +53,9 @@ function halves(text: string, tail: string, wide: Measure): [string, string] | n
   return best;
 }
 
+/** The most a name stands away from the middle of its day, so that it is still seen to be that day's. */
+const SHIFT = 10;
+
 /**
  * The names of one week, each under its own day. A name may reach into the room that the day beside it leaves, so that few are cut, and there
  * is always a clear gap to the next one. Where that is not enough it takes a second line, then smaller letters, and only then is it cut.
@@ -63,10 +66,12 @@ export function layNames(week: ({ text: string; tail: string } | null)[], fit: P
   const takes = week.map((w) => (w ? Math.min(pitch - gap, wide(w.text + w.tail) * px) / 2 : 0));
   return week.map((w, i) => {
     if (!w) return null;
-    const half = pitch / 2, reach = (j: number, edge: number) => (!spread || filled(i) || filled(j) ? half - gap / 2 : j < 0 ? half + Math.max(0, edge - 4) : j > 6 ? half + Math.max(0, edge - 16) : week[j] ? pitch - takes[j] - gap : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
+    const half = pitch / 2, reach = (j: number, edge: number) => (!spread || filled(i) || filled(j) ? half - gap / 2 : j < 0 ? half + Math.max(0, edge - 4) : j > 6 ? half + Math.max(0, edge - 16) : week[j] ? pitch - takes[j] - gap : half + pitch * 0.5 - gap / 2), left = reach(i - 1, side), right = reach(i + 1, end), l = Math.min(left, right + 2 * SHIFT), r = Math.min(right, left + 2 * SHIFT);
     const own = pitch - gap, most = Math.max(own, l + r), { text, tail } = w, one = wide(text + tail), at = (width: number) => (width / 2 <= Math.min(l, r) ? 0 : l < r ? width / 2 - l : r - width / 2);
-    if (one * px <= most) return { lines: [text + tail], px, off: at(one * px) };
     const two = lines > 1 ? halves(text, tail, wide) : null, broad = two ? Math.max(wide(two[0]), wide(two[1])) : Infinity;
+    // Two lines under its own day read better than one that leans over to the next.
+    if (two && one * px > own && broad * px <= own) return { lines: two, px, off: 0 };
+    if (one * px <= most) return { lines: [text + tail], px, off: at(one * px) };
     if (two && broad * px <= most) return { lines: two, px, off: at(broad * px) };
     if (one * least <= most) return { lines: [text + tail], px: most / one, off: at(most) };
     if (two && broad * least <= most) return { lines: two, px: most / broad, off: at(most) };

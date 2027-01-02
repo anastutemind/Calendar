@@ -180,3 +180,7 @@
 [data-design='marble'] .sideways .off-marble .stone-months { margin-top: 0; }
 
 [data-design='marble'] .sideways .event-form .lead-choices button { text-align: left; }
+
+/* A track that comes in from the left does so out of the wall, and not from a straight cut. */
+[data-design='marble'] .sideways:has(.vista.away)::after, [data-design='marble'] .sideways > .form-overlay::after { content: ''; position: absolute; z-index: 2; top: var(--top); bottom: 0; left: var(--aside); width: 22px; background: linear-gradient(90deg, var(--backdrop), transparent); pointer-events: none; }
+[data-design='marble'] .sideways > .form-overlay::after { top: 0; left: 0; }
