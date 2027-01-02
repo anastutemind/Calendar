@@ -62,7 +62,8 @@ if PART in ("one", "two"):
 if PART == "moves":
     clear(); night(False); board(fill(B1, "marble", "LIGHT")); words = lambda: (re.findall(r"WORDS (.*)", adb("logcat", "-d", "-v", "raw", "-s", "WidgetHost")) or [""])[-1].split(" | ")
     w = words(); say(w); check("today is read out", any("2 January" in x for x in w))
-    clock("23:59:25"); time.sleep(8); before = words(); time.sleep(100); after = words(); say(before); say(after); check("the day turns at midnight", "2 January" in " ".join(before) and "3 January" in " ".join(after)); pic("after-midnight")
+    for leave in ("default", "allow"):
+        sh(f"appops set {APP} SCHEDULE_EXACT_ALARM {leave}"); clock("23:59:25"); time.sleep(8); before = words(); say(sh("dumpsys alarm | grep -A4 celestialcalendar.TURN | head -12")); time.sleep(50); after = words(); say(sh("date").strip(), before); say(after); check(f"the day turns at midnight ({leave})", "2 January" in " ".join(before) and "3 January" in " ".join(after) and "2 January" not in " ".join(after)); pic("after-midnight")
     clock("09:41:00"); time.sleep(6)
     say("-- design page"); wid = re.findall(r"PLACED FullWidget (\d+)", adb("logcat", "-d"))[-1:]; say(wid)
     if wid:
