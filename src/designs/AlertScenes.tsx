@@ -5,6 +5,7 @@ import { Field } from './Field';
 import { Punched } from './PlaceScenes';
 import { ALLOW, HEAD, UNDER, useAlertScene, usePage, useRoom } from './settingParts';
 import { useBeside } from './beside';
+import { useShare } from './room';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
 
@@ -28,7 +29,7 @@ const Bell = ({ s, size }: { s: Scene; size: number }) => <span className={`bell
 
 /** The bell is the sun, half in the water. What is allowed is full of water. */
 function TideAlerts({ s }: { s: Scene }) {
-  const { width } = usePage(), r = Math.round(useRoom(236, 0.25) / 2), sky = Math.round(r * 1.04) + 82, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
+  const room = useShare(), { width } = usePage(), own = Math.round(useRoom(236, 0.25) / 2), r = !room.side ? own : room.low ? 92 : 122, sky = !room.side ? Math.round(r * 1.04) + 82 : room.low ? 180 : 250, wave = (y: number, w: number, high: number) => Array.from({ length: Math.ceil(w / 6) + 1 }, (_, i) => { const x = Math.min(w, i * 6); return `L${x} ${(y + Math.sin((x / w) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
   return (
     <div className="scene scene-tide alert-tide">
       <Needs s={s}>{() => <svg className="fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden><path d="M0 6C20 0 32 1 50 5S82 12 100 5V12H0Z" /></svg>}</Needs>
@@ -74,7 +75,7 @@ function MatterAlerts({ s }: { s: Scene }) {
 }
 /** A leaf for each thing that is allowed, and the bell printed in red. */
 function WallAlerts({ s }: { s: Scene }) {
-  const { height } = usePage(), tall = Math.round(Math.min(300, height * 0.33));
+  const { side, low } = useShare(), { height } = usePage(), tall = !side ? Math.round(Math.min(300, height * 0.33)) : low ? 190 : 300;
   return (
     <div className="scene scene-wall alert-wall">
       <Needs s={s} size={40}>{(on) => on && <Punched n={6} />}</Needs>

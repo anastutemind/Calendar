@@ -3,7 +3,7 @@ import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
 import { useEvents } from '../context/EventsContext';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
-import { DayDetails } from '../components/Day/DayDetails';
+import { DayDetails, NextInSky } from '../components/Day/DayDetails';
 import { PlaceName } from '../components/PlaceChooser';
 import { Icon, ThemeButton } from '../components/ui';
 import { tick } from '../native';
@@ -19,6 +19,8 @@ import { play } from './sound';
 import { NamesLine, Planned, Rows, stateAt, useDay, type Day, type DayActs, type DayProps } from './dayParts';
 import { PosterDayPage, TideDay } from './FlatDays';
 import { MarbleDay } from './MarbleDay';
+import { Part } from './Part';
+import { useShare } from './room';
 import { INK } from './palettes';
 import { Shape } from './marks';
 import { inDigits, mainOthers, otherScript, readsOn } from './words';
@@ -137,8 +139,15 @@ function DayTitle({ date, onStep }: { date: Date; onStep: (by: 1 | -1) => void }
 /* ---------- Wall calendar: a pad with a leaf for each day ---------- */
 
 function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit, onTorn }: DayProps & { d: Day }) {
-  const isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
+  const { side } = useShare(), isToday = dayNumber(date) === dayNumber(today), gone = torn && torn.by > 0 ? dayNumber(torn.date) : 0;
   useEffect(() => { if (gone) play('tear', 'paper-tear', 0.9); }, [gone]);
+  // On its side the leaf itself hangs at the left, and the page is the almanac alone, in two columns.
+  if (side) return (
+    <>
+      <Part of="almanac day-now"><Planned d={d} onAdd={onAdd} onEdit={onEdit} />{isToday && <NextInSky place={d.place} />}<div className="day-times">{d.times.slice(2).map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div></Part>
+      <Part of="almanac day-facts">{d.names.length > 2 && <NamesLine d={d} />}<Rows d={d} /></Part>
+    </>
+  );
   return (
     <>
       <div className="head-top"><PlaceName onOpen={onPlace} />{!isToday && <button type="button" className="to-today" onClick={onToday}>Today</button>}

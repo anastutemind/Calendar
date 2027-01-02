@@ -47,9 +47,9 @@ export function HolidayScene({ next, left, year, months }: Ahead) {
   const when = d && `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}`;
   const words = next ? <div className="off-words"><h3>{next.title}</h3><p>{when}</p>{next.note && <small>{next.note}</small>}</div> : <div className="off-words"><h3>No holidays ahead</h3><p>Add the list for the coming year.</p></div>;
   const number = d?.getDate() ?? '', month = d?.toLocaleDateString('en-US', { month: 'long' }) ?? '', date = <><b>{number}</b><span>{month}</span></>;
-  const round = side && design === 'matter' ? (side.low ? 104 : 188) : Math.round(Math.min(188, height * 0.21)), band = side ? round + (side.low ? 44 : 88) : round + 88;
+  const round = side && design === 'matter' ? (side.low ? 104 : 188) : design === 'tide' && side?.low ? 128 : Math.round(Math.min(188, height * 0.21)), band = side ? round + (side.low ? 44 : 88) : round + 88;
   return (
-    <section className={`off-scene off-${design}`} style={design === 'tide' && d ? { '--h': `${Math.round(round * 0.62)}px` } as CSSProperties : undefined}>
+    <section className={`off-scene off-${design}`} style={design === 'tide' && d ? { '--h': `${Math.round(round * (side ? 0.42 : 0.62))}px` } as CSSProperties : undefined}>
       {design === 'tide' && <svg className="off-swell" width={width} height="16" aria-hidden><path d={`M0 16${swell(width, 7, 5)}L${width} 16Z`} /></svg>}
       {design === 'marble' ? d && <div className="great-stone off-stone" style={{ width: size, height: size, '--s': `${size}px` } as CSSProperties}><Ball look={stillBall('holiday', 2)} size={size} /><p>{date}</p></div>
         : design === 'matter' ? d && <div className="scene-field" style={{ height: band }}><Field width={strip} height={band} bodies={[{ x: strip / 2, y: band / 2, r: round / 2 + 3 }]} /><p className="off-date" style={{ width: round, height: round, '--s': `${round}px` } as CSSProperties}>{date}</p></div>
