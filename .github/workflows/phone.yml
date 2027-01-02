@@ -1,0 +1,114 @@
+name: Try on a phone
+
+# Builds a copy to try on a phone, walks through it on virtual ones, and keeps the copy, the pictures and the films
+# for two weeks. It holds no key and can release nothing, so it is safe on any pull request.
+on:
+  push:
+    branches: [widgets-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The app the testers have, to put the new one over.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 2aebf8d8fc8eb0d9051583ecae2af9cecb1be438
+          path: older
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build the copy to try, and the older one
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          mkdir -p walk
+          cp -r android/app/src/debug older/android/app/src/
+          for d in . older; do (cd $d && npm ci --no-audit --no-fund && npm run build:android && cd android && ./gradlew --no-daemon --console=plain assembleDebug); done
+          cp android/app/build/outputs/apk/debug/app-debug.apk walk/calendar.apk
+          cp older/android/app/build/outputs/apk/debug/app-debug.apk walk/older.apk
+
+      - name: Keep the copy to try
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: calendar-trial
+          path: walk/calendar.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep the older one for the next step
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: older-for-the-update-check
+          path: walk/older.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  phone:
+    needs: copy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [one, two, moves, small, update, launcher]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: apks
+          merge-multiple: true
+
+      - name: Get what compares pictures
+        run: sudo apt-get install -y -q python3-pil > /dev/null
+
+      - name: Start a virtual phone
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME" walk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --install emulator platform-tools "system-images;android-35;default;x86_64" > /dev/null || true
+          echo no | "$tools/avdmanager" create avd --name phone --package "system-images;android-35;default;x86_64" --device pixel_6
+          printf 'hw.keyboard=yes\nhw.ramSize=4096\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          bash .github/phone/start.sh apks/calendar.apk
+
+      - name: Walk through the app
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" /usr/bin/python3 -u .github/phone/widgets.py ${{ matrix.part }} apks/calendar.apk apks/older.apk
+
+      - name: Say why the virtual phone stopped
+        if: failure()
+        run: tail -n 5 emulator-*.log | cut -c1-300; pgrep -a qemu || echo "It is no longer running."; free -m
+
+      - name: Keep the pictures and films
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: walk-${{ matrix.part }}
+          path: |
+            walk/*.png
+            walk/*.mp4
+            walk/*.txt
+          retention-days: 14
