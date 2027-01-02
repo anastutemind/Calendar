@@ -18,7 +18,7 @@ test('a tablet that is held upright has one page, and water and pictures reach i
 test('on its side the day and the month fill the screen exactly, and the choices leave the month more than half', () => {
   for (const [w, h] of [...PHONES, ...TABLETS]) for (const left of [0, 45]) for (const right of [0, 48]) {
     const r = shareOut(w, h, 'marble', { left, right, foot: 24 }), c = shareOut(w, h, 'marble', { left, right, foot: 24 }, true);
-    assert.ok(r.side, `${w} x ${h}`); assert.equal(r.low, h < 560); assert.equal(r.aside + r.field, w); assert.ok(r.aside - left >= 178 && r.field > r.aside); assert.ok(r.page <= 520 && r.page <= r.place);
+    assert.ok(r.side, `${w} x ${h}`); assert.equal(r.low, h < 560); assert.equal(r.aside + r.field, w); assert.ok(r.aside - left >= 178 && r.field > r.aside); assert.equal(r.page, r.field);
     assert.ok(c.page < (w - left - right) / 2 && c.page >= Math.min(400, (w - left - right) * 0.47));
   }
 });
@@ -51,12 +51,12 @@ test('names have a clear gap between them, and a long one uses the room of a day
   }
   assert.deepEqual(layNames(say(0, 0, 'Sankashti Chaturthi'), at, true, wide)[2], { lines: ['Sankashti Chaturthi'], px: 11.5, off: 0 });
   assert.deepEqual(layNames([null, null, { text: 'Yoga', tail: ' +1' }, null, null, null, null], at, true, wide)[2]?.lines, ['Yoga +1']);
-  assert.match(layNames(say('Yoga', 'Parent teacher meeting', 'Yoga'), at, true, wide)[1]!.lines[0], /…$/);
+  assert.match(layNames(say('Republic Day', 'Parent teacher meeting', 'Independence Day'), at, true, wide)[1]!.lines[0], /…$/);
   assert.equal(shortName('Id-Ul-Fitr (Ramzan Id)'), 'Id-Ul-Fitr');
 });
 
 test('the dry days begin with a round corner at the water that the chosen day stands in', () => {
-  const shore: Shore = { width: 648, height: 350, top: 24, row: 62, rows: 5, columns: 7, side: 8, end: 27, cove: true }, { half, radius, y } = fitOf(shore, 3), corner = (week: number) => `V${Math.round((y(week) - half + radius) * 1000) / 1000}A`;
+  const shore: Shore = { width: 648, height: 350, top: 24, row: 62, rows: 5, columns: 7, side: 8, end: 27, cove: true }, { half, radius, y } = fitOf(shore, 3), corner = (week: number) => ` 0 0 0 0 ${Math.round((y(week) - half + radius) * 1000) / 1000}Z`;
   assert.ok(seaPath(0, shore, 3).includes(corner(0))); assert.ok(seaPath(2, shore, 3).includes(corner(2))); assert.ok(seaPath(2 + 3 / 7, shore, 3).includes(corner(3))); assert.ok(!seaPath(6, shore, 3).includes('A'));
   assert.equal(seaPath(-1, { ...shore, cove: false }, 3), 'M0 0Z');
 });

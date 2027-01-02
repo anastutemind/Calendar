@@ -17,24 +17,29 @@
 .sideways > *, .sideways .phone-page { --status-bar: 0px; }
 .sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); padding-left: calc(10px + var(--cut-left, 0px)); padding-right: calc(10px + var(--cut-right, 0px)); }
 .sideways .phone-stage::after, .sideways .under-clock { display: none; }
-.wide { position: absolute; inset: 0; overflow: hidden; background: var(--ground); transform-origin: 0 0; }
+.vista { position: absolute; inset: 0; overflow: hidden; background: var(--ground); transform-origin: 0 0; }
 .wide-field { position: absolute; top: var(--top); right: 0; bottom: 0; left: var(--aside); overflow: hidden auto; background: var(--backdrop); scrollbar-width: none; }
 .wide-field > .glance { max-width: var(--month); margin-inline: auto; padding-bottom: calc(24px + var(--foot, 0px)); }
 /* Any other page opens where the month was. The day and the buttons stay. */
-.wide.away .wide-field > * { visibility: hidden; }
-.sideways .phone-page { inset: var(--top) auto 0 calc(var(--aside) + (var(--place) - var(--page)) / 2); width: var(--page); padding-bottom: calc(18px + var(--foot, 0px)); }
-.sideways > .form-overlay { position: absolute; inset: var(--top) 0 0 var(--aside); padding-right: var(--cut-right, 0px); background: var(--backdrop); justify-content: center; align-items: stretch; }
-.sideways .event-form { max-width: var(--page); height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
+.vista.away .wide-field > * { visibility: hidden; }
+.sideways .phone-page { inset: var(--top) 0 0 var(--aside); padding-bottom: calc(18px + var(--foot, 0px)); }
+/* It fills its place from edge to edge. What is drawn to the edge goes to the edge of the screen, and words keep clear of the camera: --edge is the same at both sides. */
+.phone-app.sideways :is(.phone-page:not(.look-page), .form-overlay) { --pw: calc(min(var(--page), 520px) / 100); --edge: max(24px, calc(var(--cut-right, 0px) + 12px), calc((var(--page) - 940px) / 2)); }
+.sideways > .form-overlay { position: absolute; inset: var(--top) 0 0 var(--aside); background: var(--backdrop); justify-content: center; align-items: stretch; }
+.sideways .event-form { max-width: none; height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
 .sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
 .sideways .look-slot { display: none; }
 /* While the look is being changed the whole scene stands beside the choices, smaller, with nothing of it left out. */
-.sideways .phone-page.look-page { inset: var(--clock) var(--cut-right, 0px) 0 auto; height: auto; padding-bottom: 0; }
-.wide.seen { inset: auto; top: 0; left: 0; width: 100vw; height: 100dvh; border-radius: calc(20px / var(--seen)); box-shadow: 0 0 0 calc(1px / var(--seen)) var(--border-subtle), 0 calc(10px / var(--seen)) calc(34px / var(--seen)) rgb(20 16 10 / 0.16); transition: transform 300ms var(--glide); }
-.sideways:has(> .phone-stage > .wide.seen) { --ground: var(--backdrop); }
+.sideways .phone-page.look-page { width: var(--page); inset: var(--clock) var(--cut-right, 0px) 0 auto; height: auto; padding-bottom: 0; }
+.vista.seen { inset: auto; top: 0; left: 0; width: 100vw; height: 100dvh; border-radius: calc(20px / var(--seen)); box-shadow: 0 0 0 calc(1px / var(--seen)) var(--border-subtle), 0 calc(10px / var(--seen)) calc(34px / var(--seen)) rgb(20 16 10 / 0.16); transition: transform 300ms var(--glide); }
+.sideways:has(> .phone-stage > .vista.seen) { --ground: var(--backdrop); }
 .sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
 .sideways.whole .phone-page { inset: var(--clock) var(--cut-right, 0px) 0 var(--cut-left, 0px); width: auto; --pw: calc((100vw - var(--cut-left, 0px) - var(--cut-right, 0px)) / 100); }
-.sideways.whole .wide { visibility: hidden; }
+.sideways.whole .vista { visibility: hidden; }
 .low .print-room.wide .print-parts { --most: clamp(72px, calc(var(--room) - 156px), 420px) !important; }
+
+/* The line of buttons has light and dark already. */
+.sideways:not(.whole) .phone-page:not(.look-page) .theme-button { display: none; }
 
 /* ---------- the chosen day ---------- */
 .wide-day { position: absolute; top: var(--clock); bottom: 0; left: 0; z-index: 1; display: flex; flex-direction: column; width: var(--aside); color: var(--text-primary); }
@@ -95,10 +100,10 @@
 
 /* ---------- Tide: the day stands in the water, and the days to come are the land ---------- */
 [data-design='tide'] .phone-app.sideways { --ground: var(--sea); }
-[data-design='tide'] .wide :is(.wide-day, .wide-bar) { --text-primary: #fff; --text-secondary: #d8ebe0; --text-muted: var(--foam); --hijri: var(--foam); --panchang: #dcc6f2; --holiday: var(--wet-holiday); --accent-fill: #fff; --on-accent: #0c2f26; --gold-primary: var(--now); --face: rgb(255 255 255 / 0.16); }
+[data-design='tide'] .vista :is(.wide-day, .wide-bar) { --text-primary: #fff; --text-secondary: #d8ebe0; --text-muted: var(--foam); --hijri: var(--foam); --panchang: #dcc6f2; --holiday: var(--wet-holiday); --accent-fill: #fff; --on-accent: #0c2f26; --gold-primary: var(--now); --face: rgb(255 255 255 / 0.16); }
 [data-design='tide'] .wide-names { position: relative; z-index: 1; color: #d8ebe0; background: var(--sea); } [data-design='tide'] .wide-names .sunday { color: var(--wet-holiday); }
 [data-design='tide'] .wide-field { border-top-left-radius: 15px; }
-[data-design='tide'] .wide:not(.away) .wide-field { border-radius: 0; }
+[data-design='tide'] .vista:not(.away) .wide-field { border-radius: 0; }
 .wide-sea { position: absolute; left: 0; pointer-events: none; } .wide-sea path:first-child { fill: var(--sea); }
 .wide-page .tide-now { transform: scale(0.84); opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity 160ms ease; } .wide-page[data-there] .tide-now { transform: none; opacity: 1; } .wide-page[data-led] .tide-now { stroke: var(--backdrop); stroke-width: calc(4 * var(--half)); paint-order: stroke; }
 .wide-cell[data-wet] { --hijri: var(--foam); --panchang: #dcc6f2; } .wide-cell[data-wet] b { color: #fff; } .wide-cell[data-wet].colored b { color: var(--wet-own); } .wide-cell[data-wet]:is(.off, .sunday:not(.colored)) b { color: var(--wet-holiday); } .wide-cell[data-wet] .wide-name { color: #fff !important; } .wide-cell[data-wet].off .wide-name { color: var(--wet-holiday) !important; } .wide-cell[data-wet].outside b { color: var(--foam); opacity: 0.6; }
@@ -116,13 +121,13 @@
 
 /* ---------- Dark matter: every day under its own moon ---------- */
 .wide-halo { left: 0; width: var(--aside); } .wide-halo > canvas { -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(transparent, #000 22%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 72%, transparent), linear-gradient(transparent, #000 22%); mask-composite: intersect; } .wide-halo .halo-body { pointer-events: auto; transform: none; }
-.wide-moon { flex: none; display: grid; width: 18px; height: 18px; }
+.wide-moon { flex: none; display: grid; }
 [data-design='matter'] .wide-cell.chosen::before { content: ''; position: absolute; inset: 1.5px 3px; background: var(--accent-fill); border-radius: 15px; } [data-design='matter'] .wide-cell.today:not(.chosen)::before { content: ''; position: absolute; inset: 1.5px 3px; border: 1.5px solid var(--text-primary); border-radius: 15px; }
 [data-design='matter'] .wide-cell.chosen b { color: var(--on-accent); } [data-design='matter'] .wide-cell.chosen { --hijri: var(--hijri-chosen); --panchang: var(--panchang-chosen); } [data-design='matter'] .wide-cell.chosen .wide-name { color: var(--on-accent) !important; }
 
 /* ---------- Wall calendar: printed inks on paper, hung on a navy wall ---------- */
 [data-design='wall'] .phone-app.sideways { --ground: #1c2263; } [data-design='wall'][data-theme='dark'] .phone-app.sideways { --ground: #0b0e22; }
-[data-design='wall'] .wide :is(.wide-day, .wide-bar) { --text-primary: #fff; --text-secondary: #d3d8f6; --text-muted: #8fb4ff; --hijri: #9fe0b8; --panchang: #e2c6f8; --holiday: #ffb700; --accent-fill: #ffb700; --on-accent: #14172e; --gold-primary: #ffb700; --face: rgb(255 255 255 / 0.16); }
+[data-design='wall'] .vista :is(.wide-day, .wide-bar) { --text-primary: #fff; --text-secondary: #d3d8f6; --text-muted: #8fb4ff; --hijri: #9fe0b8; --panchang: #e2c6f8; --holiday: #ffb700; --accent-fill: #ffb700; --on-accent: #14172e; --gold-primary: #ffb700; --face: rgb(255 255 255 / 0.16); }
 [data-design='wall'] .wide-names { color: #fff; background: var(--ground); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; } [data-design='wall'] .wide-names .sunday { color: #ffb700; }
 [data-design='wall'] .wide-title em { font-weight: 400; } [data-design='wall'] .wide-said { margin-top: clamp(2px, calc((100dvh - 352px) * 0.08), 24px); } [data-design='wall'] .wide-items b { font-family: var(--title); font-weight: 400; font-size: 1.16em; }
 [data-design='wall'] .wide-date b { font-family: var(--title); font-weight: 400; font-size: calc(var(--num) * 1.16); letter-spacing: 0; } [data-design='wall'] .wide-name { font-weight: 700; }

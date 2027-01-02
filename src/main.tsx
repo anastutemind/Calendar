@@ -16,6 +16,13 @@ import './designs/scenes.css'
 import './designs/event-pages.css'
 import './designs/sync-pages.css'
 import './designs/sideways.css'
+import './designs/wide-pages.css'
+import './designs/wide-marble.css'
+import './designs/wide-tide.css'
+import './designs/wide-poster.css'
+import './designs/wide-matter.css'
+import './designs/wide-wall.css'
+import './designs/wide-tiles.css'
 import App from './App.tsx'
 
 function begin() {

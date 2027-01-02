@@ -24,7 +24,7 @@ export interface WidePage { key: string; days: DayData[]; focus: DayData; fit: W
 
 const LATIN: Record<Design, string> = { marble: 'Geist', tide: 'Familjen Grotesk', poster: 'Instrument Sans', matter: 'Sora', wall: 'Anek', tiles: 'Bricolage Grotesque' };
 
-interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; name: Written | null; color?: string; moon: boolean; onSelect: (d: Date) => void; onHold: (d: Date) => void }
+interface CellProps { day: DayData; settings: Settings; others: CalendarType[]; chosen: boolean; name: Written | null; color?: string; /** Dark matter: how large the moon beside the date is. */ moon: number; onSelect: (d: Date) => void; onHold: (d: Date) => void }
 
 /** A day with its date, the same day in the other calendars beside it, and under them what it is called. */
 const Cell = memo(function Cell({ day, settings, others, chosen, name, color, moon, onSelect, onHold }: CellProps) {
@@ -35,7 +35,7 @@ const Cell = memo(function Cell({ day, settings, others, chosen, name, color, mo
       className={['wide-cell', chosen && 'chosen', day.isToday && here && 'today', !here && 'outside', here && off && 'off', settings.fadePast && day.isPast && 'past', own && 'colored', day.dayOfWeek === 0 && 'sunday'].filter(Boolean).join(' ')}
       style={own ? { '--own': own, '--wet-own': softColor(weekdayColor(day.dayOfWeek, settings.weekdayColors), 'dark') } as CSSProperties : undefined}>
       <span className="wide-date">
-        {sky && here && <span className="wide-moon" data-lit={(sky.angle % 360 < 180) === south ? 180 : 0}><MoonIcon phase={sky.phase} angle={sky.angle} style={settings.moonIconStyle} size={18} south={south} /></span>}
+        {sky && here && <span className="wide-moon" data-lit={(sky.angle % 360 < 180) === south ? 180 : 0}><MoonIcon phase={sky.phase} angle={sky.angle} style={settings.moonIconStyle} size={moon} south={south} /></span>}
         <b className={language}>{dayNumberOf(day, main, language)}</b>
         {here && (others.length > 0 || main === 'panchang') && <span className="wide-subs">
           {main === 'panchang' && <i className={`panchang half ${language}`}>{pakshaName(day.panchang.tithi.paksha, language)}</i>}
@@ -60,7 +60,7 @@ const Month = memo(function Month({ page: { days, focus, fit }, at, from, settin
     <div className="wide-page" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at, '--row': `${fit.row}px`, '--mid': `${fit.mid}px`, '--under': `${fit.under}px`, '--num': `${fit.num}px`, '--sub': `${fit.sub}px`, '--line': `${fit.line}px`, '--r': `${fit.r}px` } as CSSProperties}>
       {design === 'tide' && <Water days={days} fit={fit} width={width} height={height} at={at} from={from} onHand={onHand} />}
       <div className="wide-days" style={{ padding: `0 ${fit.end}px 0 ${fit.side}px` }}>
-        {days.map((d, i) => <Cell key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} name={written[i]} color={named[i]?.color} moon={moons && (moonRing || MAIN_PHASES.has(getMoonPhase(d.date, settings.userLocation).phase))} onSelect={onSelect} onHold={onHold} />)}
+        {days.map((d, i) => <Cell key={toISODateString(d.date)} day={d} settings={settings} others={others} chosen={d === focus} name={written[i]} color={named[i]?.color} moon={moons && (moonRing || MAIN_PHASES.has(getMoonPhase(d.date, settings.userLocation).phase)) ? Math.round(fit.num * 0.64) : 0} onSelect={onSelect} onHold={onHold} />)}
       </div>
     </div>
   );
