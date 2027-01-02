@@ -8,7 +8,7 @@
 :is(.broad, .paired) .month-page { padding-inline: calc((var(--place) - var(--month)) / 2); }
 .broad .phone-page { inset: 0 calc((var(--place) - var(--page)) / 2); }
 .broad > .dock:not(.dock-wall, .rail) { max-width: 520px; margin-inline: auto; }
-.broad > .form-overlay { background: var(--backdrop); } .broad .event-form { max-width: var(--page); height: 100%; max-height: none; }
+.broad > .form-overlay { background: var(--backdrop); } .broad .event-form { max-width: var(--page); height: 100%; max-height: none; box-shadow: none; border-radius: 0; }
 .phone-app.sideways { --clock: var(--status-bar, 0px); flex-direction: row-reverse; padding-top: var(--clock); }
 .sideways > * { --status-bar: 0px; }
 .sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
@@ -40,7 +40,7 @@
 .sideways > .dock.rail .dock-add { align-self: center; width: 48px; height: 48px !important; }
 .low > .dock.rail button { font-size: 0.6875rem; }
 /* The mark of the open page stays inside the strip. */
-.low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 58px; height: 38px; top: -19px; margin-left: -29px; } .low > .dock-matter.rail :is(.dock-on::before, span) { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
+.low > .dock.rail:is(.dock-tide, .dock-poster) .dock-on::before { width: 58px; height: 38px; top: -19px; margin-left: -29px; } .low > .dock-matter.rail span, .low > .dock-matter.rail .dock-on::before { width: 48px; } .low > .dock-matter.rail .dock-on::before { margin-left: -24px; } .low > .dock-marble.rail .dock-on::before { width: 56px; margin-left: -28px; }
 /* The wall calendar's is a printed strip from top to foot. */
 .sideways > .dock.dock-wall.rail { align-self: stretch; width: var(--rail); height: auto; margin: 0; }
 .sideways > .dock.dock-wall.rail button { flex-direction: column; gap: 4px; font-size: 0.8125rem; } .low > .dock.dock-wall.rail button { font-size: 0.75rem; letter-spacing: -0.01em; }

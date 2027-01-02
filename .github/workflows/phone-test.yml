@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [board-marble, board-tiles]
+        part: [board-marble, board-tide, board-poster, board-matter, board-wall, board-tiles, board-marble-tab, board-tide-tab, board-poster-tab, board-matter-tab, board-wall-tab, board-tiles-tab]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}

@@ -13,9 +13,12 @@ const PAGE = 392, MONTH = 276;
 /** The most either of them grows to, on a tablet. */
 const WIDEST_MONTH = 680, WIDEST_PAGE = 520;
 
-export function shareOut(width: number, height: number): Room {
+/** A month whose colours reach the edges, as water and as a picture, fills a tablet that is held upright. */
+const FULL = new Set(['tide', 'wall']);
+
+export function shareOut(width: number, height: number, design = ''): Room {
   const side = width > height * 1.12 && width >= 560, low = side && height < 560;
-  if (!side) return { side, paired: false, low: false, rail: 0, month: Math.min(width, WIDEST_MONTH), place: width, page: Math.min(width, WIDEST_PAGE) };
+  if (!side) return { side, paired: false, low: false, rail: 0, month: Math.min(width, FULL.has(design) ? 1100 : WIDEST_MONTH), place: width, page: Math.min(width, WIDEST_PAGE) };
   const rail = low ? 68 : 92, room = width - rail;
   if (room < PAGE + MONTH) return { side, paired: false, low, rail, month: Math.min(room, WIDEST_PAGE), place: room, page: Math.min(room, WIDEST_PAGE) };
   const page = Math.round(Math.min(WIDEST_PAGE, Math.max(PAGE, room * 0.48)));
@@ -26,12 +29,16 @@ export function shareOut(width: number, height: number): Room {
 const tallest = new Map<number, number>();
 let last: Room | null = null, was = '';
 export function roomNow(): Room {
-  const { innerWidth: w, innerHeight: h } = window, whole = Math.max(h, tallest.get(w) ?? 0), key = `${w} ${whole}`;
+  const { innerWidth: w, innerHeight: h } = window, whole = Math.max(h, tallest.get(w) ?? 0), { design } = document.documentElement.dataset, key = `${w} ${whole} ${design}`;
   tallest.set(w, whole);
-  if (!last || key !== was) { was = key; last = shareOut(w, whole); }
+  if (!last || key !== was) { was = key; last = shareOut(w, whole, design); }
   return last;
 }
-const listen = (tell: () => void) => { window.addEventListener('resize', tell); return () => window.removeEventListener('resize', tell); };
+const listen = (tell: () => void) => {
+  const look = new MutationObserver(tell); look.observe(document.documentElement, { attributeFilter: ['data-design'] });
+  window.addEventListener('resize', tell);
+  return () => { look.disconnect(); window.removeEventListener('resize', tell); };
+};
 /** The room there is. Whatever uses it is drawn again when the phone is turned. */
 export const useShare = () => useSyncExternalStore(listen, roomNow);
 export const usePageWidth = () => useSyncExternalStore(listen, () => roomNow().page);

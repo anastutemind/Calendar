@@ -10,13 +10,13 @@ import { PosterDays, PosterLight, PosterMoons, PosterYear } from './PosterPages'
 import { TideDays, TideLight, TideMoons, TideYear } from './TidePages';
 import { TileDays, TileLight, TileMoons, TileYear } from './TilePages';
 import { WallDays, WallLight, WallMoons, WallYear } from './WallPages';
-import { usePageWidth } from './room';
+import { useMonthWidth, usePageWidth } from './room';
 
 /** The moons, the days of a list, a day's light and the year's events, each in the shape the design gives it. */
 const useWide = () => Math.min(520, usePageWidth());
 
 export function Moons({ moons }: { moons: Moon[] }) {
-  const { settings: { design, userLocation } } = useSettings(), width = useWide(), south = userLocation.latitude < 0;
+  const { settings: { design, userLocation } } = useSettings(), width = useMonthWidth(), south = userLocation.latitude < 0;
   if (design === 'tide') return <TideMoons {...{ moons, width }} />;
   if (design === 'poster') return <PosterMoons {...{ moons, width, south }} />;
   if (design === 'matter') return <MatterMoons {...{ moons, width }} />;
