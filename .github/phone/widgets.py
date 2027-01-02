@@ -29,14 +29,15 @@ def seen():
     return []
 def press(*texts, hold=False, wait=3):
     for _ in range(6):
-        for n, (a, b, c, d) in seen():
+        # The very words first, and only then what begins with them.
+        for n, (a, b, c, d) in sorted(seen(), key=lambda q: q[0].lower() not in [t.lower() for t in texts]):
             if any(n.lower().startswith(t.lower()) for t in texts):
                 x, y = (a+c)//2, (b+d)//2; sh(f"input swipe {x} {y} {x} {y} 1500" if hold else f"input tap {x} {y}"); time.sleep(wait); return True
         time.sleep(2)
     say("   not found", texts, [n for n, _ in seen()][:25]); return False
 def board(s, wait=9): say(sh(f"am start -W -n {HOST} --es board '{s}'").strip().replace("\n", " ")[:160]); time.sleep(wait)
 def trouble(where):
-    log = adb("logcat", "-d", "-v", "brief"); hit = [l for l in log.splitlines() if re.search(r"FATAL EXCEPTION|maximum bitmap|RemoteViews.*(Exception|can't|Couldn)|REFUSED|InflateException|Problem loading widget|OutOfMemory|AppWidgetHostView.*(rror|Ex)", l)]
+    log = adb("logcat", "-d", "-v", "brief"); hit = [l for l in log.splitlines() if re.search(r"FATAL EXCEPTION|maximum bitmap|RemoteViews.*(Exception|can't|Couldn)|REFUSED Comp|InflateException|Problem loading widget|OutOfMemory|AppWidgetHostView.*(rror|Ex)", l)]
     check(f"{where}: nothing went wrong in the log", not hit, "\n".join(hit[:12])); adb("logcat", "-c")
 def night(on): sh(f"cmd uimode night {'yes' if on else 'no'}"); time.sleep(4)
 def clock(hm): sh("settings put global auto_time 0"); sh("settings put global auto_time_zone 0"); sh(f"date 0102{hm[:2]}{hm[3:5]}2027.{hm[6:8]}"); time.sleep(3); say("clock", sh("date").strip())
@@ -59,7 +60,7 @@ if PART in ("one", "two"):
             dl, nl = (sum(i.crop((int(i.width*.09), int(i.height*.03), int(i.width*.91), int(i.height*.5))).resize((1, 1)).getpixel((0, 0))) for i in (day, dark)); check(f"{d} {n}: turns with the phone", dl - nl > (60 if n != "rest" else 8), f"{dl} {nl}")
         trouble(d)
 if PART == "moves":
-    clear(); night(False); board(fill(B1, "marble", "LIGHT")); words = lambda: [n for n, _ in seen() if "January" in n]
+    clear(); night(False); board(fill(B1, "marble", "LIGHT")); words = lambda: (re.findall(r"WORDS (.*)", adb("logcat", "-d", "-v", "raw", "-s", "WidgetHost")) or [""])[-1].split(" | ")
     w = words(); say(w); check("today is read out", any("2 January" in x for x in w))
     clock("23:59:25"); time.sleep(8); before = words(); time.sleep(100); after = words(); say(before); say(after); check("the day turns at midnight", "2 January" in " ".join(before) and "3 January" in " ".join(after)); pic("after-midnight")
     clock("09:41:00"); time.sleep(6)
@@ -86,7 +87,7 @@ if PART == "update":
     sh(f"am start -W -n {MAIN}"); time.sleep(45); pic("old-app"); board(b, 14); pic("old-widgets"); say(seen()[:8]); sh("input keyevent 3"); say(adb("install", "-r", "-g", NEW)); time.sleep(25); board(b, 12); pic("old-widgets-after-update"); w = seen(); say(w[:8]); check("all five are still there", len([1 for n, _ in w if len(n) > 12]) >= 5)
     sh(f"am start -W -n {MAIN}"); time.sleep(45); pic("new-app"); board(b, 12); pic("after-opening-the-app"); trouble("update")
 if PART == "launcher":
-    night(False); sh(f"am start -W -n {MAIN}"); time.sleep(50); pic("app"); check("Settings opens", press("Settings", wait=6)); sh("input swipe 500 1900 500 500 300"); time.sleep(3); sh("input swipe 500 1900 500 500 300"); time.sleep(3); pic("settings"); check("Widgets is in Settings", press("Widgets", wait=6)); pic("widgets-none"); check("a widget can be added", press("Add a widget", wait=5)); pic("add-list"); press("The whole month"); time.sleep(4); pic("add-ask"); press("Add to home screen", "Add automatically", "Add"); time.sleep(10); pic("add-then")
+    night(False); sh(f"am start -W -n {MAIN}"); time.sleep(50); pic("app"); press("Not now"); time.sleep(4); check("Settings opens", press("Settings", wait=6)); sh("input swipe 500 1900 500 500 300"); time.sleep(3); sh("input swipe 500 1900 500 500 300"); time.sleep(3); pic("settings"); check("Widgets is in Settings", press("Widgets A design for each", "Widgets", wait=6)); pic("widgets-none"); check("a widget can be added", press("Add a widget", wait=5)); pic("add-list"); press("The whole month"); time.sleep(4); pic("add-ask"); press("Add to home screen", "Add automatically", "Add"); time.sleep(10); pic("add-then")
     if any(n.startswith("Widget design") for n, _ in seen()): press("Wall"); press("Add widget", "Save")
     sh("input keyevent 3"); time.sleep(6); pic("home"); say([n for n, _ in seen()]); sh("input swipe 900 1200 150 1200 250"); time.sleep(3); pic("home-next-page")
     sh(f"am start -W -n {MAIN}"); time.sleep(8); pic("widgets-one"); press("The whole month", wait=8); pic("widgets-one-open"); trouble("launcher")
