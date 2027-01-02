@@ -2,7 +2,7 @@
   // Every control of the page that shows: is it the thing a finger meets there, or does something else lie over it?
   const seen = (e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]');
   const over = [...document.querySelectorAll('.modal-overlay, .ask, .sheet, .day-card')].filter(seen).pop();
-  const roots = only ? [...document.querySelectorAll(only)] : over ? [over] : [...[...document.querySelectorAll('.month-page, .phone-page')].filter(seen).slice(-1), ...(document.querySelector('.looking') ? [...document.querySelectorAll('.looking')] : []), document.querySelector('.dock')].filter(Boolean);
+  const roots = only ? [...document.querySelectorAll(only)] : over ? [over] : [...[...document.querySelectorAll('.month-page, .wide-field, .phone-page')].filter(seen).slice(-1), ...document.querySelectorAll('.wide-day, .wide-bar'), ...(document.querySelector('.looking') ? [...document.querySelectorAll('.looking')] : []), document.querySelector('.dock')].filter(Boolean);
   const name = (e) => { const c = (typeof e.className === 'string' ? e.className : e.className?.baseVal ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.'); return e.tagName.toLowerCase() + (c ? '.' + c : ''); };
   const said = (e) => (e.getAttribute('aria-label') || e.innerText || e.textContent || e.placeholder || e.type || '').trim().replace(/\s+/g, ' ').slice(0, 34);
   const WHAT = 'button, a[href], input, select, textarea, label, summary, [role=slider], [role=switch], [role=radio], [role=tab]';

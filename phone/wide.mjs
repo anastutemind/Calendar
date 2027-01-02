@@ -10,7 +10,7 @@ const turn = async (r) => { sh(`settings put system accelerometer_rotation 0; se
 const press = (sel, text) => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e)=>e.getClientRects().length&&!e.closest('[inert]')).find((e)=>${text ? `(e.getAttribute('aria-label')||e.textContent).includes(${JSON.stringify(text)})` : 'true'});b?.click();return !!b})()`);
 const back = async () => { await js('window.__closeTopLayer?.()'); await settle(350); };
 // Whether any two words of the month or of the day lie over one another, or run out of the screen or under what the phone lays over it.
-const CLEAR = `(()=>{const s=document.querySelector('.wide');if(!s)return 'no scene';const W=innerWidth,H=innerHeight,css=getComputedStyle(document.documentElement),foot=parseFloat(css.getPropertyValue('--foot'))||0,cl=parseFloat(css.getPropertyValue('--cut-left'))||0,cr=parseFloat(css.getPropertyValue('--cut-right'))||0,out=[];
+const CLEAR = `(()=>{const s=document.querySelector('.vista');if(!s)return 'no scene';const W=innerWidth,H=innerHeight,css=getComputedStyle(document.documentElement),foot=parseFloat(css.getPropertyValue('--foot'))||0,cl=parseFloat(css.getPropertyValue('--cut-left'))||0,cr=parseFloat(css.getPropertyValue('--cut-right'))||0,out=[];
 const ink=(e)=>{const r=document.createRange();r.selectNodeContents(e);const b=[...r.getClientRects()];if(!b.length)return null;return {l:Math.min(...b.map(x=>x.left)),r:Math.max(...b.map(x=>x.right)),t:Math.min(...b.map(x=>x.top)),b:Math.max(...b.map(x=>x.bottom)),n:e.textContent.slice(0,24)}};
 const names=[...s.querySelectorAll('.wide-page:not([inert]) .wide-name')].map(ink).filter(Boolean);
 let gap=99;for(const a of names)for(const b of names)if(a!==b&&a.l<=b.l&&Math.abs(a.t-b.t)<6)gap=Math.min(gap,b.l-a.r);if(gap<5)out.push('names '+gap.toFixed(1)+' apart');
@@ -38,7 +38,7 @@ if (!only) {
   for (const design of ALL) {
     await fresh(design, 'light'); await settle(900); await check(`${design}-light`); await look(`${design}-light`);
     await js(`document.querySelectorAll('.wide-page:not([inert]) .wide-cell')[25]?.click()`); await settle(900); await check(`${design}-chosen`); shot(`${design}-chosen`);
-    for (let i = 0; i < 7; i++) { await press('.wide-bar .turn', 'Next month'); await settle(260); } await settle(2600); await check(`${design}-six`); shot(`${design}-six`);
+    for (let i = 0; i < 7; i++) { await press('.wide-bar .turn', 'Next month'); await settle(260); } await settle(6000); await check(`${design}-six`); shot(`${design}-six`);
     await fresh(design, 'dark'); await settle(900); shot(`${design}-dark`);
   }
   await turn(0); close(); process.exit(0);

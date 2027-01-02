@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
  * Upright there is one page, with the way between the pages along its foot. On its side it is one wide scene: the chosen day stands at the
  * left, and the month fills the rest. Any other page opens where the month is, and the day stays beside it.
  */
-export interface Room { /** The screen lies on its side. */ side: boolean; /** A phone on its side. */ low: boolean; /** Width of the day at the left, from the edge of the screen. */ aside: number; /** Width of all that is right of it, to the other edge. */ field: number; /** Width of what follows under a month. */ month: number; /** Width of what it stands in. */ place: number; /** Width of any other page. */ page: number; /** What the phone's camera and buttons take at either side. */ left: number; right: number; /** The line to swipe on, that lies over the foot of the page. */ foot: number }
+export interface Room { /** The screen lies on its side. */ side: boolean; /** A phone on its side. */ low: boolean; /** Width of the day at the left, from the edge of the screen. */ aside: number; /** Width of all that is right of it, to the other edge. */ field: number; /** Width of what follows under a month. */ month: number; /** Width of what it stands in. */ place: number; /** Width of any other page. On its side that is all of the field, to the edge of the screen. */ page: number; /** What the phone's camera and buttons take at either side. */ left: number; right: number; /** The line to swipe on, that lies over the foot of the page. */ foot: number }
 
 /** The most either of them grows to, on a tablet. */
 const WIDEST_MONTH = 680, WIDEST_PAGE = 520;
@@ -29,7 +29,7 @@ export function shareOut(width: number, height: number, design = '', { left, rig
   const side = width > height * 1.12 && width >= 560, low = side && height < 560;
   if (!side) return { side, low: false, aside: 0, field: width, month: Math.min(width, FULL.has(design) ? 1100 : WIDEST_MONTH), place: width, page: Math.min(width, WIDEST_PAGE), left: 0, right: 0, foot: 0 };
   const free = width - left - right, aside = left + (low ? between(free * 0.265, 178, 260) : between(free * 0.315, 250, 440)), field = width - aside;
-  return { side, low, aside, field, month: Math.min(field - right, WIDEST_MONTH), place: field - right, page: Math.min(chosen ? Math.min(CHOICES[low ? 0 : 1], Math.round(free * 0.48)) : field - right, WIDEST_PAGE), left, right, foot };
+  return { side, low, aside, field, month: Math.min(field - right, WIDEST_MONTH), place: field - right, page: chosen ? Math.min(CHOICES[low ? 0 : 1], Math.round(free * 0.48)) : field, left, right, foot };
 }
 
 // The keyboard takes height away while something is written. That does not lay the screen on its side, so the most that was seen at this width counts.

@@ -30,7 +30,7 @@ export function dayPath(index: number, shore: Shore, dpr?: number): string {
 export function seaPath(level: number, shore: Shore, dpr?: number): string {
   if (!shore.cove) return edgePath(level, shore, dpr);
   const at = Math.max(0, level), { half, radius, y } = fitOf(shore, dpr), week = Math.floor(at + 1e-6), left = at - week < 1e-3 ? y(week) - half : y(week + 1) - half, up = n(Math.max(0, left - radius));
-  return edgePath(at, shore, dpr) + (at >= shore.rows ? '' : `M0 ${up}V${n(left + radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(radius)} ${n(left)}V${up}Z`);
+  return edgePath(at, shore, dpr) + (at >= shore.rows ? '' : `M0 ${up}H${n(radius)}V${n(left)}A${n(radius)} ${n(radius)} 0 0 0 0 ${n(left + radius)}Z`);
 }
 function edgePath(level: number, shore: Shore, dpr?: number): string {
   const { width: w, height, rows, columns, side, end = side } = shore, { half, radius, wide, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
