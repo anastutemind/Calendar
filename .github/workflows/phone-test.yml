@@ -20,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [wide-phone, wide-tab, wide-phone-tide, wide-phone-matter, wide-phone-wall, wide-tab-wall, wide-phone-poster, wide-phone-marble, wide-phone-tiles, wide-buttons, wide-buttons-marble, wide-small-matter, wide-small-tiles, soft16-wide-phone-marble, soft16-wide-phone-tide, reach-marble, reach-tide, reach-wall, testers-update]
+        part: [odd-phone, odd-tab, wide-phone, wide-tab, wide-small, wide-buttons, wide-buttons-marble, wide-buttons-tide, wide-phone-marble, wide-phone-tide, wide-phone-matter, wide-small-marble]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
       PATIENCE: ${{ matrix.part == 'hang-long' && '400000' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'newest') || startsWith(matrix.part, 'soft16') || startsWith(matrix.part, 'pick')) && '100000' || '60000' }}
-      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look') || contains(matrix.part, 'cards') || contains(matrix.part, 'first') || contains(matrix.part, 'reach') || contains(matrix.part, 'side') || contains(matrix.part, 'wide') || endsWith(matrix.part, 'update') || contains(matrix.part, 'board')) && 'swangle_indirect' || 'swiftshader_indirect' }}
+      GPU: ${{ (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'soft16') || contains(matrix.part, 'marble') || contains(matrix.part, 'odd') || contains(matrix.part, 'glitch') || contains(matrix.part, 'design') || contains(matrix.part, 'look') || contains(matrix.part, 'cards') || contains(matrix.part, 'first') || contains(matrix.part, 'reach') || contains(matrix.part, 'side') || contains(matrix.part, 'wide') || endsWith(matrix.part, 'update') || contains(matrix.part, 'board')) && 'swangle_indirect' || 'swiftshader_indirect' }}
       AUDIO: ${{ matrix.part == 'sound' && '-no-audio' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

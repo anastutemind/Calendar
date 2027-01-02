@@ -71,7 +71,7 @@ function Thing({ day, width, edge, aside, height, low, k, when, onOpen }: { day:
     // The stone stands on a rod that comes in from the edge of the screen. Its own shadow and that of the rod need room below.
     const r = Math.round(Math.min((height - (low ? 20 : 34)) / 2, width * 0.42, 168)), s = r / 78, left = edge + width * 0.48 - r, top = height - 2 * r - (low ? 18 : 30), stand = top + 2 * r;
     return <>
-      <i className="wide-rod" style={{ top: stand - 50 * s + r * 0.012, height: 170 * s, left: -240 * s, width: aside + 240 * s + 96 * s, borderImageSource: `url(${rod})`, borderImageWidth: `0 ${240 * s}px 0 0` }} aria-hidden />
+      <i className="wide-rod" style={{ top: stand - 50 * s + r * 0.012, height: 170 * s, left: -240 * s, width: aside + 240 * s + 96 * s, borderImageSource: `url(${rod})`, borderImageWidth: `0 ${240 * s}px 0 0`, '--past': `${96 * s}px` } as CSSProperties} aria-hidden />
       <button key={key} type="button" className="wide-stone" style={{ left, top, width: 2 * r, height: 2 * r }} onClick={onOpen} aria-label={label}><Ball look={look} size={2 * r} /></button>
     </>;
   }

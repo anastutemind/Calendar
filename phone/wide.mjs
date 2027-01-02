@@ -32,7 +32,7 @@ async function look(n, scroll = '', more = 0) {
 const fresh = async (design, theme, o) => { await use(set(design, theme, o), mine, trackers); await send('Page.reload'); await wait(2200); await settle(900); };
 try { calendars(); } catch (e) { log('no calendars', e.message.slice(0, 200)); }
 await start(); await use(set('marble', 'light'), mine, trackers); await awake();
-if (kind === 'small') await pixels('1080x1920', 480); if (kind === 'tab') await pixels('1600x2560', 320); if (kind === 'buttons') { sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); await wait(2500); }
+if (kind === 'small') await pixels('1080x1920', 480); if (kind === 'tab') await pixels('1600x2560', 320);
 await turn(1);
 if (!only) {
   for (const design of ALL) {

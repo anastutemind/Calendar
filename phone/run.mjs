@@ -13,6 +13,7 @@ if (/^scene/.test(process.env.PART)) { await boot(); await install(); await impo
 if (/^stone/.test(process.env.PART)) { await boot(); await install(); await import('./stone.mjs'); }
 if (/^(soft16-)?reach/.test(process.env.PART)) { await boot(); await install(); await import('./reach.mjs'); }
 if (/^(soft16-)?wide/.test(process.env.PART)) { await boot(); await install(); await import('./wide.mjs'); }
+if (/^odd/.test(process.env.PART)) { await boot(); await install(); await import('./odd.mjs'); }
 if (/^(soft16-)?(side|board)/.test(process.env.PART)) { await boot(); await install(); await import('./side.mjs'); }
 if (/^every/.test(process.env.PART)) { await boot(); await install(); await import('./every.mjs'); }
 if (/^look/.test(process.env.PART)) { await boot(); await install(); await import('./look.mjs'); }
