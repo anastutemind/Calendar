@@ -119,7 +119,7 @@ function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Pa
   const great = (size: number, on: boolean, name: string, icon: IconName, turn: (on: boolean) => void) => (
     <label className={`great-switch ${on ? 'on' : ''}`} style={{ width: size, height: size }}>
       <input type="checkbox" role="switch" aria-label={name} checked={on} onChange={(e) => turn(e.target.checked)} /><Ball look={stillBall(on ? 'today' : 'past', size > 160 ? 1 : 3)} size={size} />
-      <span><Icon name={icon} size={Math.round(size * 0.34)} /><b>{name} {on ? 'on' : 'off'}</b></span>
+      <span><Icon name={icon} size={Math.round(size * 0.34)} /><b style={{ fontSize: Math.min(17, Math.round(size * 0.108)) }}>{name} {on ? 'on' : 'off'}</b></span>
     </label>
   );
   return (
@@ -129,7 +129,7 @@ function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Pa
       {sounds.on && <ul>{MOVEMENTS.map((m, row) => (
         <li key={m.design}><h3>{m.design}</h3>{m.sounds.map((s, i) => (
           <div key={s.id} className={`groove ${sounds[s.id] ? 'on' : ''}`}>
-            <label><input type="checkbox" role="switch" aria-label={s.name} checked={sounds[s.id]} onChange={(e) => { set({ [s.id]: e.target.checked }); if (e.target.checked) s.try(); }} /><span>{BRIEF[s.id] ?? s.name}</span><i><Ball look={stillBall(sounds[s.id] ? 'today' : 'past', row * 2 + i)} size={32} shadow={false} /></i></label>
+            <label><input type="checkbox" role="switch" aria-label={s.name} checked={sounds[s.id]} onChange={(e) => { set({ [s.id]: e.target.checked }); if (e.target.checked) s.try(); }} /><span>{BRIEF[s.id] ?? s.name}</span><i><Ball look={stillBall(sounds[s.id] ? 'today' : 'past', row * 2 + i)} size={small < 128 ? 28 : 32} shadow={false} /></i></label>
             <button type="button" aria-label={`Hear it: ${s.name}`} onClick={() => heard(s.id, s.try)}><Icon name="play" size={14} /></button>
           </div>
         ))}</li>
