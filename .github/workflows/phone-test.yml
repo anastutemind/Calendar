@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [board-tide-buttons, board-wall-buttons, board-marble-buttons, board-tiles-buttons]
+        part: [update, board-tide-buttons, board-wall-buttons, board-poster-buttons, side-tide-small, reach-marble, reach-wall, board-tide, board-wall, soft16-side-poster]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}

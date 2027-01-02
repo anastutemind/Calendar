@@ -364,6 +364,14 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
             window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+        buttons(light)
+    }
+
+    /** Dark buttons at the phone's foot over a light strip, and white ones over a dark one. Newer phones listen only to this. */
+    private fun buttons(light: Boolean) {
+        if (Build.VERSION.SDK_INT < 30) return
+        val one = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(if (light) one else 0, one)
     }
 
     /** Writes exported PNG/PDF files into the device's Downloads collection. */
@@ -389,6 +397,7 @@ class MainActivity : Activity() {
             val icons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility = window.decorView.systemUiVisibility.let { if (light) it or icons else it and icons.inv() }
+            buttons(light)
         }
 
         /** The page's own colour in the chosen design, such as "#000000", shown behind it now and at the next start. */
