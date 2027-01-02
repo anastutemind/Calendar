@@ -83,6 +83,8 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
+        // The phone would lay a pale strip of its own behind its three buttons, over the page's colour.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         // The right colours from the first moment, before the page has loaded.
         // A new install opens in the light. One that was here before had the dark until it chose otherwise.
         showTheme(getPreferences(MODE_PRIVATE).getBoolean("light", !wasUpdated()))

@@ -44,7 +44,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     fun wide(w: Int, h: Int, at: LocalDateTime, now: Int): Bitmap = card(w, h) { W, H ->
         ground(W, H, 0.5f); val m = minute(at); val d = t.days[now]
         // On a narrow or a low widget the words need all the room there is.
-        val left = if (W < 250 || H < 96) 0f else min(122f, W * 0.37f)
+        val left = if (W < 290 || H < 96) 0f else min(122f, W * 0.37f)
         if (left > 0) { save(); clipRect(0f, 0f, left, H); face(left, H, now, m, other = false); restore() }
         val x = if (left > 0) left + 16 else 18f; val X = W - 18; val read = other(now)?.now(m); val lang = other(now)?.language ?: "english"; var y = 0f
         if (H >= 96) {
@@ -330,9 +330,9 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
     }
     private val night get() = if (light) 0xFF3E3E43.toInt() else 0xFF1F1F23.toInt()
     private fun Canvas.matterCell(c: Cell, x: Float, y: Float, cw: Float, row: Float, moons: Boolean) {
-        val on = c.today; val alpha = if (c.inside) 1f else 0.38f; if (on) box(x - min(18f, cw / 2 - 1), y + 2.5f, min(36f, cw - 2), row - 4.5f, min(16f, row * 0.3f), dress.ink); val ink = if (on) dress.page.let { if (light) 0xFFF5F4F1.toInt() else 0xFF09090A.toInt() } else ink(c); val r = if (moons) min(8.2f, row * 0.165f) else 0f; val my = y + 5.5f + r
+        val on = c.today; val alpha = if (c.inside) 1f else 0.38f; if (on) box(x - min(18f, cw / 2 - 1), y + 2.5f, min(36f, cw - 2), row - 4.5f, min(16f, row * 0.3f), dress.ink); val ink = if (on) dress.page.let { if (light) 0xFFF5F4F1.toInt() else 0xFF09090A.toInt() } else ink(c); val r = if (moons) min(8.2f, row * 0.155f) else 0f; val my = y + 5.5f + r
         if (moons) { if (alpha < 1) saveLayer(RectF(x - r - 3, my - r - 3, x + r + 3, my + r + 3), Paint().apply { this.alpha = (alpha * 255).toInt() }); moon(x, my, r, c.d.angle.toFloat(), if (on) (if (light) 0xFF3A3A3E.toInt() else 0xFF3C3C41.toInt()) else night, bright = 1.35f, earth = 0.1f); if (alpha < 1) restore(); if (c.holiday && c.inside) drawCircle(x, my, r + 1.8f, fill(dress.holiday).apply { style = Paint.Style.STROKE; strokeWidth = 1.1f }) }
-        val under = c.rest.isNotEmpty(); val z = min(if (moons) 13.5f else 16f, row * 0.36f); val base = if (moons) (if (under) 0.70f else 0.80f) else if (under) 0.46f else 0.62f
+        val under = c.rest.isNotEmpty(); val z = min(if (moons) 13.5f else 16f, row * 0.36f); val base = if (moons) (if (under) 0.705f else 0.80f) else if (under) 0.46f else 0.62f
         say(c.first.day, x, y + row * base, z, ink, if (on) dress.strong else dress.title, c.first.language, At.MIDDLE, cw - 6, spacing = -0.3f, alpha = alpha); val starts = c.begins.takeIf { c.inside && c.rest.size == 1 && row >= 40 && !on }; val low = y + row * if (moons) 0.905f else 0.79f
         if (starts != null) { val h = min(12f, row * 0.24f); val color = if (light) 0xFF00704B.toInt() else 0xFF0F7A55.toInt(); box(x - min(17f, cw / 2 - 2), low - h * 0.73f, min(34f, cw - 4), h, h / 2, color); say(starts, x, low + h * 0.03f, h * 0.7f, white, dress.strong, c.rest[0].language, At.MIDDLE, min(28f, cw - 9)) }
         else if (under) rest(c, x, low, min(10.8f, row * 0.25f), cw, alpha) { if (on) (if (it == "panchang") (if (light) 0xFFC9A6FF.toInt() else 0xFF6A2FC0.toInt()) else if (light) 0xFF6FE3B4.toInt() else 0xFF00704B.toInt()) else dress.tone(it) }
@@ -385,7 +385,7 @@ class WidgetScenes(kit: WidgetKit, t: WidgetTable, of: Int = 1) : WidgetPen(kit,
         if (!joined) box(x, y, w, h, r, back, alpha); val pale = on || off; val under = c.rest.isNotEmpty(); val starts = c.begins.takeIf { c.inside && c.rest.size == 1 && h >= 40 && !on }
         say(c.first.day, m, y + h * (if (under) 0.465f else 0.63f), min(17f, h * 0.38f), if (pale) white else ink(c, back), dress.title, c.first.language, At.MIDDLE, w - 6, spacing = -0.3f, alpha = alpha)
         if (starts != null) { val k = min(14f, h * 0.3f); box(x + 3, y + h * 0.735f - k / 2, w - 6, k, k / 2, if (light) 0xFF067350.toInt() else 0xFF0A7A58.toInt()); say(starts, m, y + h * 0.735f + k * 0.2f, k * 0.66f, white, dress.strong, c.rest[0].language, At.MIDDLE, w - 13) }
-        else if (under) rest(c, m, y + h * 0.805f, min(11.8f, h * 0.27f), w, alpha, dress.strong) { if (pale) white else dress.tone(it) }; if (c.inside && !off) c.dot(back)?.let { dot(x + w - 6.5f, y + 6.5f, 2f, if (on) white else it) }
+        else if (under) rest(c, m, y + h * 0.805f, min(11.8f, h * 0.27f), w, alpha, dress.strong) { if (pale) white else dress.tone(it) }; if (c.inside && !off) c.dot(back)?.let { val e = if (w < 36) 4.6f else 6.5f; dot(x + w - e, y + e, if (w < 36) 1.7f else 2f, if (on) white else it) }
     }
     private fun Canvas.tiles(W: Float, H: Float, p: Page, at: LocalDateTime) {
         drawColor(dress.page); val tall = H >= 420; val X = W - 17; val x0 = 10f; val cw = (W - 20) / 7; val gap = 3f; val top = if (tall) 64f else 60f
