@@ -34,6 +34,21 @@ const sameDay = (a: Date, b: Date) => dayNumber(a) === dayNumber(b);
 
 /* ---------- events ---------- */
 
+/**
+ * Whether a lunar day is kept on a date: on the first of two days that have it at sunrise, or on the day in which it passes by unseen.
+ * With a month, only in the ordinary month of that name, never in the leap month before it.
+ */
+export function holdsTithi(date: Date, tithi: { number: number; paksha: string }, b: Basis, month?: number): boolean {
+  const p = panchangOf(date, b);
+  return [p.repeated ? null : p.tithi, p.skipped].some((t) => {
+    if (t?.number !== tithi.number || t.paksha !== tithi.paksha) return false;
+    if (month === undefined) return true;
+    // The first lunar day of a half, passed over, is already in the month that the next morning is in.
+    const masa = t === p.skipped && t.number === 1 ? panchangOf(addDays(date, 1), b).masa : p.masa;
+    return masa.month === month && !masa.isAdhik;
+  });
+}
+
 /** Whether an event falls on a day, repeating by the calendar it was made in. */
 export function fallsOn(event: CalendarEvent, date: Date, b: Basis): boolean {
   const first = parseISODateString(event.date);
@@ -49,10 +64,10 @@ export function fallsOn(event: CalendarEvent, date: Date, b: Basis): boolean {
     return h.day === a.day || (a.day === 30 && h.day === 29 && getDaysInHijriMonth(h.year, h.month, hijriOptions(b)) === 29);
   }
   if (event.calendarType === 'panchang') {
-    const a = panchangOf(first, b), p = panchangOf(date, b);
-    if (yearly && (a.masa.month !== p.masa.month || p.masa.isAdhik)) return false;
-    const held = [p.repeated ? null : p.tithi, p.skipped];
-    return held.some((t) => t?.number === a.tithi.number && t.paksha === a.tithi.paksha);
+    // What began in a leap month comes round in the next year, and not already in the ordinary month that follows.
+    if (yearly && dayNumber(date) - dayNumber(first) < 300) return false;
+    const a = panchangOf(first, b);
+    return holdsTithi(date, a.tithi, b, yearly ? a.masa.month : undefined);
   }
   if (yearly && first.getMonth() !== date.getMonth()) return false;
   const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
