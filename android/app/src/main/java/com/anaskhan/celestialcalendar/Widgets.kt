@@ -7,7 +7,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.drawable.Icon
+import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
 import java.io.File
@@ -32,15 +35,21 @@ object Widgets {
     fun write(c: Context, json: String) { val next = File(c.filesDir, "widgets.new"); next.writeText(json); next.renameTo(file(c)) }
     fun raw(c: Context) = runCatching { org.json.JSONObject(file(c).readText()) }.getOrNull()
 
-    fun table(c: Context): WidgetTable? = runCatching { WidgetTable(file(c).readText()) }.getOrNull()
+    /** The tables asked for during one round of drawing, so that widgets dressed alike share one. */
+    class Tables(private val c: Context) {
+        private val json = runCatching { file(c).readText() }.getOrNull()
+        private val read = HashMap<WidgetLook?, WidgetTable?>()
+        fun of(look: WidgetLook?) = read.getOrPut(look) { json?.let { runCatching { WidgetTable(it, look, night(c)) }.getOrNull() } }
+    }
+    private fun night(c: Context) = c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     fun drawAll(c: Context) {
         val m = AppWidgetManager.getInstance(c) ?: return
         val shown = kinds.map { it to ids(c, m, it) }.filter { it.second.isNotEmpty() }
         if (shown.isEmpty()) return
-        val t = table(c)
+        val t = Tables(c)
         for ((kind, all) in shown) kind.getDeclaredConstructor().newInstance().show(c, m, all, t)
-        turnLater(c, t)
+        turnLater(c, t.of(null))
     }
 
     /** Redraws just after the next moment a date turns or the sun or moon crosses the horizon. */
@@ -63,16 +72,26 @@ abstract class PictureWidget : AppWidgetProvider() {
     }
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = wait { Widgets.drawAll(context.applicationContext) }
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
-        wait { show(context.applicationContext, manager, intArrayOf(id), Widgets.table(context)) }
+        wait { show(context.applicationContext, manager, intArrayOf(id), Widgets.Tables(context)) }
+
+    override fun onDeleted(context: Context, ids: IntArray) = WidgetLooks(context, javaClass).forget(ids)
+    override fun onRestored(context: Context, old: IntArray, new: IntArray) = WidgetLooks(context, javaClass).move(old, new)
 
     private fun wait(work: () -> Unit) { val p = goAsync(); Widgets.later({ p?.finish() }, work) }
 
-    fun show(c: Context, m: AppWidgetManager, ids: IntArray, t: WidgetTable?) {
-        val at = LocalDateTime.now(); val today = t?.at(at.toLocalDate())
+    fun show(c: Context, m: AppWidgetManager, ids: IntArray, tables: Widgets.Tables) {
+        val at = LocalDateTime.now(); val looks = WidgetLooks(c, javaClass)
         for (id in ids) runCatching {
             val o = m.getAppWidgetOptions(id); val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 320; val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
+            val look = looks.of(id); val t = tables.of(look); val today = t?.at(at.toLocalDate())
+            fun art(mode: WidgetLook.Mode) = Icon.createWithBitmap(tables.of(look!!.copy(mode = mode))!!.let { picture(c, it, w, h, at, today!!) })
             val v = if (t == null || today == null) RemoteViews(c.packageName, R.layout.widget_empty)
-            else RemoteViews(c.packageName, R.layout.widget).apply { setImageViewBitmap(R.id.widget_art, picture(c, t, w, h, at, today)); setContentDescription(R.id.widget_art, WidgetArt(c, t).words(at, today)) }
+            else RemoteViews(c.packageName, R.layout.widget).apply {
+                // The home screen is given both and turns with the phone by itself; before Android 12 it can only be given one.
+                if (look?.mode == WidgetLook.Mode.PHONE && Build.VERSION.SDK_INT >= 31) setIcon(R.id.widget_art, "setImageIcon", art(WidgetLook.Mode.LIGHT), art(WidgetLook.Mode.DARK))
+                else setImageViewBitmap(R.id.widget_art, picture(c, t, w, h, at, today))
+                setContentDescription(R.id.widget_art, WidgetArt(c, t).words(at, today))
+            }
             v.setOnClickPendingIntent(R.id.widget_art, PendingIntent.getActivity(c, 8, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             m.updateAppWidget(id, v)
         }

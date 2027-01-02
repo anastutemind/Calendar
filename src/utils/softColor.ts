@@ -22,3 +22,13 @@ export function softColor(hex: string, theme: ThemeMode): string {
   const hue = ((Math.atan2(c, a) * 180) / Math.PI + 360) % 360;
   return `oklch(${Math.min(high, Math.max(low, light)).toFixed(3)} ${Math.min(chroma, MOST_CHROMA).toFixed(3)} ${hue.toFixed(1)})`;
 }
+
+/** A colour from softColor as "#0a1b2c", for Android, which reads no other kind. */
+export function plainHex(color: string): string {
+  const [light, chroma, hue] = (color.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/)?.slice(1) ?? []).map(Number);
+  if (hue === undefined) return color;
+  const a = chroma * Math.cos((hue * Math.PI) / 180), b = chroma * Math.sin((hue * Math.PI) / 180);
+  const l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (light - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return `#${rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('')}`;
+}

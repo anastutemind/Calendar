@@ -28,25 +28,29 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** The table the page worked out, read a day at a time. */
-class WidgetTable(json: String) {
+/** The table the page worked out, read a day at a time, for a widget that goes with the app or wears a [look] of its own. */
+class WidgetTable(json: String, look: WidgetLook? = null, night: Boolean = false) {
     private val all = JSONObject(json)
-    val light = all.optBoolean("light"); val south = all.optBoolean("south"); val place: String = all.optString("place"); val week = all.optInt("week")
+    private val app = all.optBoolean("light")
+    val light = when (look?.mode) { null -> app; WidgetLook.Mode.PHONE -> !night; WidgetLook.Mode.LIGHT -> true; WidgetLook.Mode.DARK -> false }
+    /** A table written before there were designs names none. */
+    val design: String = look?.design ?: all.optString("design").takeIf { it in WidgetLook.DESIGNS } ?: "matter"
+    val south = all.optBoolean("south"); val place: String = all.optString("place"); val week = all.optInt("week")
     val sky = all.getJSONArray("sky").let { s -> List(s.length()) { i -> s.getJSONArray(i).let { Color.parseColor(it.getString(0)) to Color.parseColor(it.getString(1)) } } }
-    val days = all.getJSONArray("days").let { d -> List(d.length()) { Day(d.getJSONObject(it)) } }
+    val days = all.getJSONArray("days").let { d -> List(d.length()) { Day(d.getJSONObject(it), light == app) } }
     private val first = days.first().date
     fun at(date: LocalDate): Int? = ChronoUnit.DAYS.between(first, date).toInt().takeIf { it in days.indices }
 
     class Reading(val from: Int, val number: String, val month: String)
     class Reads(val calendar: String, val language: String, val day: String, val at: List<Reading>) { fun now(minute: Int) = at.lastOrNull { it.from <= minute } ?: at.first() }
     class Event(val title: String, val at: Int, val color: Int?, val holiday: Boolean, val mine: Boolean, val icon: String)
-    class Day(o: JSONObject) {
+    class Day(o: JSONObject, own: Boolean) {
         val date: LocalDate = LocalDate.parse(o.getString("date")); val weekday = o.getInt("weekday"); val first = o.getBoolean("first"); val title: String = o.getString("title"); val year: String = o.getString("year")
-        val sunrise = o.getInt("sunrise"); val sunset = o.getInt("sunset"); val moonrise = o.getInt("moonrise"); val moonset = o.getInt("moonset"); val angle = o.getInt("angle"); val color = parse(o.getString("color"))
+        val sunrise = o.getInt("sunrise"); val sunset = o.getInt("sunset"); val moonrise = o.getInt("moonrise"); val moonset = o.getInt("moonset"); val angle = o.getInt("angle"); val color = tint(o, own)
         val sun = o.getJSONArray("sun").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }; val moon = o.getJSONArray("moon").let { a -> FloatArray(a.length()) { a.getDouble(it).toFloat() } }
         val reads = o.getJSONArray("reads").let { r -> List(r.length()) { i -> r.getJSONObject(i).let { x -> Reads(x.getString("calendar"), x.getString("language"), x.optString("day").ifEmpty { x.getJSONArray("at").getJSONObject(0).getString("number") }, x.getJSONArray("at").let { a -> List(a.length()) { k -> a.getJSONObject(k).let { Reading(it.getInt("from"), it.getString("number"), it.getString("month")) } } }) } } }
-        val events = o.getJSONArray("events").let { e -> List(e.length()) { i -> e.getJSONObject(i).let { Event(it.getString("title"), it.getInt("at"), parse(it.optString("color")), it.optBoolean("holiday"), it.optBoolean("mine"), it.optString("icon")) } } }
-        private fun parse(c: String) = runCatching { Color.parseColor(c) }.getOrNull()
+        val events = o.getJSONArray("events").let { e -> List(e.length()) { i -> e.getJSONObject(i).let { Event(it.getString("title"), it.getInt("at"), tint(it, own), it.optBoolean("holiday"), it.optBoolean("mine"), it.optString("icon")) } } }
+        private fun tint(o: JSONObject, own: Boolean) = runCatching { Color.parseColor(if (own) o.getString("color") else o.optString("other").ifEmpty { o.getString("color") }) }.getOrNull()
     }
 }
 

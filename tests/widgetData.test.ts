@@ -20,6 +20,19 @@ test('the widgets are given every day from before the month to half a year ahead
   assert.ok(data.sky.flat().every((c) => /^#[0-9a-f]{6}$/.test(c)));
 });
 
+test('a widget can wear the other of light and dark than the app, in colours made for it', () => {
+  const [light, dark] = (['light', 'dark'] as const).map((theme) => widgetData(today, events, { ...settings, weekdayColorMode: 'text', theme, design: 'tide' }, 60));
+  assert.equal(light.design, 'tide');
+  let seen = 0;
+  light.days.forEach((d, i) => {
+    const n = dark.days[i];
+    for (const x of [d, ...d.events]) for (const c of [x.color, x.other]) assert.match(c ?? '', /^(#[0-9a-f]{6})?$/, 'a colour Android can read');
+    if (d.color) { seen += 1; assert.equal(d.other, n.color); assert.equal(n.other, d.color); }
+    d.events.forEach((e, k) => { if (e.color) { seen += 1; assert.equal(e.other, n.events[k].color); assert.equal(n.events[k].other, e.color); } });
+  });
+  assert.ok(seen > 3);
+});
+
 test('each date turns when its calendar turns', () => {
   for (const d of widgetData(today, events, settings, 60).days) {
     assert.equal(d.reads.length, 3);

@@ -32,6 +32,25 @@ class WidgetTest {
         assertEquals(h.at[0].number, h.now(d.sunset - 1).number); assertEquals(h.at[1].number, h.now(d.sunset).number)
     }
 
+    @Test fun `a widget can wear a design and a light of its own`() {
+        val json = javaClass.getResource("/widgets/light.json")!!.readText(); val app = WidgetTable(json)
+        val own = WidgetTable(json, WidgetLook("tide", WidgetLook.Mode.DARK))
+        assertTrue(app.light); assertTrue(!own.light); assertEquals("tide", own.design)
+        assertTrue(WidgetTable(json, WidgetLook("wall", WidgetLook.Mode.PHONE)).light); assertTrue(!WidgetTable(json, WidgetLook("wall", WidgetLook.Mode.PHONE), night = true).light)
+        // A table from before there were designs still opens, in the design the app gives those who had it then.
+        assertEquals("matter", WidgetTable(org.json.JSONObject(json).apply { remove("design") }.toString()).design)
+    }
+
+    @Test fun `a widget keeps what was chosen for it, and goes with the app until something is`() {
+        val context = RuntimeEnvironment.getApplication(); val looks = WidgetLooks(context, MonthWidget::class.java)
+        val tide = WidgetLook("tide", WidgetLook.Mode.DARK); val wall = WidgetLook("wall", WidgetLook.Mode.PHONE)
+        assertNull(looks.of(7)); looks.keep(7, tide); looks.keep(8, wall)
+        // A new phone hands out the numbers again: what was 8 is now 7.
+        looks.move(intArrayOf(7, 8), intArrayOf(9, 7)); assertEquals(tide, looks.of(9)); assertEquals(wall, looks.of(7)); assertNull(looks.of(8))
+        assertNull(WidgetLooks(context, WeekWidget::class.java).of(7))
+        looks.keep(9, null); looks.forget(intArrayOf(7)); assertNull(looks.of(9)); assertNull(looks.of(7))
+    }
+
     @Test fun pictures() {
         val app = RuntimeEnvironment.getApplication()
         for (theme in listOf("light", "dark", "hijri")) {
