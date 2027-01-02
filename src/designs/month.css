@@ -39,8 +39,11 @@
 /* A small phone: the buttons stand a little closer, so that the place keeps its name. */
 @media (max-width: 389px) { .head-top .turn { width: 39px; } .head-top .to-today { padding: 0 11px; margin-right: 0; } }
 .head-top .theme-button, .page-head .theme-button, .tiles-top .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; border-radius: 50%; }
-.big-title { min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
-.big-title em { font-style: normal; }
+/* Cut off at the side only: a letter that reaches far down, such as the ain of Rabi, keeps all of it. */
+.big-title { min-width: 0; min-height: 44px; overflow-x: clip; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
+.big-title em { font-style: normal; font-weight: 400; color: var(--text-muted); }
+/* Month and year read from the right in Urdu and Arabic, and the whole stands where any other heading stands. */
+.big-title:is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; }
 .spans { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 22px; white-space: nowrap; font-weight: 500; }
 .spans button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .spans button::after { content: ''; position: absolute; inset: -11px -4px; }
@@ -66,6 +69,10 @@
 .grid-page { position: absolute; top: 0; left: calc(var(--side) * (100% + var(--gap, 0px))); width: 100%; height: 100%; }
 [data-design]:not([data-design='wall']) .grid-page { --gap: 28px; }
 .grid-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+/* In a script of their own the weekdays keep the line of the English ones. The long strokes of Nastaliq rise over it, so the month is not cut off right at its top. */
+:is(.grid-names, .tide-names, .wide-names) :is(.urdu, .arabic, .hindi) { white-space: nowrap; line-height: inherit; letter-spacing: 0; word-spacing: 0; }
+:is(.grid-names, .tide-names) .urdu { font-size: 1.08em; }
+.month-grid:has(> .grid-names .urdu):not(.marble-grid, .poster-grid) { margin-top: -8px; padding-top: 8px; }
 .grid-days { position: relative; transition: height 380ms var(--glide); }
 .grid-week { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--row); transition: transform 380ms var(--glide); }
 .grid-puck { position: absolute; top: 0; left: 0; width: calc(100% / 7); height: var(--row); transition: transform 420ms var(--spring); pointer-events: none; }
@@ -173,11 +180,11 @@
 .matter-others i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
 .matter-others .urdu { overflow: visible; line-height: 30px; }
 .matter-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 48px; padding: 0 4px 0 22px; }
-.matter-bar .big-title { flex: 1; font-size: 1.4375rem; letter-spacing: -0.025em; }
-.matter-bar .big-title em { font-weight: 300; color: var(--text-muted); }
-.matter-head.in-week { padding-top: calc(var(--status-bar, 0px) + 6px); }
-.in-week .matter-bar { grid-template-columns: minmax(0, 1fr) auto auto; }
-.in-week .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; }
+.matter-bar .big-title { flex: 1; line-height: 1.2; letter-spacing: -0.025em; }
+.matter-bar .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
+.matter-bar .big-title em { font-weight: 300; }
+.matter-head.in-week { position: relative; padding-top: calc(var(--status-bar, 0px) + 46px); }
+.in-week .matter-bar { grid-template-columns: minmax(0, 1fr); height: 40px; padding-right: 22px; }
 [data-design='matter'] .spans button::after { top: -3px; }
 [data-design='matter'] .spans { padding: 0 22px; font-size: 0.8125rem; font-weight: 400; }
 [data-design='matter'] .grid-names { height: 21px; padding: 0 14px; font-size: 0.71875rem; line-height: 21px; color: var(--text-muted); }
@@ -262,17 +269,18 @@
 .wall-head > .head-top { z-index: 3; } .tiles-head .tiles-place { z-index: 1; } :is(.wall-head > .head-top, .tiles-head .tiles-place) { pointer-events: none; } :is(.wall-head > .head-top, .tiles-head .tiles-place) > * { pointer-events: auto; }
 .wall-head .to-today { color: #1c2466; background: #fff; }
 .wall-head .turn { width: 42px; }
-.wall-title { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 18px 0 15px; text-align: left; font-family: var(--title); color: inherit; cursor: pointer; }
-.wall-title b { min-width: 0; white-space: nowrap; font-size: min(var(--size), calc((var(--head) - var(--status-bar, 0px) - 84px) / 0.82)); font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
-.wall-title b.urdu { font-size: calc(var(--size) * 0.62); line-height: 1.7; letter-spacing: 0; }
-.wall-title em { font-size: 2.25rem; font-style: normal; line-height: 1; color: var(--hue); }
-.wall-title em.urdu { line-height: 1.2; }
-.wall-title em.two { font-size: 1.25rem; white-space: nowrap; }
+.wall-title { position: relative; display: flex; padding: 0 18px 0 15px; text-align: left; font-family: var(--title); color: inherit; cursor: pointer; }
+/* With no other calendars under it the name stands a little over the weekdays, so that no letter is cut at its foot. */
+.wall-title:last-child { padding-bottom: 5px; }
+.wall-title b { min-width: 0; white-space: nowrap; font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
+.wall-title b:is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; line-height: 1.7; letter-spacing: 0; } .wall-title b.arabic { font-family: var(--font); } .wall-title b.hindi { letter-spacing: 0; }
+.wall-title em { font-style: normal; color: var(--hue); }
 .wall-head .spans { position: relative; height: 36px; padding: 0 18px 4px; font-size: 1.0625rem; font-weight: 600; }
 .wall-head .spans button { color: #fff; }
 .wall-head .spans .urdu { font-weight: 400; }
 [data-design='wall'] .grid-names { height: 30px; font-size: 0.9375rem; font-weight: 700; line-height: 31px; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: var(--bar); }
 [data-design='wall'] .grid-names .sunday { color: #ffb700; }
+[data-design='wall'] .grid-names .urdu { font-size: 0.94em; }
 [data-design='wall'] .grid-days { background: var(--bg-surface); }
 [data-design='wall'] .grid-week { border-bottom: 1px solid var(--border-subtle); }
 [data-design='wall'] .cell + .cell { border-left: 1px solid var(--border-subtle); }
@@ -291,6 +299,7 @@
 [data-design='wall'] .cell:has(> .cell-half + .cell-others > i) .cell-moon { bottom: calc(2px * var(--u)); }
 [data-design='wall'] .cell-others:has(> .cell-icon) { justify-content: center; gap: 5px; }
 [data-design='wall'] .cell-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.1em; margin: 0 2px; overflow: hidden; font-size: max(9.5px, calc(11.4px * var(--u))); letter-spacing: -0.01em; font-weight: 700; line-height: 1.04; hyphens: manual; }
+[data-design='wall'] .cell-label.hindi { max-height: 2.5em; padding-bottom: 0.22em; line-height: 1.12; }
 [data-design='wall'] .cell-label.hijri { color: var(--hijri); }
 [data-design='wall'] .cell-label.panchang { color: var(--panchang); }
 [data-design='wall'] .cell-label.urdu { display: block; width: auto; max-height: none; margin-top: 0; overflow: visible; overflow-x: clip; line-height: 1.7; text-align: center; white-space: nowrap; }
@@ -345,13 +354,13 @@
 .tiles-top { position: absolute; inset: auto calc(var(--edge) - 12px) 63px var(--edge); display: flex; align-items: center; }
 .tiles-top > .big-title { flex: 1 1 0; min-width: 0; overflow: visible; text-align: left; }
 .tiles-top > :not(.big-title) { flex: none; }
-.tiles-top .big-title { font-size: var(--size); line-height: 1.1; letter-spacing: -0.04em; }
-.tiles-top .big-title.hindi { padding-top: 5px; font-size: min(33px, calc(var(--size) * 0.76)); line-height: 43px; letter-spacing: 0; }
-.tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
+.tiles-top .big-title { line-height: 1.1; letter-spacing: -0.04em; }
+.tiles-top .big-title em { font-weight: 500; }
+.tiles-top .big-title:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
+.tiles-top .big-title.hindi { padding-top: 5px; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-place .to-today { margin: 0; color: var(--text-primary); background: var(--bg-card); }
 .tiles-others { position: absolute; inset: auto var(--edge) 27px; display: flex; gap: clamp(9px, calc(3.6 * var(--pw)), 16px); height: 28px; white-space: nowrap; }
-.tiles-others > b { font-size: 0.9375rem; font-weight: 700; line-height: 28px; }
 .tiles-others .urdu { font-size: 0.93em; }
 .tiles-others button { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 0.875rem; font-weight: 700; line-height: 28px; cursor: pointer; }
 .tiles-others button::after { content: ''; position: absolute; inset: -8px -9px; }
@@ -360,6 +369,7 @@
 .tiles-others .panchang { color: var(--panchang); }
 .tiles-others .gregorian { color: var(--gregorian); }
 [data-design='tiles'] .month-grid { margin-top: -24px; padding: 0 12px; }
+[data-design='tiles'] .month-grid:has(> .grid-names .urdu) { margin-top: -32px; padding-top: 8px; }
 [data-design='tiles'] .grid-names { height: 24px; font-size: 0.8125rem; font-weight: 600; line-height: 20px; color: var(--text-muted); }
 [data-design='tiles'] .cell { height: calc(var(--row) - 4px); margin: 0 2px; background: var(--bg-card); border-radius: 14px; transition: background 260ms ease, color 200ms ease; animation: pop 440ms var(--spring) both; animation-delay: calc(var(--at) * 22ms); }
 [data-design='tiles'] .cell.tint { background: var(--hijri-soft); }
@@ -461,3 +471,10 @@
 .poster-day > .in-day-times svg { width: 15px; height: 9px; }
 /* On a low phone the dates of the other calendars keep clear of the number over them. */
 @media (max-height: 720px) { [data-design='matter'] .cell-others { transform: translateY(2px); } [data-design='matter'] .cell-opens { transform: translateY(1px); } }
+
+/* ---------- a date in the main calendar's own letters, inside a line of other words ---------- */
+/* It takes the height of the line it stands in, however far its letters reach. */
+.written { white-space: nowrap; }
+.written:is(.urdu, .arabic) { direction: rtl; unicode-bidi: isolate; line-height: 1; letter-spacing: 0; }
+.written.urdu { font-size: 1.06em; word-spacing: 0.1em; }
+.written.hindi { line-height: 1.1; letter-spacing: 0; }

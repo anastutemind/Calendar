@@ -1,0 +1,38 @@
+/* The dates of the Day pages where they are in another calendar's letters. Gregorian looks as it did without any of it. */
+.own-date { display: grid; justify-items: center; }
+.poster-moons .own-date { justify-items: start; }
+.own-date:has(> .english) { min-height: 36px; align-content: start; }
+.own-date > span { line-height: 18px; }
+.own-date > .written.urdu { line-height: 24px; }
+
+/* The weekday at the head of a day. */
+:is(.marble-day-head, .tide-day-head, .poster-day-head, .day-title) h2:is(.urdu, .arabic, .hindi), .poster-line b:is(.urdu, .arabic, .hindi), .wide-when:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
+.marble-day-head h2.hindi { font-size: 2rem; line-height: 1.3; }
+.marble-day-head h2:is(.urdu, .arabic) { font-size: 1.75rem; line-height: 1.75; }
+.tide-day-head h2.hindi { font-size: 2.5rem; line-height: 1.2; }
+.tide-day-head h2:is(.urdu, .arabic) { font-size: 2rem; line-height: 1.9; }
+.poster-day-head h2.hindi { line-height: 1.25; }
+.poster-day-head h2:is(.urdu, .arabic) { font-size: 1.5rem; line-height: 1.75; }
+/* Of two long lines the title of Dark matter makes two that are alike. */
+.day-title h2.own { white-space: normal; text-align: center; text-wrap: balance; }
+.day-title h2 .written:is(.hindi) { white-space: normal; line-height: 1.35; }
+.leaf-top b:is(.urdu, .arabic) { font-size: 1.5rem; line-height: 1.7; }
+.leaf-month b.hindi { line-height: 1.3; }
+.leaf-month b:is(.urdu, .arabic) { font-size: 1.5rem; line-height: 1.8; }
+.leaf-month small:is(.urdu, .arabic) { line-height: 1.4; }
+.tile.date p i { font-style: normal; }
+.tile.date p i:is(.urdu, .arabic) { line-height: 1.5; }
+.tile.date p:last-child i:is(.urdu, .arabic) { font-size: 1.375rem; line-height: 1.7; }
+.week-date small:is(.urdu, .arabic) { font-weight: 400; line-height: 1.5; }
+.day-card-sky h3:is(.urdu, .arabic) { font-weight: 400; line-height: 1.7; }
+.wide-when:is(.urdu, .arabic), .wide-when .written:is(.urdu, .arabic) { line-height: 1.5; }
+.wide-leaf strong:is(.urdu, .arabic) { padding-top: 0; font-size: calc(var(--small) * 1.3); }
+
+/* A date in a list. Its letters reach out of their line and are not cut there; in Hindi and English a long one may go on in a second line. */
+.line-name small:has(.written) { overflow: visible; }
+.line-name small .written.hindi, .day-leaf > small .written.hindi { white-space: normal; }
+.marble-note button:first-child strong .written { font-size: inherit; color: inherit; }
+.marble-note button:first-child strong .written.urdu { font-size: 0.86em; }
+.tile.pale b .written { font-size: inherit; }
+.strip strong:has(.written) { min-width: 0; overflow: clip visible; }
+.coming small:has(.written) { overflow: clip visible; }

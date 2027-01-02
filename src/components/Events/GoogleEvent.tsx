@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import type { CalendarEvent } from '../../types';
 import { useEvents } from '../../context/EventsContext';
 import { HERE } from '../../context/useGoogle';
 import { EventFace } from '../../designs/EventParts';
 import type { Seat } from '../../designs/SyncParts';
+import { Written } from '../../designs/Written';
 import { openCalendar } from '../../native';
 import { clockText } from '../../utils/alerts';
 import { accountOf, clockOf, dayOf, partOf } from '../../utils/google';
@@ -17,13 +19,13 @@ export function usePlaces(): (Seat & { first?: boolean })[] {
   return [...open.map((s) => ({ id: s.key, name: s.name, sub: accountOf(s.account, all), color: s.color, first: s.key === sync.to })), { id: HERE, name: 'This app', sub: 'Not synced' }];
 }
 
-const long = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const long = (d: Date) => <Written date={d} parts={{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }} beside />;
 /** The day, and under it the hours. */
-function whenOf(e: CalendarEvent): [string, string] {
+function whenOf(e: CalendarEvent): [ReactNode, ReactNode] {
   const g = e.google!, first = dayOf(g.begin, g.allDay), last = dayOf(Math.max(g.begin, g.end - 1), g.allDay), one = toISODateString(first) === toISODateString(last);
-  if (g.allDay) return one ? [long(first), 'All day'] : [long(first), `To ${long(last)}`];
+  if (g.allDay) return one ? [long(first), 'All day'] : [long(first), <>To {long(last)}</>];
   const from = clockText(clockOf(g.begin)), to = clockText(clockOf(g.end));
-  return one ? [long(first), g.end > g.begin ? `${from} to ${to}` : from] : [`${long(first)}, ${from}`, `To ${long(last)}, ${to}`];
+  return one ? [long(first), g.end > g.begin ? `${from} to ${to}` : from] : [<>{long(first)}, {from}</>, <>To {long(last)}, {to}</>];
 }
 
 /** An event that only Google Calendar can change: it is someone else's, or it has guests, who would be written to. */

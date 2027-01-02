@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [slice-marble, soft16-slice-marble]
+        part: [widgets, testers-update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -70,13 +70,13 @@ jobs:
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: ${{ matrix.part == 'testers-update' && '5873eeb0e7d6c46a8424165dd46b4ef1030a36ab' || 'd1dc9530531685e32c162b8034ec9705e104bf01' }}
+          ref: ${{ matrix.part == 'testers-update' && '477de33a6a90f7fda49f9444f101e1bcdaafbb90' || 'd1dc9530531685e32c162b8034ec9705e104bf01' }}
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: wide
+          ref: names-and-rails
           path: after
       - name: Build both
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
@@ -121,6 +121,11 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p out
+          # The widgets, drawn without a phone.
+          if [ "$PART" = widgets ]; then
+            export JAVA_HOME="$JAVA_HOME_21_X64"; (cd android && ./gradlew --no-daemon --console=plain testDebugUnitTest --tests '*WidgetTest*') && echo "ok  widgets" | tee out/log.txt
+            cp android/app/build/screenshots/w-*-panchang-*.png android/app/build/screenshots/w-*-hijri-alone-*.png out/; exit 0
+          fi
           # The same check drawn by another graphics driver, to tell a fault of the page from one of the virtual phone.
           export PART="${PART#soft-}"; export PART="${PART#soft16-}"
           # Every page of one design, one check after another on the same phone.
