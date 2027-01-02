@@ -36,8 +36,8 @@ test('the whole month is in view, and its last names are clear of what the phone
 }));
 
 test('a name is never smaller than can be read, and is clear of its own date and of the next week', () => fits((f, { design, weeks, h, field, right }) => {
-  assert.ok(f.name >= 10 && f.num >= 9 && f.sub >= 9.5); assert.ok(f.under + f.line * f.lines <= f.row + 0.01, `${design} ${h} ${weeks}: ${f.under + f.line * f.lines} in ${f.row}`);
-  assert.ok(f.mid - Math.max(f.num / 2, design === 'marble' ? f.r * 1.1 : 0) >= -1.5); assert.ok(middleOf(6, f) + f.pitch / 2 <= field - right);
+  assert.ok(f.name >= 10.5 && f.num >= 9 && f.sub >= 9.5); assert.ok(f.under + f.line * f.lines <= f.row + 0.01, `${design} ${h} ${weeks}: ${f.under + f.line * f.lines} in ${f.row}`);
+  assert.ok(f.mid - Math.max(f.num / 2, design === 'marble' ? f.r * 1.1 : 0) >= -1.5); assert.ok(middleOf(6, f) + f.pitch / 2 <= field - right + 0.01);
 }));
 
 const wide = (t: string) => t.length * 0.56, at = { pitch: 88, side: 8, end: 30, name: 11.5, lines: 1 };

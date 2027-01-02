@@ -9,7 +9,7 @@ import { TAIL } from './fit';
 import { useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
 import { fonts } from './fonts';
-import { asStone, columnX, drawFace, drawWire, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
+import { asStone, CAST, columnX, drawFace, drawWire, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
 import { rests, roll, type Stone } from './rack';
 import { feel, knock, rolling } from './sound';
 import { usePager, type Follower, type Grab } from './usePager';
@@ -139,7 +139,7 @@ export function Stones({ sheet, before, after, width, theme, ref }: { sheet: She
     put(here, 0);
     if (m.x && !m.alone) { if (prior) put(prior, -width); if (later) put(later, width); }
     ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip();
-    for (const [b, x, y, r] of laid) { const d = r * DROP; ctx.globalAlpha = b.fade; ctx.drawImage(p.drop, x - d / 2, y - d / 2, d, d); }
+    for (const [b, x, y, r] of laid) { ctx.globalAlpha = b.fade; if (here.flat) ctx.drawImage(p.cast, x - r * CAST.x, y - r * CAST.y, r * CAST.wide, r * CAST.wide); else { const d = r * DROP; ctx.drawImage(p.drop, x - d / 2, y - d / 2, d, d); } }
     for (const [b, x, y, r, turn] of laid) {
       const face = faceOf(p, b, r, dpr), l = r * LIGHT;
       ctx.globalAlpha = b.fade;

@@ -12,6 +12,7 @@ import soft4 from '../assets/marble/rail4-shadow.webp';
 import soft5 from '../assets/marble/rail5-shadow.webp';
 import soft6 from '../assets/marble/rail6-shadow.webp';
 import wire from '../assets/marble/wire.webp';
+import cast from '../assets/marble/cast.webp';
 
 /*
  * The marbles. The light on them, their shadows and the track were rendered once, from a model of the real thing, and are
@@ -23,7 +24,7 @@ export type Stone = 'past' | 'gone' | 'ahead' | 'today' | 'holiday' | 'other' | 
 export interface Print { text: string; language: string; ink?: string }
 export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number; /** One stone for the whole day: the number fills it. */ big?: boolean; /** The lettering, so that a new choice is drawn anew. */ type?: string }
 
-const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6, wire };
+const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6, wire, cast };
 export type Pictures = Record<keyof typeof PICTURES, HTMLImageElement>;
 let kept: Promise<Pictures> | null = null;
 const fetchOne = (src: string) => new Promise<HTMLImageElement>((done, failed) => { const i = new Image(); i.onload = () => done(i); i.onerror = failed; i.src = src; });
@@ -93,6 +94,9 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
   grained(0.18);
   c.restore();
 }
+
+/** The shadow of a stone alone on the wall: how wide its picture is against the radius, and where in it the stone is. */
+export const CAST = { wide: 8, x: 3, y: 2.5 };
 
 /** How far the picture of the light reaches past the stone, and the size and middle of the shadow it throws. */
 export const LIGHT = 714 / 712, DROP = 1 / 0.16288;

@@ -29,8 +29,8 @@ export function dayPath(index: number, shore: Shore, dpr?: number): string {
 /** The water's edge as an outline, with round corners that open and close as it moves. */
 export function seaPath(level: number, shore: Shore, dpr?: number): string {
   if (!shore.cove) return edgePath(level, shore, dpr);
-  const at = Math.max(0, level), { half, radius, y } = fitOf(shore, dpr), week = Math.floor(at + 1e-6), left = at - week < 1e-3 ? y(week) - half : y(week + 1) - half;
-  return edgePath(at, shore, dpr) + (at >= shore.rows ? '' : `M0 ${n(left - 0.5)}V${n(left + radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(radius)} ${n(left)}V${n(left - 0.5)}Z`);
+  const at = Math.max(0, level), { half, radius, y } = fitOf(shore, dpr), week = Math.floor(at + 1e-6), left = at - week < 1e-3 ? y(week) - half : y(week + 1) - half, up = n(Math.max(0, left - radius));
+  return edgePath(at, shore, dpr) + (at >= shore.rows ? '' : `M0 ${up}V${n(left + radius)}A${n(radius)} ${n(radius)} 0 0 1 ${n(radius)} ${n(left)}V${up}Z`);
 }
 function edgePath(level: number, shore: Shore, dpr?: number): string {
   const { width: w, height, rows, columns, side, end = side } = shore, { half, radius, wide, x: line, y: lineY } = fitOf(shore, dpr), slab = (h: number) => (h < 0.5 ? 'M0 0Z' : `M0 0H${n(w)}V${n(h)}H0Z`);
