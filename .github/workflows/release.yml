@@ -27,6 +27,10 @@ on:
         description: If Google is still reviewing an earlier change, cancel that review and send this
         type: boolean
         default: false
+      store_page:
+        description: Also make the changes in store/page-changes.json to the store page's text, in the same step
+        type: boolean
+        default: false
 
 run-name: Celestial Calendar, ${{ inputs.action }}${{ inputs.action != 'check' && format(' to {0}', inputs.track) || '' }}
 
@@ -125,4 +129,6 @@ jobs:
           RELEASE_NOTES: ${{ inputs.release_notes }}
           DRAFT: ${{ inputs.draft }}
           REPLACE_REVIEW: ${{ inputs.replace_review }}
+          STORE_PAGE: ${{ inputs.store_page }}
+          STORE_PAGE_CHANGES: store/page-changes.json
         run: BUNDLE="$RUNNER_TEMP/bundle/app-release.aab" python3 -I .github/scripts/play_upload.py

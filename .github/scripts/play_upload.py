@@ -74,6 +74,20 @@ def plan(tracks, track, code, draft, notes, language, promote):
     return {"track": track, "releases": keep + [release]}
 
 
+def reword(text, changes):
+    """Changes only the named lines of the store page's text, or says why the page is not as expected."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    for change in changes:
+        if lines.count(change["now"]) != 1:
+            raise Refused(f"The store page holds this line {lines.count(change['now'])} times, not once: {change['now']}")
+        at = lines.index(change["now"])
+        lines[at:at + 1] = change["new"]
+    new = "\n".join(lines)
+    if len(new) > 4000:
+        raise Refused(f"The store page's text would be {len(new)} characters. Google Play takes 4000 at most.")
+    return new
+
+
 def describe(tracks):
     for t in tracks:
         for r in t.get("releases", []) or [{}]:
@@ -98,16 +112,32 @@ def main(env):
         tracks = call("GET", f"{app}/{edit}/tracks", token).get("tracks", [])
         print(f"{package} on Google Play now:")
         describe(tracks)
+        language = call("GET", f"{app}/{edit}/details", token).get("defaultLanguage", "en-US")
+        words = None
+        if env.get("STORE_PAGE") == "true":
+            with open(env["STORE_PAGE_CHANGES"], encoding="utf-8") as file:
+                changes = json.load(file)
+            listings = call("GET", f"{app}/{edit}/listings", token).get("listings", [])
+            if [page["language"] for page in listings] != [language]:
+                raise Refused(f"The store page is in {', '.join(page['language'] for page in listings)}. This changes one language only.")
+            words = reword(listings[0]["fullDescription"], changes)
+            for change in changes:
+                print(f"Store page, out: {change['now']}")
+                for line in change["new"]:
+                    print(f"Store page, in:  {line}")
         if action == "check":
             return "The bundle is signed and Google Play access works. Nothing was uploaded or changed."
 
-        language = call("GET", f"{app}/{edit}/details", token).get("defaultLanguage", "en-US")
         wanted = plan(tracks, track, code, draft, notes, language, action == "promote")
         if action == "upload":
             sent = call("POST", f"/upload{app}/{edit}/bundles?uploadType=media", token, bundle=env["BUNDLE"])
             if sent["versionCode"] != code:
                 raise Refused(f"The bundle holds version {sent['versionCode']}, but the source says {code}.")
         call("PUT", f"{app}/{edit}/tracks/{track.replace(' ', '%20')}", token, wanted)
+        if words is not None:
+            kept = call("PATCH", f"{app}/{edit}/listings/{language}", token, {"fullDescription": words})
+            if kept.get("fullDescription", "").strip() != words.strip():
+                raise Refused("Google Play did not keep the store page's new text as it was sent.")
         call("POST", f"{app}/{edit}:validate", token)
         # Without this, Google drops whatever it is reviewing and starts over with this change.
         review = "CANCEL_IN_REVIEW_AND_SUBMIT" if env.get("REPLACE_REVIEW") == "true" else "ERROR_IF_IN_REVIEW"
@@ -118,7 +148,8 @@ def main(env):
             raise Refused(f"No answer to the last step ({error}). Look in Play Console before trying again.") from None
         committed = True
         state = "saved as a draft on" if draft else "sent to"
-        return f"Version {code} of {package} was {state} '{track}'."
+        page = " The store page's new text went with it." if words is not None else ""
+        return f"Version {code} of {package} was {state} '{track}'.{page}"
     finally:
         if not committed:
             try:

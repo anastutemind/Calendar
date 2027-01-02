@@ -13,6 +13,10 @@ For testers first and everyone later, use `upload` to a testing track, then `pro
 
 If Google is still reviewing an earlier change, the run stops and sends nothing, unless `replace_review` is ticked.
 
+To change lines of the store page's text, put them in `store/page-changes.json` and tick `store_page`. They go out in the
+same step as the version, so the page and the app never disagree. Each line must stand on the page exactly once, or the run
+stops and sends nothing. With `check`, the run only shows what would change.
+
 ## What it needs
 
 | Name | Kind | Where |
