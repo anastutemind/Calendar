@@ -200,7 +200,11 @@ class AlertReceiver : BroadcastReceiver() {
             Alerts.SNOOZE -> alert?.let { Alerts.stop(context, it); AlarmActivity.close(it); Alerts.later(context, it) }
             // The next alert is due, or a restart, an update or a changed clock dropped or moved it.
             Alerts.DUE, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> { Alerts.showDue(context); CalendarWatch.start(context) }
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                Alerts.showDue(context); CalendarWatch.start(context)
+                // The widgets show today too, so they follow a changed clock, a new time zone or a restart at once.
+                if (intent.action != Alerts.DUE) { val wait = goAsync(); val app = context.applicationContext; Widgets.later({ wait?.finish() }) { Widgets.drawAll(app) } }
+            }
         }
     }
 }
