@@ -24,7 +24,6 @@ const fresh = async (theme, o) => { await use(set(theme, o), mine, trackers); aw
 try { calendars(); } catch (e) { log('no calendars', e.message.slice(0, 200)); }
 await start(); await use(set('light'), mine, trackers); await awake();
 if (kind === 'small') await pixels('1080x1920', 480); if (kind === 'tab') await pixels('1600x2560', 320);
-if (kind === 'buttons') { sh('cmd overlay disable --user 0 com.android.internal.systemui.navbar.gestural; cmd overlay enable --user 0 com.android.internal.systemui.navbar.threebutton'); await wait(2500); }
 await turn(1);
 if (quick) {
   // The pages that matter most, in the order he looks at them, for a first look.

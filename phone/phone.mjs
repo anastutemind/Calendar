@@ -16,7 +16,7 @@ export async function boot() {
   log('android', sh('getprop ro.build.version.release'), 'size', sh('wm size'), sh('wm density'));
   sh('settings put global window_animation_scale 1; settings put global stay_on_while_plugged_in 3; settings put global hide_error_dialogs 1; settings put secure show_ime_with_hard_keyboard 0; settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82');
   log('settings done');
-  try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh('cmd overlay enable --user 0 com.android.internal.systemui.navbar.gestural'); } catch (e) { log('overlay', e.message); }
+  try { sh('cmd overlay enable --user 0 com.android.internal.display.cutout.emulation.hole'); sh(`cmd overlay enable --user 0 com.android.internal.systemui.navbar.${/buttons/.test(process.env.PART) ? 'threebutton' : 'gestural'}`); } catch (e) { log('overlay', e.message); }
   await wait(3000); log('bars done');
   // A phone that has just been set up starts its own programs over a few times, and the app with them: go on once it has been quiet for a while.
   if (process.env.API === '36' || /update|speed|event|typing|open|prof/.test(process.env.PART)) for (let i = 0, calm = 0; i < 40 && calm < 3; i++) {
