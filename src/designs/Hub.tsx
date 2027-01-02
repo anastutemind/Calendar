@@ -124,12 +124,12 @@ function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Pa
   );
   return (
     <div className="stone-sounds">
-      <div className="great-two">{great(big, sounds.on, 'Sounds', 'sound', (on) => set({ on }))}{great(small, sounds.touch, 'Ticks', 'shake', (touch) => { set({ touch }); if (touch) feel(); })}</div>
-      <p className="form-hint">Quiet when your phone is on silent. Ticks are light vibration under your finger.</p>
+      <div className="great-two">{great(big, sounds.on, 'Sounds', 'sound', (on) => set({ on }))}{great(small, sounds.touch, 'Vibration', 'shake', (touch) => { set({ touch }); if (touch) feel(); })}</div>
+      <p className="form-hint">Quiet when your phone is on silent. Vibration is light ticks under your finger.</p>
       {sounds.on && <ul>{MOVEMENTS.map((m, row) => (
         <li key={m.design}><h3>{m.design}</h3>{m.sounds.map((s, i) => (
           <div key={s.id} className={`groove ${sounds[s.id] ? 'on' : ''}`}>
-            <label><input type="checkbox" role="switch" aria-label={s.name} checked={sounds[s.id]} onChange={(e) => { set({ [s.id]: e.target.checked }); if (e.target.checked) s.try(); }} /><span>{BRIEF[s.id] ?? s.name}</span><i><Ball look={stillBall(sounds[s.id] ? 'today' : 'past', row * 2 + i)} size={34} shadow={false} /></i></label>
+            <label><input type="checkbox" role="switch" aria-label={s.name} checked={sounds[s.id]} onChange={(e) => { set({ [s.id]: e.target.checked }); if (e.target.checked) s.try(); }} /><span>{BRIEF[s.id] ?? s.name}</span><i><Ball look={stillBall(sounds[s.id] ? 'today' : 'past', row * 2 + i)} size={32} shadow={false} /></i></label>
             <button type="button" aria-label={`Hear it: ${s.name}`} onClick={() => heard(s.id, s.try)}><Icon name="play" size={14} /></button>
           </div>
         ))}</li>

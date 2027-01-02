@@ -3,7 +3,7 @@ import { useSettings } from '../context/SettingsContext';
 import { parseISODateString } from '../utils/monthView';
 import { Ball } from './Ball';
 import { Field } from './Field';
-import { Punched } from './PlaceScenes';
+import { Punched, swell } from './PlaceScenes';
 import { Bed, seatOn } from './MarbleRuns';
 import { usePage, useRoom } from './settingParts';
 import { stillBall } from './still';
@@ -29,7 +29,7 @@ function StoneMonths({ months, now }: { months: number[]; now: number }) {
 }
 /** In Dark matter a month is heavier the more days off it has. */
 function MatterMonths({ months, now }: { months: number[]; now: number }) {
-  const { width } = usePage(), step = (width - 24) / 12, r = (n: number) => (n ? Math.min(step / 2 - 0.5, 8.5 + 1.7 * n) : 2.2), at = (m: number) => 12 + step * (m + 0.5);
+  const { width } = usePage(), step = (width - 24) / 12, r = (n: number) => (n ? Math.min(step / 2 - 1.5, 8.5 + 1.5 * n) : 2.2), at = (m: number) => 12 + step * (m + 0.5);
   return (
     <div className="matter-months" aria-hidden>
       <Field width={width} height={76} gap={5} strength={0.34} bodies={months.map((n, m) => ({ x: at(m), y: 38, r: n ? r(n) : 0.5 }))} />
@@ -47,15 +47,17 @@ export function HolidayScene({ next, left, year, months }: Ahead) {
   const round = Math.round(Math.min(188, height * 0.21));
   return (
     <section className={`off-scene off-${design}`} style={design === 'tide' && d ? { '--h': `${Math.round(round * 0.62)}px` } as CSSProperties : undefined}>
+      {design === 'tide' && <svg className="off-swell" width={width} height="16" aria-hidden><path d={`M0 16${swell(width, 7, 5)}L${width} 16Z`} /></svg>}
       {design === 'marble' ? d && <div className="great-stone off-stone" style={{ width: size, height: size, '--s': `${size}px` } as CSSProperties}><Ball look={stillBall('holiday', 2)} size={size} /><p>{date}</p></div>
         : design === 'matter' ? d && <div className="scene-field" style={{ height: round + 88 }}><Field width={width} height={round + 88} bodies={[{ x: width / 2, y: round / 2 + 44, r: round / 2 + 3 }]} /><p className="off-date" style={{ width: round, height: round }}>{date}</p></div>
-          : d && <p className="off-date" style={{ '--s': `${round}px` } as CSSProperties}>{design === 'wall' && <Punched n={15} />}{date}{design === 'wall' && words}</p>}
+          : d && <div className="off-date" style={{ '--s': `${round}px` } as CSSProperties}>{design === 'wall' && <Punched n={15} />}{date}{design === 'wall' && words}</div>}
       {design !== 'wall' || !d ? words : null}
       <div className="off-year">
         <p><b>{year}</b><span>{total} day{total === 1 ? '' : 's'} off</span></p>
         <span className="sr-only">{months.map((n, m) => (n ? `${monthName(m, 'long')} ${n}` : '')).filter(Boolean).join(', ') || 'No days off'}</span>
         {design === 'marble' ? <StoneMonths months={months} now={now} /> : design === 'matter' ? <MatterMonths months={months} now={now} /> : <Months months={months} now={now} />}
       </div>
+      {design === 'tide' && <svg className="off-shore" width={width} height="16" aria-hidden><path d={`M0 0${swell(width, 8, 5)}L${width} 0Z`} /></svg>}
     </section>
   );
 }
