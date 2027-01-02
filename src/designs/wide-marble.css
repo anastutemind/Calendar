@@ -178,3 +178,5 @@
 [data-design='marble'] .sideways .off-marble h3 { margin-top: 0; }
 [data-design='marble'] .sideways .off-marble .off-year { grid-column: 1 / -1; margin-top: 10px; }
 [data-design='marble'] .sideways .off-marble .stone-months { margin-top: 0; }
+
+[data-design='marble'] .sideways .event-form .lead-choices button { text-align: left; }

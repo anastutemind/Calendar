@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [wide-phone-marble, wide-phone-tide, wide-phone-poster, wide-phone-matter, wide-phone-wall, wide-phone-tiles, wide-phone, wide-tab, wide-tab-marble, wide-tab-tide, wide-tab-poster, wide-tab-matter, wide-tab-wall, wide-tab-tiles, wide-small-marble, wide-small-tide, wide-small-poster, wide-small-wall]
+        part: [wide-phone, wide-tab, wide-phone-tide, wide-phone-matter, wide-phone-wall, wide-tab-wall, wide-phone-poster, wide-phone-marble, wide-phone-tiles, wide-buttons, wide-buttons-marble, wide-small-matter, wide-small-tiles, soft16-wide-phone-marble, soft16-wide-phone-tide, reach-marble, reach-tide, reach-wall, testers-update]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}
@@ -70,13 +70,13 @@ jobs:
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: ${{ matrix.part == 'testers-update' && 'a0948679ddc313b6550fecf68dd0ec778dd09d49' || 'd1dc9530531685e32c162b8034ec9705e104bf01' }}
+          ref: ${{ matrix.part == 'testers-update' && '5873eeb0e7d6c46a8424165dd46b4ef1030a36ab' || 'd1dc9530531685e32c162b8034ec9705e104bf01' }}
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))
         with:
           persist-credentials: false
-          ref: landscape
+          ref: wide
           path: after
       - name: Build both
         if: endsWith(matrix.part, 'update') || (contains(matrix.part, 'speed') || contains(matrix.part, 'typing') || startsWith(matrix.part, 'open'))

@@ -12,7 +12,7 @@
 [data-design='wall'] .sideways .day-wall :is(.plan, .next-sky) { padding-inline: 0; background: none; border-radius: 0; } [data-design='wall'] .sideways .day-wall .day-times { padding: 8px 0; }
 [data-design='wall'] .sideways .day-wall .day-names { margin-bottom: 2px; }
 [data-design='wall'] .sideways .day-wall > .day-details { --edge: inherit; margin: 16px 0 0; padding: 0; }
-@container (min-width: 500px) { [data-design='wall'] .sideways .day-wall > .day-now { margin-right: 14px; } [data-design='wall'] .sideways .day-wall > .day-facts { margin-left: 14px; } }
+@container (min-width: 500px) { [data-design='wall'] .sideways .day-wall > .day-now { margin-right: 14px; } [data-design='wall'] .sideways .day-wall > .day-reads { margin-left: 14px; } }
 
 /* its light: the sun over the hills, and under them the evening, line by line */
 [data-design='wall'] .sideways .wall-light { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--edge) * -1) -10px; } [data-design='wall'] .sideways .wall-light > * { min-width: 0; }
@@ -105,3 +105,6 @@
   /* The arrows to another week stand beside the word When, and the days have the whole width. */
   [data-design='wall'] .sideways #event-form .week-pick { position: relative; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; } [data-design='wall'] .sideways #event-form .week-pick > button:is(:first-of-type, :last-of-type) { position: absolute; z-index: 1; top: -45px; left: 54px; width: 40px; height: 40px; } [data-design='wall'] .sideways #event-form .week-pick > button:last-of-type { left: 94px; }
 }
+
+/* The bar has the plus. */
+[data-design='wall'] .sideways .page-events .page-head .main-button { display: none; }

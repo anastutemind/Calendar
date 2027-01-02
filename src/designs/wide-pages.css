@@ -163,3 +163,6 @@
   .ask-shade { padding-inline: var(--cut-left, 0px) var(--cut-right, 0px); }
   .app-notice { bottom: calc(20px + var(--foot, 0px)); }
 }
+
+/* Fonts: what is said of a font goes on to a second line where it is long. */
+[data-design]:not([data-design='poster']) .sideways .look-page .letter-set header p { display: block; min-width: 0; text-align: right; white-space: normal; text-wrap: balance; } [data-design]:not([data-design='poster']) .sideways .look-page .letter-set header b { margin-right: 0.3em; }

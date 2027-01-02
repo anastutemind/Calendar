@@ -146,7 +146,7 @@ function Leaves({ date, today, d, torn, onStep, onToday, onPlace, onAdd, onEdit,
   if (side) return (
     <>
       <Part of="almanac day-now"><Planned d={d} onAdd={onAdd} onEdit={onEdit} />{isToday && <NextInSky place={d.place} />}<div className="day-times">{d.times.slice(2).map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div></Part>
-      <Part of="almanac day-facts">{d.names.length > 2 && <NamesLine d={d} />}<Rows d={d} /></Part>
+      <Part of="almanac day-reads">{d.names.length > 2 && <NamesLine d={d} />}<Rows d={d} /></Part>
     </>
   );
   return (
