@@ -20,14 +20,15 @@
 [data-design='tide'] .phone-app.sideways { background: var(--sea); } [data-design='wall'] .phone-app.sideways { background: var(--bar); }
 .paired .under-clock { left: auto; width: var(--page); } .paired .under-clock.of-month { left: 0; width: var(--place); background: var(--backdrop); }
 /* The poles of the track go on behind the phone's own bar. */
-[data-design='marble'] .capped.paired:has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--far) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; } [data-design='marble'] .capped.paired:not(.turned)::before { left: calc(var(--near) + var(--rail) + (var(--place) - var(--month)) / 2); }
+[data-design='marble'] .paired { --at: calc(var(--near) + var(--rail)); } [data-design='marble'] .turned { --at: var(--far); }
+[data-design='marble'] .capped.paired:has(.month-page:not(.week))::before { content: ''; position: absolute; top: 0; left: calc(var(--at) + (var(--place) - var(--month)) / 2); width: var(--month); height: var(--clock); background: url(../assets/marble/posts.webp) 0 0 / 100% 6px repeat-y; }
 [data-design='marble'][data-theme='dark'] .capped::before { filter: brightness(0.82); }
 .sideways .phone-stage::after { display: none; }
 .sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: calc(14px + var(--foot, 0px)); }
 /* One page at a time, where the screen is too narrow for two. */
 .sideways:not(.paired) .form-overlay { top: var(--clock); }
 .sideways .phone-page.look-page { height: 100%; }
-.sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; }
+.sideways .settings.looking { grid-template: auto minmax(0, 1fr) / minmax(0, 0.85fr) minmax(0, 1.3fr); column-gap: 14px; } .sideways .looking .page-head { grid-column: 1 / -1; }
 .sideways .phone-page .print-room { padding-bottom: calc(12px + var(--foot, 0px)); }
 .sideways .event-form form { padding-bottom: calc(24px + var(--foot, 0px)); }
 
@@ -75,6 +76,7 @@
 .low .tide-head > .big-title { right: 132px; bottom: 4px; font-size: 1.375rem; }
 /* The track is as deep as ever while its weeks stand closer, so it would hang far below the weekdays. */
 .low .marble-grid .grid-days { margin-top: -32px; }
+.low .marble-title { z-index: 1; } .low .wall-head .spans button::after { top: -2px; }
 .low .marble-title { inset: 0 138px auto calc(var(--edge) - 2px); align-items: center; height: 54px; }
 .low .marble-title p { padding-bottom: 0; }
 .low .matter-head.in-week { padding-top: 0; }
@@ -83,6 +85,9 @@
 .low .wall-head .spans { height: 28px; font-size: 0.875rem; }
 .low .wall-scene { object-position: 50% 40%; }
 [data-design='wall'] .low .grid-names { height: 24px; line-height: 25px; font-size: 0.8125rem; }
+/* What follows the month begins below the screen, and is not cut in half by its edge. */
+.low .poster-sheet { height: calc(100% + var(--foot, 0px) + 8px); }
+.low .month-page main { padding-bottom: calc(var(--foot, 0px) + 12px); }
 .low .tiles-top { inset: 2px 4px auto var(--edge); height: 36px; } .low .tiles-top .turn { height: 38px; }
 .low .tiles-top .big-title.hindi { padding-top: 3px; font-size: min(25px, calc(var(--size) * 0.84)); line-height: 34px; } .low .tiles-top .big-title.urdu { font-size: 1.375rem; line-height: 36px; }
 .low .tiles-others { bottom: 20px; height: 24px; } .low .tiles-others :is(b, button) { line-height: 24px; } .low .tiles-others button::after { inset: -3px -9px -8px; }
@@ -97,4 +102,5 @@
 .low .month-picker > * { grid-column: 1; }
 .low .month-picker > :is(.picker-grid, .year-list) { grid-area: 1 / 2 / 5 / 3; max-height: none; height: 100%; }
 .low .month-picker > .main-button { grid-area: 5 / 2 / 6 / 3; }
+@media (max-width: 699px) { .low .month-picker { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 14px; padding-inline: 14px; } .low .calendar-switch { gap: 4px; } .low .calendar-switch b { font-size: 0.75rem; letter-spacing: -0.02em; } .low .calendar-switch small { font-size: 0.6875rem; } .low .calendar-switch button:first-child { padding-left: 7px; } .low .calendar-switch button + button { width: 21px; } .low .calendar-switch i { width: 15px; height: 15px; } }
 .low .day-card { max-height: calc(100dvh - 16px - var(--clock) - var(--foot, 0px)); }
