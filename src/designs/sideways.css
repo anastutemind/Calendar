@@ -17,6 +17,8 @@
 .sideways > *, .sideways .phone-page { --status-bar: 0px; }
 .sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); padding-left: calc(10px + var(--cut-left, 0px)); padding-right: calc(10px + var(--cut-right, 0px)); }
 .sideways .phone-stage::after, .sideways .under-clock { display: none; }
+/* In a layer of its own: Android's browser of 2024 left the edges of it undrawn when a page beside it had rounded, clipped cards. */
+.vista { will-change: transform; }
 .vista { position: absolute; inset: 0; overflow: hidden; background: var(--ground); transform-origin: 0 0; }
 .wide-field { position: absolute; top: var(--top); right: 0; bottom: 0; left: var(--aside); overflow: hidden auto; background: var(--backdrop); scrollbar-width: none; }
 .wide-field > .glance { max-width: var(--month); margin-inline: auto; padding-bottom: calc(24px + var(--foot, 0px)); }
