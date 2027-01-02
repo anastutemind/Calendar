@@ -44,7 +44,7 @@ function usePlace(): Seen {
 /* ---------- Tide: the sun goes over the water by day, and through it by night ---------- */
 export const swell = (width: number, y: number, high: number) => Array.from({ length: Math.ceil(width / 6) + 1 }, (_, i) => { const x = Math.min(width, i * 6); return `L${x} ${(y + Math.sin((x / width) * Math.PI * 2 + 0.5) * high).toFixed(2)}`; }).join('');
 function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
-  const room = useShare(), flat = room.low, edge = edgeOf(room), { width, height } = usePage(), ground = flat ? 92 : Math.round(Math.min(286, height * 0.29)), side = room.side ? edge + 96 : 40, r = flat ? 22 : 40, mid = width / 2, wide = mid - side, tall = ground - r - (flat ? 8 : 14);
+  const room = useShare(), flat = room.low, edge = edgeOf(room), { width, height } = usePage(), ground = flat ? 92 : Math.round(Math.min(286, height * 0.29)), r = flat ? 22 : 40, side = room.side ? edge + 76 + r : 40, mid = width / 2, wide = mid - side, tall = ground - r - (flat ? 8 : 14);
   const size = useFit(name, "600 $ 'Familjen Grotesk'", isBroad(room) ? (width - 2 * edge - 32) / 2 : width - 48, flat ? 62 : 76, flat ? 34 : 42, -0.035), a = Math.PI * (1 - way.k), x = mid + (way.up ? wide : -wide) * Math.cos(a), y = way.up ? ground - tall * Math.sin(a) : ground + 26, deep = ground + (flat ? 52 : 70);
   return (
     <div className="scene scene-tide place-tide">
@@ -127,7 +127,7 @@ function MatterPlace({ place, name, region, at, way, rise, set, search }: Seen) 
 const STARS = [[8, 16], [19, 38], [31, 12], [44, 30], [57, 10], [68, 34], [81, 14], [92, 40], [12, 58], [88, 62]];
 export const Punched = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} />)}</span>;
 function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width: page, height } = usePage(), width = page - 44, tall = Math.round(Math.min(246, height * 0.25)), sea = tall * 0.72, r = Math.min(38, tall * 0.17), size = useFit(name, "400 $ 'Rozha'", width - 36, 52, 34, -0.01);
+  const room = useShare(), flat = room.low, { width: page, height } = usePage(), all = room.side ? page - 2 * edgeOf(room) : page - 44, width = isBroad(room) ? Math.round((all - 26) * 0.556) : all, tall = flat ? 84 : Math.round(Math.min(246, height * 0.25)), sea = tall * 0.72, r = flat ? 17 : Math.min(38, tall * 0.17), size = useFit(name, "400 $ 'Rozha'", width - 36, flat ? 40 : 52, flat ? 28 : 34, -0.01);
   const x = 46 + way.k * (width - 92), y = sea - 8 - Math.sin(Math.PI * way.k) * (sea - r - 20), w = width;
   return (
     <div className="scene scene-wall">
@@ -147,7 +147,7 @@ function WallPlace({ name, region, at, way, rise, set, search }: Seen) {
         <small>{region && `${region}, `}{at}</small>
         <p className="leaf-foot"><span>Sun up <b>{rise}</b></span><span>Sun down <b>{set}</b></span></p>
       </div>}
-      <Finder search={search} mine="Use where I am" />
+      <Part of="place-find"><Finder search={search} mine="Use where I am" /></Part>
     </div>
   );
 }

@@ -75,7 +75,7 @@
 [data-design='tide'] .sideways .day-tide .day-rows > div:first-child { padding-top: 0; }
 [data-design='tide'] .sideways .day-tide > .day-details { margin: 20px var(--edge) 0; }
 [data-design='tide'] .sideways .tide-hours .hour { min-width: 0; }
-[data-design='tide'] .sideways.low .tide-hours .hour small { font-size: 0.65625rem; letter-spacing: -0.02em; }
+[data-design='tide'] .sideways.low .tide-hours .hour small { letter-spacing: -0.02em; }
 [data-design='tide'] .sideways:not(.low) .tide-hours .hour b { top: calc(var(--row) * 0.39 - 18px); height: 36px; font-size: 1.75rem; line-height: 36px; } [data-design='tide'] .sideways:not(.low) .tide-hours .hour small { font-size: 0.8125rem; }
 @container (min-width: 500px) { [data-design='tide'] .sideways .day-tide > .day-now { margin-right: 14px; } [data-design='tide'] .sideways .day-tide > .day-facts { margin-left: 14px; } }
 
@@ -92,7 +92,7 @@
 [data-design='tide'] .sideways.low .tide-light-sky .peak { top: 4px; } [data-design='tide'] .sideways.low .tide-light-sky :is(.rise, .set) { top: 34px; }
 [data-design='tide'] .sideways.low .tide-light-sky .full { top: 54px; display: flex; flex-wrap: wrap; justify-content: center; } [data-design='tide'] .sideways.low .tide-light-sky .full b { flex-basis: 100%; text-align: center; } [data-design='tide'] .sideways.low .tide-light-sky .full small + small:not(:empty)::before { content: ',\00a0'; }
 [data-design='tide'] .sideways.low .tide-light-sky .low { bottom: 6px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
-[data-design='tide'] .sideways.low .depths .reach > span { display: flex; align-items: baseline; gap: 5px; } [data-design='tide'] .sideways.low .depths .reach > .what { gap: 10px; }
+[data-design='tide'] .sideways.low .depths .reach > span { display: flex; align-items: baseline; gap: 5px; } [data-design='tide'] .sideways.low .depths .reach > .late { justify-content: flex-end; } [data-design='tide'] .sideways.low .depths .reach > .what { gap: 10px; }
 @container (max-width: 589px) { [data-design='tide'] .sideways.low .depths .reach .what small { display: none; } }
 
 /* and the night under it */

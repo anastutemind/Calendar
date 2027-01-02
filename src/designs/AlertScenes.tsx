@@ -69,7 +69,7 @@ function MatterAlerts({ s }: { s: Scene }) {
 }
 /** A leaf for each thing that is allowed, and the bell printed in red. */
 function WallAlerts({ s }: { s: Scene }) {
-  const { height } = usePage(), tall = Math.round(Math.min(300, height * 0.33));
+  const { side, low } = useShare(), { height } = usePage(), tall = !side ? Math.round(Math.min(300, height * 0.33)) : low ? 190 : 300;
   return (
     <div className="scene scene-wall alert-wall">
       <Needs s={s} size={40}>{(on) => on && <Punched n={6} />}</Needs>
