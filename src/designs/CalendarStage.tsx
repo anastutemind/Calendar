@@ -12,6 +12,8 @@ import { Bed, seatOn } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
 import { usePageWidth, useShare, type Room } from './room';
 import { useBeside, type Beside } from './beside';
+import { heightFor } from './bigNumber';
+import { useHalves } from './halves';
 
 /** How far off the page a calendar has to be let go to be put away. */
 const OFF = 26;
@@ -41,6 +43,9 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
   const room = useShare(), line = useMemo(() => (design === 'tide' && room.side ? inLine(room) : null), [design, room]);
   const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = rail ? rail.at.map((at, i) => ({ x: at * (width - side!.right), r: rail.r[i], y: seatOn(width, rail.top, 1, at * (width - side!.right), rail.r[i]) })) : line?.spots ?? spotsOf(design, width);
+
+  // On its side Poster has the three one under the other, each with its name beside it.
+  const halves = useHalves(), figure = (n: string, language: string, first: boolean) => (halves ? heightFor(n, language, halves.hero - 86, first ? (halves.tall > 320 ? 84 : 64) : 40) : side ? (first ? 84 : 44) : first ? 158 : 54);
 
   const hold = (c: CalendarType) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); },
@@ -76,7 +81,7 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
           return (
             <button key={c} type="button" {...hold(c)} className={`cal-item ${c} ${['first', 'second', 'third'][i]} ${on ? '' : 'off'} ${held ? 'held' : ''}`} style={style} aria-label={`${CALENDAR_LABEL[c]}, ${standing.toLowerCase()}. Open its settings`}>
               {design === 'marble' && s ? <Ball size={2 * s.r} look={{ type: Object.values(settings.fonts).join(), stone: on ? STONES[c] : 'past', main: { text: n, language }, subs: [], dots: [], seed: i * 7 + 2 }} />
-                : design === 'poster' ? <Figure text={n} language={language} size={i ? 54 : 158} />
+                : design === 'poster' ? <Figure text={n} language={language} size={figure(n, language, !i)} />
                 : <b className={`cal-day ${language}`}>{design === 'wall' && <i className="cal-top" aria-hidden />}{n}</b>}
               <span className="cal-words"><b>{CALENDAR_LABEL[c]}</b><small>{standing}</small></span>
             </button>

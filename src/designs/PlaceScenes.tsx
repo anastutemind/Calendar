@@ -6,12 +6,14 @@ import type { UserLocation } from '../types';
 import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 import { Field } from './Field';
+import { Half } from './Half';
 import { landPath, seen, type View } from './globe';
 import { HEAD, UNDER, usePage, useFit, useBig } from './settingParts';
 import { useBeside } from './beside';
 import { edgeOf, isBroad } from './edge';
 import { Part } from './Part';
 import { useShare } from './room';
+import { useHalves } from './halves';
 import { nameParts, sunway } from './sunway';
 import { useEarth } from './useEarth';
 
@@ -67,17 +69,18 @@ function TidePlace({ name, region, at, way, rise, set, search }: Seen) {
 
 /* ---------- Poster: the name as large as the page allows ---------- */
 function PosterPlace({ name, region, at, way, rise, set, search }: Seen) {
-  const { width } = usePage(), size = useFit(name, "500 $ 'Bodoni Moda'", width - 40, 190, 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
+  // On its side the name has the left of the page, as large as that allows, and finding another town the right.
+  const { width } = usePage(), halves = useHalves(), two = !!halves, size = useFit(name, "500 $ 'Bodoni Moda'", halves ? Math.round((halves.inner - 32) * 0.55) : width - 40, halves?.low ? 140 : 190, halves?.low ? 46 : 58, -0.02), part = (t: string) => { const [n, half] = t.split(' '); return <><b>{n}</b>{half && <i>{half}</i>}</>; };
   return (
-    <div className="scene scene-poster">
-      {!search.asked && <>
+    <div className={`scene scene-poster ${two ? 'halves' : ''}`}>
+      {!search.asked && <Half on={two}>
         <h3 style={{ fontSize: size }}>{name}</h3>
         <small>{region && `${region}, `}{at}</small>
-        {way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
+        {two ? null : way.rise !== null && way.set !== null ? <dl><div><dt>Up</dt><dd>{part(rise)}</dd></div><div><dt>Down</dt><dd>{part(set)}</dd></div></dl> : <dl />}
         <div className={`poster-way ${way.up ? '' : 'night'}`} style={{ '--k': way.k } as CSSProperties} aria-hidden><i /></div>
         <p>{way.says}</p>
-      </>}
-      <Finder search={search} mine="Use where I am" />
+      </Half>}
+      <Half on={two}><Finder search={search} mine="Use where I am" /></Half>
     </div>
   );
 }
@@ -179,14 +182,15 @@ function TileMap({ place, width, height }: { place: UserLocation; width: number;
   return <canvas ref={ref} style={{ width, height }} aria-hidden />;
 }
 function TilesPlace({ place, name, region, at, rise, set, search }: Seen) {
-  const { width: page, height } = usePage(), width = page - 28, tall = Math.round(Math.min(320, height * 0.34)), size = useFit(name, "800 $ 'Bricolage Grotesque'", width - 40, 52, 34, -0.035);
+  // On its side the map has the left of the page down to its foot, and finding another town the right. When the sun is up stands there already.
+  const { width: page, height } = usePage(), room = useShare(), halves = useHalves(), two = !!halves, width = halves ? Math.round((halves.inner - 8) * 0.56) : room.side ? page - 2 * edgeOf(room) : page - 28, tall = halves ? Math.round(Math.min(420, Math.max(190, halves.tall - 74 - halves.foot))) : Math.round(Math.min(320, height * 0.34)), size = useFit(name, "800 $ 'Bricolage Grotesque'", width - 40, 52, 34, -0.035);
   return (
-    <div className="scene scene-tiles">
-      {!search.asked && <>
+    <div className={`scene scene-tiles ${two ? 'halves' : ''}`}>
+      {!search.asked && <Half on={two}>
         <div className="map-tile" style={{ height: tall }}><TileMap key={`${place.latitude} ${place.longitude}`} place={place} width={width} height={tall} /><i style={{ top: tall * 0.42 }} /><div><h3 style={{ fontSize: size }}>{name}</h3><small>{region && `${region}, `}{at}</small></div></div>
-        <div className="sun-tiles"><p><Icon name="light" size={28} /><span>Sun up</span><b>{rise}</b></p><p><Icon name="dark" size={28} /><span>Sun down</span><b>{set}</b></p></div>
-      </>}
-      <Finder search={search} mine="Use mine" />
+        {!room.side && <div className="sun-tiles"><p><Icon name="light" size={28} /><span>Sun up</span><b>{rise}</b></p><p><Icon name="dark" size={28} /><span>Sun down</span><b>{set}</b></p></div>}
+      </Half>}
+      <Half on={two}><Finder search={search} mine="Use mine" /></Half>
     </div>
   );
 }

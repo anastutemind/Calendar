@@ -13,6 +13,9 @@ function numberOf(text: string, language: string) {
   return { parts, at, wide: x, up, down };
 }
 
+/** How high a number can be, so that it is no wider than this and no higher than the most. */
+export const heightFor = (text: string, language: string, width: number, most: number) => Math.floor(Math.min(most, width / (layNumber(text, language, 9999, 100, undefined, 0).seen / 100)));
+
 /** Lays a number out as big as its room, on the line that comes down from its place in the week. */
 export function layNumber(text: string, language: string, width: number, height: number, from: number | undefined, reach: number) {
   const { parts, at, wide, up, down } = numberOf(text, language), drop = from === undefined ? 0 : 0.8 * reach, most = Math.min((height - drop) / (up + down), (width - 1.45 * reach) / wide), edge = 0.25 * reach, side = 0.6 * reach;

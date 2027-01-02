@@ -6,6 +6,7 @@ import { Punched } from './PlaceScenes';
 import { ALLOW, HEAD, UNDER, useAlertScene, usePage, useRoom } from './settingParts';
 import { useBeside } from './beside';
 import { useShare } from './room';
+import { useHalves } from './halves';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
 
@@ -43,11 +44,13 @@ function TideAlerts({ s }: { s: Scene }) {
 }
 /** Lines of print, and a bell as large as the page allows. */
 function PosterAlerts({ s }: { s: Scene }) {
-  const size = useRoom(262, 0.27);
+  const halves = useHalves(), size = useRoom(262, halves ? 0.29 : 0.27), bell = <button type="button" className={`great-bell ${s.on ? '' : 'pale'}`} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={size} /><b>{s.words}</b></button>;
+  // On its side the bell stands at the left with what it rings as, and what the phone allows at the right.
+  if (halves) return <div className="scene scene-poster alert-poster halves"><div className="half">{bell}<Which s={s} /></div><div className="half"><Needs s={s} /><Says s={s} /></div></div>;
   return (
     <div className="scene scene-poster alert-poster">
       <Needs s={s} />
-      <button type="button" className={`great-bell ${s.on ? '' : 'pale'}`} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={size} /><b>{s.words}</b></button>
+      {bell}
       <Which s={s} /><Says s={s} />
     </div>
   );
@@ -85,11 +88,13 @@ function WallAlerts({ s }: { s: Scene }) {
   );
 }
 function TilesAlerts({ s }: { s: Scene }) {
-  const { height } = usePage(), tall = Math.round(Math.min(316, height * 0.34));
+  const { height } = usePage(), halves = useHalves(), tall = Math.round(halves ? Math.min(316, Math.max(120, halves.tall - 160 - halves.foot)) : Math.min(316, height * 0.34)), bell = <button type="button" className={`bell-tile ${s.on ? '' : 'pale'}`} style={{ height: tall }} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={Math.round(tall * 0.52)} /><b>{s.words}</b></button>;
+  // On its side the bell stands at the left with what it rings as, and what the phone allows one under the other at the right.
+  if (halves) return <div className="scene scene-tiles alert-tiles halves"><div className="half">{bell}<Which s={s} /></div><Needs s={s} size={28} /><Says s={s} /></div>;
   return (
     <div className="scene scene-tiles alert-tiles">
       <Needs s={s} size={30} />
-      <button type="button" className={`bell-tile ${s.on ? '' : 'pale'}`} style={{ height: tall }} disabled={!s.phone} onClick={s.tap}><Bell s={s} size={Math.round(tall * 0.52)} /><b>{s.words}</b></button>
+      {bell}
       <Which s={s} /><Says s={s} />
     </div>
   );
