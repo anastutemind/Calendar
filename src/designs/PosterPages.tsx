@@ -23,9 +23,9 @@ export const PosterDays = ({ items }: { items: Item[] }) => <Lines items={items}
 /** The sun as one red disc that sinks behind the lines of the evening. The time stands still on it, and turns black where the sun has left it. */
 export function PosterLight({ light, width: whole }: { light: DayLight; width: number }) {
   // On its side it has the left of the page, and the evening the right.
-  const halves = useHalves(), { side, page } = useShare(), width = halves ? Math.round(halves.page * 0.46) : side ? page : whole, ground = halves?.low ? 250 : 318, d = Math.min(300, width * 0.73, halves ? (ground - 30) / 0.95 : 300), up = Math.max(-0.2, Math.min(1, (light.alt + 0.833) / (light.noonAlt + 0.833))), y = ground + d / 2 - up * d * 0.95, middle = ground - d * 0.44, held = useRef<{ x: number; at: number } | null>(null);
+  const halves = useHalves(), { side, page } = useShare(), width = halves ? Math.round(halves.page * 0.42) : side ? page : whole, ground = halves?.low ? 250 : 318, d = Math.min(300, width * 0.73, halves ? (ground - 30) / 0.95 : 300), figure = halves ? Math.min(62, Math.floor(width * 0.22)) : 62, up = Math.max(-0.2, Math.min(1, (light.alt + 0.833) / (light.noonAlt + 0.833))), y = ground + d / 2 - up * d * 0.95, middle = ground - d * 0.44, held = useRef<{ x: number; at: number } | null>(null);
   const [clockNow, half] = light.time.split(' '), [h, m] = clockNow.split(':');
-  const words = <span className="sun-words" style={{ width }}><b><Figure text={h} language="english" size={62} /><i /><Figure text={m} language="english" size={62} /><em>{half}</em></b><small className="now">{light.name}, {light.says}</small></span>;
+  const words = <span className="sun-words" style={{ width }}><b><Figure text={h} language="english" size={figure} /><i /><Figure text={m} language="english" size={figure} /><em>{half}</em></b><small className="now">{light.name}, {light.says}</small></span>;
   const move = (e: PointerEvent) => { if (held.current) light.go(held.current.at + ((e.clientX - held.current.x) / width) * 20 * 3_600_000); };
   return (
     <section className="poster-light" style={halves ? { '--half': `${width}px` } as CSSProperties : undefined}>

@@ -28,7 +28,7 @@ export function EventFace({ phone, day, date, time, color, holiday, picture, onD
   const at = holiday ? '#d3330f' : color, name = <div className="face-name">{picture && <span className="face-picture">{picture}</span>}{children}</div>;
   const arrow = (by: -1 | 1) => <button type="button" className="face-step" onClick={() => onStep(by)} aria-label={by < 0 ? 'A day earlier' : 'A day later'}><Icon name={by < 0 ? 'back' : 'next'} size={18} /></button>;
   // On its side the large number stands at the left of the page already, and the day is said with its number.
-  const said = side ? `${weekday}, ${month} ${n}` : `${weekday}, ${month}`;
+  const said = side ? `${weekday}, ${month.slice(0, 3)} ${n}` : `${weekday}, ${month}`;
   const look = { type: Object.values(settings.fonts).join(), stone: holiday ? 'holiday' : golden(color) ? 'today' : asStone(color), main: { text: n, language: 'english' }, subs: [{ text: day.toLocaleDateString('en-US', { weekday: 'short' }), language: 'english' }], dots: [], seed: day.getDate() * 3 };
   if (!phone) return <>{children}</>;
   switch (design) {

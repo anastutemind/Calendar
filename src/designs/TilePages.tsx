@@ -1,6 +1,8 @@
 import { useMemo, useRef, type PointerEvent, type ReactNode } from 'react';
 import { sunAltitude } from '../utils/astro';
 import { stageAt } from '../utils/skyColor';
+import { Half } from './Half';
+import { useHalves } from './halves';
 import { bento, type DayLight, type Item, type Moon } from './inner';
 import { BackTo, Evening, FlatMoon, kinds, Stages } from './InnerParts';
 import { play } from './sound';
@@ -30,22 +32,22 @@ export const TileDays = ({ items }: { items: Item[] }) => <Blocks items={items} 
 
 /** A tile for every hour, in the colour of its light. A finger goes over them from hour to hour. */
 export function TileLight({ light }: { light: DayLight }) {
-  const grid = useRef<HTMLDivElement>(null), held = useRef(false), hour = Math.floor((light.at - light.start) / 3_600_000);
+  const grid = useRef<HTMLDivElement>(null), held = useRef(false), two = !!useHalves(), hour = Math.floor((light.at - light.start) / 3_600_000);
   const colours = useMemo(() => Array.from({ length: 24 }, (_, h) => { const alt = sunAltitude(light.start + (h + 0.5) * 3_600_000, light.place), s = stageAt(alt); return s === 'day' ? (alt < 20 ? 'soft' : 'day') : s; }), [light.start, light.place]);
   const to = (h: number) => { if (h === hour) return; play('tile', `tile-${1 + (h % 3)}` as 'tile-1', 0.3); light.go(light.start + h * 3_600_000); };
   const move = (e: PointerEvent) => { const b = grid.current!.getBoundingClientRect(), c = Math.floor(((e.clientX - b.left) / b.width) * 6), r = Math.floor(((e.clientY - b.top) / b.height) * 4); if (c >= 0 && c < 6 && r >= 0 && r < 4) to(r * 6 + c); };
   return (
-    <section className="tile-light">
-      <div className="light-head"><h3>Light</h3><span>{light.place.name}</span></div>
+    <section className={`tile-light ${two ? 'halves' : ''}`}>
+      <Half on={two}><div className="light-head"><h3>Light</h3><span>{light.place.name}</span></div>
       <div ref={grid} className="hour-tiles" onPointerMove={(e) => { if (held.current) move(e); }} onPointerUp={() => { held.current = false; }} onPointerCancel={() => { held.current = false; }}>
         {colours.map((c, h) => <button key={h} type="button" className={`${c} ${h === hour ? 'on' : ''}`} aria-pressed={h === hour} aria-label={`${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`} data-own-drag={h === hour ? true : undefined} onPointerDown={h === hour ? (e) => { held.current = true; grid.current!.setPointerCapture(e.pointerId); } : undefined} onClick={() => to(h)}><b>{h % 12 || 12}</b><small>{h < 12 ? 'AM' : 'PM'}</small></button>)}
       </div>
       <div className="light-tiles" aria-live="polite">
         <div className="now-tile"><b>{light.time}</b><span>{light.name}, {light.says}</span><small>Highest {light.highest}</small><BackTo light={light} /></div>
         <div className="sun-tile"><p><span>Sunrise</span><b>{light.sunrise}</b></p><p><span>Sunset</span><b>{light.sunset}</b></p><p><b>{light.length}</b></p></div>
-      </div>
-      <p className="light-length">{light.change}</p>
-      <div className="reach-tiles"><Stages light={light} day /></div>
+      </div></Half>
+      <Half on={two}><p className="light-length">{light.change}</p>
+      <div className="reach-tiles"><Stages light={light} day /></div></Half>
     </section>
   );
 }

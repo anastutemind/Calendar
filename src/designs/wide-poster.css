@@ -38,7 +38,8 @@
 [data-design='poster'] .two-up .poster-light > .sunset { grid-row: 3 / span 2; align-self: end; }
 [data-design='poster'] .two-up .poster-light > .blinds { grid-column: 2; grid-row: 1 / span 3; border-top-color: var(--text-primary); }
 [data-design='poster'] .two-up .poster-light > .light-length { grid-column: 2; grid-row: 4; }
-[data-design='poster'] .two-up .blinds .reach { padding-left: 24px; }
+[data-design='poster'] .two-up .blinds .reach { grid-template-columns: minmax(50px, 1fr) auto minmax(50px, 1fr); padding-left: 24px; } [data-design='poster'] .two-up .blinds .reach b { font-size: 1rem; }
+[data-design='poster'] .two-up .sun-words small.now { max-width: calc(100% - 32px); text-align: center; line-height: 20px; white-space: normal; text-wrap: balance; }
 [data-design='poster'] .two-up.low .blinds .reach { height: 54px; } [data-design='poster'] .two-up.low .blinds .reach.civil { height: 58px; } [data-design='poster'] .two-up.low .blinds .reach.nautical { height: 63px; } [data-design='poster'] .two-up.low .blinds .reach.astronomical { height: 51px; } [data-design='poster'] .two-up.low .blinds .reach.night { height: 66px; }
 
 [data-design='poster'] .sideways .deep { padding-bottom: calc(26px + var(--foot, 0px)); }
@@ -132,3 +133,6 @@
 [data-design='poster'] .two-up .half > .off-poster .off-year { margin: 0; padding-top: 10px; border-top: 0; }
 [data-design='poster'] .two-up .half > .holiday-bar.on-phone { margin: 20px 0 10px; }
 [data-design='poster'] .two-up .holiday-add .choices button { padding: 0 4px; font-size: 0.8125rem; }
+
+/* In half a page a long name takes a second line and is never cut. */
+[data-design='poster'] .two-up .plan > button:first-child { padding-block: 9px; } [data-design='poster'] .two-up .plan :is(b, span small) { white-space: normal; line-height: 1.25; }
