@@ -39,7 +39,8 @@
 /* A small phone: the buttons stand a little closer, so that the place keeps its name. */
 @media (max-width: 389px) { .head-top .turn { width: 39px; } .head-top .to-today { padding: 0 11px; margin-right: 0; } }
 .head-top .theme-button, .page-head .theme-button, .tiles-top .theme-button { width: 44px; height: 44px; color: inherit; background: none; border: 0; border-radius: 50%; }
-.big-title { min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
+/* Cut off at the side only: a letter that reaches far down, such as the ain of Rabi, keeps all of it. */
+.big-title { min-width: 0; min-height: 44px; overflow-x: clip; text-overflow: ellipsis; text-align: left; white-space: nowrap; font-weight: var(--title-weight); color: var(--text-primary); cursor: pointer; }
 .big-title em { font-style: normal; }
 .spans { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 22px; white-space: nowrap; font-weight: 500; }
 .spans button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }

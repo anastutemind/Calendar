@@ -10,7 +10,7 @@ import { useHold, type MonthPage } from './MonthGrid';
 import { clamp, prefersStill } from './motion';
 import { fonts } from './fonts';
 import { asStone, CAST, columnX, drawFace, drawWire, DROP, lift, LIGHT, PITCH_UNITS, pictures, R, R_OTHER, R_TODAY, radius, railAt, railHeight, railTop, type MarbleLook, type Pictures } from './stone';
-import { rests, roll, type Stone } from './rack';
+import { reaches, rests, roll, type Stone } from './rack';
 import { feel, knock, rolling } from './sound';
 import { usePager, type Follower, type Grab } from './usePager';
 
@@ -82,7 +82,7 @@ export interface Stage { follower: Follower; hop: (/** Where the finger came dow
 /** The track and the stones on it, on one canvas. It draws only while something moves. */
 export function Stones({ sheet, before, after, width, theme, ref }: { sheet: Sheet; before: Sheet | null; after: Sheet | null; width: number; theme: string; ref: Ref<Stage> }) {
   const type = Object.values(fonts()).join(), canvas = useRef<HTMLCanvasElement>(null), got = useRef<Pictures | null>(null), frame = useRef(0), first = useRef(true);
-  const now = useRef({ sheet, before, after }), move = useRef<{ x: number; from: number; start: number; long: number; how: 'glide' | 'roll' | '' ; alone: boolean }>({ x: 0, from: 0, start: 0, long: 0, how: '', alone: false }), hopping = useRef(-1), swept = useRef(0);
+  const now = useRef({ sheet, before, after }), move = useRef<{ x: number; from: number; start: number; long: number; how: 'glide' | 'roll' | '' ; alone: boolean }>({ x: 0, from: 0, start: 0, long: 0, how: '', alone: false }), hopping = useRef(-1), swept = useRef(0), since = useRef(-1e4);
   // The stones as things that can be pushed, week by week, made when the first one is touched and gone when all are at rest.
   const rack = useRef<{ rows: Stone[][]; key: string; t: number; hand: { week: number; column: number; x: number; to: number } | null } | null>(null);
   const racked = useCallback(() => {
@@ -121,7 +121,8 @@ export function Stones({ sheet, before, after, width, theme, ref }: { sheet: She
     // Between two months the track changes over with the stones, so that every stone is on it all the way.
     const other = m.x > 0 ? prior : later, share = m.alone || !other ? 0 : clamp(Math.abs(m.x) / width), row = here.row + ((other?.row ?? here.row) - here.row) * share, scale = here.scale + ((other?.scale ?? here.scale) - here.scale) * share, rail = here.flat ? here.flat.rail + ((other?.flat?.rail ?? here.flat.rail) - here.flat.rail) * share : 0;
     // The shadow of the track fades out on the wall below the month; the steel and the stones of a longer month beside it end with this one.
-    const field = c.parentElement!.clientHeight, within = (paint: () => void) => { ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip(); paint(); ctx.restore(); };
+    // The month's own box grows and shrinks slowly. What is drawn goes along with it, and always ends at its full height.
+    const box = c.parentElement!.clientHeight, full = here.flat ? box : here.weeks * here.row + TAIL, { h: field, still } = reaches(box, full, t - since.current), within = (paint: () => void) => { ctx.save(); ctx.beginPath(); ctx.rect(-20, -ABOVE, width + 40, field + ABOVE); ctx.clip(); paint(); ctx.restore(); };
     const track = (s: Sheet, alpha: number) => { const n = clamp(s.weeks, 4, 6), at = [0, railTop(row, width), width, (railHeight(s.weeks) / PITCH_UNITS) * row] as const, soft = () => ctx.drawImage(p[`soft${n}` as 'soft5'], ...at); ctx.globalAlpha = alpha; if (s.weeks > here.weeks) within(soft); else soft(); within(() => ctx.drawImage(p[`rail${n}` as 'rail5'], ...at)); ctx.globalAlpha = 1; };
     if (here.flat) for (let i = 0; i < Math.max(here.weeks, other?.weeks ?? 0); i++) { const seen = (i < here.weeks ? 1 - share : 0) + (i < (other?.weeks ?? here.weeks) ? share : 0); if (seen > 0.01) { ctx.globalAlpha = Math.min(1, seen); drawWire(ctx, p, here.flat.from, here.flat.to, i * row + rail, scale); } ctx.globalAlpha = 1; }
     else if (share > 0 && other && other.weeks !== here.weeks) { const [low, high, a] = here.weeks < other.weeks ? [here, other, share] : [other, here, 1 - share]; track(low, 1); track(high, a); } else track(here, 1);
@@ -154,7 +155,7 @@ export function Stones({ sheet, before, after, width, theme, ref }: { sheet: She
     ctx.restore();
     ctx.globalAlpha = 1;
     if (hopping.current > 0 && t - hopping.current > 300) hopping.current = -1;
-    return !!m.how || hopping.current > 0 || !!rack.current;
+    return !!m.how || hopping.current > 0 || !!rack.current || !still;
   }, [width, height, theme, racked]);
 
   const run = useCallback(() => {
@@ -192,7 +193,11 @@ export function Stones({ sheet, before, after, width, theme, ref }: { sheet: She
     roll: (from) => go(prefersStill() ? 0 : from, 1150, 'roll', true),
   }), [draw, go, run, racked, width]);
 
-  useLayoutEffect(() => { now.current = { sheet, before, after }; if (got.current && !move.current.how) draw(); }, [sheet, before, after, draw]);
+  useLayoutEffect(() => {
+    const { sheet: old } = now.current; now.current = { sheet, before, after };
+    if (old.weeks * old.row !== sheet.weeks * sheet.row) since.current = performance.now();
+    if (got.current && !move.current.how) run();
+  }, [sheet, before, after, run]);
   useEffect(() => {
     let on = true;
     pictures().then((p) => {
