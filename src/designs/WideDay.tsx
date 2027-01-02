@@ -7,14 +7,17 @@ import { clock } from '../utils/astro';
 import { softColor } from '../utils/softColor';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, pakshaName, toISODateString } from '../utils/monthView';
+import { weekdayHalf, weekdayIn, weekdayOf } from '../utils/ownDay';
 import rod from '../assets/marble/rod.webp';
 import { Ball } from './Ball';
 import { BigNumber } from './Poster';
 import { Halo } from './Halo';
+import { Said } from './DayWords';
 import { useLed } from './led';
 import { lookOf } from './MarbleGrid';
 import { Shape } from './marks';
-import { useLettering, type Span } from './MonthHead';
+import { useLettering } from './lettering';
+import type { Span } from './MonthHead';
 import type { MarbleLook } from './stone';
 import { inkWidth, layOthers, mainOthers, namesOf, readsOn, skyOf, tileOf } from './words';
 
@@ -29,17 +32,17 @@ export function WideDay({ day: chosen, own, others, width, edge, aside, foot, k,
   const names = namesOf(day, [main, ...beside], settings).filter((n) => n.of !== 'yours'), events = [...day.events].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
   const items: { key: string; name: string; when?: string; color?: string; act: () => void }[] = [...events.map((e) => ({ key: e.id, name: `${e.emoji ? `${e.emoji} ` : ''}${e.title}`, when: e.time ? clockText(e.time) : e.holiday ? 'Day off' : undefined, color: e.holiday ? 'var(--holiday)' : e.color, act: () => onEdit(e) })), ...names.map((n) => ({ key: n.name, name: n.name, color: n.color, act: () => onOpen(day.date) }))];
   const most = low ? 2 : 4, seen = items.length > most ? items.slice(0, most - 1) : items, time = (ms: number | null) => (ms === null ? '' : clock(ms, place).replace(/ [AP]M$/, ''));
-  const when = day.date.toLocaleDateString('en-US', { weekday: 'long' }), sky = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ...(low ? [] : [['Moonrise', time(rise.rise)], ['Moonset', time(rise.set)]])].filter((s) => s[1]);
+  const when = weekdayOf(day.date, 'long', settings), sky = [['Sunrise', time(sun.sunrise)], ['Sunset', time(sun.sunset)], ...(low ? [] : [['Moonrise', time(rise.rise)], ['Moonset', time(rise.set)]])].filter((s) => s[1]);
   const open = () => onOpen(day.date), named = design === 'matter' ? `${when} ${dayNumberOf(day, main, settings[`${main}Settings`].language)}` : when, latin = { marble: 'Geist', tide: 'Familjen Grotesk', poster: 'Instrument Sans', matter: 'Sora', wall: 'Anek', tiles: 'Bricolage Grotesque' }[design];
   // The words on a line are set smaller where a wide typeface would break them.
-  const dayPx = Math.min(big, (width - big * 0.7) / inkWidth(named, 1, 'english', 700, latin)), skyPx = Math.min(small, (width - small * 1.05) / inkWidth('Sunrise 12:00 Sunset 12:00', 1, 'english', 600, latin)), shade = (c?: string) => (c?.startsWith('#') ? softColor(c, design === 'tide' || design === 'wall' ? 'dark' : settings.theme) : c);
+  const dayPx = Math.min(big, (width - big * 0.7) / inkWidth(named, 1, weekdayIn(settings), 700, latin)), skyPx = Math.min(small, (width - small * 1.05) / inkWidth('Sunrise 12:00 Sunset 12:00', 1, 'english', 600, latin)), shade = (c?: string) => (c?.startsWith('#') ? softColor(c, design === 'tide' || design === 'wall' ? 'dark' : settings.theme) : c);
   return (
     <section className={`wide-day ${led ? 'led' : ''}`} style={{ '--big': `${big}px`, '--small': `${small}px`, '--edge-in': `${edge}px`, paddingLeft: edge } as CSSProperties} aria-label="Chosen day">
       <button type="button" className={`wide-title ${own.language}`} style={{ fontSize: size }} onClick={() => onPick(own.calendar)} aria-label={`${months}, choose a month`}>{months.slice(0, year)} <em>{months.slice(year + 1)}</em></button>
       {others.length > 0 && <p className="wide-others" style={{ fontSize: laid.px }}>{others.map((o, i) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{laid.lines[i].join(' ')}</button>)}</p>}
       <div key={toISODateString(day.date)} className="wide-said" style={{ width }}>
-        {design !== 'wall' && <button type="button" className="wide-when" style={{ fontSize: dayPx }} onClick={open} aria-label="Open the day">{named}<Icon name="next" size={Math.round(dayPx * 0.66)} /></button>}
-        {design !== 'wall' && beside.length > 0 && <p className="wide-reads">{main === 'panchang' && <i className={`panchang ${settings.panchangSettings.language}`}>{pakshaName(day.panchang.tithi.paksha, settings.panchangSettings.language)}</i>}{beside.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>}
+        {design !== 'wall' && <button type="button" className={`wide-when ${weekdayIn(settings)}`} style={{ fontSize: dayPx }} onClick={open} aria-label="Open the day">{named}<Icon name="next" size={Math.round(dayPx * 0.66)} /></button>}
+        {design !== 'wall' && (beside.length > 0 || main === 'panchang') && <p className="wide-reads">{main === 'panchang' && <i className={`panchang ${settings.panchangSettings.language}`}>{pakshaName(day.panchang.tithi.paksha, settings.panchangSettings.language)}</i>}{beside.map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</p>}
         <div className="wide-items">{seen.map((l) => <button key={l.key} type="button" style={{ '--own': shade(l.color) } as CSSProperties} onClick={l.act}><b>{l.name}</b>{l.when && <span> {l.when}</span>}</button>)}
           {items.length > seen.length && <button type="button" className="more" onClick={open}>{items.length - seen.length} more</button>}
           {items.length === 0 && <button type="button" className="quiet" onClick={open}><b>{moon.name}</b><span> {moon.illumination}% lit</span></button>}</div>
@@ -82,7 +85,7 @@ function Thing({ day, width, edge, aside, height, low, k, when, onOpen }: { day:
   if (design === 'wall') {
     const w = Math.min(width, height * 0.92), h = Math.min(height - 10, w * 1.16), strip = Math.round(15 * Math.min(1.4, k)), foot = Math.round((others.length ? 30 : 12) * Math.min(1.4, k)), head = Math.round(28 * Math.min(1.4, k));
     return <button key={key} type="button" className="wide-leaf" style={{ left: edge, top: 8, width, height: h, '--strip': `${strip}px` } as CSSProperties} onClick={onOpen} aria-label={label}>
-      <i className="under two" /><i className="under" /><span className="paper"><i className="strip" aria-hidden>{Array.from({ length: Math.floor(width / 20) }, (_, i) => <em key={i} />)}</i><strong style={{ height: head, lineHeight: `${head}px` }}>{when}</strong>
+      <i className="under two" /><i className="under" /><span className="paper"><i className="strip" aria-hidden>{Array.from({ length: Math.floor(width / 20) }, (_, i) => <em key={i} />)}</i><strong className={weekdayIn(settings)} style={{ height: head, lineHeight: `${head}px` }}><Said of={weekdayHalf(day.date, 'long', settings)} /></strong>
         <b className={language} style={{ height: h - strip - head - foot, lineHeight: `${h - strip - head - foot}px`, fontSize: Math.min((h - strip - head - foot) * 1.12, (width * 0.8) / inkWidth(number, 1, language, 400, 'Rozha')) }}>{number}</b>
         <small style={{ height: foot }}>{others.slice(0, 2).map((c) => <i key={c} className={`${c} ${settings[`${c}Settings`].language}`}>{readsOn(day, c, settings)}</i>)}</small></span></button>;
   }

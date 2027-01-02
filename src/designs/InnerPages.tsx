@@ -20,7 +20,7 @@ export function Moons({ moons, whole = false }: { moons: Moon[]; /** On a page o
   if (design === 'tide') return <TideMoons {...{ moons, width }} />;
   if (design === 'poster') return <PosterMoons {...{ moons, width, south }} />;
   if (design === 'matter') return <MatterMoons {...{ moons, width }} />;
-  return design === 'wall' ? <WallMoons {...{ moons, south }} /> : <TileMoons {...{ moons, south }} />;
+  return design === 'wall' ? <WallMoons {...{ moons, width, south }} /> : <TileMoons {...{ moons, width, south }} />;
 }
 
 const DAYS: Record<Exclude<Design, 'marble'>, (p: { items: Item[] }) => ReactNode> = { tide: TideDays, poster: PosterDays, matter: MatterDays, wall: WallDays, tiles: TileDays };
