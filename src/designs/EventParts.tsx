@@ -14,8 +14,10 @@ import { asStone } from './stone';
 import { clamp } from './motion';
 import { stillBall } from './still';
 import { usePageWidth } from './room';
+import { useBeside } from './beside';
 
-const useWide = () => Math.min(520, usePageWidth());
+/** How wide a track or a field of lines is: the whole page on a screen that lies on its side. */
+const useWide = () => { const page = usePageWidth(), side = useBeside(); return side ? page : Math.min(520, page); };
 /** Black or white, whichever reads better on a colour. */
 const inkOn = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.299 * r + 0.587 * g + 0.114 * b > 0.58 ? '#17142e' : '#fff'; };
 /** Yellows and ambers, which the gold stone stands for. */
@@ -24,15 +26,15 @@ const Holes = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Arr
 
 /** The day of the event, as this design shows a day, with its name written on it. */
 export function EventFace({ phone, day, date, time, color, holiday, picture, onDate, onStep, children }: { phone: boolean; day: Date; /** As it is written, empty while it is being changed. */ date?: string; time: string; color: string; holiday: boolean; /** Its emoji or photo. */ picture?: ReactNode; /** Left out where the date cannot be changed here. */ onDate?: (d: string) => void; onStep: (by: number) => void; children: ReactNode }) {
-  const { settings } = useSettings(), { design } = settings, w = useWide(), n = String(day.getDate()), weekday = day.toLocaleDateString('en-US', { weekday: 'long' }), month = day.toLocaleDateString('en-US', { month: 'long' }), when = time ? clockText(time) : 'All day';
+  const { settings } = useSettings(), { design } = settings, side = useBeside(), page = useWide(), w = Math.min(520, page), n = String(day.getDate()), weekday = day.toLocaleDateString('en-US', { weekday: 'long' }), month = day.toLocaleDateString('en-US', { month: 'long' }), when = time ? clockText(time) : 'All day';
   const at = holiday ? '#d3330f' : color, name = <div className="face-name">{picture && <span className="face-picture">{picture}</span>}{children}</div>;
   const arrow = (by: -1 | 1) => <button type="button" className="face-step" onClick={() => onStep(by)} aria-label={by < 0 ? 'A day earlier' : 'A day later'}><Icon name={by < 0 ? 'back' : 'next'} size={18} /></button>;
   const look = { type: Object.values(settings.fonts).join(), stone: holiday ? 'holiday' : golden(color) ? 'today' : asStone(color), main: { text: n, language: 'english' }, subs: [{ text: day.toLocaleDateString('en-US', { weekday: 'short' }), language: 'english' }], dots: [], seed: day.getDate() * 3 };
   if (!phone) return <>{children}</>;
   switch (design) {
-    case 'marble': { const r = Math.round(Math.min(72, w * 0.175)); return <div className="event-face face-marble"><Ball size={2 * r} look={look} /><div>{children}<p>{picture && <span className="face-picture">{picture}</span>}<span>{weekday}, {month} {n}</span></p></div></div>; }
+    case 'marble': { const r = side?.low ? 48 : Math.round(Math.min(72, w * 0.175)); return <div className="event-face face-marble"><Ball size={2 * r} look={look} /><div>{children}<p>{picture && <span className="face-picture">{picture}</span>}<span>{weekday}, {month} {n}</span></p></div></div>; }
     case 'poster': return <div className="event-face face-poster"><div className="face-day"><Figure text={n} language="english" size={Math.round(Math.min(214, w * 0.52))} /><p><b>{weekday}</b><b>{month}</b><span>{when}</span></p></div><div className="face-name">{children}{picture && <span className="face-picture">{picture}</span>}</div></div>;
-    case 'matter': { const r = 62 * Math.min(1, w / 412); return <div className="event-face face-matter"><div className="face-day"><Field width={w} height={192} gap={6} bodies={[{ x: w / 2, y: 98, r }]} />{arrow(-1)}<span className="face-body" style={{ width: 2 * r, height: 2 * r, color: inkOn(at), background: at }}><b>{n}</b><small>{weekday.slice(0, 3)}, {month.slice(0, 3)}</small></span>{arrow(1)}</div>{name}</div>; }
+    case 'matter': { const lines = side ? (side.two ? Math.round(page * 0.42) : page) : w, tall = side?.low ? 148 : 192, r = side?.low ? 50 : 62 * Math.min(1, lines / 412); return <div className="event-face face-matter"><div className="face-day"><Field width={lines} height={tall} gap={6} bodies={[{ x: lines / 2, y: side ? tall / 2 : 98, r }]} />{arrow(-1)}<span className="face-body" style={{ width: 2 * r, height: 2 * r, color: inkOn(at), background: at }}><b>{n}</b><small>{weekday.slice(0, 3)}, {month.slice(0, 3)}</small></span>{arrow(1)}</div>{name}</div>; }
     case 'wall': return <div className="event-face face-wall"><div className="face-leaf"><Holes n={13} /><div className="face-day"><b>{n}</b><p><strong>{weekday}</strong><strong>{month}</strong><span>{when}</span></p></div>{name}</div></div>;
     case 'tiles': return <div className="event-face face-tiles" style={{ color: inkOn(at), background: at }}><div className="face-day"><b>{n}</b>{picture && <span className="face-picture">{picture}</span>}</div>{children}<div className="face-foot">{onDate ? <WhenField type="date" form="event-form" aria-label="Date" value={date ?? ''} words={`${weekday}, ${month}`} onValue={onDate} required /> : <span>{weekday}, {month}</span>}{arrow(-1)}{arrow(1)}</div></div>;
     default: return <div className="event-face face-tide">{name}<svg className="face-wave" viewBox="0 0 412 16" preserveAspectRatio="none" aria-hidden><path d="M0 9C60 14 110 13 170 8S320 1 412 7V16H0Z" /></svg></div>;

@@ -6,6 +6,7 @@ import { Field } from './Field';
 import { Punched, swell } from './PlaceScenes';
 import { Bed, seatOn } from './MarbleRuns';
 import { usePage, useRoom } from './settingParts';
+import { useBeside } from './beside';
 import { stillBall } from './still';
 
 /* My holidays on a phone: the next day off as large as it deserves, and how the year's days off lie over its months. */
@@ -19,17 +20,17 @@ function Months({ months, now }: { months: number[]; now: number }) {
 }
 /** The months in Marbles: a stone for every day off, one on the other on the track. */
 function StoneMonths({ months, now }: { months: number[]; now: number }) {
-  const { width } = usePage(), step = (width - 32) / 12, r = Math.min(11, step / 2 - 2), most = Math.max(1, ...months), top = Math.round(Math.min(most, 6) * r * 1.94 + 10), lift = (n: number) => (n > 6 ? (6 * 1.94) / n : 1.94) * r;
+  const { width } = usePage(), side = useBeside(), pad = side ? side.edge - 8 : 16, step = (width - 2 * pad) / 12, r = Math.min(side && !side.low ? 15 : 11, step / 2 - 2), most = Math.max(1, ...months), top = Math.round(Math.min(most, 6) * r * 1.94 + 10), lift = (n: number) => (n > 6 ? (6 * 1.94) / n : 1.94) * r;
   return (
     <div className="stone-months" style={{ height: top + 58 }} aria-hidden>
       <Bed width={width} top={top} />
-      {months.map((n, m) => { const x = 16 + step * (m + 0.5), y = seatOn(width, top, 1, x, r); return <div key={m} className={m === now ? 'now' : ''}>{Array.from({ length: n }, (_, i) => <span key={i} style={{ left: x - r, top: y - r - i * lift(n) }}><Ball look={stillBall('holiday', m * 3 + i)} size={2 * r} shadow={i === 0} /></span>)}<b style={{ left: x }}>{monthName(m, 'narrow')}</b></div>; })}
+      {months.map((n, m) => { const x = pad + step * (m + 0.5), y = seatOn(width, top, 1, x, r); return <div key={m} className={m === now ? 'now' : ''}>{Array.from({ length: n }, (_, i) => <span key={i} style={{ left: x - r, top: y - r - i * lift(n) }}><Ball look={stillBall('holiday', m * 3 + i)} size={2 * r} shadow={i === 0} /></span>)}<b style={{ left: x }}>{monthName(m, 'narrow')}</b></div>; })}
     </div>
   );
 }
 /** In Dark matter a month is heavier the more days off it has. */
 function MatterMonths({ months, now }: { months: number[]; now: number }) {
-  const { width } = usePage(), step = (width - 24) / 12, r = (n: number) => (n ? Math.min(step / 2 - 1.5, 8.5 + 1.5 * n) : 2.2), at = (m: number) => 12 + step * (m + 0.5);
+  const { width } = usePage(), side = useBeside(), pad = side ? side.edge - 8 : 12, step = (width - 2 * pad) / 12, r = (n: number) => (n ? Math.min(step / 2 - 1.5, 8.5 + 1.5 * n) : 2.2), at = (m: number) => pad + step * (m + 0.5);
   return (
     <div className="matter-months" aria-hidden>
       <Field width={width} height={76} gap={5} strength={0.34} bodies={months.map((n, m) => ({ x: at(m), y: 38, r: n ? r(n) : 0.5 }))} />
@@ -39,17 +40,19 @@ function MatterMonths({ months, now }: { months: number[]; now: number }) {
 }
 
 export function HolidayScene({ next, left, year, months }: Ahead) {
-  const { settings: { design } } = useSettings(), size = useRoom(248, 0.27), { width, height } = usePage();
+  const { settings: { design } } = useSettings(), upright = useRoom(248, 0.27), { width, height } = usePage(), side = useBeside();
+  // On its side the date stands beside its name, and the months go along under both.
+  const size = side ? (side.low ? 116 : 220) : upright, strip = side ? Math.round(width * 0.4) : width;
   const total = months.reduce((a, b) => a + b, 0), d = next && parseISODateString(next.date), now = d && d.getFullYear() === year ? d.getMonth() : -1;
   const when = d && `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}`;
   const words = next ? <div className="off-words"><h3>{next.title}</h3><p>{when}</p>{next.note && <small>{next.note}</small>}</div> : <div className="off-words"><h3>No holidays ahead</h3><p>Add the list for the coming year.</p></div>;
   const number = d?.getDate() ?? '', month = d?.toLocaleDateString('en-US', { month: 'long' }) ?? '', date = <><b>{number}</b><span>{month}</span></>;
-  const round = Math.round(Math.min(188, height * 0.21));
+  const round = side && design === 'matter' ? (side.low ? 104 : 188) : Math.round(Math.min(188, height * 0.21)), band = side ? round + (side.low ? 44 : 88) : round + 88;
   return (
     <section className={`off-scene off-${design}`} style={design === 'tide' && d ? { '--h': `${Math.round(round * 0.62)}px` } as CSSProperties : undefined}>
       {design === 'tide' && <svg className="off-swell" width={width} height="16" aria-hidden><path d={`M0 16${swell(width, 7, 5)}L${width} 16Z`} /></svg>}
       {design === 'marble' ? d && <div className="great-stone off-stone" style={{ width: size, height: size, '--s': `${size}px` } as CSSProperties}><Ball look={stillBall('holiday', 2)} size={size} /><p>{date}</p></div>
-        : design === 'matter' ? d && <div className="scene-field" style={{ height: round + 88 }}><Field width={width} height={round + 88} bodies={[{ x: width / 2, y: round / 2 + 44, r: round / 2 + 3 }]} /><p className="off-date" style={{ width: round, height: round }}>{date}</p></div>
+        : design === 'matter' ? d && <div className="scene-field" style={{ height: band }}><Field width={strip} height={band} bodies={[{ x: strip / 2, y: band / 2, r: round / 2 + 3 }]} /><p className="off-date" style={{ width: round, height: round, '--s': `${round}px` } as CSSProperties}>{date}</p></div>
           : d && <div className="off-date" style={{ '--s': `${round}px` } as CSSProperties}>{design === 'wall' && <Punched n={15} />}{date}{design === 'wall' && words}</div>}
       {design !== 'wall' || !d ? words : null}
       <div className="off-year">

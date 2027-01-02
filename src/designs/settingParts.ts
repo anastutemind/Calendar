@@ -4,6 +4,7 @@ import { useTryAlert } from '../components/useTryAlert';
 import type { IconName } from '../components/ui';
 import { feel } from './sound';
 import { roomNow } from './room';
+import { useBeside } from './beside';
 
 /* What the Location, Event alerts and holidays pages of all designs have in common. */
 
@@ -14,6 +15,13 @@ export function useRoom(most: number, tall: number) {
   useEffect(() => { const look = () => setSize(room()); window.addEventListener('resize', look); return () => window.removeEventListener('resize', look); });
   return size;
 }
+/** The same for the picture of a page that has its words beside it on a screen that lies on its side: as tall as what is under the page's name, and never more than its share of the width. */
+export function useBig(most: number, tall: number) {
+  const size = useRoom(most, tall), side = useBeside();
+  return side ? Math.round(Math.min(most, side.page * (side.two ? 0.4 : 0.34), side.tall - HEAD - side.foot - 30)) : size;
+}
+/** How high the line with a page's name is on a screen that lies on its side. */
+export const HEAD = 48;
 /** How wide and tall the page is. */
 export function usePage() {
   const now = () => ({ width: roomNow().page, height: window.innerHeight }), [page, setPage] = useState(now);

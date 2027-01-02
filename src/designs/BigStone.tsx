@@ -12,7 +12,7 @@ import { formatCoordinates } from '../utils/locations';
 import { Ball } from './Ball';
 import { landPath, seen, type Spot, type View } from './globe';
 import { clamp } from './motion';
-import { ALLOW, useAlertScene, useRoom } from './settingParts';
+import { ALLOW, useAlertScene, useBig } from './settingParts';
 import { stillBall } from './still';
 import { drawFace, DROP, pictures, type Pictures } from './stone';
 import { useEarth } from './useEarth';
@@ -77,13 +77,14 @@ export function Globe({ place, size }: { place: UserLocation; size: number }) {
 const Cut = ({ name, size }: { name: IconName; size: number }) => <span className="cut"><Icon name={name} size={size} /></span>;
 
 export function StonePlace() {
-  const { settings } = useSettings(), place = settings.userLocation, size = useRoom(336, 0.37);
+  const { settings } = useSettings(), place = settings.userLocation, size = useBig(336, 0.37);
   const { typed, setTyped, state, asked, found, take, locate, trouble } = usePlaceSearch();
   const { sun } = useMemo(() => skyOf(new Date(), settings), [settings]);
   return (
     <div className={`big-stone-page ${asked ? 'finding' : ''}`}>
+      {!asked && <Globe place={place} size={size} />}
+      <div className="stone-tell">
       {!asked && <>
-        <Globe place={place} size={size} />
         <h3>{place.name}</h3>
         <p>{sun.sunrise !== null && sun.sunset !== null ? <>Sun up <b>{clock(sun.sunrise, place)}</b>, down <b>{clock(sun.sunset, place)}</b></> : 'The sun does not rise and set here today'}</p>
         <small>{formatCoordinates(place.latitude, place.longitude)}</small>
@@ -96,18 +97,20 @@ export function StonePlace() {
       {asked && found.length === 0 && <p>No place by that name. Try the nearest town, or its latitude and longitude, such as 15.49, 73.83.</p>}
       {found.length > 0 && <ul className="found">{found.map((l) => <li key={l.id}><button type="button" onClick={() => take(l)}><span>{l.name}</span><small>{l.country}</small></button></li>)}</ul>}
       {!asked && <p className="credit">This app never sends your place anywhere.<br />Indian towns from GeoNames, CC BY 4.0</p>}
+      </div>
     </div>
   );
 }
 
 export function StoneAlerts() {
-  const size = useRoom(284, 0.32), { phone, status, on, left, ring, setRing, words, lock, tap, off } = useAlertScene();
+  const size = useBig(284, 0.32), { phone, status, on, left, ring, setRing, words, lock, tap, off } = useAlertScene();
   return (
     <div className="big-stone-page">
       <button type="button" className={`great-stone bell ${left > 0 ? 'rung' : ''}`} style={{ width: size, height: size }} disabled={!phone} onClick={tap}>
         <Ball look={stillBall(on ? 'today' : 'past', 1)} size={size} />
         <span className={on ? '' : 'pale'} style={{ paddingTop: size * 0.2 }}><Cut name={ring === 'alarm' ? 'alarm' : 'bell'} size={Math.round(size * 0.42)} /><b>{words}</b></span>
       </button>
+      <div className="stone-tell">
       <ButtonGroup label="Which to try" options={['notice', 'alarm'] as const} value={ring} onChange={setRing} labels={{ notice: 'Notification', alarm: 'Alarm' }} />
       <p role="status">{lock || '\u00a0'}</p>
       <ul className="allow-stones">
@@ -120,6 +123,7 @@ export function StoneAlerts() {
       </ul>
       {off && <p>{off}</p>}
       <p className="credit">No time on an event? It alerts you at 9:00 AM.</p>
+      </div>
     </div>
   );
 }

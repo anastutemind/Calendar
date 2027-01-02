@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useBeside } from './beside';
+import { Field } from './Field';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import type { MoonPhase } from '../utils/moonPhase';
 import type { ThemeMode } from '../types';
@@ -45,8 +47,9 @@ export const MatterDays = ({ items }: { items: Item[] }) => <Lines items={items}
 
 /** The day as a ring of fine lines, one for every five minutes, each as long and as bright as the light is strong. */
 export function MatterLight({ light, width }: { light: DayLight; width: number }) {
-  const { settings: { theme } } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), heard = useRef(0);
-  const k = Math.min(1, width / 412), r = 94 * k, size = 2 * (r + 92 * k) + 44, half = size / 2, turn = (t: number) => ((t - light.start) / 86_400_000) * Math.PI * 2 + Math.PI / 2;
+  const { settings: { theme } } = useSettings(), canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), heard = useRef(0), side = useBeside(), split = !!side && side.page - 2 * side.edge >= 580;
+  // On a screen that lies on its side the ring is as tall as the page, so that the whole day is seen at once, with what it tells beside it.
+  const k = side ? Math.max(0.6, Math.min(1, (side.tall - side.foot - 52) / 372)) : Math.min(1, width / 412), r = 94 * k, size = 2 * (r + 92 * k) + 44, half = size / 2, turn = (t: number) => ((t - light.start) / 86_400_000) * Math.PI * 2 + Math.PI / 2;
   useEffect(() => {
     const g = ready(canvas.current, size, size); if (!g) return;
     for (let m = 0; m < 1440; m += 5) {
@@ -60,10 +63,10 @@ export function MatterLight({ light, width }: { light: DayLight; width: number }
   // The two words at the sides stand clear of the longest ray there.
   const ray = (m: number) => { const e = sunAltitude(light.start + m * 60_000, light.place), high = Math.max(20, light.noonAlt); return (9 + 80 * Math.max(0, e > 0 ? 0.2 + (0.8 * e) / high : ((e + 18) / 18) * 0.2)) * k; };
   // Where the page is too narrow for that, they go down to the shorter rays of the night.
-  const wanted = r + 8 + Math.max(14, ray(345), ray(375), ray(1065), ray(1095)), most = width / 2 - 46, aside = Math.min(wanted, most), lower = wanted > most ? 30 : 0;
+  const wanted = r + 8 + Math.max(14, ray(345), ray(375), ray(1065), ray(1095)), most = (side ? size : width) / 2 - 46, aside = Math.min(wanted, most), lower = wanted > most ? 30 : 0;
   const a = turn(light.at), [time, ap] = light.time.split(' ');
   return (
-    <section className="matter-light">
+    <section className={`matter-light ${split ? 'split' : ''}`} style={split ? { '--ring': `${size}px` } as CSSProperties : undefined}>
       <LightHead light={light}><></></LightHead>
       <div ref={box} className="light-ring" style={{ width: size, height: size, marginLeft: `calc(50% - ${half}px)` }} onClick={(e) => { const b = box.current!.getBoundingClientRect(), d = Math.hypot(e.clientX - b.left - half, e.clientY - b.top - half); if (d > r - 22) { from(e.clientX, e.clientY); play('glow', 'light-touch', 0.5); } }}>
         <canvas ref={canvas} style={{ width: size, height: size }} aria-hidden />
@@ -94,7 +97,7 @@ const streamsOf = (r: number, theme: ThemeMode) => { const id = `${r}${theme}`; 
 
 /** Time runs down in fine lines. What weighs more bends them more, and the next big day most. */
 export function MatterYear({ months, next }: { months: { key: string; title: ReactNode; items: Item[] }[]; next?: Item }) {
-  const { settings: { theme } } = useSettings();
+  const { settings: { theme } } = useSettings(), side = useBeside(), lead = side?.two ? next : undefined;
   const row = (i: Item, r: number, big = false) => (
     <button key={i.key} type="button" className={`fall ${big ? 'big' : r > 10 ? 'body' : 'light'} ${i.off ? 'off' : i.own ? 'own' : ''} ${i.past ? 'past' : ''}`} aria-label={i.say} onClick={i.onPick} style={{ backgroundImage: streamsOf(r, theme), minHeight: big ? 2 * r + 46 : r > 10 ? 2 * r + 34 : 42 }}>
       <span className={`mass ${i.language}`} style={{ width: 2 * r, height: 2 * r }}>{r > 10 && <b>{i.number}</b>}{r > 20 && <small>{i.sub}</small>}</span>
@@ -103,9 +106,22 @@ export function MatterYear({ months, next }: { months: { key: string; title: Rea
     </button>
   );
   return (
-    <div className="matter-year">
-      {next && row(next, 46, true)}
+    <div className={`matter-year ${lead ? 'beside' : ''}`}>
+      {lead ? <LeadBody of={lead} width={side!.edge + (side!.low ? Math.round(Math.min(240, side!.page * 0.34)) : 300)} r={side!.low ? 48 : 78} /> : next && row(next, 46, true)}
+      <div className="matter-falls">
       {months.map((m) => <section key={m.key}><div className="fall-title" style={{ backgroundImage: streamsOf(0, theme) }}>{m.title}</div>{m.items.map((i) => row(i, i.off ? 23 : i.lesser ? 5 : 17))}</section>)}
+      </div>
     </div>
+  );
+}
+
+/** On a screen that lies on its side the next big day stands still beside the others, and the lines pass round it from the edge. */
+function LeadBody({ of: i, width, r }: { of: Item; width: number; r: number }) {
+  const tall = 2 * r + 56;
+  return (
+    <button type="button" className={`lead-body ${i.off ? 'off' : ''}`} aria-label={i.say} onClick={i.onPick} style={{ '--lead': `${width}px` } as CSSProperties}>
+      <span className="lead-lines" style={{ width, height: tall }}><Field width={width} height={tall} gap={5.6} bodies={[{ x: width * 0.46, y: tall / 2, r: r + 2 }]} /><span className={`mass ${i.language}`} style={{ left: width * 0.46, width: 2 * r, height: 2 * r }}><b>{i.number}</b><small>{i.sub}</small></span></span>
+      <b>{i.emoji && <><i className="emoji">{i.emoji}</i> </>}{i.name}</b>{i.detail && <small>{i.detail}</small>}<em>{i.away}<Evening of={i} /></em>
+    </button>
   );
 }

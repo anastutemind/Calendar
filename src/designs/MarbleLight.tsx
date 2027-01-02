@@ -12,33 +12,43 @@ import { feel, rolling } from './sound';
 import plain from '../assets/marble/tex-p.webp';
 import type { MarbleLook } from './stone';
 import { usePageWidth } from './room';
+import { useBeside } from './beside';
 
 /** Layers of coloured stone, one on the other, from full day down to night: the stone, what is written on it, and what is said more quietly. */
 const LAYERS: Record<ThemeMode, Record<StageName, [stone: string, ink: string, soft: string]>> = {
   light: { day: ['#9fbcc4', '#24241f', '#2f3f41'], golden: ['#dba95f', '#2c1a08', '#45290c'], civil: ['#c07f66', '#1a0f0a', '#2c1710'], nautical: ['#75637c', '#f7f1e8', '#efe6ec'], astronomical: ['#4d5470', '#f3efe6', '#dcdee6'], night: ['#2c3040', '#f3efe6', '#c9cdd8'] },
   dark: { day: ['#56727b', '#f7f3ea', '#e6ecea'], golden: ['#936a2f', '#fdf6e8', '#f8ead0'], civil: ['#85503f', '#fbf1ea', '#f4ddd3'], nautical: ['#584a5e', '#f3ecf0', '#dccfdc'], astronomical: ['#363c53', '#ece9e2', '#c6cad8'], night: ['#1c1f2b', '#ece9e2', '#b3b8c6'] },
 };
-const TALL: Record<StageName, number> = { day: 198, golden: 69, civil: 69, nautical: 69, astronomical: 69, night: 72 };
 const ORDER: StageName[] = ['day', 'golden', 'civil', 'nautical', 'astronomical', 'night'];
-const HEIGHT = ORDER.reduce((s, n) => s + TALL[n], 0), TOPS = ORDER.reduce<Record<string, number>>((all, n, i) => ({ ...all, [n]: i ? all[ORDER[i - 1]] + TALL[ORDER[i - 1]] : 0 }), {});
 const STONE: MarbleLook = { stone: 'ahead', main: { text: '', language: 'english' }, subs: [], dots: [], seed: 2 }, SIZE = 30;
-/** The lowest place a stone can stand, a hair above the floor of the niche. */
-const FLOOR = HEIGHT - SIZE / 2 - 4;
+/** How high the layers are, and where the arch of the track has its top and the ends it stands on. */
+function cutNiche(day: number, each: number, night: number, crest: number, spring: number) {
+  const TALL: Record<StageName, number> = { day, golden: each, civil: each, nautical: each, astronomical: each, night }, HEIGHT = ORDER.reduce((s, n) => s + TALL[n], 0);
+  const TOPS = ORDER.reduce<Record<string, number>>((all, n, i) => ({ ...all, [n]: i ? all[ORDER[i - 1]] + TALL[ORDER[i - 1]] : 0 }), {});
+  return { TALL, HEIGHT, TOPS, crest, spring, /** The lowest place a stone can stand, a hair above the floor of the niche. */ FLOOR: HEIGHT - SIZE / 2 - 4 };
+}
+const NICHE = cutNiche(198, 69, 72, 46, 140);
 
 /** The whole day's light in a niche of coloured stone, with a stone that rolls along the day from night to night. */
 export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: SunDay; place: UserLocation; isToday: boolean }) {
-  const { settings: { theme } } = useSettings(), width = Math.min(520, usePageWidth()) - 44, canvas = useRef<HTMLCanvasElement>(null);
+  const { settings: { theme } } = useSettings(), page = usePageWidth(), side = useBeside(), flat = !!side?.two, width = side ? Math.round(side.page - 2 * side.edge) : Math.min(520, page) - 44, canvas = useRef<HTMLCanvasElement>(null);
   const [opened] = useState(() => Date.now()), [picked, setPicked] = useState<number | null>(null), [turn, setTurn] = useState(0), moments = changes(sun)!, end = moments[11];
   const at = picked ?? (isToday && opened >= sun.start && opened < end ? opened : sun.noon), alt = sunAltitude(at, place), stage = stageAt(alt), colours = LAYERS[theme];
 
+  // Where the page is wide and low every layer is one line high, so that the whole day is seen at once.
+  const free = side ? side.tall - side.foot : 0, { TALL, HEIGHT, TOPS, FLOOR, crest, spring } = useMemo(() => {
+    if (!flat) return NICHE;
+    const each = Math.round(Math.min(46, Math.max(32, (free - 180) / 5))), day = Math.round(Math.min(168, Math.max(96, free - 78 - 5 * each)));
+    return cutNiche(day, each, each, 42, Math.round(day * 0.82));
+  }, [flat, free]);
   const way = useMemo(() => {
-    const k = width / 380, left = 96 * k, right = 284 * k, cx = (left + right) / 2, rx = (right - left) / 2, spring = 140, ry = spring - 46, p: Point[] = [];
+    const k = width / 380, left = flat ? 140 : 96 * k, right = flat ? width - 140 : 284 * k, cx = (left + right) / 2, rx = (right - left) / 2, ry = spring - crest, p: Point[] = [];
     for (let y = HEIGHT + 30; y > spring; y -= 3) p.push([left, y]);
     for (let a = 180; a >= 0; a -= 1.5) { const g = (a * Math.PI) / 180; p.push([cx + rx * Math.cos(g), spring - ry * Math.sin(g)]); }
     for (let y = spring; y <= HEIGHT + 30; y += 3) p.push([right, y]);
     const arch = even(p).filter(([, y]) => y <= TOPS.golden);
     return { p, arch, left, right, cx };
-  }, [width]);
+  }, [width, flat, HEIGHT, TOPS, crest, spring]);
   // Down the sides a kind of light has the height of its layer; full day has the whole arch.
   const lows = [FLOOR, TOPS.night, TOPS.astronomical, TOPS.nautical, TOPS.civil, TOPS.golden];
   const placeOf = (t: number): Point => {
@@ -67,7 +77,7 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
   useEffect(() => {
     let on = true;
     picture(plain).then((grain) => {
-      if (on) paintOnce(canvas.current, width, HEIGHT, `niche ${theme}`, (g) => {
+      if (on) paintOnce(canvas.current, width, HEIGHT, `niche ${theme} ${HEIGHT}`, (g) => {
       const dark = theme === 'dark';
       ORDER.forEach((n) => {
         const top = TOPS[n], tall = TALL[n], [stone] = LAYERS[theme][n], zoom = g.getTransform().a;
@@ -81,14 +91,14 @@ export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: Su
       });
     }).catch(() => undefined);
     return () => { on = false; };
-  }, [theme, width, way]);
+  }, [theme, width, way, TALL, TOPS, HEIGHT]);
 
   const time = (ms: number) => clock(ms, place), light = daylight(date, place);
   return (
     <section className="marble-light">
       <div className="light-head"><h3>Light</h3><span>{place.name}</span></div>
       <p className="light-now" aria-live="polite"><b>{time(at)}</b><span>{STAGES[stage].name}, sun is {Math.abs(alt).toFixed(0)}° {alt >= 0 ? 'up' : 'down'}</span>{picked !== null && <button type="button" onClick={() => { setTurn(0); setPicked(null); }}>{isToday ? 'Now' : 'Noon'}</button>}</p>
-      <div className="niche" style={{ height: HEIGHT }} onClick={(e) => { from(e); rolling(0); }}>
+      <div className={`niche ${flat ? 'flat' : ''} ${flat && width < 600 ? 'slim' : ''}`} style={{ height: HEIGHT }} onClick={(e) => { from(e); rolling(0); }}>
         <canvas ref={canvas} style={{ width, height: HEIGHT }} aria-hidden />
         {ORDER.map((n, i) => {
           const [, ink, soft] = colours[n], j = 5 - i, style = { top: TOPS[n], height: TALL[n], color: ink, '--soft': soft } as CSSProperties;

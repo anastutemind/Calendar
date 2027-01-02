@@ -22,6 +22,7 @@ import { MarbleDay } from './MarbleDay';
 import { INK } from './palettes';
 import { Shape } from './marks';
 import { inDigits, mainOthers, otherScript, readsOn } from './words';
+import { useBeside } from './beside';
 
 const HOUR = 3_600_000;
 /** The Day page. Its head is the design's own; under it the same facts follow for all three. */
@@ -50,6 +51,8 @@ function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }:
   const [picked, setPicked] = useState<number | null>(null), hour = picked ?? now, ms = sun.start + hour * HOUR;
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), opened = useRef(calm), last = useRef(-1);
   const light = useMemo(() => Array.from({ length: 97 }, (_, i) => sunAltitude(sun.start + (i * HOUR) / 4, place)), [sun, place]);
+  // Turned with the phone the ring has another size, and is drawn anew.
+  const side = useBeside(), across = side ? `${side.page} ${side.tall}` : '';
   const ink = INK.matter[settings.theme];
 
   useEffect(() => {
@@ -89,7 +92,7 @@ function Dial({ date, today, d, calm, onStep, onToday, onPlace, onAdd, onEdit }:
     const start = performance.now(), step = (t: number) => { const k = clamp((t - start) / 1200); draw(easeOut(k)); if (k < 1) frame = requestAnimationFrame(step); else opened.current = true; };
     frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); opened.current = true; };
-  }, [hour, light, sun, rise, rahu, day, ink, settings.theme, still]);
+  }, [hour, light, sun, rise, rahu, day, ink, settings.theme, still, across]);
 
   const turn = (h: number) => { const quarter = Math.round(clamp(h, 0, 23.99) * 12) / 12; if (Math.floor(quarter * 2) !== last.current) { last.current = Math.floor(quarter * 2); tick(); } setPicked(quarter); };
   const middle = () => { const b = box.current!.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, k: Math.min(1, b.width / 412) }; };

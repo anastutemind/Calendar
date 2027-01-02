@@ -7,7 +7,8 @@ import { clock } from '../utils/astro';
 import { formatCoordinates } from '../utils/locations';
 import { Field } from './Field';
 import { landPath, seen, type View } from './globe';
-import { usePage, useFit, useRoom } from './settingParts';
+import { HEAD, usePage, useFit, useBig } from './settingParts';
+import { useBeside } from './beside';
 import { nameParts, sunway } from './sunway';
 import { useEarth } from './useEarth';
 
@@ -105,16 +106,20 @@ function PointEarth({ place, size }: { place: UserLocation; size: number }) {
   return <div className="great-stone globe point-earth" style={{ width: size, height: size }} role="img" aria-label={`The earth, turned to ${place.name}`} {...held}><canvas ref={face} /><span ref={pin} className="point-pin" /></div>;
 }
 function MatterPlace({ place, name, region, at, way, rise, set, search }: Seen) {
-  const { width, height } = usePage(), size = useRoom(276, 0.31), tall = Math.round(Math.min(size * 1.42, height * 0.46)), fit = useFit(name, "500 $ 'Sora'", width - 48, 46, 30, -0.035);
+  const { width: page, height } = usePage(), side = useBeside(), share = side ? (side.two ? 0.44 : 0.38) : 1, width = Math.round(page * share), room = useBig(276, 0.31);
+  // On its side the earth stands at the left in lines as tall as the page, and the place is told beside it.
+  const size = side ? Math.min(room, width - 40, side.tall - HEAD - side.foot - 56) : room, tall = side ? Math.min(460, side.tall - HEAD - side.foot) : Math.round(Math.min(size * 1.42, height * 0.46)), fit = useFit(name, "500 $ 'Sora'", side ? page - width - side.edge - 24 : width - 48, side?.low ? 38 : 46, side ? 26 : 30, -0.035);
   return (
     <div className="scene scene-matter">
+      {!search.asked && <div className="scene-field" style={{ height: tall }}><Field width={width} height={tall} gap={6} bodies={[{ x: width / 2, y: tall / 2, r: size / 2 + 2 }]} /><PointEarth place={place} size={size} /></div>}
+      <div className="scene-tell">
       {!search.asked && <>
-        <div className="scene-field" style={{ height: tall }}><Field width={width} height={tall} gap={6} bodies={[{ x: width / 2, y: tall / 2, r: size / 2 + 2 }]} /><PointEarth place={place} size={size} /></div>
         <h3 style={{ fontSize: fit }}>{name}</h3>
         <p>{way.rise !== null && way.set !== null ? <>Sun up <b>{rise}</b>, down <b>{set}</b></> : way.says}</p>
         <small>{region && `${region}, `}{at}</small>
       </>}
       <Finder search={search} mine="Use mine" />
+      </div>
     </div>
   );
 }

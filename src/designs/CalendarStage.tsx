@@ -11,6 +11,7 @@ import { Figure } from './InnerParts';
 import { Bed, seatOn } from './MarbleRuns';
 import { asStone, type Stone } from './stone';
 import { usePageWidth } from './room';
+import { useBeside, type Beside } from './beside';
 
 /** How far off the page a calendar has to be let go to be put away. */
 const OFF = 26;
@@ -25,12 +26,15 @@ function spotsOf(design: string, w: number): Spot[] | undefined {
   if (design === 'matter') return [{ x: 0.5 * w, y: 112, r: 58 * k }, { x: 0.175 * w, y: 142, r: 31 * k }, { x: 0.83 * w, y: 76, r: 26 * k }];
 }
 
+/** On a screen that lies on its side Marbles' track goes from edge to edge, with the words beside each stone, and Dark matter's lines stand beside the list. */
+const wideRail = (side: Beside): { top: number; at: number[]; r: number[] } => (!side.two ? { top: 74, at: [0.09, 0.45, 0.74], r: [34, 27, 21] } : side.low ? { top: 90, at: [0.12, 0.44, 0.76], r: [42, 32, 25] } : { top: 148, at: [0.13, 0.45, 0.76], r: [70, 54, 42] });
+
 /** The three calendars as things to move: the large one leads the month, and one dropped off the page is hidden. */
 export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void }) {
   const { settings, setMain, setBeside } = useSettings(), { design, primaryCalendar: main, enabledCalendars } = settings;
-  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), width = Math.min(520, usePageWidth());
+  const today = useMemo(() => describeDay(new Date(), [], settings), [settings]), box = useRef<HTMLDivElement>(null), page = usePageWidth(), side = useBeside(), rail = side && design === 'marble' ? wideRail(side) : null, width = rail ? page : side && design === 'matter' ? (side.two ? Math.round(page * 0.47) : page) : Math.min(520, page);
   const [drag, setDrag] = useState<{ c: CalendarType; x: number; y: number } | null>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false);
-  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = useMemo(() => spotsOf(design, width), [design, width]);
+  const order = [main, ...ALL_CALENDARS.filter((c) => c !== main)], spots = rail ? rail.at.map((at, i) => ({ x: at * width, r: rail.r[i], y: seatOn(width, rail.top, 1, at * width, rail.r[i]) })) : spotsOf(design, width);
 
   const hold = (c: CalendarType) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); },
@@ -56,8 +60,8 @@ export function CalendarStage({ onPage }: { onPage: (c: CalendarType) => void })
 
   return (
     <section className={`cal-stage cal-${design}`} aria-label="Calendars">
-      <div ref={box} className="cal-floor">
-        {design === 'marble' && <Bed width={width} top={104} />}
+      <div ref={box} className="cal-floor" style={rail ? { height: rail.top + 42 } : undefined}>
+        {design === 'marble' && <Bed width={width} top={rail?.top ?? 104} />}
         {design === 'matter' && spots && <Field bodies={spots} width={width} height={236} gap={5.6} />}
         {design === 'tide' && <svg className="cal-water" viewBox="0 0 412 190" preserveAspectRatio="none" aria-hidden><path d="M0 9C70 16 130 9 206 5S350 2 412 9V190H0Z" /></svg>}
         {order.map((c, i) => {

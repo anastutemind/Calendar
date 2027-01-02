@@ -3,7 +3,8 @@ import { ButtonGroup, Icon } from '../components/ui';
 import { allowAlerts } from '../native';
 import { Field } from './Field';
 import { Punched } from './PlaceScenes';
-import { ALLOW, useAlertScene, usePage, useRoom } from './settingParts';
+import { ALLOW, HEAD, useAlertScene, usePage, useRoom } from './settingParts';
+import { useBeside } from './beside';
 
 /* Trying an alert, and what the phone allows, as each design shows it. */
 
@@ -53,16 +54,21 @@ function PosterAlerts({ s }: { s: Scene }) {
 const ring = (size: number, k: number) => { const r = size / 2 + 11 + k * 11.5, bend = 0.5 + k * 0.62; return Array.from({ length: 121 }, (_, i) => { const a = (i / 120) * Math.PI * 2, q = r + bend * (Math.sin(a * 5 + k * 0.5) + 0.7 * Math.sin(a * 3 - k * 0.8)); return `${i ? 'L' : 'M'}${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}`; }).join('') + 'Z'; };
 /** A bell in the dark, and its sound going out from it. */
 function MatterAlerts({ s }: { s: Scene }) {
-  const { width, height } = usePage(), size = Math.round(Math.min(168, height * 0.18)), tall = Math.round(Math.min(size + 200, height * 0.38)), rings = Math.ceil(Math.hypot(width / 2, tall / 2) / 11.5), step = (width - 32) / 3;
+  const { width: page, height } = usePage(), side = useBeside(), width = side ? Math.round(page * (side.two ? 0.44 : 0.38)) : page;
+  // On its side the bell stands at the left, its rings as tall as the page, and what to choose stands beside it.
+  const size = side ? Math.round(Math.min(168, width * 0.5)) : Math.round(Math.min(168, height * 0.18)), tall = side ? Math.min(460, side.tall - HEAD - side.foot) : Math.round(Math.min(size + 200, height * 0.38)), rings = Math.ceil(Math.hypot(width / 2, tall / 2) / 11.5);
+  const row = side ? page - width : page, step = side ? (row - side.edge) / 3 : (width - 32) / 3, from = side ? 0 : 16;
   return (
     <div className="scene scene-matter alert-matter">
       <div className="scene-field" style={{ height: tall }}>
         <svg className={s.left > 0 ? 'rung' : ''} width={width} height={tall} viewBox={`${-width / 2} ${-tall / 2} ${width} ${tall}`} aria-hidden>{Array.from({ length: rings }, (_, k) => <path key={k} d={ring(size, k)} style={{ animationDelay: `${k * 70}ms` }} opacity={Math.max(0, 0.66 * (1 - (size / 2 + 11 + k * 11.5) / (tall * 0.56))).toFixed(3)} />)}</svg>
         <button type="button" className={s.on ? '' : 'pale'} disabled={!s.phone} onClick={s.tap} style={{ width: size, height: size }}><Bell s={s} size={Math.round(size * 0.36)} /><b>{s.words}</b></button>
       </div>
+      <div className="scene-tell">
       <Which s={s} />
-      <div className="needs-field"><Field width={width} height={96} gap={6} bodies={ALLOW.map((_, i) => ({ x: 16 + step * (i + 0.5), y: 48, r: 27 }))} /><Needs s={s} size={24} /></div>
+      <div className="needs-field"><Field width={row} height={96} gap={6} bodies={ALLOW.map((_, i) => ({ x: from + step * (i + 0.5), y: 48, r: 27 }))} /><Needs s={s} size={24} /></div>
       <Says s={s} />
+      </div>
     </div>
   );
 }
