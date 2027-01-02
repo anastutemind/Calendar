@@ -118,7 +118,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
   useLettering();
   const { low } = useShare();
   const latin = own && !/urdu|arabic|hindi/.test(own.language), room = width - 58 - (low ? TURNS : 0), name = own ? inkWidth(own.months, 1, own.language, 600) : 1, most = latin ? 60 : 44;
-  const laid = layOthers(beside, beside.length > 1 ? 12 : 14, room - name * Math.min(36, (room * 0.66) / name), { split: beside.length > 1 ? 99 : 16 }), size = Math.min(most, (room - Math.max(laid.width, inkWidth(own?.year ?? '', 17, own?.language ?? 'english'))) / name);
+  const laid = layOthers(beside, beside.length > 1 ? 12 : 14, room - name * Math.min(36, (room * 0.66) / name), { split: beside.length > 1 ? 99 : 16 }), size = Math.min(low ? 36 : most, (room - Math.max(laid.width, inkWidth(own?.year ?? '', 17, own?.language ?? 'english'))) / name);
   return (
     <div ref={root} className="grid-page tide-page" inert={at !== 0} aria-hidden={at !== 0} style={{ '--side': at, '--row': `${fit.row}px`, '--n': `${Math.min(31, fit.row * 0.32).toFixed(1)}px`, '--u': fit.scale.toFixed(3), '--half': `${half}px`, '--round': `${radius}px` } as CSSProperties}>
       <svg className="tide-sea" width={width} height={height} style={{ top: -head }} aria-hidden><path ref={sea} />{here >= 0 && <path className="tide-now" d={dayPath(here, shore)} />}</svg>
