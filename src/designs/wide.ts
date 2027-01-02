@@ -1,0 +1,77 @@
+import type { Design } from '../types';
+
+/*
+ * The screen on its side: where everything stands, in numbers. The chosen day is at the left, the month at the right, and every day of it
+ * has its name written under it.
+ */
+export interface WideFit {
+  /** How much larger than on a phone everything is. */ k: number;
+  /** Room at the left of the words about the day. */ edge: number; /** Height of the line with the buttons, and of the weekdays. */ bar: number; names: number;
+  /** One week. */ row: number; weeks: number; /** One day across. */ pitch: number; /** Room left of the first day and right of the last. */ side: number; end: number;
+  /** Size of a date, of the other dates beside it and of a name. */ num: number; sub: number; name: number; /** Height of one line of a name, and how many there is room for. */ line: number; lines: number;
+  /** From the top of a week to the middle of the date, and to the top of its name. */ mid: number; under: number;
+  /** Marbles: half the width of a stone, and how far below the top of the week it stands. */ r: number; rail: number;
+}
+const between = (x: number, least: number, most: number) => Math.min(most, Math.max(least, x));
+/** Designs whose days have edges that a name must not cross. */
+const BOXED = new Set<Design>(['wall', 'tiles']);
+export const spreads = (design: Design) => !BOXED.has(design);
+
+export function fitWide({ design, height, low, field, left, right, clock, foot, weeks, narrow = 0 }: { design: Design; height: number; low: boolean; field: number; left: number; right: number; clock: number; foot: number; weeks: number; /** Dates in other calendars beside each date. */ narrow?: number }): WideFit {
+  const k = low ? between(height / 412, 0.88, 1.12) : between(Math.min(height / 540, field / 600), 1.16, 1.5);
+  const bar = Math.round(low ? 42 * Math.min(1, k) : 56 * k), names = Math.round(low ? 22 : 24 * k), edge = Math.round(low ? left + (left > 20 ? 11 : 20) : Math.max(left + 20, 34 * k));
+  const boxed = BOXED.has(design), side = boxed ? 0 : low ? 8 : 14, end = boxed ? right + (design === 'tiles' ? (low ? 14 : 28) : 0) : Math.max(right + 8, low ? 26 : 40), pitch = (field - side - end) / 7;
+  const row = Math.floor(((height - clock - bar - names - Math.max(foot, low ? 6 : 14)) / weeks) * 2) / 2;
+  // The name first: it is what this page is for. The date has what is left, and is never too small to read.
+  const name = low ? between(row * 0.185, 10, 11.75) : between(11.5 * k, 13, 16.5), line = Math.round(name * 1.22 * 2) / 2;
+  const r = between((row - line - 4) / 2.24, 9, Math.min(46, pitch * 0.27)), num = design === 'marble' ? r : between(Math.min((row - line - 7) * 0.56, pitch * 0.27), 14, 40);
+  const sub = between((design === 'marble' ? r * 0.6 : num * 0.54) * (narrow > 2 ? 0.86 : 1), 9.5, 19);
+  const date = design === 'marble' ? r * 2.24 : Math.max(num * 1.02, sub * 1.1 * narrow), used = date + line + (design === 'marble' ? 4 : 3), lines = row - used > line * 0.72 ? 2 : 1;
+  // A second line is rare. The week is set as if it had none, and is moved up only as far as the second one needs.
+  const room = row - used, over = Math.min(room / 2, lines === 2 ? room - line : room / 2), top = Math.max(0, over), rail = top + date;
+  return { k, edge, bar, names, row, weeks, pitch, side, end, num, sub, name, line, lines, mid: top + date / 2, under: top + date + (design === 'marble' ? 3 : 2), r, rail };
+}
+
+/** The middle of a day, across the month. */
+export const middleOf = (column: number, { side, pitch }: Pick<WideFit, 'side' | 'pitch'>) => side + (column + 0.5) * pitch;
+
+export interface Written { lines: string[]; px: number; /** How far the words stand from the middle of the day, where a neighbour or the edge leaves more room on one side. */ off: number }
+type Measure = (text: string) => number;
+
+/** Cuts a text to a width, and says so. */
+function cut(text: string, room: number, px: number, wide: Measure, tail: string): string {
+  if (wide(text + tail) * px <= room) return text + tail;
+  let t = text;
+  while (t.length > 1 && wide(`${t}…${tail}`) * px > room) t = t.slice(0, -1).trimEnd();
+  return `${t}…${tail}`;
+}
+/** The two lines of a text that come out most alike. */
+function halves(text: string, tail: string, wide: Measure): [string, string] | null {
+  const words = text.split(' ');
+  let best: [string, string] | null = null, least = Infinity;
+  for (let i = 1; i < words.length; i++) { const two: [string, string] = [words.slice(0, i).join(' '), words.slice(i).join(' ') + tail], w = Math.max(wide(two[0]), wide(two[1])); if (w < least) { least = w; best = two; } }
+  return best;
+}
+
+/**
+ * The names of one week, each under its own day. A name may reach into the room of a day beside it that has none, so that few are cut, and
+ * there is always a clear gap to the next one. Where that is not enough it takes a second line, then smaller letters, and only then is it cut.
+ */
+export function layNames(week: ({ text: string; tail: string } | null)[], fit: Pick<WideFit, 'pitch' | 'side' | 'end' | 'name' | 'lines'>, spread: boolean, wide: Measure, gap = 10): (Written | null)[] {
+  const { pitch, side, end, name: px, lines } = fit, least = Math.max(9.5, px * 0.86);
+  return week.map((w, i) => {
+    if (!w) return null;
+    const half = pitch / 2, reach = (j: number, edge: number) => (!spread ? half - gap / 2 : j < 0 || j > 6 ? half + Math.max(0, edge - 4) : week[j] ? half - gap / 2 : half + pitch * 0.5 - gap / 2), l = reach(i - 1, side), r = reach(i + 1, end);
+    const own = pitch - gap, most = Math.max(own, l + r), { text, tail } = w, one = wide(text + tail), at = (width: number) => (width / 2 <= Math.min(l, r) ? 0 : l < r ? width / 2 - l : r - width / 2);
+    if (one * px <= most) return { lines: [text + tail], px, off: at(one * px) };
+    const two = lines > 1 ? halves(text, tail, wide) : null, broad = two ? Math.max(wide(two[0]), wide(two[1])) : Infinity;
+    if (two && broad * px <= most) return { lines: two, px, off: at(broad * px) };
+    if (one * least <= most) return { lines: [text + tail], px: most / one, off: at(most) };
+    if (two && broad * least <= most) return { lines: two, px: most / broad, off: at(most) };
+    const short = cut(text, most, least, wide, tail);
+    return { lines: [short], px: least, off: at(Math.min(most, wide(short) * least)) };
+  });
+}
+
+/** A name as it is written under a day: without what follows a comma or stands in brackets. */
+export const shortName = (name: string) => name.split(', ')[0].replace(/ \(.*\)$/, '').replace(/^Dr\. B\. R\. /, '');

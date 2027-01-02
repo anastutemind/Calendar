@@ -1,6 +1,6 @@
 import { inkWidth, layOthers } from './words';
 import { TURNS, useLettering } from './MonthHead';
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react';
 import type { CalendarType, DayData, Settings } from '../types';
 import { clockText } from '../utils/alerts';
 import { dayNumberOf, keyDays, pakshaName, toISODateString } from '../utils/monthView';
@@ -42,13 +42,12 @@ const Day = memo(function Day({ day, settings, others, chosen, onSelect, onHold 
   );
 });
 
-interface PageProps { onHand?: (g: Grab) => void; page: MonthPage; at: -1 | 0 | 1; from: number | null; settings: Settings; others: CalendarType[]; width: number; head: number; height: number; onSelect: (d: Date) => void; onHold: (d: Date) => void; onPick: (c: CalendarType) => void }
-
-/** A month with its name, its days and its own water. */
-const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, from, settings, others, width, head, height, onSelect, onHold, onPick, onHand }: PageProps) {
-  const root = useRef<HTMLDivElement>(null), sea = useRef<SVGPathElement>(null), rest = levelOf(days), weeks = days.length / 7, [own, ...beside] = spans;
-  const shore = useMemo<Shore>(() => ({ width, height, top: head + fit.title + fit.names, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit, weeks]);
-  const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
+/** Draws the water of a month at its level, lets it flow there from another, and lets a finger lead it. */
+export function useWater({ root, sea, shore, rest, from, at, head = 0, onHand, days, cells, box: field, here }: {
+  root: RefObject<HTMLElement | null>; sea: RefObject<SVGPathElement | null>; shore: Shore; rest: number; from: number | null; at: -1 | 0 | 1; head?: number; onHand?: (g: Grab) => void; days: DayData[];
+  /** What finds the days, and what they lie in. */ cells: string; box: string; /** Whether today is in this month. */ here: boolean;
+}) {
+  const { row, rows: weeks, side } = shore;
   const level = useRef(rest), going = useRef(0), once = useRef(false);
 
   useLayoutEffect(() => {
@@ -59,10 +58,10 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
       const e = root.current;
       if (!e) return;
       // The bar above the page changes with the water too, not before it.
-      if (at === 0) e.closest('.phone-app')?.toggleAttribute('data-wet-bar', shore.top * (1 + l) > head * 0.8);
+      if (at === 0 && !shore.cove) e.closest('.phone-app')?.toggleAttribute('data-wet-bar', shore.top * (1 + l) > head * 0.8);
       const wet = (x: Element, on: boolean) => { if (x.hasAttribute('data-wet') !== on) x.toggleAttribute('data-wet', on); };
       e.querySelectorAll('.tide-title').forEach((x) => wet(x, l > -0.45)); e.querySelectorAll('.tide-names').forEach((x) => wet(x, l > -0.12));
-      e.querySelectorAll('.tide-day').forEach((x, i) => wet(x, l * 7 >= i + 0.5));
+      e.querySelectorAll(cells).forEach((x, i) => wet(x, l * 7 >= i + 0.5));
       if (e.hasAttribute('data-there') !== there) e.toggleAttribute('data-there', there);
     };
     // A finger that rests on the days and then moves takes the water with it, and it flows back when it is let go.
@@ -70,12 +69,12 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
     const e0 = root.current;
     const lead = () => {
       let aim = rest, speed = 0, held = true, last = performance.now(), on = -1, frame = 0;
-      const wide = (width - 2 * SIDE) / 7, box = () => root.current?.querySelector('.tide-days')?.getBoundingClientRect();
+      const { wide } = fitOf(shore), box = () => root.current?.querySelector(field)?.getBoundingClientRect();
       const to = (x: number, y: number) => {
         const b = box();
         if (!b) return;
-        const px = x - b.left, r = clamp(Math.floor((y - b.top) / fit.row), 0, weeks - 1), c = clamp(Math.floor((px - SIDE) / wide), 0, 6), i = r * 7 + c;
-        aim = r + clamp((px - SIDE) / (width - 2 * SIDE));
+        const px = x - b.left, r = clamp(Math.floor((y - b.top) / row), 0, weeks - 1), c = clamp(Math.floor((px - side) / wide), 0, 6), i = r * 7 + c;
+        aim = r + clamp((px - side) / (7 * wide));
         if (i !== on) { if (on >= 0) feel(); on = i; leadTo(days[i]); }
       };
       const step = (t: number) => {
@@ -88,7 +87,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
           else { speed += (-70 * (l - rest) - 11 * speed) * d; l += speed * d; }
         }
         washing(clamp(Math.abs(l - was) / Math.max(dt, 0.008) / 5));
-        if (!held && Math.abs(l - rest) < 0.012 && Math.abs(speed) < 0.08) { flood(rest, true); busy = false; root.current?.removeAttribute('data-led'); if (here >= 0) play('drop', 'water-drop', 0.7); return; }
+        if (!held && Math.abs(l - rest) < 0.012 && Math.abs(speed) < 0.08) { flood(rest, true); busy = false; root.current?.removeAttribute('data-led'); if (here) play('drop', 'water-drop', 0.7); return; }
         flood(clamp(l, -1, weeks + 1), true);
         frame = going.current = requestAnimationFrame(step);
       };
@@ -99,7 +98,7 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
     };
     let led: ReturnType<typeof lead> | null = null;
     if (at === 0) onHand?.({
-      take: (x, y) => { const b = root.current?.querySelector('.tide-days')?.getBoundingClientRect(); if (busy || prefersStill() || !b || y < b.top || y > b.bottom) return false; led = lead(); led.start(x, y); feel(); return true; },
+      take: (x, y) => { const b = root.current?.querySelector(field)?.getBoundingClientRect(); if (busy || prefersStill() || !b || y < b.top || y > b.bottom) return false; led = lead(); led.start(x, y); feel(); return true; },
       pull: (_, x, y) => led?.to(x, y), free: () => led?.free(),
     });
     cancelAnimationFrame(going.current);
@@ -107,12 +106,22 @@ const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, fr
     once.current = true;
     if (Math.abs(start - rest) < 0.01 || prefersStill()) { flood(rest, true); return () => { led?.stop(); e0?.removeAttribute('data-led'); }; }
     const t0 = performance.now(), long = 420 + Math.min(1000, Math.abs(rest - start) * 260);
-    const step = (t: number) => { const k = clamp((t - t0) / long); flood(start + (rest - start) * smooth(k), k > 0.86); if (k < 1) { washing(Math.sin(Math.PI * k) * 0.7); going.current = requestAnimationFrame(step); } else { busy = false; if (here >= 0) play('drop', 'water-drop', 0.7); } };
+    const step = (t: number) => { const k = clamp((t - t0) / long); flood(start + (rest - start) * smooth(k), k > 0.86); if (k < 1) { washing(Math.sin(Math.PI * k) * 0.7); going.current = requestAnimationFrame(step); } else { busy = false; if (here) play('drop', 'water-drop', 0.7); } };
     busy = true;
     flood(start, false);
     going.current = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(going.current); once.current = false; e0?.removeAttribute('data-led'); flood(rest, true); };
-  }, [shore, rest, from, at, head, onHand, days, fit.row, weeks, here, width]);
+  }, [root, sea, shore, rest, from, at, head, onHand, days, row, weeks, here, side, cells, field]);
+}
+
+interface PageProps { onHand?: (g: Grab) => void; page: MonthPage; at: -1 | 0 | 1; from: number | null; settings: Settings; others: CalendarType[]; width: number; head: number; height: number; onSelect: (d: Date) => void; onHold: (d: Date) => void; onPick: (c: CalendarType) => void }
+
+/** A month with its name, its days and its own water. */
+const Page = memo(function Page({ page: { days, focus, fit, spans = [] }, at, from, settings, others, width, head, height, onSelect, onHold, onPick, onHand }: PageProps) {
+  const root = useRef<HTMLDivElement>(null), sea = useRef<SVGPathElement>(null), rest = levelOf(days), weeks = days.length / 7, [own, ...beside] = spans;
+  const shore = useMemo<Shore>(() => ({ width, height, top: head + fit.title + fit.names, row: fit.row, rows: weeks, columns: 7, side: SIDE }), [width, height, head, fit, weeks]);
+  const here = days.findIndex((d) => d.isToday && d.isCurrentMonth), { half, radius } = fitOf(shore);
+  useWater({ root, sea, shore, rest, from, at, head, onHand, days, cells: '.tide-day', box: '.tide-days', here: here >= 0 });
 
   // Two other calendars have a line each and no more, so that the year above them stays clear of the buttons.
   useLettering();

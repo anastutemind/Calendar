@@ -11,7 +11,7 @@ function ghostOf(page: HTMLElement): (c: CanvasRenderingContext2D) => void {
     const box = svg.getBoundingClientRect(), color = getComputedStyle(svg).fill;
     svg.querySelectorAll<SVGPathElement>('.number path').forEach((p) => { const m = p.getCTM(); if (m) big.push({ d: new Path2D(p.getAttribute('d') ?? ''), m: [m.a, m.b, m.c, m.d, m.e + box.left - at.left, m.f + box.top - at.top], color }); });
   });
-  page.querySelectorAll<HTMLElement>('.cell-main, .big-title, .poster-line b, h2').forEach((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); if (b.width) words.push({ text: e.textContent ?? '', font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, color: s.color, x: b.left - at.left + b.width / 2, y: b.top - at.top + b.height / 2 }); });
+  page.querySelectorAll<HTMLElement>('.cell-main, .wide-date b, .big-title, .poster-line b, h2').forEach((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); if (b.width) words.push({ text: e.textContent ?? '', font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, color: s.color, x: b.left - at.left + b.width / 2, y: b.top - at.top + b.height / 2 }); });
   return (c) => {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const b of big) { c.save(); c.transform(b.m[0], b.m[1], b.m[2], b.m[3], b.m[4], b.m[5]); c.fillStyle = b.color; c.fill(b.d); c.restore(); }
