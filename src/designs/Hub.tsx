@@ -9,6 +9,7 @@ import { FONTS, SAMPLE } from './fonts';
 import { Bed, seatOn } from './MarbleRuns';
 import { feel, MOVEMENTS, setSounds } from './sound';
 import { stillBall } from './still';
+import { usePageWidth } from './room';
 
 /** Where there is less room, or the design says it with a picture. */
 const SHORT: Partial<Record<SettingsPage, string>> = { sounds: 'Sound', holidays: 'Holidays', alerts: 'Alerts' };
@@ -67,7 +68,7 @@ const English = ({ on, set, short = false }: { on: boolean; set: (on: boolean) =
 const SCRIPTS: { of: keyof FontChoices; title: string; language: string; lang: string }[] = [{ of: 'hindi', title: 'Panchang', language: 'hindi', lang: 'hi' }, { of: 'urdu', title: 'Urdu', language: 'urdu', lang: 'ur' }, { of: 'english', title: 'English', language: 'english', lang: 'en' }];
 /** The lettering of each script: large in the one that is chosen, with the five to choose from under it. */
 export function Lettering() {
-  const { settings, updateSettings } = useSettings(), { fonts, design } = settings, width = Math.min(520, window.innerWidth);
+  const { settings, updateSettings } = useSettings(), { fonts, design } = settings, width = Math.min(520, usePageWidth());
   return (
     <div className={`letters letters-${design}`}>
       {SCRIPTS.map(({ of, title, language, lang }, row) => {
@@ -115,7 +116,7 @@ function Glass({ on, set, name, sub, hear, big = false }: { on: boolean; set: (o
 const BRIEF: Partial<Record<keyof SoundChoices, string>> = { roll: 'Roll', knock: 'Knock', water: 'Water', drop: 'Drop', page: 'Page', pin: 'Pin', light: 'Bend', glow: 'Glow', tear: 'Tear', press: 'Print', tile: 'Turn' };
 /** In Marbles the two great switches are stones that light up, and every other one is a stone that rolls across its groove. */
 function StoneSounds({ sounds, set, heard }: { sounds: SoundChoices; set: (u: Partial<SoundChoices>) => void; heard: (id: keyof SoundChoices, play: () => void) => void }) {
-  const big = Math.min(200, Math.round(window.innerWidth * 0.47)), small = Math.round(big * 0.72);
+  const big = Math.min(200, Math.round(usePageWidth() * 0.47)), small = Math.round(big * 0.72);
   const great = (size: number, on: boolean, name: string, icon: IconName, turn: (on: boolean) => void) => (
     <label className={`great-switch ${on ? 'on' : ''}`} style={{ width: size, height: size }}>
       <input type="checkbox" role="switch" aria-label={name} checked={on} onChange={(e) => turn(e.target.checked)} /><Ball look={stillBall(on ? 'today' : 'past', size > 160 ? 1 : 3)} size={size} />

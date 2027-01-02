@@ -11,6 +11,7 @@ import { clamp } from './motion';
 import { feel, rolling } from './sound';
 import plain from '../assets/marble/tex-p.webp';
 import type { MarbleLook } from './stone';
+import { usePageWidth } from './room';
 
 /** Layers of coloured stone, one on the other, from full day down to night: the stone, what is written on it, and what is said more quietly. */
 const LAYERS: Record<ThemeMode, Record<StageName, [stone: string, ink: string, soft: string]>> = {
@@ -26,7 +27,7 @@ const FLOOR = HEIGHT - SIZE / 2 - 4;
 
 /** The whole day's light in a niche of coloured stone, with a stone that rolls along the day from night to night. */
 export function MarbleLight({ date, sun, place, isToday }: { date: Date; sun: SunDay; place: UserLocation; isToday: boolean }) {
-  const { settings: { theme } } = useSettings(), width = Math.min(520, window.innerWidth) - 44, canvas = useRef<HTMLCanvasElement>(null);
+  const { settings: { theme } } = useSettings(), width = Math.min(520, usePageWidth()) - 44, canvas = useRef<HTMLCanvasElement>(null);
   const [opened] = useState(() => Date.now()), [picked, setPicked] = useState<number | null>(null), [turn, setTurn] = useState(0), moments = changes(sun)!, end = moments[11];
   const at = picked ?? (isToday && opened >= sun.start && opened < end ? opened : sun.noon), alt = sunAltitude(at, place), stage = stageAt(alt), colours = LAYERS[theme];
 

@@ -68,7 +68,7 @@
 .cal-top { position: absolute; inset: 0 0 auto; height: 18px; background: radial-gradient(circle, #14142c 2.3px, transparent 2.7px) 0 50% / 14px 18px, #1c2466; }
 .cal-wall .first .cal-top { height: 20px; background-size: 14px 20px; background-color: #d3230f; }
 .cal-wall .off .cal-top { background-color: #8d93bd; } .cal-wall .off { color: var(--text-muted); } .cal-wall .off .cal-day { color: inherit; }
-.cal-wall .cal-words { justify-items: center; } .cal-wall .cal-words b { font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); font-weight: 700; }
+.cal-wall .cal-words { justify-items: center; } .cal-wall .cal-words b { font-size: clamp(0.8125rem, calc(3.6 * var(--pw)), 0.9375rem); font-weight: 700; }
 
 .cal-tiles .cal-floor { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin: 0 var(--edge); }
 .cal-tiles .cal-item { display: flex; flex-direction: column; justify-content: space-between; height: 172px; padding: 15px 14px 13px; text-align: left; border-radius: 26px; background: var(--bg-card); }
@@ -76,7 +76,7 @@
 .cal-tiles .cal-item.off { color: var(--text-muted); background: color-mix(in srgb, var(--text-primary) 10%, var(--backdrop)); }
 .cal-tiles .cal-day { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.05em; } .cal-tiles .cal-day:is(.urdu, .arabic, .hindi) { letter-spacing: 0; }
 .cal-tiles .first .cal-day { font-size: 5rem; line-height: 0.86; }
-.cal-tiles .cal-words b { font-size: clamp(0.8125rem, 3.8vw, 1rem); font-weight: 700; } .cal-tiles .cal-words small { color: inherit; opacity: 0.85; }
+.cal-tiles .cal-words b { font-size: clamp(0.8125rem, calc(3.8 * var(--pw)), 1rem); font-weight: 700; } .cal-tiles .cal-words small { color: inherit; opacity: 0.85; }
 .cal-stage.cal-tiles > p { margin: 10px auto 12px; }
 
 /* ---------- the pages behind Settings ---------- */
@@ -149,7 +149,7 @@
 .letter-picks button { position: relative; display: grid; grid-template-rows: auto auto; justify-items: center; align-content: start; min-width: 0; cursor: pointer; }
 .letter-seat { position: relative; display: grid; place-items: center; width: 48px; height: 48px; font-size: 1.125rem; font-weight: 600; line-height: 1 !important; letter-spacing: 0; color: var(--text-primary); }
 .letter-seat i { grid-area: 1 / 1; z-index: 1; font-style: normal; }
-.letter-picks small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(0.71875rem, 3.2vw, 0.8125rem); line-height: 18px; color: var(--text-muted); } .letter-picks [aria-checked='true'] small { font-weight: 600; color: var(--text-primary); }
+.letter-picks small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(0.71875rem, calc(3.2 * var(--pw)), 0.8125rem); line-height: 18px; color: var(--text-muted); } .letter-picks [aria-checked='true'] small { font-weight: 600; color: var(--text-primary); }
 
 .letters-marble .letter-picks { height: 126px; } .letters-marble .letter-picks .bed { position: absolute; left: 0; top: 0; }
 .letters-marble .letter-seat { color: #24241f; } .letters-marble .letter-seat .stone { grid-area: 1 / 1; } .letters-marble .letter-picks button { height: 126px; } .letters-marble .letter-picks small { position: absolute; top: 106px; }
@@ -175,7 +175,7 @@
 
 .letters-tiles .letter-set { padding-bottom: 12px; } .letters-tiles header { padding: 14px 18px 0; background: var(--sheet); border-radius: 26px 26px 0 0; } .letters-tiles .letter-word { height: 92px; padding: 0 18px 10px; line-height: 82px !important; font-weight: 700; background: var(--sheet); border-radius: 0 0 26px 26px; } .letters-tiles .letter-set :is(h3, header p, header b, .letter-word) { color: var(--ink-on); } .settings .letters-tiles h3 { font-weight: 700; color: var(--ink-on); }
 .letters-tiles .of-hindi { --sheet: #7a2ff0; --ink-on: #fff; } .letters-tiles .of-urdu { --sheet: #14b887; --ink-on: #0b2b22; } .letters-tiles .of-english { --sheet: #ffc928; --ink-on: #17142e; }
-.letters-tiles .letter-picks { gap: 7px; margin: 8px 0 0; padding: 0; } .letters-tiles .letter-picks button { padding: 9px 2px 8px; background: var(--bg-card); border-radius: 20px; } .letters-tiles .letter-picks small { overflow: visible; font-size: clamp(0.65rem, 2.75vw, 0.8125rem); letter-spacing: -0.02em; } .letters-tiles .letter-seat { height: 36px; font-size: 1.3125rem; font-weight: 700; } .letters-tiles .letter-picks [aria-checked='true'] { background: var(--text-primary); } .letters-tiles .letter-picks [aria-checked='true'] :is(.letter-seat, small) { color: var(--backdrop); }
+.letters-tiles .letter-picks { gap: 7px; margin: 8px 0 0; padding: 0; } .letters-tiles .letter-picks button { padding: 9px 2px 8px; background: var(--bg-card); border-radius: 20px; } .letters-tiles .letter-picks small { overflow: visible; font-size: clamp(0.65rem, calc(2.75 * var(--pw)), 0.8125rem); letter-spacing: -0.02em; } .letters-tiles .letter-seat { height: 36px; font-size: 1.3125rem; font-weight: 700; } .letters-tiles .letter-picks [aria-checked='true'] { background: var(--text-primary); } .letters-tiles .letter-picks [aria-checked='true'] :is(.letter-seat, small) { color: var(--backdrop); }
 
 /* ---------- the sounds ---------- */
 .glass { position: relative; }
@@ -205,7 +205,7 @@
 :is(.glasses-tide, .glasses-wall, .glasses-tiles) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 :is(.glasses-tide, .glasses-wall, .glasses-tiles) section { display: contents; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) h3, :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-switch { display: none; }
 :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass { grid-column: span 2; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass.big { grid-column: span 3; }
-:is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass label { flex-direction: column; justify-content: flex-end; height: 126px; padding: 12px; overflow: hidden; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words { position: relative; flex: none; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words b { font-size: clamp(0.875rem, 3.9vw, 1rem); line-height: 18px; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words small { color: inherit; opacity: 0.88; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-try { right: 2px; top: 0; }
+:is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass label { flex-direction: column; justify-content: flex-end; height: 126px; padding: 12px; overflow: hidden; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words { position: relative; flex: none; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words b { font-size: clamp(0.875rem, calc(3.9 * var(--pw)), 1rem); line-height: 18px; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-words small { color: inherit; opacity: 0.88; } :is(.glasses-tide, .glasses-wall, .glasses-tiles) .glass-try { right: 2px; top: 0; }
 :is(.glasses-tide, .glasses-wall, .glasses-tiles) > .form-hint { grid-column: 1 / -1; margin: 2px 2px 0; }
 
 .glasses-tide .glass label { background: color-mix(in srgb, var(--sea) 11%, var(--backdrop)); border-radius: 20px; } .glasses-tide .glass-art { position: absolute; inset: 0; } .glasses-tide .glass-art::after { content: ''; position: absolute; inset: 114px 0 0; display: block; background: color-mix(in srgb, var(--sea) 30%, var(--backdrop)); }

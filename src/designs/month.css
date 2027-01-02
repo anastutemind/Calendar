@@ -24,6 +24,7 @@
 .turns-bar { display: flex; align-items: center; margin-left: auto; }
 .to-today { min-height: 32px; padding: 0 14px; margin-right: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); background: var(--face); border-radius: var(--r-pill); cursor: pointer; animation: pop 260ms var(--spring) both; }
 /* Every line of a design begins and ends at one edge. The pin and the last sign have air inside them, taken off here. */
+:root { --pw: 1vw; }
 [data-design] { --edge: 20px; }
 [data-design='matter'] { --edge: 22px; }
 [data-design='wall'] { --edge: 18px; }
@@ -237,7 +238,7 @@
 [data-design='matter'] .week-open { padding-right: 12px; background: var(--bg-card); border: 2px solid transparent; border-radius: 20px; }
 [data-design='matter'] .week-line.today .week-open { border-color: var(--accent-fill); }
 [data-design='matter'] .week-event { right: 62px; }
-.dock.dock-matter { left: clamp(10px, 20vw - 60px, var(--edge)); right: clamp(10px, 20vw - 60px, var(--edge)); border-radius: 26px; }
+.dock.dock-matter { left: clamp(10px, calc(20 * var(--pw)) - 60px, var(--edge)); right: clamp(10px, calc(20 * var(--pw)) - 60px, var(--edge)); border-radius: 26px; }
 .dock-matter button { gap: 4px; }
 .dock-matter .dock-on::before { top: -25px; width: 58px; height: 32px; margin-left: -29px; background: var(--dock-on); border-radius: 16px; }
 .dock-matter span { width: 58px; height: 32px; }
@@ -349,7 +350,7 @@
 .tiles-top .big-title.urdu { font-size: 2rem; line-height: 1.8; letter-spacing: 0; }
 .tiles-top :is(.turn, .theme-button) { width: 40px; }
 .tiles-place .to-today { margin: 0; color: var(--text-primary); background: var(--bg-card); }
-.tiles-others { position: absolute; inset: auto var(--edge) 27px; display: flex; gap: clamp(9px, 3.6vw, 16px); height: 28px; white-space: nowrap; }
+.tiles-others { position: absolute; inset: auto var(--edge) 27px; display: flex; gap: clamp(9px, calc(3.6 * var(--pw)), 16px); height: 28px; white-space: nowrap; }
 .tiles-others > b { font-size: 0.9375rem; font-weight: 700; line-height: 28px; }
 .tiles-others .urdu { font-size: 0.93em; }
 .tiles-others button { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 0.875rem; font-weight: 700; line-height: 28px; cursor: pointer; }

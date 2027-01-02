@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { CalendarType, Settings } from '../types';
 import { weekdayNames } from '../utils/numberSystems';
 import { weekOrder } from '../utils/weekdays';
-import { NEXT, POSTER_NAMES, POSTER_TITLE } from './fit';
+import { NEXT } from './fit';
 import { Weeks, type MonthPage } from './MonthGrid';
 import { useCurl } from './useCurl';
 import { usePager } from './usePager';
@@ -16,8 +16,8 @@ const Page = memo(function Page({ page, at, settings, others, onSelect, onHold, 
   const [own, ...beside] = page.spans ?? [];
   return (
     <div className="poster-sheet" data-side={at} inert={at !== 0} aria-hidden={at !== 0} style={{ '--at': at } as CSSProperties}>
-      <div className="poster-title" style={{ height: POSTER_TITLE }}>{own && <PosterTitle own={own} others={beside} onPick={onPick} />}</div>
-      <div className="grid-names" style={{ height: POSTER_NAMES }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
+      <div className="poster-title" style={{ height: page.fit.title }}>{own && <PosterTitle own={own} others={beside} onPick={onPick} />}</div>
+      <div className="grid-names" style={{ height: page.fit.names }}>{weekOrder(settings.firstDayOfWeek).map((i) => <span key={i} className={i === 0 ? 'sunday' : ''}>{weekdayNames.english.short[i].slice(0, 3)}</span>)}</div>
       <Weeks page={page} at={0} how="" settings={settings} others={others} onSelect={onSelect} onHold={onHold} />
       {page.foot}
     </div>
@@ -29,7 +29,7 @@ export function PosterGrid({ page, before, after, settings, others, turned, onSe
   page: MonthPage; before: MonthPage | null; after: MonthPage | null; settings: Settings; others: CalendarType[]; turned: 'from-left' | 'from-right' | '';
   onSelect: (d: Date) => void; onHold: (d: Date) => void; onTurn: (by: 1 | -1) => void; onReach: () => void; onPick: (c: CalendarType) => void;
 }) {
-  const pad = useRef<HTMLDivElement>(null), height = POSTER_TITLE + POSTER_NAMES + (page.days.length / 7) * page.fit.row + (page.opened ? page.fit.card : 0) + NEXT;
+  const pad = useRef<HTMLDivElement>(null), height = page.fit.title + page.fit.names + (page.days.length / 7) * page.fit.row + (page.opened ? page.fit.card : 0) + NEXT;
   const follow = useCurl({ pad, theme: settings.theme, sheetOf: (e) => ({ width: e.clientWidth || window.innerWidth, top: 0, bottom: e.clientHeight || height }) });
   const { track, fingers } = usePager({ page: page.key, onTurn, beside: true, onStart: onReach, follow });
   // A button turns the same sheet over.

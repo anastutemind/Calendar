@@ -13,6 +13,7 @@ import { MONTH_INK } from './palettes';
 import { SCENES } from './scenes';
 import { Shape } from './marks';
 import { mainOthers, namesOf, readsOn, skyOf, inkWidth, layOthers } from './words';
+import { useMonthWidth, useShare } from './room';
 
 export interface Span { calendar: CalendarType; language: string; months: string; year: string; one?: string }
 interface HeadProps {
@@ -35,10 +36,19 @@ export function useLettering() {
 /** The way back to today. It shows only when today is somewhere else. */
 const ToToday = ({ here, onToday }: Pick<HeadProps, 'here' | 'onToday'>) => (here ? null : <button type="button" className="to-today" onClick={onToday}>Today</button>);
 
+/** What the buttons of a low heading take from the line that the month's name is in. */
+export const TURNS = 126;
 /** Week or month, and the pages either side. Where the name of the month is in the same line, `bare` leaves the way back to today to the line above. */
 function Turns({ week, here, bare, onStep, onToday, onWeek }: Pick<HeadProps, 'week' | 'here' | 'onStep' | 'onToday' | 'onWeek'> & { bare?: boolean }) {
-  const of = week ? 'week' : 'month';
-  return (
+  const of = week ? 'week' : 'month', { low } = useShare();
+  // A phone on its side has one line for all of this. Today takes the place of the week there while today is somewhere else.
+  return low ? (
+    <div className="turns-bar">
+      {here ? <button type="button" className="turn" onClick={onWeek} aria-label={week ? 'Show the whole month' : 'Show the week'}><Icon name={week ? 'month' : 'rows'} size={20} /></button> : <button type="button" className="turn now" onClick={onToday}>Today</button>}
+      <button type="button" className="turn" onClick={() => onStep(-1)} aria-label={`Previous ${of}`}><Icon name="back" size={22} /></button>
+      <button type="button" className="turn" onClick={() => onStep(1)} aria-label={`Next ${of}`}><Icon name="next" size={22} /></button>
+    </div>
+  ) : (
     <div className="turns-bar">
       {!bare && <ToToday here={here} onToday={onToday} />}
       <button type="button" className="turn" onClick={onWeek} aria-label={week ? 'Show the whole month' : 'Show the week'}><Icon name={week ? 'month' : 'rows'} size={21} /></button>
@@ -48,22 +58,22 @@ function Turns({ week, here, bare, onStep, onToday, onWeek }: Pick<HeadProps, 'w
   );
 }
 
-const Spans = ({ others, onPick, px, edge }: Pick<HeadProps, 'others' | 'onPick'> & { px: number; edge: number }) => { useLettering(); const laid = layOthers(others, px, window.innerWidth - 2 * edge, { row: 14 }); return others.length === 0 ? null : (
+const Spans = ({ others, onPick, px, edge }: Pick<HeadProps, 'others' | 'onPick'> & { px: number; edge: number }) => { useLettering(); const laid = layOthers(others, px, useMonthWidth() - 2 * edge, { row: 14 }); return others.length === 0 ? null : (
   <p className="spans" style={{ fontSize: laid.px }}>{others.map((o, i) => <button key={o.calendar} type="button" className={`${o.calendar} ${o.language}`} onClick={() => onPick(o.calendar)} aria-label={`${o.months} ${o.year}, choose a month`}>{laid.lines[i].join(' ')}</button>)}</p>
 ); };
 
 function MatterHead(props: HeadProps) {
-  const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings();
+  const { focus, own, others, height, onPick, onPlace, onOpen } = props, { settings } = useSettings(), { low, month: across } = useShare();
   const { moon, rise } = skyOf(focus.date, settings), main = settings.primaryCalendar, { language } = settings[`${main}Settings`], place = settings.userLocation;
   const k = Math.min(1, height / 306), r = Math.round(76 * k), y = Math.round(Math.min(height * 0.477, height - 78 - r)), named = namesOf(focus, [main, ...mainOthers(settings)], settings)[0], key = toISODateString(focus.date);
   useLettering();
   // A long name is set smaller beside the buttons, and never cut.
-  const fits = (text: string, taken: number) => Math.min(own.language === 'english' ? 23 : 24, (window.innerWidth - taken) / inkWidth(text, 1, own.language, 600, 'Sora'));
+  const fits = (text: string, taken: number) => Math.min(own.language === 'english' ? 23 : 24, (across - taken) / inkWidth(text, 1, own.language, 600, 'Sora'));
   // The week needs the room for its seven lines, each with its own moon.
-  if (props.week) return (
+  if (props.week || low) return (
     <header className="matter-head in-week">
       <div className="matter-bar">
-        <button type="button" className={`big-title ${own.language}`} style={{ fontSize: fits(own.months, props.here ? 202 : 272) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
+        <button type="button" className={`big-title ${own.language}`} style={{ fontSize: fits(own.months, low ? 26 + TURNS : props.here ? 202 : 272) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months}</button>
         <Turns {...props} /><ThemeButton />
       </div>
       <Spans others={others} onPick={onPick} px={13} edge={22} />
@@ -99,7 +109,7 @@ function MatterHead(props: HeadProps) {
 function WallHead(props: HeadProps) {
   const { focus, own, others, height, onPick, onPlace } = props, month = focus.gregorian.month;
   // Long names are set smaller, as a printer would, so that the name always fills its line.
-  const size = Math.min(84, Math.round(500 / Math.max(5, own.months.length))) * Math.min(1, (height - 62) / 134);
+  const { low } = useShare(), size = Math.min(84, Math.round(500 / Math.max(5, own.months.length))) * (low ? 0.42 : Math.min(1, (height - 62) / 134));
   // The two beside it are fetched ahead, so that the picture is there when the month is.
   useEffect(() => { for (const by of [1, 11]) new Image().src = SCENES[(month + by) % 12]; }, [month]);
   return (
@@ -129,7 +139,7 @@ function TideHead(props: HeadProps) {
 type Name = NonNullable<MonthPage['spans']>[number];
 export function PosterTitle({ own, others, onPick }: { own: Name; others: Name[]; onPick: (c: CalendarType) => void }) {
   useLettering();
-  const room = window.innerWidth - 54, name = inkWidth(`${own.months} ${own.year}`, 1, own.language, 600), laid = layOthers(others, 14, room - name * 18);
+  const { low, month: across } = useShare(), room = across - 54 - (low ? TURNS : 0), name = inkWidth(`${own.months} ${own.year}`, 1, own.language, 600), laid = layOthers(others, 14, room - name * 18);
   return (<>
   <button type="button" className={`big-title ${own.language}`} style={{ fontSize: Math.min(22, (room - laid.width) / name) }} onClick={() => onPick(own.calendar)} aria-label={`${own.months} ${own.year}, choose a month`}>{own.months} {own.year}</button>
   <span style={{ fontSize: laid.px }}>{others.map((s, i) => <button key={s.calendar} type="button" className={`${s.calendar} ${s.language}`} onClick={() => onPick(s.calendar)}>{laid.lines[i].join(' ')}</button>)}</span>
@@ -151,7 +161,7 @@ function PosterHead(props: HeadProps) {
 function MarbleHead(props: HeadProps) {
   const { own, others, height, onPick, onPlace } = props, several = others.length > 1;
   useLettering();
-  const room = window.innerWidth - 58, name = inkWidth(own.months, 1, own.language), laid = layOthers(others, several ? 12 : 13, room - name * Math.min(30, (room * 0.66) / name), { split: several ? 99 : 20 });
+  const { low, month: across } = useShare(), room = across - 58 - (low ? TURNS : 0), name = inkWidth(own.months, 1, own.language), laid = layOthers(others, several ? 12 : 13, room - name * Math.min(30, (room * 0.66) / name), { split: several ? 99 : 20 });
   return (
     <header className="marble-head" style={{ height, '--size': `${Math.min(40, (room - Math.max(laid.width, inkWidth(own.year, 15, own.language))) / name).toFixed(1)}px` } as CSSProperties}>
       <div className="head-top"><PlaceName onOpen={onPlace} /><Turns {...props} /><ThemeButton /></div>
@@ -165,10 +175,10 @@ function MarbleHead(props: HeadProps) {
 
 /** The month's name in full colour, and one small line for the other calendars. Tapping any of them chooses a month of that calendar. */
 function TilesHead(props: HeadProps) {
-  const { own, others, height, week, onPick, onPlace } = props, name = week ? own.months : own.months.split(' – ')[0], wide = window.innerWidth - 28;
+  const { own, others, height, week, onPick, onPlace } = props, name = week ? own.months : own.months.split(' – ')[0], { low, month: across } = useShare(), wide = across - 28;
   useLettering();
   // A long name is set smaller beside the buttons, and never cut.
-  const size = Math.min(46, (wide - 152) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
+  const size = Math.min(46, (wide - (low ? TURNS : 152)) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
   const laid = layOthers(others, 14, wide - year - 34 * others.length, { row: 0 });
   return (
     <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>

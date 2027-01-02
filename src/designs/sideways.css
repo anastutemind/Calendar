@@ -1,0 +1,65 @@
+/*
+ * A screen that lies on its side: the way between the pages along the left edge, the month next to it, and the open page beside that.
+ * Everything begins below the phone's own bar, so that no heading has to leave room for it. --pw is a hundredth of a page's width.
+ */
+.phone-app.sideways { --clock: var(--status-bar, 0px); flex-direction: row-reverse; padding-top: var(--clock); }
+.sideways > * { --status-bar: 0px; }
+.sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); }
+.sideways .phone-stage::after { display: none; }
+.sideways .phone-stage :is(.month-page, .phone-page) { padding-bottom: 14px; }
+.sideways .month-page { --pw: calc(var(--month) / 100); width: var(--month); }
+.sideways :is(.phone-page, .form-overlay) { --pw: calc(var(--page) / 100); }
+/* One page at a time, where the screen is too narrow for two. */
+.sideways:not(.paired) .form-overlay { top: var(--clock); }
+.sideways:not(.paired) .phone-page > * { max-width: 560px; margin-inline: auto; }
+
+/* ---------- the two side by side ---------- */
+.paired .phone-page { left: auto; width: var(--page); box-shadow: -1px 0 0 var(--border-subtle); }
+.paired .month-page[inert] { opacity: 0.45; }
+.paired .phone-page > .settings, .paired .phone-page > .events { max-width: none; }
+.paired > .form-overlay { position: absolute; z-index: 5; inset: var(--clock) 0 0 auto; width: var(--page); background: none; box-shadow: -1px 0 0 var(--border-subtle); }
+.paired .event-form { max-width: none; height: 100%; max-height: none; }
+.paired .look-slot { display: none; }
+/* Printing shows a sheet of its own, and takes the whole screen. */
+.whole .month-page { visibility: hidden; }
+.whole .phone-page { --pw: calc((var(--month) + var(--page)) / 100); width: 100%; box-shadow: none; }
+
+/* ---------- the way between the pages ---------- */
+.sideways > .dock.rail, .sideways > .dock.rail.dock-wall { position: relative; inset: auto; display: grid; grid-template: repeat(var(--many), minmax(0, 1fr)) / 100%; flex: none; align-self: center; width: calc(var(--rail) - 10px); height: min(100% - 16px, 88px * var(--many)); margin: 0 0 0 10px; padding: 0; }
+.sideways > .dock.rail button { width: 100%; height: auto; min-height: 0; padding: 0; }
+.sideways > .dock.rail .dock-on { left: 50%; top: calc(50% / var(--many)); width: 0; height: calc(100% / var(--many)); transform: translateY(calc(var(--on) * 100%)); }
+.sideways > .dock.rail[inert] { opacity: 0.45; }
+.sideways > .dock.rail .dock-add { align-self: center; width: 48px; height: 48px !important; }
+.low > .dock.rail button { font-size: 0.6875rem; }
+.sideways > .dock-wall.rail { align-self: stretch; width: var(--rail); height: auto; margin: 0; }
+.sideways > .dock-wall.rail button { flex-direction: column; gap: 4px; font-size: 0.8125rem; }
+.sideways > .dock-wall.rail .dock-on { left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% / var(--many)); }
+.sideways > .dock-wall.rail .dock-on::before { inset: 0 0 10px; }
+.sideways > .dock-wall.rail .dock-add { color: #1c2466; background: #fff; }
+
+/* ---------- a phone: one line over the month ---------- */
+.low .month-page .head-top { inset: 5px 4px auto auto; }
+.low .month-page :is(.head-top .sky-place, .head-top .theme-button, .tiles-place, .tiles-top .theme-button, .in-week .theme-button) { display: none; }
+.low .month-page .turn { width: 40px; height: 44px; }
+.low .month-page .turn.now { font-size: 0.75rem; font-weight: 600; }
+.low .month-page :is(.tide-title, .poster-title) { align-items: center; padding-right: 138px; padding-bottom: 0; }
+.low .month-page :is(.tide-names, .poster-grid .grid-names) { line-height: 20px; }
+.low .tide-head > .big-title { right: 132px; bottom: 4px; font-size: 1.375rem; }
+.low .marble-title { inset: 0 138px auto calc(var(--edge) - 2px); align-items: center; height: 54px; }
+.low .marble-title p { padding-bottom: 0; }
+.low .matter-head.in-week { padding-top: 0; }
+.low .in-week .matter-bar { grid-template-columns: minmax(0, 1fr) auto; }
+.low .wall-title { padding-right: 138px; } .low .wall-title b { font-size: var(--size); } .low .wall-title em { font-size: 1.25rem; }
+.low .wall-head .spans { height: 28px; font-size: 0.875rem; }
+.low .wall-scene { object-position: 50% 40%; }
+[data-design='wall'] .low .grid-names { height: 24px; line-height: 25px; font-size: 0.8125rem; }
+.low .tiles-top { inset: 4px 4px auto var(--edge); height: 48px; }
+.low .tiles-others { bottom: 22px; }
+
+/* ---------- pop-ups, where there is more room beside than below ---------- */
+.low > .modal-overlay:not(.form-overlay) { padding-block: calc(8px + var(--clock)) 8px; }
+.low .month-picker { display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 22px; max-width: 760px; height: 100%; }
+.low .month-picker > * { grid-column: 1; }
+.low .month-picker > :is(.picker-grid, .year-list) { grid-area: 1 / 2 / 5 / 3; max-height: none; height: 100%; }
+.low .month-picker > .main-button { grid-area: 5 / 2 / 6 / 3; }
+.low .day-card { max-height: calc(100dvh - 16px - var(--clock)); }

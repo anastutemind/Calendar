@@ -56,7 +56,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
   const { events, google } = useEvents();
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
   if (page) {
-    const looking = phone && LOOKS.includes(page);
+    const looking = phone && !!onNear && LOOKS.includes(page);
     return (
       <div className={`settings ${looking ? 'looking' : ''}`}>
         <div className="page-head">

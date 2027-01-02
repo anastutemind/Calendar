@@ -22,7 +22,7 @@
 :is(.dock-tide, .dock-poster).dock .dock-add { width: 52px; height: 52px !important; color: var(--text-primary); background: none; }
 :is(.dock-tide, .dock-poster) .dock-add svg { width: 30px; height: 30px; }
 /* On a small phone a fifth of the bar is narrower than the mark: a smaller one leaves the words beside it alone. */
-@media (max-width: 379px) { :is(.dock-tide, .dock-poster).dock button { font-size: 0.8125rem; } :is(.dock-tide, .dock-poster) .dock-on::before { width: min(64px, 18vw); margin-left: max(-32px, -9vw); } }
+@media (max-width: 379px) { :is(.dock-tide, .dock-poster).dock button { font-size: 0.8125rem; } :is(.dock-tide, .dock-poster) .dock-on::before { width: min(64px, calc(18 * var(--pw))); margin-left: max(-32px, -9vw); } }
 :is([data-design='tide'], [data-design='poster']) .phone-stage::after { height: 90px !important; background: linear-gradient(transparent, var(--backdrop) 16%) !important; }
 :is([data-design='tide'], [data-design='poster']) .glance { padding: 0 20px; }
 

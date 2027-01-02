@@ -12,12 +12,13 @@ import { NamesLine, Planned, Rows, useHour, type Day, type DayProps } from './da
 import { lookOf } from './MarbleGrid';
 import { asStone, type MarbleLook } from './stone';
 import { mainOthers, readsOn } from './words';
+import { usePageWidth } from './room';
 
 const KNOB: MarbleLook = { stone: 'today', main: { text: '', language: 'english' }, subs: [], dots: [], seed: 2 };
 
 /** Marbles: the day as one big stone on the rail, and its hours as a rod with a small one to push along. */
 export function MarbleDay({ date, today, d, onStep, onToday, onPlace, onAdd, onEdit }: DayProps & { d: Day }) {
-  const { settings, day, moon, place } = d, main = settings.primaryCalendar, others = mainOthers(settings), isToday = dayNumber(date) === dayNumber(today), width = Math.min(520, window.innerWidth), k = width / 412;
+  const { settings, day, moon, place } = d, main = settings.primaryCalendar, others = mainOthers(settings), isToday = dayNumber(date) === dayNumber(today), width = Math.min(520, usePageWidth()), k = width / 412;
   const look = useMemo<MarbleLook>(() => ({ ...lookOf(day, settings, others), dots: [] }), [day, settings, others]);
   const size = Math.round(214 * k), month = main === 'gregorian' ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : monthNameOf(day, main, settings[`${main}Settings`].language);
   return (

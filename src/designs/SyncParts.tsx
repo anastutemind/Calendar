@@ -9,8 +9,9 @@ import { Figure } from './InnerParts';
 import { Bed, seatOn } from './MarbleRuns';
 import { stillBall } from './still';
 import { asStone } from './stone';
+import { usePageWidth } from './room';
 
-const wide = () => Math.min(520, window.innerWidth);
+const useWide = () => Math.min(520, usePageWidth());
 
 /** The colour of a calendar, as a small stone where the design has stones. Without a colour it is this phone. */
 export function Dot({ color, seed = 1, size = 26 }: { color?: string; seed?: number; size?: number }) {
@@ -35,7 +36,7 @@ export function Seats({ options, value, onChange, label, one = false }: { option
 
 /** Today in this app and in Google Calendar, side by side, as the design shows a day. */
 export function Twins() {
-  const { settings: { design } } = useSettings(), w = wide(), day = String(new Date().getDate()), xs = [w * 0.29, w * 0.71], r = Math.round(Math.min(46, w * 0.112));
+  const { settings: { design } } = useSettings(), w = useWide(), day = String(new Date().getDate()), xs = [w * 0.29, w * 0.71], r = Math.round(Math.min(46, w * 0.112));
   const top = 104, at = (x: number, half: number, y: number): CSSProperties => ({ left: x - half, top: y });
   const face = (i: number) => {
     if (design === 'marble') return <span key={i} className="twin" style={at(xs[i], r, seatOn(w, top, 1, xs[i], r) - r)}><Ball size={2 * r} look={{ ...stillBall(i ? 'ahead' : 'today', 4 + i * 7), type: 'x', main: { text: day, language: 'english' } }} /></span>;
