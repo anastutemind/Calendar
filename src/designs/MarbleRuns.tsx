@@ -17,12 +17,12 @@ const whole = (name: string) => name.replace(/[-–]/g, '\u2060$&\u2060');
 
 /** The names and times under a stone take this much, and the track under it this much. */
 const WORDS = 48, UNDER = 32;
-export interface OnTrack { key: string; r: number; stone: ReactNode; name: string; sub: string; off?: boolean; say: string; onClick: () => void }
+export interface OnTrack { key: string; r: number; stone: ReactNode; name: string; sub: ReactNode; off?: boolean; say: string; onClick: () => void }
 
 /** Stones in rows, each row resting on its own piece of track, which leans one way and the next one the other. */
-export function StoneRun({ items, per, width, bleed, posts = false, lines = 1, clear = 0 }: { items: OnTrack[]; per: number; width: number; /** Left free at the right end of the track. */ clear?: number; /** How far the track runs past the words on each side. */ bleed: number; posts?: boolean; /** Lines a name may take. */ lines?: 1 | 2 }) {
+export function StoneRun({ items, per, width, bleed, posts = false, lines = 1, clear = 0, more = 0 }: { /** How much taller the words are where a date takes lines of its own. */ more?: number; items: OnTrack[]; per: number; width: number; /** Left free at the right end of the track. */ clear?: number; /** How far the track runs past the words on each side. */ bleed: number; posts?: boolean; /** Lines a name may take. */ lines?: 1 | 2 }) {
   const rows = Array.from({ length: Math.ceil(items.length / per) }, (_, i) => items.slice(i * per, (i + 1) * per));
-  return <div className="stone-run" style={{ margin: `0 ${-bleed}px` }}>{rows.map((row, i) => <Row key={row[0].key} {...{ row, per, width, posts, lines, clear }} lean={i % 2 ? -1 : 1} from={[22, 38, 30][i % 3]} />)}</div>;
+  return <div className="stone-run" style={{ margin: `0 ${-bleed}px` }}>{rows.map((row, i) => <Row key={row[0].key} {...{ row, per, width, posts, lines, clear, more }} lean={i % 2 ? -1 : 1} from={[22, 38, 30][i % 3]} />)}</div>;
 }
 
 /** The line that a piece of track follows, and where a stone's middle is so that it just rests in it. */
@@ -40,22 +40,23 @@ export function Bed({ width, top, lean = 1, from = 22 }: { width: number; top: n
   return <canvas ref={canvas} className="bed" style={{ width, height: tall }} aria-hidden />;
 }
 
-function Row({ row, per, width, posts, lines, clear, lean, from }: { row: OnTrack[]; per: number; width: number; clear: number; posts: boolean; lines: 1 | 2; lean: 1 | -1; from: number }) {
+/** The width that the words under a stone have. A name of two lines stays as far from the side of the page as everything else does. */
+export const roomOf = (free: number, per: number, lines: 1 | 2) => (lines === 2 ? Math.min(free / per - 8, 2 * ((free / per) * 0.5 + ((per - 1) / 2) * (per > 3 ? 7 : per > 2 ? 12 : 0) - 22)) : free / per - 8);
+function Row({ row, per, width, posts, lines, clear, more, lean, from }: { more: number; row: OnTrack[]; per: number; width: number; clear: number; posts: boolean; lines: 1 | 2; lean: 1 | -1; from: number }) {
   const { settings: { theme } } = useSettings(), canvas = useRef<HTMLCanvasElement>(null);
   const most = Math.max(...row.map((o) => o.r)), top = 2 * most + 6, tall = top + 15 + UNDER + 40, down = 15;
   const y = (x: number) => { const u = (x + 14) / (width + 28); return top + down * (lean > 0 ? u : 1 - u) - 3 * Math.sin(Math.PI * u); };
   /** Where a stone's middle is, so that it just rests in the track. */
   const seat = (x: number, r: number) => y(x) - Math.sqrt((r + REST) ** 2 - 49) + 0.5;
   const free = width - clear, at = (i: number) => (free / per) * (i + 0.5) + ((per - 1) / 2 - i) * (per > 3 ? 7 : per > 2 ? 12 : 0);
-  // A name of two lines stays as far from the side of the page as everything else does.
-  const room = lines === 2 ? Math.min(free / per - 8, 2 * (at(0) - 22)) : free / per - 8;
+  const room = roomOf(free, per, lines);
   useEffect(() => {
     layTrack(canvas.current, width, tall, y, theme, from, `${top} ${lean}`);
     // The line is made of these and nothing else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, width, tall, lean, from]);
   return (
-    <div className={`stone-row ${posts ? 'held' : ''}`} style={{ '--w': `${width}px`, height: top + 15 + UNDER - 12 + WORDS + (lines - 1) * 17 } as CSSProperties}>
+    <div className={`stone-row ${posts ? 'held' : ''}`} style={{ '--w': `${width}px`, height: top + 15 + UNDER - 12 + WORDS + (lines - 1) * 17 + more } as CSSProperties}>
       <canvas ref={canvas} style={{ width, height: tall }} aria-hidden />
       {row.map((o, i) => (
         <button key={o.key} type="button" aria-label={o.say} onClick={o.onClick} style={{ left: at(i) - room / 2, width: room }}>

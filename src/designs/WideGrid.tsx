@@ -3,13 +3,12 @@ import type { CalendarType, DayData, Design, Settings } from '../types';
 import { MoonIcon } from '../components/Calendar/MoonIcon';
 import { dayNumberOf, pakshaName, toISODateString } from '../utils/monthView';
 import { getMoonPhase } from '../utils/moonPhase';
-import { weekdayNames } from '../utils/numberSystems';
 import { softColor } from '../utils/softColor';
-import { weekdayColor, weekOrder } from '../utils/weekdays';
+import { weekdayColor } from '../utils/weekdays';
 import { field, isFelt } from './field';
 import { lookOf, Stones, type Sheet, type Stage } from './MarbleGrid';
 import { MAIN_PHASES, useHold } from './MonthGrid';
-import { useLettering } from './MonthHead';
+import { useLettering } from './lettering';
 import { dayPath, fitOf, levelOf, type Shore } from './sea';
 import { prefersStill } from './motion';
 import { feel, play, tiles } from './sound';
@@ -18,6 +17,7 @@ import { useCurl } from './useCurl';
 import { usePager, type Follower, type Grab } from './usePager';
 import { layNames, middleOf, shortName, spreads, type WideFit, type Written } from './wide';
 import { inkWidth, namesOf } from './words';
+import { WeekdayNames } from './WeekdayNames';
 
 /** One month of the wide layout: its days and the measures it is drawn with. */
 export interface WidePage { key: string; days: DayData[]; focus: DayData; fit: WideFit }
@@ -135,7 +135,7 @@ export function WideGrid({ page, before, after, settings, others, width, height,
   const sheets = [before && { page: before, at: -1 as const }, { page, at: 0 as const }, after && { page: after, at: 1 as const }].filter((s) => !!s), high = fit.weeks * fit.row, moons = design === 'matter' && fit.pitch >= 82;
   return (
     <div ref={root} className={`wide-month ${settings.gridLines ? 'lined' : ''}`} {...fingers} onClick={touch} onPointerDownCapture={(e) => { down.current = e.clientX - (area.current?.getBoundingClientRect().left ?? 0); }}>
-      <div className="wide-names" style={{ height: fit.names, lineHeight: `${fit.names}px`, fontSize: Math.round(11.5 * fit.k * 10) / 10, padding: `0 ${fit.end}px 0 ${fit.side}px` }}>{weekOrder(settings.firstDayOfWeek).map((i) => { const own = softColor(weekdayColor(i, settings.weekdayColors), design === 'tide' || design === 'wall' ? 'dark' : theme); return <span key={i} className={i === 0 ? 'sunday' : ''} style={own ? { color: own } : undefined}>{weekdayNames.english.short[i].slice(0, 3)}</span>; })}</div>
+      <div className="wide-names" style={{ height: fit.names, lineHeight: `${fit.names}px`, fontSize: Math.round(11.5 * fit.k * 10) / 10, padding: `0 ${fit.end}px 0 ${fit.side}px` }}><WeekdayNames settings={settings} style={(i) => { const own = softColor(weekdayColor(i, settings.weekdayColors), design === 'tide' || design === 'wall' ? 'dark' : theme); return own ? { color: own } : undefined; }} /></div>
       <div ref={area} className="wide-area" style={{ height }}>
         {sheet && <Stones ref={stage} sheet={sheet} before={prior} after={later} width={width} theme={theme} />}
         <div ref={track} data-pad className="wide-pages" style={{ height: design === 'poster' ? height : high }}>

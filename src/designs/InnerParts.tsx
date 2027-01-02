@@ -29,7 +29,7 @@ export function Lines({ items, number, far, style, className = '' }: { items: It
         <button key={i.key} type="button" aria-label={i.say} className={kinds(i)} style={style?.(i, n)} onClick={i.onPick}>
           <span className={`line-number ${i.language}`}>{number ? number(i) : i.number}</span>
           <span className="line-name"><b>{i.emoji && <><i className="emoji">{i.emoji}</i> </>}{i.name}</b>{i.detail && !i.lesser && <small>{i.detail}</small>}</span>
-          <span className="line-far">{far ? far(i) : <>{i.sub}{i.off && ', day off'}</>}</span>
+          <span className="line-far">{far ? far(i) : <span>{i.sub}{i.off && ', day off'}</span>}</span>
         </button>
       ))}
     </div>
