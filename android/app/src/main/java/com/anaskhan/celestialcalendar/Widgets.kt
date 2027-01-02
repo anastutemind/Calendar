@@ -22,6 +22,7 @@ import java.util.concurrent.Executors
 /** Keeps what the page worked out for the coming days, and redraws every widget from it. */
 object Widgets {
     const val TURN = "com.anaskhan.celestialcalendar.TURN"
+    const val DUE = "due"
     private val worker = Executors.newSingleThreadExecutor()
     /** Every kind there is, in the order they are offered. */
     val kinds: List<Class<out PictureWidget>> = listOf(FullWidget::class.java, MonthWidget::class.java, ComingWidget::class.java, WeekWidget::class.java, DayWidget::class.java, HijriWidget::class.java, SkyWidget::class.java, DatesWidget::class.java, HolidayWidget::class.java, MoonWidget::class.java, TimesWidget::class.java)
@@ -62,9 +63,29 @@ object Widgets {
         val now = LocalDateTime.now(); val minute = now.hour * 60 + now.minute; val d = t?.at(now.toLocalDate())?.let { t.days[it] }
         val next = (listOf(1440) + (d?.let { listOf(it.sunrise, it.sunset, it.moonrise, it.moonset) + it.reads.flatMap { r -> r.at.map { a -> a.from } } + it.events.map { e -> e.at + 1 } } ?: emptyList())).filter { it > minute }.min()
         val at = LocalDate.now().atStartOfDay().plusMinutes(next.toLong()).plusSeconds(5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val pi = PendingIntent.getBroadcast(c, 7, Intent(c, SkyWidget::class.java).setAction(TURN), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        // Not worth waking the phone for: it is done when the screen is next on.
-        c.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, at, pi)
+        arm(c, at)
+    }
+
+    /** The phone may call at any moment in the [within] milliseconds after [from]. */
+    data class Call(val from: Long, val within: Long)
+
+    /**
+     * What to ask of a phone that has not let the app keep exact times. It mostly calls at the end of the stretch it is given,
+     * so the stretch ends at [due] and not after it, or yesterday would stay up past midnight. Android wants the stretch to be
+     * ten minutes or three quarters of the wait, whichever is less, so one that is called early asks again.
+     */
+    fun call(now: Long, due: Long): Call {
+        val left = (due - now).coerceAtLeast(0)
+        if (left <= 10_000) return Call(due, left * 3 / 4 + 1)
+        val within = minOf(600_000L, left * 3 / 7 + 1)
+        return Call(due - within, within)
+    }
+
+    /** Not worth waking the phone for: it is done when the screen is next on. */
+    fun arm(c: Context, due: Long) {
+        val pi = PendingIntent.getBroadcast(c, 7, Intent(c, SkyWidget::class.java).setAction(TURN).putExtra(DUE, due), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val am = c.getSystemService(AlarmManager::class.java); val call = call(System.currentTimeMillis(), due)
+        runCatching { if (Alerts.exact(c)) am.setExact(AlarmManager.RTC, due, pi) else am.setWindow(AlarmManager.RTC, call.from, call.within, pi) }
     }
 }
 
@@ -75,7 +96,10 @@ abstract class PictureWidget : AppWidgetProvider() {
     open val w = 344; open val h = 166
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Widgets.TURN) wait { Widgets.drawAll(context.applicationContext) } else super.onReceive(context, intent)
+        // Called a little before the time: nothing has changed yet, so only ask again, now closer to it.
+        val due = intent.getLongExtra(Widgets.DUE, 0L)
+        if (intent.action == Widgets.TURN && System.currentTimeMillis() < due) Widgets.arm(context, due)
+        else if (intent.action == Widgets.TURN) wait { Widgets.drawAll(context.applicationContext) } else super.onReceive(context, intent)
     }
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = wait { Widgets.drawAll(context.applicationContext) }
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
