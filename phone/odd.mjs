@@ -9,8 +9,7 @@ sh('settings put system accelerometer_rotation 0; settings put system user_rotat
 
 // One thing taken away at a time, to see which of them leaves the strip.
 log('browser '+await js('navigator.userAgent'));
-const T = { plain: '', vista: '.vista{will-change:transform}', vista2: '.vista{will-change:transform}', page: '.phone-page{will-change:transform}', needs: '.alert-tide .needs li{overflow:clip!important}', path: '.alert-tide .needs li{overflow:visible!important;clip-path:inset(0 round 22px)}', path2: '.alert-tide .needs li{overflow:visible!important;clip-path:inset(0 round 22px)}' };
-const W = { plain: '', plain2: '', kids: '.phone-page>*{animation:none!important}', kids2: '.phone-page>*{animation:none!important}', page: '.phone-page{will-change:transform}', page2: '.phone-page{will-change:transform}', scroll: '.phone-page{will-change:scroll-position}', inner: '.phone-page::before{content:"";display:block;height:0.02px;background:inherit}', both: '.vista,.phone-page{will-change:transform}', nolayer: '*{will-change:auto!important}' };
+const T = { plain: '', plain2: '' }, W = T;
 for (const [k, css] of Object.entries(tab ? W : T)) {
   await send('Page.reload'); await wait(2500); await settle(900);
   await js(`(()=>{const e=document.createElement('style');e.textContent=${JSON.stringify(css)};document.head.append(e);return 1})()`); await settle(300);
