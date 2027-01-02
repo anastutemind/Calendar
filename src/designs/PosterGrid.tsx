@@ -42,7 +42,7 @@ export function PosterGrid({ page, before, after, settings, others, turned, onSe
   const sheets = [before && { page: before, at: -1 as const }, { page, at: 0 as const }, after && { page: after, at: 1 as const }].filter((s) => !!s);
   return (
     <div ref={pad} className="month-grid poster-grid" {...fingers} onClick={(e) => { if ((e.target as Element).closest('.cell')) { feel(); play('pin', 'pin', 0.8); } }}>
-      <div ref={track} data-pad className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape}`} style={{ height }}>
+      <div ref={track} data-pad className={`grid-days ${settings.gridLines ? 'lined' : ''} ${settings.cellShape} ${page.opened ? '' : 'apart'}`} style={{ height }}>
         {sheets.map((s) => <Page key={s.page.key} page={s.page} at={s.at} settings={settings} others={others} onSelect={onSelect} onHold={onHold} onPick={onPick} />)}
       </div>
     </div>

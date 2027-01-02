@@ -158,9 +158,9 @@
 [data-design='poster'] .cell.past:not(.holiday) .cell-main { color: inherit !important; }
 [data-design='poster'] .cell.outside { opacity: 0.28; }
 [data-design='poster'] .cell.chosen > * { opacity: 0; }
-[data-design='poster'] .tall .cell.chosen > * { opacity: 1; }
+[data-design='poster'] :is(.tall, .apart) .cell.chosen > * { opacity: 1; }
 [data-design='poster'] .cell.today:not(.chosen) .cell-main { color: var(--red) !important; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 3px; }
-[data-design='poster'] .tall .cell.chosen::before { content: ''; position: absolute; inset: 3px 4px; border: 2px solid var(--text-primary); border-radius: 9px; }
+[data-design='poster'] :is(.tall, .apart) .cell.chosen::before { content: ''; position: absolute; inset: 3px 4px; border: 2px solid var(--text-primary); border-radius: 9px; }
 .poster-day { position: relative; height: 100%; }
 .poster-number { position: relative; display: block; width: 100%; cursor: pointer; }
 .big-number { display: block; overflow: visible; fill: var(--red); }

@@ -76,7 +76,7 @@ export function MobileCalendar() {
   const focusIn = useCallback((list: DayData[]) => { const own = list.filter((d) => d.isCurrentMonth); return own.find((d) => dayNumber(d.date) === dayNumber(date)) ?? own.find((d) => d.isToday) ?? own[0]; }, [date]);
   const focus = focusIn(days);
   const row = Math.floor(days.indexOf(focus) / 7), weekDays = days.slice(row * 7, row * 7 + 7);
-  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall: tall || paired && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: side ? 14 : DOCK, low }), [design, room, tall, others.length, side, paired, low]);
+  const fitFor = useCallback((weeks: number) => fitDesign(design, { ...room, weeks, tall, beside: paired && (design === 'poster' || design === 'tiles'), bar: clockRoom(), others: others.length > 0, dock: side ? 14 : DOCK, low }), [design, room, tall, others.length, side, paired, low]);
   const fit = useMemo(() => fitFor(week ? 5 : days.length / 7), [fitFor, week, days.length]);
 
   /** The one month a day is in, with its year. */
