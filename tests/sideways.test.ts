@@ -40,13 +40,20 @@ test('a name is never smaller than can be read, and is clear of its own date and
   assert.ok(f.mid - Math.max(f.num / 2, design === 'marble' ? f.r * 1.1 : 0) >= -1.5); assert.ok(middleOf(6, f) + f.pitch / 2 <= field - right + 0.01);
 }));
 
-const wide = (t: string) => t.length * 0.56, at = { pitch: 88, side: 8, end: 30, name: 11.5, lines: 1 };
+const wide = (t: string) => t.length * 0.56, at = { pitch: 88, side: 8, spill: 14, name: 11.5, lines: 1 };
 const say = (...names: (string | 0)[]) => Array.from({ length: 7 }, (_, i) => (names[i] ? { text: names[i] as string, tail: '' } : null));
+test("the last day's names keep off the phone's own buttons", () => {
+  for (const design of ['marble', 'tide', 'poster', 'matter'] as const) for (const right of [0, 24, 48]) {
+    const fit = fitWide({ design, height: 412, low: true, field: 700, left: 40, right, clock: 24, foot: 8, weeks: 6 }), week = Array.from({ length: 7 }, (_, i) => (i === 6 ? { text: 'Independence Day', tail: ' +3' } : null));
+    const name = layNames(week, fit, true, wide)[6]!, edge = middleOf(6, fit) + name.off + (Math.max(...name.lines.map(wide)) * name.px) / 2;
+    assert.ok(700 - edge >= Math.max(16, right + 4) - 0.5, `${design} ${right}: ${700 - edge}`);
+  }
+});
 test('names have a clear gap between them, and a long one uses the room of a day that has none', () => {
   for (const fit of [at, { ...at, lines: 2 }, { ...at, pitch: 62, name: 10 }]) for (const spread of [true, false]) for (const week of [say('Republic Day', 'Sara’s birthday', 'Makar Sankranti', 'Yoga', 'Independence Day', 'Parent teacher meeting', 'Sankashti Chaturthi'), say('Sankashti Chaturthi', 0, 'Independence Day', 0, 'Parent teacher meeting', 0, 'Shab-e-Barat')]) {
     const laid = layNames(week, fit, spread, wide), box = laid.map((w, i) => w && { l: middleOf(i, fit) + w.off - Math.max(...w.lines.map(wide)) * w.px / 2, r: middleOf(i, fit) + w.off + Math.max(...w.lines.map(wide)) * w.px / 2 });
     let last = -Infinity;
-    for (const b of box) if (b) { assert.ok(b.l - last >= 8, `gap ${b.l - last}`); assert.ok(b.l >= 0 && b.r <= 7 * fit.pitch + fit.side + fit.end); last = b.r; }
+    for (const b of box) if (b) { assert.ok(b.l - last >= 8, `gap ${b.l - last}`); assert.ok(b.l >= 0 && b.r <= 7 * fit.pitch + fit.side + fit.spill + 0.01); last = b.r; }
     for (const w of laid) if (w) assert.ok(w.px >= 9.5 || w.px >= fit.name * 0.86 - 0.01);
   }
   assert.deepEqual(layNames(say(0, 0, 'Sankashti Chaturthi'), at, true, wide)[2], { lines: ['Sankashti Chaturthi'], px: 11.5, off: 0 });
