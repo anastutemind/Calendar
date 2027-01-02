@@ -20,7 +20,7 @@ export function useToday(): Date {
 /** The month on screen, for whichever calendar leads. Shared by the large and phone layouts. */
 export function useMonth() {
   const { settings, setMain } = useSettings();
-  const { events } = useEvents();
+  const { events, google: { reach } } = useEvents();
   const today = useToday();
   const [anchor, setAnchor] = useState(today);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -45,6 +45,8 @@ export function useMonth() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [main, firstDayOfWeek, events, basis, today]);
   const grid = useMemo(() => book(anchor)!, [book, anchor]);
+
+  useEffect(() => reach(grid.first), [reach, grid.first]);
 
   // The pages either side are drawn once this one has settled, or when a finger asks for them sooner.
   const [warm, setWarm] = useState<object | null>(null);

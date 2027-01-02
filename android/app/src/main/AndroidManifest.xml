@@ -10,7 +10,10 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Roughly where the phone is, only when asked for. With no INTERNET permission it cannot leave the phone. -->
+    <!-- Events in the Google calendars on this phone, only once someone turns that on. Android's own sync carries them. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Roughly where the phone is, only when asked for. With no INTERNET permission the app cannot send it anywhere. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -147,6 +150,12 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/dates_widget" />
         </receiver>
+
+        <!-- Keeps alerts and widgets in step with Google Calendar while the app is closed. -->
+        <service
+            android:name=".CalendarWatch"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
             android:name=".AlertReceiver"

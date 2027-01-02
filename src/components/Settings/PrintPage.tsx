@@ -43,7 +43,7 @@ const fonts = () => Promise.all([
 ]);
 
 export function PrintPage() {
-  const { settings: app } = useSettings(), { events } = useEvents();
+  const { settings: app } = useSettings(), { events, google: { reach } } = useEvents();
   const [saved, setPlan] = useLocalStorage<Saved>('calendar-print-v2', {}), plan = useMemo(() => planFrom(saved, app), [saved, app]);
   const { main, beside, english } = plan, settings = useMemo(() => settingsFor(app, { main, beside, english }), [app, main, beside, english]);
   const [all, setAll] = useState<'one' | 'all'>('all');
@@ -62,6 +62,8 @@ export function PrintPage() {
   const whole = useMemo(() => sheetOf(paper, plan.bleed), [paper, plan.bleed]);
   const { moon, name, phone, address, web } = plan;
   const months = useMemo(() => monthsOfYear(settings, year), [settings, year]), index = Math.min(at, months.length - 1);
+  // A year that lies far off needs its Google events too.
+  useEffect(() => { reach(months[0]); reach(months[months.length - 1]); }, [reach, months]);
   const month = useMemo(() => printMonth(months[index], index, app, events, plan), [months, index, app, events, plan]);
   const { style, picks, seed } = plan, one = DESIGNS.some((d) => d.id === plan.design) ? plan.design : 'mist';
   const ids = useMemo(() => (style === 'same' ? [one] : shuffled(seed).concat(shuffled(seed)[0]).map((id, i) => picks[i] ?? id)), [style, one, seed, picks]);

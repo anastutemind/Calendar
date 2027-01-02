@@ -26,10 +26,11 @@ object Widgets {
 
     fun later(done: () -> Unit = {}, work: () -> Unit) = worker.execute { try { runCatching(work) } finally { done() } }
 
-    fun keep(c: Context, json: String) = later {
-        // Written beside and moved over, so a widget never reads half a table.
-        val next = File(c.filesDir, "widgets.new"); next.writeText(json); next.renameTo(file(c)); drawAll(c)
-    }
+    fun keep(c: Context, json: String) = later { write(c, json); drawAll(c) }
+
+    /** Written beside and moved over, so a widget never reads half a table. */
+    fun write(c: Context, json: String) { val next = File(c.filesDir, "widgets.new"); next.writeText(json); next.renameTo(file(c)) }
+    fun raw(c: Context) = runCatching { org.json.JSONObject(file(c).readText()) }.getOrNull()
 
     fun table(c: Context): WidgetTable? = runCatching { WidgetTable(file(c).readText()) }.getOrNull()
 

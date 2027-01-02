@@ -20,6 +20,7 @@ function Art({ page }: { page: SettingsPage }) {
   if (page === 'sounds') return <i className="art"><Bars n={12} /></i>;
   if (page === 'place') return <svg className="art arc" viewBox="0 0 200 48" aria-hidden><path d="M4 44C50 -8 150 -8 196 44" /><circle cx="66" cy="11" r="8" /></svg>;
   if (page === 'look') return <i className="art week" aria-hidden>{['#d3330f', '', '', '', '#14b887'].map((c, i) => <i key={i} style={{ background: c || undefined }} />)}</i>;
+  if (page === 'google') return <i className="art twins" aria-hidden><i>{new Date().getDate()}</i><Icon name="sync" size={18} /><i>{new Date().getDate()}</i></i>;
   return <i className="art"><Icon name={PAGES[page].icon} size={22} /></i>;
 }
 
@@ -50,9 +51,12 @@ export function Hub({ pages, now, onPage, onReset }: { pages: SettingsPage[]; no
       </div>
       {!tiles && <English on={settings.englishOnly} set={(englishOnly) => updateSettings({ englishOnly })} />}
       <button type="button" className="reset" onClick={onReset}>Reset all settings</button>
+      <PolicyLink />
     </div>
   );
 }
+/** Opens in the browser of the phone, since this app has no way to the internet. */
+export const PolicyLink = () => <a className="policy-link" href="https://anastutemind.github.io/celestial-calendar-privacy.html" target="_blank" rel="noreferrer">Privacy policy</a>;
 const English = ({ on, set, short = false }: { on: boolean; set: (on: boolean) => void; short?: boolean }) => (
   <label className="toggle hub-english">
     <span className="min-w-0 flex-1"><span className="form-label">{short ? 'All in English' : 'Everything in English'}</span><span className="form-hint">{short ? (on ? 'On' : 'Off') : 'English month names, and 0 to 9 in every calendar'}</span></span>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { tick } from '../native';
 import type { CalendarEvent } from '../types';
 import { useSettings } from '../context/SettingsContext';
@@ -7,6 +7,7 @@ import { Icon } from '../components/ui';
 import { clock, dateAt, sunAltitude, utcOffset, type SunDay } from '../utils/astro';
 import { clockText } from '../utils/alerts';
 import { hoursAndMinutes, placeInYear } from '../utils/dayFacts';
+import { partOf } from '../utils/google';
 import { addDays, dayNumber } from '../utils/hijriCalendar';
 import { describeDay } from '../utils/monthView';
 import { limbEnds, rahuKaal, tithisBetween } from '../utils/panchangCalculator';
@@ -26,7 +27,8 @@ const between = (a: string, b: string) => `${a.slice(-3) === b.slice(-3) ? a.sli
 
 /** Everything the heads of the three Day pages show, worked out once for a day. */
 export function useDay(date: Date) {
-  const { settings } = useSettings(), { events } = useEvents(), place = settings.userLocation;
+  const { settings } = useSettings(), { events, google: { reach } } = useEvents(), place = settings.userLocation;
+  useEffect(() => reach(date), [reach, date]);
   return useMemo(() => {
     const day = describeDay(date, events, settings), { sun, moon, rise } = skyOf(date, settings), calendars = [settings.primaryCalendar, ...mainOthers(settings)];
     const time = (ms: number | null) => clock(ms, place), dated = (ms: number) => new Date(ms + utcOffset(place, ms) * HOUR).toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' });
@@ -56,7 +58,7 @@ export function Planned({ d, onAdd, onEdit }: { d: Day } & Pick<DayProps, 'onAdd
         <div key={e.id} className="plan" style={{ '--own': e.holiday ? 'var(--holiday)' : e.color || 'var(--gold-primary)' } as CSSProperties}>
           <button type="button" onClick={() => onEdit(e)}>
             <i className="plan-time">{e.time ? clockText(e.time) : 'All day'}</i>
-            <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
+            <span><b>{e.emoji && <><i className="emoji">{e.emoji}</i> </>}{e.title}</b><small>{[e.holiday && 'Holiday', e.alerts && (e.ring ? 'Alarm set' : 'Alert set'), e.recurring !== 'none' && `Repeats ${e.recurring}`, e.google ? partOf(e.google) : e.description].filter(Boolean).join(', ') || 'Tap to change it'}</small></span>
             {e.imageUrl && <img src={e.imageUrl} alt="" />}
           </button>
         </div>

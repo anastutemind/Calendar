@@ -3,6 +3,7 @@ import type { CalendarEvent, CalendarType, Settings } from '../types';
 import { clock, dateAt, dayStart, eclipseAt, nextElongation, nextSunLongitude } from './astro';
 import { minorDays } from './civilDays';
 import { clockText } from './alerts';
+import { spanOf } from './google';
 import { addDays, dayNumber } from './hijriCalendar';
 import { describeDay, everyKeyDay, LUNAR_DAYS, startsMonth } from './monthView';
 import { sameOccasion } from './sameOccasion';
@@ -48,7 +49,8 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
   const asked: CalendarType[] = ['gregorian', ...shown.filter((c) => c !== 'gregorian')];
   for (let d = from; dayNumber(d) < dayNumber(to); d = addDays(d, 1)) {
     const day = describeDay(d, events, s), known = everyKeyDay(day, asked, s);
-    for (const e of day.events) out.push({ date: d, name: e.title, family: 'yours', also: known.find((k) => sameOccasion(e.title, k.name))?.calendar, color: e.color, event: e, regular: e.recurring === 'weekly', note: [e.time && clockText(e.time), e.description].filter(Boolean).join(', ') || undefined });
+    // What lasts several days stands once, on its first day or where the list begins.
+    for (const e of day.events) if (!(e.google?.part && e.google.part[0] > 1 && d !== from)) out.push({ date: d, name: e.title, family: 'yours', also: known.find((k) => sameOccasion(e.title, k.name))?.calendar, color: e.color, event: e, regular: e.recurring === 'weekly' || e.google?.again === 'weekly' || !!e.google?.often, note: [e.time && clockText(e.time), e.google ? spanOf(e.google) : e.description].filter(Boolean).join(', ') || undefined });
     for (const k of known) {
       if (day.events.some((e) => sameOccasion(e.title, k.name))) continue;
       // A lunar day can hold two sunrises; once is enough here.

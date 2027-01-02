@@ -14,7 +14,7 @@ export function HolidaysPage() {
   const now = new Date(), [title, setTitle] = useState(''), [date, setDate] = useState(toISODateString(now));
   const [yearly, setYearly] = useState(false), [text, setText] = useState(''), [year, setYear] = useState(now.getMonth() > 9 ? now.getFullYear() + 1 : now.getFullYear());
   const [said, setSaid] = useState(''), [adding, setAdding] = useState(false);
-  const mine = events.filter((e) => e.holiday).sort((a, b) => a.date.localeCompare(b.date));
+  const mine = events.filter((e) => e.holiday && !e.google).sort((a, b) => a.date.localeCompare(b.date));
   const { found, missed } = readHolidays(text, year);
   const [list, setList] = useLocalStorage('calendar-holiday-list', 'Goa holidays');
   const [opened, setOpened] = useLocalStorage<string[]>('calendar-holiday-open', []);

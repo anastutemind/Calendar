@@ -63,8 +63,41 @@ object Alerts {
         val seen = prefs(c).getLong(SEEN, now)
         prefs(c).edit().putLong(SEEN, now).commit()
         // After a day an alert has missed its point, and a clock set back must not repeat old ones.
-        if (seen <= now) list(c).filter { millis(it) in (maxOf(seen, now - DAY) + 1)..now }.forEach { post(c, it, late = now - millis(it) > 10 * 60_000L) }
+        if (seen <= now) list(c).filter { millis(it) in (maxOf(seen, now - DAY) + 1)..now && stillThere(c, it) }.forEach { post(c, it, late = now - millis(it) > 10 * 60_000L) }
         arm(c)
+    }
+
+    /** An event of Google's can have been deleted or moved there since. */
+    private fun stillThere(c: Context, a: JSONObject): Boolean {
+        val g = a.optJSONObject("google") ?: return true
+        return runCatching { PhoneCalendar.standing(c, g.getLong("event"), g.getLong("begin")) == g.getLong("begin") }.getOrDefault(true)
+    }
+
+    /** Alerts of events that were moved in Google Calendar move with them, and those of deleted ones go. */
+    @Synchronized
+    fun follow(c: Context) {
+        val all = list(c); if (all.none { it.has("google") }) return
+        val now = System.currentTimeMillis(); val zone = ZoneId.systemDefault()
+        val next = all.mapNotNull { a ->
+            val g = a.optJSONObject("google") ?: return@mapNotNull a
+            if (millis(a) <= now) return@mapNotNull a
+            val begin = g.getLong("begin"); val at = runCatching { PhoneCalendar.standing(c, g.getLong("event"), begin) }.getOrDefault(begin) ?: return@mapNotNull null
+            if (at == begin) return@mapNotNull a
+            // All-day events are kept in UTC, and both of their days turn at the same hour.
+            val due = LocalDateTime.parse(a.getString("at")).plus(java.time.Duration.ofMillis(at - begin)); val from = if (g.optBoolean("allDay")) java.time.ZoneOffset.UTC else zone
+            val start = java.time.Instant.ofEpochMilli(at).atZone(from).toLocalDateTime()
+            JSONObject(a.toString()).put("at", due.toString().take(16)).put("date", start.toLocalDate().toString()).put("text", wording(start, due, g.optBoolean("allDay"))).put("google", JSONObject(g.toString()).put("begin", at))
+        }.sortedBy { it.getString("at") }
+        prefs(c).edit().putString(LIST, JSONArray(next).toString()).apply(); arm(c)
+    }
+
+    /** "Tomorrow at 7:00 PM", the same words the page gives it. */
+    fun wording(start: LocalDateTime, due: LocalDateTime, allDay: Boolean): String {
+        val n = java.time.temporal.ChronoUnit.DAYS.between(due.toLocalDate(), start.toLocalDate()); val en = java.util.Locale.US
+        val day = when (n) { 0L -> "Today"; 1L -> "Tomorrow"; else -> start.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", en)) }
+        if (allDay) return if (n > 1) "$day, in $n days" else day
+        val time = start.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", en)); val left = java.time.temporal.ChronoUnit.MINUTES.between(due, start)
+        return when { left == 0L -> "Now, $time"; left in 1..59 -> "In $left minutes, at $time"; left == 60L -> "In 1 hour, at $time"; else -> "$day at $time" }
     }
 
     private fun arm(c: Context) {
@@ -167,7 +200,7 @@ class AlertReceiver : BroadcastReceiver() {
             Alerts.SNOOZE -> alert?.let { Alerts.stop(context, it); AlarmActivity.close(it); Alerts.later(context, it) }
             // The next alert is due, or a restart, an update or a changed clock dropped or moved it.
             Alerts.DUE, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> Alerts.showDue(context)
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> { Alerts.showDue(context); CalendarWatch.start(context) }
         }
     }
 }

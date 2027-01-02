@@ -7,6 +7,7 @@ import { ALL_CALENDARS } from '../../utils/settings';
 import { ImageCropperModal } from '../ImageCropper';
 import { MoonIcon } from '../Calendar/MoonIcon';
 import { useEvents } from '../../context/EventsContext';
+import { hasCalendar } from '../../native';
 import { skyOf } from '../../designs/words';
 import { clock, sunAltitude } from '../../utils/astro';
 import { addDays } from '../../utils/hijriCalendar';
@@ -24,8 +25,9 @@ import { SoundsPage } from './SoundsPage';
 import { AlertsPage } from './AlertsPage';
 import { HolidaysPage } from './HolidaysPage';
 import { LOOKS, PAGES, type SettingsPage } from './pages';
+import { GooglePage } from './GooglePage';
 import { PrintPage } from './PrintPage';
-import { Hub, Lettering, Movements } from '../../designs/Hub';
+import { Hub, Lettering, Movements, PolicyLink } from '../../designs/Hub';
 
 const WEIGHTS = ['light', 'normal', 'semibold', 'bold'] as const;
 const WEIGHT_LABEL = { light: 'Light', normal: 'Regular', semibold: 'Semi-bold', bold: 'Bold' };
@@ -47,7 +49,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** Settings as a short list of pages, one subject each. The parent holds which page is open, so Back works. */
 export function SettingsView({ page, onPage, onNear, phone = false }: { page: SettingsPage | null; onPage: (p: SettingsPage | null) => void; /** Brings the month in view up to the whole screen. */ onNear?: () => void; phone?: boolean }) {
   const { settings, updateSettings, resetSettings } = useSettings();
-  const { events } = useEvents();
+  const { events, google } = useEvents();
   const today = useMemo(() => describeDay(new Date(), [], settings), [settings]);
   if (page) {
     const looking = phone && LOOKS.includes(page);
@@ -65,7 +67,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
 
   const standing = (c: CalendarType) => (c === settings.primaryCalendar ? 'Main' : settings.enabledCalendars.includes(c) ? 'Alongside' : 'Hidden');
   const language = (c: CalendarType) => (settings.englishOnly ? '' : `, ${LANGUAGE_LABEL[settings[`${c}Settings`].language]}`);
-  const holidays = events.filter((e) => e.holiday).length;
+  const holidays = events.filter((e) => e.holiday && !e.google).length;
   const now: Partial<Record<SettingsPage, string>> = {
     design: DESIGN_NAME[settings.design].name,
     fonts: phone ? 'Panchang, Urdu, English' : 'Panchang, Urdu and English',
@@ -77,6 +79,7 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
     place: settings.userLocation.name,
     holidays: holidays ? `${holidays} added` : 'None added yet',
     alerts: phone ? 'Notifications, alarms' : 'Notifications and alarms',
+    google: !google.sync.on ? 'Off' : !google.allowed ? 'Needs to be allowed again' : `On, ${google.sync.shown.length === 1 ? '1 calendar' : `${google.sync.shown.length} calendars`}`,
     save: phone ? 'A month or the year' : 'One month or the whole year',
   };
   const list = (pages: SettingsPage[]) => (
@@ -95,12 +98,12 @@ export function SettingsView({ page, onPage, onNear, phone = false }: { page: Se
   return (
     <div className="settings">
       {phone && <div className="page-head"><h2>Settings</h2><ThemeButton /></div>}
-      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={['design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save']} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
+      {phone ? <><CalendarStage onPage={onPage} /><Hub pages={[...(hasCalendar() ? ['google' as const] : []), 'design', 'fonts', 'sounds', 'place', 'look', 'holidays', 'alerts', 'save']} now={now} onPage={onPage} onReset={reset} /></> : <section><h3>Calendars</h3>{list(['gregorian', 'hijri', 'panchang'])}{english}</section>}
       {!phone && <>
         <section><h3>Look and place</h3>{list(['design', 'fonts', 'look', 'picture', 'place'])}</section>
-        <section><h3>Events and printing</h3>{list(['holidays', 'alerts', 'save'])}</section>
+        <section><h3>Events and printing</h3>{list([...(hasCalendar() ? ['google' as const] : []), 'holidays', 'alerts', 'save'])}</section>
       </>}
-      {!phone && <button type="button" className="reset" onClick={reset}>Reset all settings</button>}
+      {!phone && <><button type="button" className="reset" onClick={reset}>Reset all settings</button><PolicyLink /></>}
     </div>
   );
 }
@@ -116,6 +119,7 @@ function Page({ page, phone }: { page: SettingsPage; phone: boolean }) {
     case 'alerts': return <AlertsPage />;
     case 'holidays': return <HolidaysPage />;
     case 'picture': return <PicturePage />;
+    case 'google': return <GooglePage />;
     case 'save': return <PrintPage />;
   }
 }
