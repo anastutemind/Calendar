@@ -24,7 +24,7 @@ export interface WidgetDay {
   /** Starts a month of the main calendar. */ first: boolean; title: string; year: string;
   /** Minutes of the day; -1 when it does not happen. */ sunrise: number; sunset: number; moonrise: number; moonset: number;
   /** Heights of sun and moon in degrees, every hour from midnight to midnight. */ sun: number[]; moon: number[]; angle: number;
-  color: string; events: { title: string; at: number; color: string; holiday: boolean; mine: boolean; icon: string }[];
+  color: string; events: { title: string; at: number; color: string; holiday: boolean; mine: boolean; icon: string; /** Its number in the phone's calendar, where it is Google's. */ google?: number }[];
 }
 export interface WidgetData { light: boolean; south: boolean; place: string; week: number; sky: [string, string][]; days: WidgetDay[] }
 
@@ -60,7 +60,7 @@ export function widgetData(from: Date, events: CalendarEvent[], s: Settings, len
     const starts = startsMonth(d, main, s);
     if (starts || !i) title = spanTitle(monthAround(d.date, main, s), main, s[`${main}Settings`].language, 'full', s);
     const reads = order.map((calendar) => ({ calendar, language: s[`${calendar}Settings`].language, day: dayNumberOf(d, calendar, s[`${calendar}Settings`].language), at: readings(d, next, sun, calendar, s) }));
-    const mine = d.events.map((e) => ({ title: e.title, at: e.time ? Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) : -1, color: e.color ? softColor(e.color, s.theme) : '', holiday: !!e.holiday, mine: true, icon: e.emoji ?? '' }));
+    const mine = d.events.map((e) => ({ title: e.title, at: e.time ? Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) : -1, color: e.color ? softColor(e.color, s.theme) : '', holiday: !!e.holiday, mine: true, icon: e.emoji ?? '', ...(e.google && { google: e.google.event }) }));
     const known = keyDays(d, order, s).filter((k) => !LUNAR_DAYS.has(k.name)).map((k) => ({ title: k.name, at: -1, color: '', holiday: false, mine: false, icon: '' }));
     const tint = s.weekdayColorMode === 'text' ? softColor(weekdayColor(d.dayOfWeek, s.weekdayColors), s.theme) : '';
     const hourly = (height: (t: number) => number) => Array.from({ length: 25 }, (_, h) => Math.round(height(sun.start + h * HOUR) * 10) / 10);

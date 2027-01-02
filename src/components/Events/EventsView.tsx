@@ -5,6 +5,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { useEvents } from '../../context/EventsContext';
 import { addDays, dayNumber } from '../../utils/hijriCalendar';
 import { hijriOf, monthAround, panchangOf, parseISODateString, spanTitle, toISODateString, type MonthSpan } from '../../utils/monthView';
+import { onceEach } from '../../utils/google';
 import { convertNumber, numeralsOf } from '../../utils/numberSystems';
 import { getMoonPhase } from '../../utils/moonPhase';
 import { Icon, ThemeButton } from '../ui';
@@ -94,6 +95,7 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
   const lineOf = (o: Occasion) => { const t = told(o); return { ...itemOf(o, settings, today, () => onDay(o.date), { away: away(o.date), detail: t.detail }), name: t.name, moon: o.regular ? undefined : getMoonPhase(o.date, settings.userLocation).angle }; };
   // What a line says hangs on these and on nothing else.
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => onceEach(events, toISODateString(today)), [events, today]);
   const line = useMemo(() => once(lineOf), [settings, today, onDay]);
   const left = useMemo(() => { const h = holidaysLeft(events, toISODateString(today)); return { days: h.left, sundays: h.sundays }; }, [events, today]);
   return (
@@ -178,12 +180,12 @@ function EventsList({ today, onDay, onAdd, onEdit, onHolidays, phone = false }: 
 
       <section>
         <div className="card-head"><h3>All your events</h3><button type="button" className="add-event" onClick={onHolidays}>My holidays</button></div>
-        {events.length === 0 ? <p className="quiet px-1">You have not added any yet</p> : (
+        {all.length === 0 ? <p className="quiet px-1">You have not added any yet</p> : (
           <div className="settings-list">
-            {[...events].sort((a, b) => a.date.localeCompare(b.date)).map((e) => (
+            {[...all].sort((a, b) => a.date.localeCompare(b.date)).map((e) => (
               <button key={e.id} type="button" onClick={() => onEdit(e)}>
                 <i className="mark" style={{ background: e.color || 'var(--gold-primary)' }} />
-                <span className="min-w-0 flex-1"><span>{e.emoji} {e.title}</span><small>{e.holiday && 'Holiday. '}{REPEATS[e.recurring]}, from {parseISODateString(e.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
+                <span className="min-w-0 flex-1"><span>{e.emoji} {e.title}</span><small>{e.holiday && 'Holiday. '}{e.google ? `${e.google.again === 'other' ? 'Repeats' : REPEATS[e.google.again ?? 'none']}, ${e.google.name}, ${e.google.again ? 'next' : 'on'} ` : `${REPEATS[e.recurring]}, from `}{parseISODateString(e.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
                 <small>Edit</small>
               </button>
             ))}

@@ -10,7 +10,7 @@ export function PlaceChooser() {
   return (
     <div className="place-chooser">
       <button type="button" className="main-button w-full" disabled={state === 'looking'} onClick={() => void locate()}><Icon name="place" size={18} />{state === 'looking' ? 'Finding you' : 'Use my location'}</button>
-      <p className="form-hint" role="status">{trouble || 'Read once, kept on this phone and never sent anywhere.'}</p>
+      <p className="form-hint" role="status">{trouble || 'Read once. This app never sends it anywhere.'}</p>
       <input className="field" type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or find your city or town" aria-label="Find your city or town" />
       {asked && found.length === 0 && <p className="form-hint">No place by that name. Try the nearest town, or type its latitude and longitude, such as 15.49, 73.83.</p>}
       {found.length > 0 && (

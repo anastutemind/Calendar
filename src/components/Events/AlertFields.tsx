@@ -6,8 +6,8 @@ import { ButtonGroup, Icon } from '../ui';
 import { useAlertStatus } from '../useAlerts';
 
 /** When an event is, and how and when to be told about it. */
-export function AlertFields({ day, time, alerts, ring, onTime, onAlerts, onRing }: {
-  /** Given on a phone, where the time is also set on the light of that day. */ day?: Date; time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
+export function AlertFields({ day, already, time, alerts, ring, onTime, onAlerts, onRing }: {
+  /** Given on a phone, where the time is also set on the light of that day. */ day?: Date; /** Google Calendar has an alert of its own for it. */ already?: boolean; time: string; alerts: number[]; ring: boolean; onTime: (t: string) => void; onAlerts: (a: number[]) => void; onRing: (r: boolean) => void;
 }) {
   const status = useAlertStatus();
   const leads = LEADS.filter((l) => time || l.allDay), on = alerts.filter((a) => leads.some((l) => l.minutes === a));
@@ -31,6 +31,7 @@ export function AlertFields({ day, time, alerts, ring, onTime, onAlerts, onRing 
           {leads.map((l) => <button key={l.minutes} type="button" aria-pressed={on.includes(l.minutes)} onClick={() => toggle(l.minutes)}>{on.includes(l.minutes) && <Icon name="tick" size={14} />}{time ? l.timed : l.allDay}</button>)}
         </div>
       </div>
+      {already && <p className="form-hint">Google Calendar alerts you for this event too.</p>}
       {on.length > 0 && (<>
         <ButtonGroup options={['notice', 'alarm'] as const} value={ring ? 'alarm' : 'notice'} onChange={(v) => onRing(v === 'alarm')} labels={{ notice: 'Notification', alarm: 'Alarm' }} />
         <p className="form-hint">{ring ? 'Rings with a full screen until you stop it.' : 'One sound and a notification.'}{!time && ` Comes at ${clockText('09:00')}.`}</p>

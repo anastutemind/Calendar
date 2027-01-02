@@ -124,7 +124,9 @@ export function MobileCalendar() {
     host.__closeTopLayer = () => {
       // A form inside the page, such as a tracker, marks its own close button.
       const openForm = document.querySelector<HTMLButtonElement>('[data-back]');
-      if (near) setNear(false);
+      const asked = document.querySelector<HTMLButtonElement>('[data-ask-close]');
+      if (asked) asked.click();
+      else if (near) setNear(false);
       else if (event) setEvent(null);
       else if (held) setHeld(null);
       else if (picking) setPicking(null);
@@ -162,11 +164,12 @@ export function MobileCalendar() {
   useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing]);
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
+    const paint = () => {
       const app = stage.current?.parentElement, above = writing ? app?.querySelector('.event-form') : design === 'wall' && !looking ? app?.querySelector('.dock') : app;
       if (above) setFoot(getComputedStyle(above).backgroundColor);
-    });
-    return () => cancelAnimationFrame(frame);
+    }, frame = requestAnimationFrame(paint);
+    window.addEventListener('app-foot', paint);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('app-foot', paint); };
   }, [stage, design, settings.theme, deep, tab, writing, looking]);
   useLayoutEffect(() => {
     const box = stage.current, month = box?.querySelector<HTMLElement>('.month-page'), slot = box?.querySelector<HTMLElement>('.look-slot');

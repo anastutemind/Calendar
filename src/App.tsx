@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
-import { EventsProvider } from './context/EventsContext';
+import { EventsProvider, useEvents } from './context/EventsContext';
 import { CalendarGrid } from './components/Calendar/CalendarGrid';
 import { useToday } from './components/Calendar/useMonth';
 import { DayDetails } from './components/Day/DayDetails';
@@ -82,7 +82,14 @@ function useIsPhone(): boolean {
 
 function Root() {
   useAlertSync();
-  return useIsPhone() ? <MobileCalendar /> : <CalendarApp />;
+  return <>{useIsPhone() ? <MobileCalendar /> : <CalendarApp />}<Notice /></>;
+}
+
+/** What did not work, said once and put away with a tap. */
+function Notice() {
+  const { notice, hush } = useEvents();
+  useEffect(() => { if (!notice) return; const t = setTimeout(hush, 9000); return () => clearTimeout(t); }, [notice, hush]);
+  return notice ? <button type="button" className="app-notice" role="status" onClick={hush}>{notice}</button> : null;
 }
 
 export default function App() {
