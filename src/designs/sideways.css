@@ -13,7 +13,7 @@
  * A screen that lies on its side is one scene: the chosen day at the left, the month with its names, and one line of buttons.
  * It is filled to its edges: --cut-left, --cut-right and --foot say what the phone lays over them, and --clock is the height of its bar.
  */
-.phone-app.sideways { --clock: var(--status-bar, 0px); --top: calc(var(--clock) + var(--bar)); background: var(--ground); --ground: var(--backdrop); }
+.phone-app.sideways { overflow: clip; --clock: var(--status-bar, 0px); --top: calc(var(--clock) + var(--bar)); background: var(--ground); --ground: var(--backdrop); }
 .sideways > *, .sideways .phone-page { --status-bar: 0px; }
 .sideways > .modal-overlay:not(.form-overlay) { --status-bar: var(--clock); padding-left: calc(10px + var(--cut-left, 0px)); padding-right: calc(10px + var(--cut-right, 0px)); }
 .sideways .phone-stage::after, .sideways .under-clock { display: none; }

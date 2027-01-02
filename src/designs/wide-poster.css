@@ -58,7 +58,7 @@
 [data-design='poster'] .sideways .page-events .events > .family-picker::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(var(--backdrop), transparent); pointer-events: none; }
 /* Red is for today and for days off. */
 [data-design='poster'] .sideways .poster-soon:not(.off) > .big-figure { color: var(--text-primary); }
-[data-design='poster'] .sideways .poster-lines .line-number { width: 80px; }
+[data-design='poster'] .sideways .poster-lines .line-number { width: 98px; }
 [data-design='poster'] .two-up .poster-year:has(> .poster-soon) { display: grid; grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr); grid-template-rows: repeat(11, auto) 1fr; column-gap: 32px; align-items: start; }
 [data-design='poster'] .two-up .poster-year > .poster-soon { position: sticky; top: 64px; grid-column: 1; grid-row: 1 / span 12; flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 0 20px; }
 [data-design='poster'] .two-up .poster-year > .poster-soon ~ section { grid-column: 2; }

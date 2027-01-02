@@ -77,7 +77,7 @@
 [data-design='tide'] .sideways .tide-hours .hour { min-width: 0; }
 [data-design='tide'] .sideways.low .tide-hours .hour small { letter-spacing: -0.02em; }
 [data-design='tide'] .sideways:not(.low) .tide-hours .hour b { top: calc(var(--row) * 0.39 - 18px); height: 36px; font-size: 1.75rem; line-height: 36px; } [data-design='tide'] .sideways:not(.low) .tide-hours .hour small { font-size: 0.8125rem; }
-@container (min-width: 500px) { [data-design='tide'] .sideways .day-tide > .day-now { margin-right: 14px; } [data-design='tide'] .sideways .day-tide > .day-facts { margin-left: 14px; } }
+@container (min-width: 500px) { [data-design='tide'] .sideways .day-tide > .day-now { margin-right: 14px; } [data-design='tide'] .sideways .day-tide > .day-reads { margin-left: 14px; } }
 
 /* its light */
 [data-design='tide'] .sideways .tide-light { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 calc(var(--edge) * -1) -10px; } [data-design='tide'] .sideways .tide-light > * { min-width: 0; }
@@ -124,7 +124,7 @@
 [data-design='tide'] .sideways .cal-stage.cal-tide > p { padding-bottom: 14px; }
 [data-design='tide'] .sideways .hub-tide { display: flex; flex: 1; flex-wrap: wrap; align-content: flex-start; align-items: center; column-gap: 28px; padding-bottom: calc(14px + var(--foot, 0px)); }
 [data-design='tide'] .sideways .hub-tide .hub-pages { flex: 0 0 100%; display: grid; } [data-design='tide'] .sideways .hub-tide .hub-pages button { min-width: 0; min-height: 54px; }
-[data-design='tide'] .sideways .hub-tide .hub-words { display: grid; } [data-design='tide'] .sideways .hub-tide .hub-words small { text-align: left; line-height: 18px; }
+[data-design='tide'] .sideways .hub-tide .hub-words { display: grid; align-content: center; gap: 1px; } [data-design='tide'] .sideways .hub-tide .hub-words small { text-align: left; line-height: 18px; }
 [data-design='tide'] .sideways .hub-tide .hub-english { flex: 0 0 calc(100% - 2 * var(--edge)); } [data-design='tide'] .sideways .hub-tide .reset { min-height: 44px; margin: 0 0 0 var(--edge); } [data-design='tide'] .sideways .hub-tide .policy-link { margin: 0; }
 @container (min-width: 500px) {
   [data-design='tide'] .sideways .hub-tide .hub-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-design='tide'] .sideways .hub-tide .hub-pages button:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -162,7 +162,7 @@
 @container (min-width: 500px) { [data-design='tide'] .sideways .off-tide { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); } [data-design='tide'] .sideways .off-tide .off-year { grid-column: 3; padding-top: calc(var(--h, 0px) + 24px); } }
 
 /* ---------- a new event: its name on the coral, the day and its time in one half, all else in the other ---------- */
-[data-design='tide'] .sideways .form-top { padding-top: 6px; color: #fff; background: #d9431f; } [data-design='tide'] .sideways .form-top .event-face { display: contents; }
+[data-design='tide'] .sideways .form-top { padding: 6px 0 0; color: #fff; background: #d9431f; } [data-design='tide'] .sideways .form-top .event-face { display: contents; }
 [data-design='tide'] .sideways .face-tide .face-name { grid-area: 1 / 2; min-width: 0; padding: 0; } [data-design='tide'] .sideways .form-top input { min-height: 38px; font-size: 1.5rem; } [data-design='tide'] .sideways .face-tide .face-wave { grid-column: 1 / -1; height: 12px; margin-top: 7px; }
 [data-design='tide'] .sideways .reading .face-name { min-height: 50px; align-items: center; margin-right: var(--edge); } [data-design='tide'] .sideways .reading .face-tide .read-name { font-size: 1.5rem; } [data-design='tide'] .sideways .reading .face-tide .face-picture { margin-bottom: 0; }
 @container (min-width: 548px) {

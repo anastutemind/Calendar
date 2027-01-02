@@ -57,7 +57,7 @@ export function TideDay({ date, today, d, calm, onStep, onToday, onPlace, onAdd,
       {side && isToday && <NextInSky place={d.place} />}
       <div className="day-times" style={side ? undefined : { marginTop: 16 }}>{(side ? d.times.slice(2) : d.times).map(([n, v]) => <span key={n}><small>{n}</small><b>{v}</b></span>)}</div>
       </Part>
-      <Part of="day-facts">{(!side || d.names.length > 2) && <NamesLine d={d} />}<Rows d={d} /></Part>
+      <Part of="day-reads">{(!side || d.names.length > 2) && <NamesLine d={d} />}<Rows d={d} /></Part>
     </>
   );
 }
