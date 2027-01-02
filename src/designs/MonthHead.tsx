@@ -178,7 +178,7 @@ function TilesHead(props: HeadProps) {
   const { own, others, height, week, onPick, onPlace } = props, name = week ? own.months : own.months.split(' – ')[0], { low, month: across } = useShare(), wide = across - 28;
   useLettering();
   // A long name is set smaller beside the buttons, and never cut.
-  const size = Math.min(46, (wide - (low ? TURNS : 152)) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
+  const size = Math.min(low ? 30 : 46, (wide - (low ? TURNS : 152)) / inkWidth(name, 1, own.language, 800, 'Bricolage Grotesque')), year = inkWidth(own.year, 15, own.language, 700);
   const laid = layOthers(others, 14, wide - year - 34 * others.length, { row: 0 });
   return (
     <header className="tiles-head" style={{ height, '--size': `${size}px` } as CSSProperties}>
