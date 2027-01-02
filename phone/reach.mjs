@@ -44,10 +44,10 @@ async function form(theme) {
   await press('.repeat [role=radio]', 'Yearly'); await fill('.event-form input[type=time]', '10:30'); await settle(300); await press('.lead-choices button'); await press('.icon-row button', 'Icon'); await press('.swatches button', 'Mix'); await settle(500); await reach(`${theme}-new-full`);
   await js("document.querySelector('.repeat')?.scrollIntoView({block:'center'})"); await settle(300); shot(`${theme}-new-repeat`);
   await open(); await fingers(`${theme}-new`); await open(); await press('.repeat [role=radio]', 'Yearly'); await fill('.event-form input[type=time]', '10:30'); await settle(300); await press('.lead-choices button'); await settle(300); await fingers(`${theme}-new-full`);
-  await back(); await back(); await tab('Events'); await press('.page-events button', 'Yoga'); await settle(600); if (await js('!!document.querySelector(".event-form")')) await reach(`${theme}-change`); else { await press('.modal-overlay button, .day-card button', 'hange'); await settle(600); await reach(`${theme}-change`); }
+  await back(); await back(); await tab('Day'); const seen = await press('.page-day button', 'Yoga'); await settle(700); if (await js('!!document.querySelector(".event-form")')) await reach(`${theme}-change`); else log('BAD', theme, 'Change event did not open', String(seen));
   await repeats(theme);
 }
-const PAGES = ['design', 'fonts', 'sounds', 'gregorian', 'hijri', 'panchang', 'look', 'picture', 'place', 'holidays', 'alerts', 'google', 'save', 'widgets'], TITLES = { gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang', save: 'Print or save' };
+const PAGES = ['design', 'fonts', 'sounds', 'gregorian', 'hijri', 'panchang', 'look', 'picture', 'place', 'holidays', 'alerts', 'google', 'save', 'widgets'], TITLES = { picture: 'Picture above', gregorian: 'Gregorian', hijri: 'Hijri', panchang: 'Panchang', save: 'Print or save' };
 async function pages(theme) {
   await fresh(theme, {}, true); await tab('Month'); await reach(`${theme}-month`);
   await press('.big-title, .wall-title, .spans button, .tide-title button, .poster-title button'); await settle(700); await reach(`${theme}-picker`); await press('.year-open'); await reach(`${theme}-years`); await back(); await back();

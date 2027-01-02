@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [reach-marble, reach-tide, reach-poster, reach-matter, reach-wall, reach-tiles]
+        part: [reach-marble, reach-tide, reach-poster, reach-matter, reach-wall, reach-tiles, reach-marble-small, reach-tide-small, reach-poster-small, reach-matter-small, reach-wall-small, reach-tiles-small, reach-marble-tiny, reach-tiles-tiny, reach-marble-large]
     env:
       PART: ${{ matrix.part }}
       API: ${{ matrix.part == 'allow-32' && '32' || startsWith(matrix.part, 'newest') && 'newest' || (startsWith(matrix.part, 'hang') || startsWith(matrix.part, 'pick') || startsWith(matrix.part, 'soft16')) && '36' || '35' }}

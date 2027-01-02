@@ -13,8 +13,8 @@
     const first = e.getBoundingClientRect(); if (first.width < 6 || first.height < 6) continue;
     if (!e.closest('.dock')) e.scrollIntoView({ block: 'center', inline: 'nearest' });
     const r = e.getBoundingClientRect(), x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight); if (x1 - x0 < 4 || y1 - y0 < 4) continue;
-    const by = new Map(); let n = 0, got = 0, hole = 0;
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const h = document.elementFromPoint(x0 + ((i + 0.5) / 9) * (x1 - x0), y0 + ((j + 0.5) / 9) * (y1 - y0)); n++; if (mine(e, h)) got++; else if (!h || h.contains(e)) hole++; else by.set(h, (by.get(h) ?? 0) + 1); }
+    const by = new Map(); let n = 0, got = 0, hole = 0; const round = parseFloat(getComputedStyle(e).borderTopLeftRadius) >= Math.min(r.width, r.height) * 0.4 || /%$/.test(getComputedStyle(e).borderTopLeftRadius);
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { if (round && Math.hypot(i - 4, j - 4) > 4.2) continue; const h = document.elementFromPoint(x0 + ((i + 0.5) / 9) * (x1 - x0), y0 + ((j + 0.5) / 9) * (y1 - y0)); n++; if (mine(e, h)) got++; else if (!h || h.contains(e)) hole++; else by.set(h, (by.get(h) ?? 0) + 1); }
     // The middle of its words is where a finger goes first.
     const words = []; const w = document.createTreeWalker(e, 4); while (w.nextNode()) { if (!w.currentNode.data.trim()) continue; const q = document.createRange(); q.selectNodeContents(w.currentNode); const b = q.getBoundingClientRect(); if (b.width > 3 && b.height > 3) words.push(b); }
     const shut = words.filter((b) => { const x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2; if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) return false; const h = document.elementFromPoint(x, y); return !mine(e, h); }).length;

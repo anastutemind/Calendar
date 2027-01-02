@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Icon } from '../components/ui';
+import { WhenField } from '../components/WhenField';
 import { useSettings } from '../context/SettingsContext';
 import { clockText } from '../utils/alerts';
 import { sunDay, sunAltitude } from '../utils/astro';
@@ -21,7 +22,7 @@ const golden = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseIn
 const Holes = ({ n }: { n: number }) => <span className="holes" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} />)}</span>;
 
 /** The day of the event, as this design shows a day, with its name written on it. */
-export function EventFace({ phone, day, time, color, holiday, picture, onStep, children }: { phone: boolean; day: Date; time: string; color: string; holiday: boolean; /** Its emoji or photo. */ picture?: ReactNode; onStep: (by: number) => void; children: ReactNode }) {
+export function EventFace({ phone, day, date, time, color, holiday, picture, onDate, onStep, children }: { phone: boolean; day: Date; /** As it is written, empty while it is being changed. */ date?: string; time: string; color: string; holiday: boolean; /** Its emoji or photo. */ picture?: ReactNode; /** Left out where the date cannot be changed here. */ onDate?: (d: string) => void; onStep: (by: number) => void; children: ReactNode }) {
   const { settings } = useSettings(), { design } = settings, w = wide(), n = String(day.getDate()), weekday = day.toLocaleDateString('en-US', { weekday: 'long' }), month = day.toLocaleDateString('en-US', { month: 'long' }), when = time ? clockText(time) : 'All day';
   const at = holiday ? '#d3330f' : color, name = <div className="face-name">{picture && <span className="face-picture">{picture}</span>}{children}</div>;
   const arrow = (by: -1 | 1) => <button type="button" className="face-step" onClick={() => onStep(by)} aria-label={by < 0 ? 'A day earlier' : 'A day later'}><Icon name={by < 0 ? 'back' : 'next'} size={18} /></button>;
@@ -32,7 +33,7 @@ export function EventFace({ phone, day, time, color, holiday, picture, onStep, c
     case 'poster': return <div className="event-face face-poster"><div className="face-day"><Figure text={n} language="english" size={Math.round(Math.min(214, w * 0.52))} /><p><b>{weekday}</b><b>{month}</b><span>{when}</span></p></div><div className="face-name">{children}{picture && <span className="face-picture">{picture}</span>}</div></div>;
     case 'matter': { const r = 62 * Math.min(1, w / 412); return <div className="event-face face-matter"><div className="face-day"><Field width={w} height={192} gap={6} bodies={[{ x: w / 2, y: 98, r }]} />{arrow(-1)}<span className="face-body" style={{ width: 2 * r, height: 2 * r, color: inkOn(at), background: at }}><b>{n}</b><small>{weekday.slice(0, 3)}, {month.slice(0, 3)}</small></span>{arrow(1)}</div>{name}</div>; }
     case 'wall': return <div className="event-face face-wall"><div className="face-leaf"><Holes n={13} /><div className="face-day"><b>{n}</b><p><strong>{weekday}</strong><strong>{month}</strong><span>{when}</span></p></div>{name}</div></div>;
-    case 'tiles': return <div className="event-face face-tiles" style={{ color: inkOn(at), background: at }}><div className="face-day"><b>{n}</b>{picture && <span className="face-picture">{picture}</span>}</div>{children}<div className="face-foot"><span>{weekday}, {month}</span>{arrow(-1)}{arrow(1)}</div></div>;
+    case 'tiles': return <div className="event-face face-tiles" style={{ color: inkOn(at), background: at }}><div className="face-day"><b>{n}</b>{picture && <span className="face-picture">{picture}</span>}</div>{children}<div className="face-foot">{onDate ? <WhenField type="date" form="event-form" aria-label="Date" value={date ?? ''} words={`${weekday}, ${month}`} onValue={onDate} required /> : <span>{weekday}, {month}</span>}{arrow(-1)}{arrow(1)}</div></div>;
     default: return <div className="event-face face-tide">{name}<svg className="face-wave" viewBox="0 0 412 16" preserveAspectRatio="none" aria-hidden><path d="M0 9C60 14 110 13 170 8S320 1 412 7V16H0Z" /></svg></div>;
   }
 }

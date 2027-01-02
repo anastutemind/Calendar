@@ -256,6 +256,8 @@
 .wall-head::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgb(8 10 34 / 0.62), rgb(8 10 34 / 0.42) 40%, #0000 58%), linear-gradient(#0000 34%, color-mix(in srgb, var(--bar) 62%, #0000) 68%, var(--bar) 100%); }
 .wall-head > :not(.wall-scene) { z-index: 2; }
 .wall-head .head-top { filter: drop-shadow(0 1px 2px rgb(8 10 34 / 0.75)); }
+/* The name of the month is set large, and its box reaches past its letters: the small buttons over it stay whole. */
+.wall-head > .head-top { z-index: 3; } .tiles-head .tiles-place { z-index: 1; } :is(.wall-head > .head-top, .tiles-head .tiles-place) { pointer-events: none; } :is(.wall-head > .head-top, .tiles-head .tiles-place) > * { pointer-events: auto; }
 .wall-head .to-today { color: #1c2466; background: #fff; }
 .wall-head .turn { width: 42px; }
 .wall-title { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 18px 0 15px; text-align: left; font-family: var(--title); color: inherit; cursor: pointer; }
