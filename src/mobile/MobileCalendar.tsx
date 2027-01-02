@@ -171,7 +171,7 @@ export function MobileCalendar() {
   // On Tide's Day page the day on show says whether its top is under water, without drawing this page again.
   const water = useRef(false), clock = useRef(() => {});
   const writing = event !== null;
-  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' : writing ? settings.theme === 'light' && design !== 'tide' : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
+  useLayoutEffect(() => { clock.current = () => setStatusIcons(side ? settings.theme === 'light' : writing ? settings.theme === 'light' && (design !== 'tide' || share.place > share.page) : settings.theme === 'light' && deep !== 'whole' && (design === 'tide' && tab === 'day' ? covered || !water.current : !printedTop)); });
   useEffect(() => clock.current(), [settings.theme, printedTop, deep, design, tab, covered, writing, side]);
   // The strip behind the phone's own bar follows what stands above it, and a form on top has the page's own colour.
   useEffect(() => {

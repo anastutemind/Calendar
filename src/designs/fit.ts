@@ -78,7 +78,7 @@ const LOW = 54;
 function fitLow(design: Design, { height, weeks, tall, others }: { height: number; weeks: number; tall: boolean; others: boolean }, wide: number): Fit {
   const names = design === 'wall' || design === 'marble' ? 24 : 22, inside = design === 'tide' || design === 'poster';
   const head = inside ? 0 : design === 'matter' ? 48 + (others ? SPANS : 0) : design === 'tiles' ? LOW + 26 : design === 'wall' ? LOW + 22 : LOW;
-  const free = height - (inside ? LOW : head) - names - (design === 'marble' ? -12 : 10), row = between(free / weeks, tall ? 62 : design === 'wall' ? 48 : 43, 84);
+  const free = height - (inside ? LOW : head) - names - (design === 'marble' ? -4 : 10), row = between(free / weeks, tall ? 62 : design === 'wall' ? 48 : 43, 84);
   const drawn = { matter: 85, wall: 78, marble: PITCH / 1.2, tide: 62, poster: 62, tiles: 62 }[design];
   return { head, row, card: 0, title: LOW, names, scale: Math.min(1, row / drawn, wide * 1.03) };
 }
