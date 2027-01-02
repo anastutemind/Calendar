@@ -209,7 +209,7 @@ const amavasyaAtSunset = (date: Date, place: UserLocation) => {
  * Observances that follow directly from the lunar day. Festivals whose date depends on
  * regional custom are left out rather than guessed.
  */
-export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation, system: MonthSystem = 'purnimanta'): string | null {
+export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation, system: MonthSystem = 'purnimanta', adjustment: PanchangAdjustment = 0): string | null {
   const dusk = amavasyaAtSunset(date, place);
   if (dusk !== null && amavasyaAtSunset(addDays(date, -1), place) === null) {
     const m = lunarMonth(lunation(dusk));
@@ -220,11 +220,22 @@ export function panchangKeyDay(p: PanchangData, date: Date, place: UserLocation,
     const next = calculatePanchang(addDays(date, 1), system, place);
     if (next.masa.month === 1 && !next.masa.isAdhik && next.tithi.paksha === 'shukla') return 'Gudi Padwa, Ugadi';
   }
-  for (const t of [p.tithi, p.skipped]) {
-    if (t?.number === 11) return 'Ekadashi';
-    if (t?.number === 15) return t.paksha === 'shukla' ? 'Purnima' : 'Amavasya';
-  }
-  return null;
+  if (keepsEkadashi(p, () => calculatePanchang(addDays(date, 1), system, place, adjustment))) return 'Ekadashi';
+  // A full or dark moon that holds two sunrises is kept on the first.
+  const moon = p.skipped?.number === 15 ? p.skipped : p.tithi.number === 15 && !p.repeated ? p.tithi : null;
+  return moon && (moon.paksha === 'shukla' ? 'Purnima' : 'Amavasya');
+}
+
+/**
+ * Whether the Ekadashi fast of most households is kept on a day. Of two sunrises it takes the second. When the day after
+ * it misses every sunrise, the fast moves a day sooner, so that it can still be broken on the twelfth lunar day.
+ */
+function keepsEkadashi(p: PanchangData, next: () => PanchangData): boolean {
+  if (p.skipped?.number === 11) return true;
+  if (p.tithi.number === 11) return p.skipped?.number !== 12 && !(next().tithi.number === 11);
+  if (p.tithi.number !== 10) return false;
+  const after = next();
+  return after.tithi.number === 11 && after.skipped?.number === 12;
 }
 
 /** The moment of the day that decides a festival. */
@@ -249,13 +260,16 @@ function momentOf(date: Date, when: Moment, place: UserLocation): number {
   return when === 'midnight' ? down + (86_400_000 - (down - up)) / 2 : up + (down - up) * along;
 }
 
-/** The first day whose deciding moment falls inside the span, or the day whose moment comes nearest if it misses them all. */
+/**
+ * The first day whose deciding moment falls inside the span. If it misses them all: where sunrise decides, the day the
+ * lunar day passes in, which began with the sunrise before; otherwise the day whose moment comes nearest.
+ */
 function dayOf(from: number, to: number, when: Moment, place: UserLocation): Date {
   const first = dateAt(from, place); let near = first, least = Infinity;
   for (let i = -1; i < 3; i++) {
     const d = addDays(first, i), at = momentOf(d, when, place), off = at < from ? from - at : at >= to ? at - to + 1 : 0;
     if (!off) return d;
-    if (off < least) { near = d; least = off; }
+    if (when === 'sunrise' ? at < from : off < least) { near = d; least = off; }
   }
   return near;
 }

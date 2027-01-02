@@ -100,8 +100,9 @@ export function everyKeyDay(day: DayData, calendars: CalendarType[], b: Basis): 
   const h = calendars.includes('hijri') && hijriKeyDay(day.hijri);
   if (h) out.push({ calendar: 'hijri', name: h });
   if (calendars.includes('panchang')) {
-    const feasts = festivalsOn(day.date, b.userLocation), p = panchangKeyDay(day.panchang, day.date, b.userLocation, b.monthSystem);
-    if (p && (!feasts.length || !LUNAR_DAYS.has(p))) feasts.push(p === 'Ekadashi' ? ekadashiName(addDays(day.date, b.panchangAdjustment), b.userLocation) : p);
+    const feasts = festivalsOn(day.date, b.userLocation), p = panchangKeyDay(day.panchang, day.date, b.userLocation, b.monthSystem, b.panchangAdjustment);
+    // A fast is never left out, and a feast of the sun says nothing of the moon.
+    if (p && (p === 'Ekadashi' || !LUNAR_DAYS.has(p) || feasts.every((f) => /Sankranti|Pongal|Lohri|Onam/.test(f)))) feasts.push(p === 'Ekadashi' ? ekadashiName(addDays(day.date, b.panchangAdjustment), b.userLocation) : p);
     if (sankashti(day.date, b.userLocation)) feasts.push(day.dayOfWeek === 2 ? 'Angaraki Sankashti' : 'Sankashti Chaturthi');
     if (gurupushya(day.date, b.userLocation)) feasts.push('Gurupushya');
     for (const name of feasts) out.push({ calendar: 'panchang', name });

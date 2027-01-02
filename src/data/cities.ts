@@ -59,7 +59,7 @@ Raipur|Chhattisgarh|21.233|81.633
 Tiruchirappalli|Tamil Nadu|10.816|78.697
 Kota|Rajasthan|25.183|75.839
 Shivaji Nagar|Maharashtra|18.53|73.853
-Sholapur|Maharashtra|17.672|75.91
+Solapur|Maharashtra|17.672|75.91
 Chandigarh|Chandigarh|30.736|76.788
 Tiruppur|Tamil Nadu|11.115|77.355
 Guwahati|Assam|26.184|91.746
@@ -156,7 +156,7 @@ Kadapa|Andhra Pradesh|14.48|78.823
 Kukatpally|Telangana|17.485|78.414
 Kamarhati|West Bengal|22.671|88.375
 Mathura|Uttar Pradesh|27.503|77.672
-Chanda|Maharashtra|19.951|79.295
+Chandrapur|Maharashtra|19.951|79.295
 Vijayapura|Karnataka|16.824|75.715
 Shivamogga|Karnataka|13.932|75.568
 Alwar|Rajasthan|27.562|76.625
@@ -165,7 +165,7 @@ Junagadh|Gujarat|21.52|70.46
 New Delhi|Delhi|28.621|77.215
 Thrissur|Kerala|10.517|76.217
 Nizamabad|Telangana|18.672|78.099
-Tumkur|Karnataka|13.341|77.102
+Tumakuru|Karnataka|13.341|77.102
 Parbhani|Maharashtra|19.269|76.771
 Hisar|Haryana|29.154|75.723
 Firozabad|Uttar Pradesh|27.151|78.398
@@ -808,7 +808,7 @@ Rajsamand|Rajasthan|25.072|73.88
 Malkapur|Maharashtra|20.886|76.199
 Modasa|Gujarat|23.462|73.299
 Jaisalmer|Rajasthan|26.918|70.904
-Buldana|Maharashtra|20.529|76.185
+Buldhana|Maharashtra|20.529|76.185
 Dhenkanal|Odisha|20.657|85.597
 Urun-Islampur|Maharashtra|17.05|74.267
 Gopalganj|Bihar|26.467|84.44
@@ -1357,7 +1357,7 @@ Bhupalpally|Telangana|18.429|79.864
 Dinhata|West Bengal|26.135|89.461
 Aland|Karnataka|17.564|76.569
 Kumbalangy|Kerala|9.88|76.284
-Naini Tal|Uttarakhand|29.397|79.447
+Nainital|Uttarakhand|29.397|79.447
 Idar|Gujarat|23.841|73.001
 Chinnamanur|Tamil Nadu|9.84|77.381
 Bhawani Mandi|Madhya Pradesh|24.416|75.835

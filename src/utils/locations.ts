@@ -341,7 +341,9 @@ const ALIASES: Record<string, string> = {
   bengaluru: 'bangalore', bangalore: 'bengaluru', bombay: 'mumbai', calcutta: 'kolkata', madras: 'chennai', gurgaon: 'gurugram', gurugram: 'gurgaon',
   allahabad: 'prayagraj', prayagraj: 'allahabad', baroda: 'vadodara', mysore: 'mysuru', mysuru: 'mysore', panjim: 'panaji', madgaon: 'margao',
   trivandrum: 'thiruvananthapuram', poona: 'pune', benares: 'varanasi', banaras: 'varanasi', kashi: 'varanasi', cochin: 'kochi', kochi: 'cochin', calicut: 'kozhikode',
-  mangalore: 'mangaluru', mangaluru: 'mangalore', pondicherry: 'puducherry', simla: 'shimla', vizag: 'visakhapatnam', makkah: 'mecca', madinah: 'medina',
+  mangalore: 'mangaluru', mangaluru: 'mangalore', pondicherry: 'puducherry', simla: 'shimla', vizag: 'visakhapatnam', sholapur: 'solapur', chanda: 'chandrapur', tumkur: 'tumakuru', buldana: 'buldhana',
+  ahmednagar: 'ahilyanagar', osmanabad: 'dharashiv', sambhajinagar: 'aurangabad', 'chhatrapati sambhajinagar': 'aurangabad', belgaum: 'belagavi', hubli: 'hubballi', gulbarga: 'kalaburagi',
+  bijapur: 'vijayapura', bellary: 'ballari', shimoga: 'shivamogga', makkah: 'mecca', madinah: 'medina',
 };
 
 // Places people look for that the lists leave out.
@@ -350,7 +352,9 @@ Margao|Goa|15.273|73.958
 Ponda|Goa|15.403|74.015
 Bicholim|Goa|15.589|73.947
 Canacona|Goa|15.01|74.05
-Curchorem|Goa|15.263|74.109`;
+Curchorem|Goa|15.263|74.109
+Sawantwadi|Maharashtra|15.905|73.821
+Malvan|Maharashtra|16.059|73.463`;
 const EXTRA_WORLD = 'Dammam|Saudi Arabia|26.42|50.089|Asia/Riyadh\nRawalpindi|Pakistan|33.566|73.016|Asia/Karachi\nFaisalabad|Pakistan|31.45|73.135|Asia/Karachi\nMultan|Pakistan|30.157|71.525|Asia/Karachi\nPeshawar|Pakistan|34.015|71.525|Asia/Karachi\nQuetta|Pakistan|30.18|66.975|Asia/Karachi\nHyderabad|Pakistan|25.396|68.358|Asia/Karachi\nChittagong|Bangladesh|22.357|91.783|Asia/Dhaka\nSylhet|Bangladesh|24.895|91.869|Asia/Dhaka\nDoha|Qatar|25.285|51.531|Asia/Qatar\nAnkara|Turkey|39.933|32.86|Europe/Istanbul\nAlexandria|Egypt|31.2|29.919|Africa/Cairo\nMedina|Saudi Arabia|24.469|39.611|Asia/Riyadh\nJeddah|Saudi Arabia|21.543|39.173|Asia/Riyadh\nAbu Dhabi|United Arab Emirates|24.454|54.377|Asia/Dubai\nSharjah|United Arab Emirates|25.346|55.421|Asia/Dubai\nBirmingham|Britain (UK)|52.486|-1.89|Europe/London\nManchester|Britain (UK)|53.481|-2.242|Europe/London\nSan Francisco|United States|37.775|-122.419|America/Los_Angeles\nHouston|United States|29.76|-95.37|America/Chicago\nWashington|United States|38.907|-77.037|America/New_York';
 
 /** Small letters without accents or punctuation, so "sao paulo" finds São Paulo. */
@@ -401,7 +405,8 @@ export function placeAt(latitude: number, longitude: number, timezone: string, t
 export function searchLocations(query: string, limit = 12): PresetLocation[] {
   const typed = plain(query);
   if (!typed) return [];
-  const wanted = [typed, ...(ALIASES[typed] ? [ALIASES[typed]] : [])];
+  // An old or new name is understood before it is typed to the end.
+  const wanted = [typed, ...Object.keys(ALIASES).filter((k) => k === typed || (typed.length > 3 && k.startsWith(typed))).map((k) => ALIASES[k])];
   const score = (f: Found) => Math.min(...wanted.map((q) => (f.name === q ? 0 : f.name.startsWith(q) ? 1 : ` ${f.name}`.includes(` ${q}`) ? 2 : f.region.startsWith(q) ? 3 : f.name.includes(q) ? 4 : ` ${f.region}`.includes(` ${q}`) ? 5 : 9)));
   return places().map((f, i) => ({ f, i, s: score(f) })).filter((x) => x.s < 9).sort((a, b) => a.s - b.s || a.i - b.i).slice(0, limit)
     .map(({ f: { place } }) => (Number.isNaN(place.timezoneOffset) ? { ...place, timezoneOffset: offsetOf(place.timezone) } : place));

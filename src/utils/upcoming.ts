@@ -53,8 +53,6 @@ export function occasions(from: Date, to: Date, events: CalendarEvent[], s: Sett
     for (const e of day.events) if (!(e.google?.part && e.google.part[0] > 1 && d !== from)) out.push({ date: d, name: e.title, family: 'yours', also: known.find((k) => sameOccasion(e.title, k.name))?.calendar, color: e.color, event: e, regular: e.recurring === 'weekly' || e.google?.again === 'weekly' || !!e.google?.often, note: [e.time && clockText(e.time), e.google ? spanOf(e.google) : e.description].filter(Boolean).join(', ') || undefined });
     for (const k of known) {
       if (day.events.some((e) => sameOccasion(e.title, k.name))) continue;
-      // A lunar day can hold two sunrises; once is enough here.
-      if (/Ekadashi$|^Purnima$|^Amavasya$/.test(k.name) && day.panchang.repeated) continue;
       out.push({ date: d, name: k.name, family: k.calendar, regular: LUNAR_DAYS.has(k.name) });
     }
     for (const name of minorDays(d, s.userLocation)) out.push({ date: d, name, family: 'gregorian', regular: true });

@@ -5,8 +5,9 @@ import { ayanamsa, clock, eclipseAt, elongation, moonLongitude, nextElongation, 
 import { civilDays, easter } from '../src/utils/civilDays';
 import { addDays } from '../src/utils/hijriCalendar';
 import { ekadashiName, festivalsOn, gurupushya, limbEnds, sankashti } from '../src/utils/panchangCalculator';
-import { toISODateString } from '../src/utils/monthView';
+import { describeDay, everyKeyDay, toISODateString } from '../src/utils/monthView';
 import { occasions } from '../src/utils/upcoming';
+import { searchLocations } from '../src/utils/locations';
 import { defaultSettings } from '../src/utils/settings';
 
 const delhi: UserLocation = { name: 'Delhi', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata', timezoneOffset: 5.5 };
@@ -105,4 +106,31 @@ test('a year ahead is full, in order, and follows the calendars on show', () => 
   for (const n of ['Eid al-Fitr', 'Eid al-Adha', 'Diwali', 'Holi', 'Republic Day']) assert.equal(all.filter((o) => o.name === n).length, 1, n);
   assert.equal(all.filter((o) => o.name === 'Full moon').length, 12 + (all.filter((o) => o.name === 'Full moon').length > 12 ? 1 : 0));
   assert.ok(occasions(from, to, [], { ...s, enabledCalendars: ['gregorian'] }).every((o) => o.family === 'gregorian' || o.family === 'sky'));
+});
+
+test('each Ekadashi fast is kept once, on its published day', () => {
+  // Published for Delhi by Drik Panchang; where traditions differ, the day most households keep.
+  const want = '2026-01-14 2026-01-29 2026-02-13 2026-02-27 2026-03-15 2026-03-29 2026-04-13 2026-04-27 2026-05-13 2026-05-27 2026-06-11 2026-06-25 2026-07-10 2026-07-25 2026-08-09 2026-08-23 2026-09-07 2026-09-22 2026-10-06 2026-10-22 2026-11-05 2026-11-20 2026-12-04 2026-12-20 2027-01-03 2027-01-18 2027-02-02 2027-02-17 2027-03-04 2027-03-18 2027-04-02 2027-04-17 2027-05-02 2027-05-16 2027-06-01 2027-06-14 2027-06-30 2027-07-14 2027-07-29 2027-08-12 2027-08-28 2027-09-11 2027-09-26 2027-10-11 2027-10-25 2027-11-10 2027-11-24 2027-12-09 2027-12-23'.split(' ');
+  const s = { ...defaultSettings, userLocation: delhi, enabledCalendars: ['gregorian' as const, 'panchang' as const] };
+  const got: string[] = [];
+  for (let d = new Date(2026, 0, 1); d.getFullYear() < 2028; d = addDays(d, 1)) if (everyKeyDay(describeDay(d, [], s), ['panchang'], s).some((k) => k.name.endsWith(' Ekadashi'))) got.push(toISODateString(d));
+  assert.deepEqual(got, want);
+  // The list of what is coming says the same as the days.
+  assert.deepEqual(occasions(new Date(2026, 0, 1), new Date(2028, 0, 1), [], s).filter((o) => o.name.endsWith(' Ekadashi')).map((o) => toISODateString(o.date)), want);
+  const on = (y: number, m: number, d: number) => everyKeyDay(describeDay(new Date(y, m - 1, d), [], s), ['panchang'], s).map((k) => k.name);
+  // A feast of the sun does not hide the fast, and a full moon that holds two sunrises is named once.
+  assert.deepEqual(on(2026, 1, 14), ['Makar Sankranti', 'Pongal', 'Shattila Ekadashi']);
+  assert.deepEqual([on(2026, 6, 29), on(2026, 6, 30), on(2027, 6, 18), on(2027, 6, 19)], [['Vat Purnima'], [], ['Vat Purnima'], []]);
+});
+
+test('a festival whose lunar day misses every sunrise is kept on the day it passes in', () => {
+  const when = (name: string, y: number, m: number) => { for (let d = new Date(y, m - 1, 1); ; d = addDays(d, 1)) if (festivalsOn(d, delhi).includes(name)) return toISODateString(d); };
+  assert.deepEqual([when('Navratri begins', 2027, 9), when('Hartalika', 2019, 8), when('Govardhan Puja', 2019, 10), when('Tulsi Vivah', 2025, 10)], ['2027-09-30', '2019-09-01', '2019-10-28', '2025-11-02']);
+});
+
+test('cities are found by the names people use, old and new', () => {
+  const first = (q: string) => searchLocations(q, 1)[0]?.name;
+  assert.deepEqual(['Solapur', 'sholapur', 'Chandrapur', 'Ahmednagar', 'Osmanabad', 'Sambhajinagar', 'Belgaum', 'Buldhana', 'Nainital', 'Tumakuru', 'Sawantwadi', 'Malvan', 'ahmedn'].map(first),
+    ['Solapur', 'Solapur', 'Chandrapur', 'Ahilyanagar', 'Dharashiv', 'Aurangabad', 'Belagavi', 'Buldhana', 'Nainital', 'Tumakuru', 'Sawantwadi', 'Malvan', 'Ahilyanagar']);
+  assert.equal(first('Chandigarh'), 'Chandigarh');
 });
