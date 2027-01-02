@@ -11,6 +11,7 @@ import rail6 from '../assets/marble/rail6.webp';
 import soft4 from '../assets/marble/rail4-shadow.webp';
 import soft5 from '../assets/marble/rail5-shadow.webp';
 import soft6 from '../assets/marble/rail6-shadow.webp';
+import wire from '../assets/marble/wire.webp';
 
 /*
  * The marbles. The light on them, their shadows and the track were rendered once, from a model of the real thing, and are
@@ -20,9 +21,9 @@ import soft6 from '../assets/marble/rail6-shadow.webp';
 
 export type Stone = 'past' | 'gone' | 'ahead' | 'today' | 'holiday' | 'other' | (string & {});
 export interface Print { text: string; language: string; ink?: string }
-export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number; /** The lettering, so that a new choice is drawn anew. */ type?: string }
+export interface MarbleLook { stone: Stone; main: Print; /** The same day in the other calendars, under the number. */ subs: Print[]; /** The half of a lunar month, above the number. */ over?: Print; dots: string[]; /** Turns the grain, so that no two stones are the same. */ seed: number; /** One stone for the whole day: the number fills it. */ big?: boolean; /** The lettering, so that a new choice is drawn anew. */ type?: string }
 
-const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6 };
+const PICTURES = { dark, light, plain, shade, drop, rail4, rail5, rail6, soft4, soft5, soft6, wire };
 export type Pictures = Record<keyof typeof PICTURES, HTMLImageElement>;
 let kept: Promise<Pictures> | null = null;
 const fetchOne = (src: string) => new Promise<HTMLImageElement>((done, failed) => { const i = new Image(); i.onload = () => done(i); i.onerror = failed; i.src = src; });
@@ -78,8 +79,9 @@ export function drawFace(c: CanvasRenderingContext2D, p: Pictures, look: MarbleL
     c.fillStyle = own ?? fallback; c.fillText(text, x - w / 2 + m.actualBoundingBoxLeft, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   };
   const { subs, over } = look, few = subs.length > 0, y = few ? -0.235 : over ? 0.06 : 0;
-  set(look.main, 0, (y + (over && few ? 0.05 : 0)) * r, (few ? 0.82 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
-  if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub);
+  if (look.big && few) { set(look.main, 0, (over ? -0.1 : -0.15) * r, (over ? 1.02 : 1.16) * r, 600, 1.38 * r, ink); subs.forEach((s, i, all) => set(s, (all.length > 1 ? (i ? 0.25 : -0.25) : 0) * r, 0.57 * r, 0.33 * r, 600, 0.44 * r, sub)); }
+  else set(look.main, 0, (y + (over && few ? 0.05 : 0)) * r, (few ? 0.82 : 1) * r * (over ? 0.9 : 1), 500, 1.36 * r, ink);
+  if (look.big && few) { /* Its other dates are set. */ } else if (subs.length === 1) set(subs[0], 0, 0.48 * r, 0.52 * r, 600, 1.2 * r, sub);
   else subs.forEach((s, i) => set(s, (i ? 0.36 : -0.36) * r, 0.425 * r, 0.51 * r, 600, 0.62 * r, sub));
   if (over) set(over, 0, -0.68 * r, 0.29 * r, 600, 1.05 * r, sub);
   // What the stone's colour does not say is let into it as small dots: a further event, or a day the calendars mark.
@@ -119,3 +121,15 @@ export const columnX = (column: number, width: number) => width / 2 + (column - 
 /** The middle of a stone above the place where it stands. */
 export const lift = (r: number) => Math.sqrt((r + RAIL) ** 2 - HALF ** 2);
 export const radius = (r: number, scale: number) => r * UNIT * scale;
+
+// ---------- the month on its side: a thin rail for every week ----------
+
+/** The picture of a rail: its ends, a piece of its middle that is drawn as long as is needed, and the line a stone stands on. Measured in points, for a stone with a radius of 20. */
+const WIRE = { left: 90, middle: 2, right: 140, high: 90, stand: 30, /** Where the steel begins and ends in those. */ from: 40, to: 80 };
+/** Draws one rail from one place to another, with the shadow it throws. */
+export function drawWire(c: CanvasRenderingContext2D, p: Pictures, from: number, to: number, y: number, r: number) {
+  const k = Math.min(1.7, r / 20), s = 4, h = WIRE.high, top = y - WIRE.stand * k, l = from - WIRE.from * k, a = l + WIRE.left * k, b = to - WIRE.to * k;
+  c.drawImage(p.wire, 0, 0, WIRE.left * s, h * s, l, top, WIRE.left * k, h * k);
+  c.drawImage(p.wire, WIRE.left * s + 2, 0, 4, h * s, a - 0.25, top, b - a + 0.5, h * k);
+  c.drawImage(p.wire, (WIRE.left + WIRE.middle) * s, 0, WIRE.right * s, h * s, b, top, WIRE.right * k, h * k);
+}
