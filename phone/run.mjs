@@ -9,6 +9,7 @@ if (/^first/.test(process.env.PART)) { await boot(); if (!/fresh/.test(process.e
 if (process.env.PART === 'cards') { await boot(); await install(); await import('./cards.mjs'); }
 if (process.env.PART === 'probe') { await boot(); await install(); await import('./probe.mjs'); }
 if (/^allow/.test(process.env.PART)) { await boot(); await install(); await import('./allow.mjs'); }
+if (/^scene/.test(process.env.PART)) { await boot(); await install(); await import('./scene.mjs'); }
 if (/^stone/.test(process.env.PART)) { await boot(); await install(); await import('./stone.mjs'); }
 if (/^every/.test(process.env.PART)) { await boot(); await install(); await import('./every.mjs'); }
 if (/^look/.test(process.env.PART)) { await boot(); await install(); await import('./look.mjs'); }

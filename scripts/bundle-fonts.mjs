@@ -36,6 +36,7 @@ const READY = [
   { file: 'Geist', family: 'Geist', weights: { 400: 400, 500: 500, 600: '600 700' }, range: LATIN },
   { file: 'Familjen', family: 'Familjen Grotesk', weights: { 400: 400, 500: 500, 600: 600, 700: '700 800' }, range: LATIN },
   { file: 'Instrument', family: 'Instrument Sans', weights: { 400: 400, 500: 500, 600: 600, 700: '700 800' }, range: LATIN },
+  { file: 'Bodoni', family: 'Bodoni Moda', weights: { 500: '400 700' }, range: LATIN },
   { file: 'AnekLatin', family: 'Anek', weights: { 500: '400 500', 600: 600, 700: '700 800' }, range: LATIN },
   { file: 'AnekDevanagari', family: 'Anek Hindi', weights: { 600: '400 600', 700: '700 800' }, range: DEVANAGARI },
   { file: 'RozhaLatin', family: 'Rozha', weights: { 400: '400 800' }, range: LATIN },
